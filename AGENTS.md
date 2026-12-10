@@ -31,4 +31,4 @@
 - Report: task completed, files changed, commands run/results, evidence/data status, risks/blockers, owner decisions needed, and next recommended task.
 
 ## Current phase gate
-Phase 0 establishes governance, environment, tests, and CI only. It does not authorize CMS ingestion, dashboard features, or predictive modeling.
+Phase 1 is active. Source discovery and registry work do not authorize bulk ingestion or predictive modeling. The owner must review the source registry before bulk ingestion; historical archive/comparability findings and owner review are required before predictive development.
