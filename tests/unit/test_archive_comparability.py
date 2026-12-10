@@ -46,6 +46,15 @@ CLAIMS_HEADERS = [
     "Processing Date",
 ]
 
+INTERVAL_HEADERS = [
+    "Measure Code",
+    "Measure Description",
+    "Data Collection Period From Date",
+    "Data Collection Period Through Date",
+    "Measure Date Range",
+    "Processing Date",
+]
+
 
 def mds_row(**overrides: str) -> dict[str, str]:
     row = dict.fromkeys(MDS_HEADERS, "")
@@ -102,6 +111,7 @@ def write_archive(
     *,
     mds_rows: list[dict[str, str]] | None = None,
     claims_rows: list[dict[str, str]] | None = None,
+    intervals: list[dict[str, str]] | None = None,
     mds_headers: list[str] | None = None,
 ) -> Path:
     with zipfile.ZipFile(path, "w") as archive:
@@ -114,6 +124,11 @@ def write_archive(
             archive.writestr(
                 "NH_QualityMsr_Claims_test.csv",
                 csv_bytes(CLAIMS_HEADERS, claims_rows),
+            )
+        if intervals is not None:
+            archive.writestr(
+                "qmdc-9999_NH_DataCollectionIntervals_test.csv",
+                csv_bytes(INTERVAL_HEADERS, intervals),
             )
     return path
 
@@ -389,3 +404,54 @@ def test_measure_missingness_is_reported_per_reporting_period(tmp_path: Path) ->
     by_period = {item["measure_period"]: item for item in summaries}
     assert by_period["2024Q3-2025Q2"]["score_missing_counts"]["Q1 Measure Score"] == 1
     assert by_period["2025Q1-2025Q4"]["score_missing_counts"]["Q1 Measure Score"] == 0
+
+
+def test_data_collection_intervals_are_matched_to_target_measure_codes(
+    tmp_path: Path,
+) -> None:
+    interval_rows = [
+        dict(zip(INTERVAL_HEADERS, [
+            "401", "Measure 401", "2024-04-01", "2025-03-31",
+            "2024Q2-2025Q1", "2025-06-01",
+        ])),
+        dict(zip(INTERVAL_HEADERS, [
+            "521", "Measure 521", "2024-10-01", "2025-09-30",
+            "20241001-20250930", "2025-06-01",
+        ])),
+        dict(zip(INTERVAL_HEADERS, [
+            "999", "Unrelated measure", "2024-01-01", "2024-12-31",
+            "2024", "2025-06-01",
+        ])),
+    ]
+    archive = write_archive(
+        tmp_path / "sample.zip",
+        mds_rows=[mds_row()],
+        claims_rows=[claims_row()],
+        intervals=interval_rows,
+    )
+
+    report = compare_archive_vintages([("2026-06-24", archive)], ccn=CCN)
+    intervals = report["archives"][0]["datasets"]["data_collection_intervals"]
+
+    assert intervals["present"] is True
+    assert intervals["source_row_count"] == 3
+    assert intervals["matched_measure_codes"] == ["401", "521"]
+    assert intervals["unmatched_measure_codes"] == []
+    assert len(intervals["matched_rows"]) == 2
+    assert intervals["matched_rows"][0]["Data Collection Period From Date"] == "2024-04-01"
+
+
+def test_absent_data_collection_intervals_are_reported_as_absent(
+    tmp_path: Path,
+) -> None:
+    archive = write_archive(
+        tmp_path / "sample.zip",
+        mds_rows=[mds_row()],
+        claims_rows=[claims_row()],
+    )
+
+    report = compare_archive_vintages([("2026-06-24", archive)], ccn=CCN)
+    intervals = report["archives"][0]["datasets"]["data_collection_intervals"]
+
+    assert intervals["present"] is False
+    assert intervals["matched_rows"] == []
