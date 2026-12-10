@@ -73,4 +73,4 @@ Before forecasting, the project must establish that archived releases contain co
 Where data supports it, charts should identify target facility value, Wisconsin and U.S. benchmark, relative position in available distributions, reporting period, source freshness, and provenance.
 
 ## Current implementation boundary
-Phase 0 includes project metadata, a package skeleton, a smoke test, documentation, and CI. No CMS identifiers or fields are considered verified by this architecture document. Source discovery and archive feasibility are separate gates.
+Phase 2 historical feasibility is active. Implemented foundations include bounded CMS live-source discovery, the source registry, the three-vintage archive inventory, and a standard-library comparator for target-facility quality measures plus CMS collection-interval metadata. Mocked comparator tests are in place; execution against the owner's three local ZIPs and the code-to-specification review remain pending. Bulk ingestion, analytical database tables, dashboards, and forecasts do not yet exist or have authorization.
