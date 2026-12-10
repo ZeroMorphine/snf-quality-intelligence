@@ -1,0 +1,247 @@
+from __future__ import annotations
+
+import csv
+import io
+import zipfile
+from pathlib import Path
+
+import pytest
+
+from snf_quality_intelligence.archive_comparability import (
+    ArchiveComparisonError,
+    compare_archive_vintages,
+)
+
+CCN = "525554"
+MDS_HEADERS = [
+    "CMS Certification Number (CCN)",
+    "Measure Code",
+    "Measure Description",
+    "Resident type",
+    "Q1 Measure Score",
+    "Footnote for Q1 Measure Score",
+    "Q2 Measure Score",
+    "Footnote for Q2 Measure Score",
+    "Q3 Measure Score",
+    "Footnote for Q3 Measure Score",
+    "Q4 Measure Score",
+    "Footnote for Q4 Measure Score",
+    "Four Quarter Average Score",
+    "Footnote for Four Quarter Average Score",
+    "Used in Quality Measure Five Star Rating",
+    "Measure Period",
+    "Processing Date",
+]
+CLAIMS_HEADERS = [
+    "CMS Certification Number (CCN)",
+    "Measure Code",
+    "Measure Description",
+    "Resident type",
+    "Adjusted Score",
+    "Observed Score",
+    "Expected Score",
+    "Footnote for Score",
+    "Used in Quality Measure Five Star Rating",
+    "Measure Period",
+    "Processing Date",
+]
+
+
+def mds_row(**overrides: str) -> dict[str, str]:
+    row = dict.fromkeys(MDS_HEADERS, "")
+    row.update(
+        {
+            "CMS Certification Number (CCN)": CCN,
+            "Measure Code": "401",
+            "Measure Description": "Example MDS measure",
+            "Resident type": "Long Stay",
+            "Q1 Measure Score": "10.0",
+            "Q2 Measure Score": "11.0",
+            "Q3 Measure Score": "12.0",
+            "Q4 Measure Score": "13.0",
+            "Four Quarter Average Score": "11.5",
+            "Used in Quality Measure Five Star Rating": "Y",
+            "Measure Period": "2024Q3-2025Q2",
+            "Processing Date": "2026-06-01",
+        }
+    )
+    row.update(overrides)
+    return row
+
+
+def claims_row(**overrides: str) -> dict[str, str]:
+    row = dict.fromkeys(CLAIMS_HEADERS, "")
+    row.update(
+        {
+            "CMS Certification Number (CCN)": CCN,
+            "Measure Code": "521",
+            "Measure Description": "Example claims measure",
+            "Resident type": "Long Stay",
+            "Adjusted Score": "0.10",
+            "Observed Score": "12.0",
+            "Expected Score": "11.0",
+            "Used in Quality Measure Five Star Rating": "Y",
+            "Measure Period": "20241001-20250930",
+            "Processing Date": "2026-06-01",
+        }
+    )
+    row.update(overrides)
+    return row
+
+
+def csv_bytes(headers: list[str], rows: list[dict[str, str]]) -> str:
+    stream = io.StringIO(newline="")
+    writer = csv.DictWriter(stream, fieldnames=headers)
+    writer.writeheader()
+    writer.writerows(rows)
+    return stream.getvalue()
+
+
+def write_archive(
+    path: Path,
+    *,
+    mds_rows: list[dict[str, str]] | None = None,
+    claims_rows: list[dict[str, str]] | None = None,
+    mds_headers: list[str] | None = None,
+) -> Path:
+    with zipfile.ZipFile(path, "w") as archive:
+        if mds_rows is not None:
+            archive.writestr(
+                "NH_QualityMsr_MDS_test.csv",
+                csv_bytes(mds_headers or MDS_HEADERS, mds_rows),
+            )
+        if claims_rows is not None:
+            archive.writestr(
+                "NH_QualityMsr_Claims_test.csv",
+                csv_bytes(CLAIMS_HEADERS, claims_rows),
+            )
+    return path
+
+
+def test_compares_scores_and_footnotes_for_same_reporting_key(tmp_path: Path) -> None:
+    june = write_archive(
+        tmp_path / "june.zip",
+        mds_rows=[mds_row()],
+        claims_rows=[claims_row()],
+    )
+    august = write_archive(
+        tmp_path / "august.zip",
+        mds_rows=[
+            mds_row(
+                **{
+                    "Q1 Measure Score": "12.0",
+                    "Footnote for Q1 Measure Score": "28",
+                    "Processing Date": "2026-08-01",
+                }
+            )
+        ],
+        claims_rows=[
+            claims_row(
+                **{
+                    "Measure Period": "20250101-20251231",
+                    "Processing Date": "2026-08-01",
+                }
+            )
+        ],
+    )
+
+    report = compare_archive_vintages(
+        [("2026-06-24", june), ("2026-08-26", august)], ccn=CCN
+    )
+
+    comparison = next(
+        item
+        for item in report["comparisons"]
+        if item["dataset"] == "mds"
+    )
+    assert comparison["shared_record_count"] == 1
+    assert comparison["changed_record_count"] == 1
+    change = comparison["changes"][0]
+    assert change["fields"]["Q1 Measure Score"] == {
+        "before": "10.0",
+        "after": "12.0",
+    }
+    assert change["fields"]["Footnote for Q1 Measure Score"] == {
+        "before": "",
+        "after": "28",
+    }
+
+
+def test_different_reporting_periods_are_not_matched_as_revisions(
+    tmp_path: Path,
+) -> None:
+    june = write_archive(
+        tmp_path / "june.zip",
+        mds_rows=[mds_row()],
+        claims_rows=[claims_row()],
+    )
+    august = write_archive(
+        tmp_path / "august.zip",
+        mds_rows=[
+            mds_row(**{"Measure Period": "2025Q2-2026Q1"})
+        ],
+        claims_rows=[
+            claims_row(**{"Measure Period": "20250101-20251231"})
+        ],
+    )
+
+    report = compare_archive_vintages(
+        [("2026-06-24", june), ("2026-08-26", august)], ccn=CCN
+    )
+
+    for comparison in report["comparisons"]:
+        assert comparison["shared_record_count"] == 0
+        assert comparison["changed_record_count"] == 0
+
+
+def test_duplicate_measure_keys_are_reported_and_excluded(
+    tmp_path: Path,
+) -> None:
+    june = write_archive(
+        tmp_path / "june.zip",
+        mds_rows=[mds_row(), mds_row(**{"Q1 Measure Score": "99.0"})],
+        claims_rows=[claims_row()],
+    )
+    august = write_archive(
+        tmp_path / "august.zip",
+        mds_rows=[mds_row()],
+        claims_rows=[claims_row(**{"Measure Period": "20250101-20251231"})],
+    )
+
+    report = compare_archive_vintages(
+        [("2026-06-24", june), ("2026-08-26", august)], ccn=CCN
+    )
+
+    june_summary = report["archives"][0]["datasets"]["mds"]
+    assert june_summary["duplicate_key_count"] == 1
+    comparison = next(
+        item
+        for item in report["comparisons"]
+        if item["dataset"] == "mds"
+    )
+    assert comparison["shared_record_count"] == 0
+    assert comparison["before_duplicate_key_count"] == 1
+
+
+def test_rejects_invalid_ccn(tmp_path: Path) -> None:
+    archive = write_archive(
+        tmp_path / "sample.zip",
+        mds_rows=[mds_row()],
+        claims_rows=[claims_row()],
+    )
+
+    with pytest.raises(ValueError, match="six-character"):
+        compare_archive_vintages([("2026-06-24", archive)], ccn="25554")
+
+
+def test_rejects_missing_required_measure_fields(tmp_path: Path) -> None:
+    headers = [header for header in MDS_HEADERS if header != "Resident type"]
+    archive = write_archive(
+        tmp_path / "sample.zip",
+        mds_rows=[mds_row()],
+        claims_rows=[claims_row()],
+        mds_headers=headers,
+    )
+
+    with pytest.raises(ArchiveComparisonError, match="Resident type"):
+        compare_archive_vintages([("2026-06-24", archive)], ccn=CCN)
