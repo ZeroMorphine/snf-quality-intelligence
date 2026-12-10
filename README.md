@@ -5,13 +5,11 @@ A local-first analytics and research prototype for understanding skilled nursing
 **Initial target:** Bethel Home — Miravida Living, Oshkosh, Wisconsin (CCN `525554`). Facility identity and all source identifiers must be revalidated against current CMS source data before analytical use.
 
 ## Purpose
-
 Demonstrate a rigorous, transparent workflow for facility-level quality measurement, benchmarking, longitudinal analysis, and—only where historical evidence supports it—measure-specific deterioration forecasting.
 
 This is a portfolio and decision-support prototype, not a clinical product, regulatory determination, or substitute for professional judgment.
 
 ## Guardrails
-
 - Public, facility-level data only. Do not add PHI, resident-level records, credentials, or confidential facility data.
 - Human users retain all decision authority. Outputs are descriptive or decision-support signals, never autonomous decisions.
 - No aggregate facility risk score. Forecasts are defined and evaluated independently by measure.
@@ -22,14 +20,13 @@ This is a portfolio and decision-support prototype, not a clinical product, regu
 - Keep the application local-first and intentionally small. No microservices, Kubernetes, hosted database, mandatory LLM, or resident-level prediction in the MVP.
 
 ## Planned stack
-
 Python, uv, Streamlit, DuckDB, pandas, Plotly, Pandera, pytest, Ruff, and GitHub Actions. scikit-learn may be introduced only in the predictive-model phase if justified by data and evaluation.
 
 ## Project status
 
-**Phase 0 — repository foundation.** No CMS data has yet been ingested or validated, no historical feasibility assessment has been completed, and no predictive model has been trained. Do not interpret planned capabilities as implemented capabilities.
+**Phase 1 — source registry published; live API contract verification is next.** CMS source discovery and candidate source selection are documented, but no bulk CMS data has been ingested, no historical feasibility assessment has been completed, and no predictive model has been trained. The registry requires owner review before bulk ingestion.
 
-See [architecture](docs/architecture.md), [risk register](docs/risk_register.md), [plan](tasks/plan.md), and [task checklist](tasks/todo.md).
+See [architecture](docs/architecture.md), [risk register](docs/risk_register.md), [CMS source registry](docs/CMS_SOURCE_REGISTRY.md), [GitHub reference catalog](docs/GITHUB_REFERENCE_CATALOG.md), [plan](tasks/plan.md), and [task checklist](tasks/todo.md).
 
 ## Local setup
 
