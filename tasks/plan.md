@@ -24,7 +24,7 @@ Tasks are maintained in [todo.md](todo.md).
 ### Phase 1 — CMS source discovery and first live-data slice
 - [x] TASK-0003: Revalidate CMS catalog and candidate dataset identifiers; findings: [CMS_SOURCE_DISCOVERY.md](../docs/CMS_SOURCE_DISCOVERY.md).
 - [x] TASK-0004: Publish machine-readable CMS source registry and GitHub reference catalog; details: [CMS_SOURCE_REGISTRY.md](../docs/CMS_SOURCE_REGISTRY.md).
-- TASK-0005: Verify live metadata/query contracts and target CCN presence; implement a small tested CMS discovery client.
+- TASK-0005: Implemented bounded CMS discovery client and mocked tests; execute live metadata/query probes and verify target CCN presence. Findings: [CMS_LIVE_DISCOVERY.md](../docs/CMS_LIVE_DISCOVERY.md).
 - **Checkpoint:** owner reviews source registry before bulk ingestion. Live metadata probing is allowed only as a small, non-destructive discovery request; no bulk ingestion.
 
 ### Phase 2 — Historical feasibility
