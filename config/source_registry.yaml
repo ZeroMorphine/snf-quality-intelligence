@@ -1,0 +1,273 @@
+version: 1
+registry_status: owner_review_required
+research_date: "2026-12-09"
+target_facility:
+  name: "Bethel Home"
+  operator_context: "Miravida Living"
+  ccn: "525554"
+  ccn_type: string
+  address: "225 N Eagle St, Oshkosh, WI 54902"
+  county: "Winnebago"
+cms_provider_data_catalog:
+  topic: "Nursing homes including rehab services"
+  topic_url: "https://data.cms.gov/provider-data/topics/nursing-homes/"
+  api_docs_url: "https://data.cms.gov/provider-data/docs"
+  api_base_url: "https://data.cms.gov/provider-data/api/1"
+  metadata_collection_endpoint: "https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items"
+  dataset_metadata_endpoint_template: "https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/{dataset_id}?show-reference-ids"
+  dataset_query_endpoint_template: "https://data.cms.gov/provider-data/api/1/datastore/query/{dataset_id}/0"
+  api_authentication: none
+  pagination:
+    parameter: limit_and_offset
+    conservative_initial_page_size: 1000
+    maximum_page_size: not_pinned
+    note: "CMS Provider Data Catalog FAQ contains inconsistent maximums in different passages (1,500 and 2,000). Verify live behavior before implementing a maximum."
+  endpoint_note: "This registry uses the Provider Data Catalog API documented on the nursing-home dataset pages. Do not substitute the newer data.cms.gov/data-api/v1 UUID endpoint without confirming that the specific PDC dataset has migrated."
+sources:
+  - id: mds_quality_measures
+    cms_dataset_id: "djen-97ju"
+    priority: P0
+    role: primary_measure_series
+    title: "MDS Quality Measures"
+    catalog_url: "https://data.cms.gov/provider-data/dataset/djen-97ju"
+    metadata_api_url: "https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/djen-97ju?show-reference-ids"
+    query_api_url: "https://data.cms.gov/provider-data/api/1/datastore/query/djen-97ju/0"
+    grain: "one facility x quality measure x resident type per published measure period"
+    observed_release:
+      modified: "2026-10-01"
+      released: "2026-10-28"
+      planned_update: "2026-12-02"
+      catalog_rows: 249662
+      catalog_columns: 23
+    reporting_period_field: "Measure Period"
+    processing_date_field: "Processing Date"
+    observed_columns:
+      - "CMS Certification Number (CCN)"
+      - "Provider Name"
+      - "Provider Address"
+      - "City/Town"
+      - "State"
+      - "ZIP Code"
+      - "Measure Code"
+      - "Measure Description"
+      - "Resident type"
+      - "Q1 Measure Score"
+      - "Footnote for Q1 Measure Score"
+      - "Q2 Measure Score"
+      - "Footnote for Q2 Measure Score"
+      - "Q3 Measure Score"
+      - "Footnote for Q3 Measure Score"
+      - "Q4 Measure Score"
+      - "Footnote for Q4 Measure Score"
+      - "Four Quarter Average Score"
+      - "Footnote for Four Quarter Average Score"
+      - "Used in Quality Measure Five Star Rating"
+      - "Measure Period"
+      - "Location"
+      - "Processing Date"
+    use_constraints:
+      - "Retain quarterly values, footnotes, and four-quarter average as separate fields."
+      - "Four-quarter rolling averages overlap and are not independent observations."
+      - "Keep resident type and measure code in the analytical key."
+      - "Do not infer that a missing score is zero."
+  - id: medicare_claims_quality_measures
+    cms_dataset_id: "ijh5-nb2v"
+    priority: P0
+    role: separate_claims_measure_series
+    title: "Medicare Claims Quality Measures"
+    catalog_url: "https://data.cms.gov/provider-data/dataset/ijh5-nb2v"
+    metadata_api_url: "https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/ijh5-nb2v?show-reference-ids"
+    query_api_url: "https://data.cms.gov/provider-data/api/1/datastore/query/ijh5-nb2v/0"
+    grain: "one facility x claims-based quality measure x resident type per measure period"
+    observed_release:
+      modified: "2026-10-01"
+      released: "2026-10-28"
+      planned_update: "2026-12-02"
+      catalog_rows: 58744
+      catalog_columns: 17
+    reporting_period_field: "Measure Period"
+    processing_date_field: "Processing Date"
+    observed_columns:
+      - "CMS Certification Number (CCN)"
+      - "Provider Name"
+      - "Provider Address"
+      - "City/Town"
+      - "State"
+      - "ZIP Code"
+      - "Measure Code"
+      - "Measure Description"
+      - "Resident type"
+      - "Adjusted Score"
+      - "Observed Score"
+      - "Expected Score"
+      - "Footnote for Score"
+      - "Used in Quality Measure Five Star Rating"
+      - "Measure Period"
+      - "Location"
+      - "Processing Date"
+    use_constraints:
+      - "Do not combine claims-based measures with MDS measures as if they share one measurement process."
+      - "Preserve adjusted, observed, and expected scores independently."
+  - id: data_collection_intervals
+    cms_dataset_id: "qmdc-9999"
+    priority: P0
+    role: temporal_semantics
+    title: "Nursing Home Data Collection Intervals"
+    catalog_url: "https://data.cms.gov/provider-data/dataset/qmdc-9999"
+    metadata_api_url: "https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/qmdc-9999?show-reference-ids"
+    query_api_url: "https://data.cms.gov/provider-data/api/1/datastore/query/qmdc-9999/0"
+    grain: "one measure or collection category x collection interval"
+    observed_release:
+      modified: "2026-10-01"
+      released: "2026-10-28"
+      planned_update: "2026-12-02"
+    observed_columns:
+      - "Measure Code"
+      - "Measure Description"
+      - "Data Collection Period From Date"
+      - "Data Collection Period Through Date"
+      - "Measure Date Range"
+      - "Processing Date"
+    use_constraints:
+      - "Some short-stay measure collection periods differ from MDS measure periods because of look-back periods."
+      - "Preserve from-date, through-date, measure-date-range, and processing-date separately."
+  - id: provider_information
+    cms_dataset_id: "4pq5-n9py"
+    priority: P0
+    role: current_facility_profile
+    title: "Provider Information"
+    catalog_url: "https://data.cms.gov/provider-data/dataset/4pq5-n9py"
+    metadata_api_url: "https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/4pq5-n9py?show-reference-ids"
+    query_api_url: "https://data.cms.gov/provider-data/api/1/datastore/query/4pq5-n9py/0"
+    grain: "one row per currently active nursing home"
+    observed_release:
+      modified: "2026-10-01"
+      released: "2026-10-28"
+      planned_update: "2026-12-02"
+      catalog_rows: 14686
+      catalog_columns: 102
+    use_constraints:
+      - "Current-state profile only; not a longitudinal measure series."
+      - "Select individual fields from the CMS dictionary after live schema verification."
+  - id: state_us_averages
+    cms_dataset_id: "xcdc-v8bm"
+    priority: P1
+    role: state_and_national_benchmarks
+    title: "State US Averages"
+    catalog_url: "https://data.cms.gov/provider-data/dataset/xcdc-v8bm"
+    metadata_api_url: "https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/xcdc-v8bm?show-reference-ids"
+    query_api_url: "https://data.cms.gov/provider-data/api/1/datastore/query/xcdc-v8bm/0"
+    grain: "one state or nation benchmark row"
+    observed_release:
+      modified: "2026-10-01"
+      released: "2026-10-28"
+      planned_update: "2026-12-02"
+      catalog_rows: 54
+      catalog_columns: 51
+    use_constraints:
+      - "Snapshot benchmark only; do not treat as facility time series."
+      - "Use Wisconsin and national rows as comparison context, not as facility predictions."
+  - id: survey_summary
+    cms_dataset_id: "tbry-pc2d"
+    priority: P1
+    role: survey_cycle_context
+    title: "Survey Summary"
+    catalog_url: "https://data.cms.gov/provider-data/dataset/tbry-pc2d"
+    metadata_api_url: "https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/tbry-pc2d?show-reference-ids"
+    query_api_url: "https://data.cms.gov/provider-data/api/1/datastore/query/tbry-pc2d/0"
+    grain: "one provider inspection-cycle summary"
+    observed_release:
+      modified: "2026-10-01"
+      released: "2026-10-28"
+      planned_update: "2026-12-02"
+      catalog_rows: 43931
+      catalog_columns: 42
+    key_fields:
+      - "CMS Certification Number (CCN)"
+      - "Inspection Cycle"
+      - "Health Survey Date"
+      - "Fire Safety Survey Date"
+      - "Total Number of Health Deficiencies"
+      - "Total Number of Fire Safety Deficiencies"
+      - "Processing Date"
+    use_constraints:
+      - "Survey-cycle aggregate grain; not citation-level."
+      - "Published summary covers the last three years."
+  - id: health_deficiencies
+    cms_dataset_id: "r5ix-sfxw"
+    priority: P1
+    role: citation_level_context
+    title: "Health Deficiencies"
+    catalog_url: "https://data.cms.gov/provider-data/dataset/r5ix-sfxw"
+    metadata_api_url: "https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/r5ix-sfxw?show-reference-ids"
+    query_api_url: "https://data.cms.gov/provider-data/api/1/datastore/query/r5ix-sfxw/0"
+    grain: "one health citation per row"
+    observed_release:
+      modified: "2026-11-01"
+      released: "2026-12-02"
+      planned_update: "2027-01-27"
+      catalog_rows: 418221
+      catalog_columns: 24
+    key_fields:
+      - "CMS Certification Number (CCN)"
+      - "Survey Date"
+      - "Deficiency Tag Number"
+      - "Scope Severity Code"
+      - "Deficiency Corrected"
+      - "Correction Date"
+      - "Inspection Cycle"
+      - "Processing Date"
+    use_constraints:
+      - "Citation-level grain; aggregate explicitly before joining to provider- or measure-level data."
+      - "Published data covers the last three years."
+  - id: penalties
+    cms_dataset_id: "g6vv-u9sr"
+    priority: P1
+    role: enforcement_context
+    title: "Penalties"
+    catalog_url: "https://data.cms.gov/provider-data/dataset/g6vv-u9sr"
+    metadata_api_url: "https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/g6vv-u9sr?show-reference-ids"
+    query_api_url: "https://data.cms.gov/provider-data/api/1/datastore/query/g6vv-u9sr/0"
+    grain: "penalty record; exact key to be confirmed from live schema"
+    observed_release:
+      modified: "2026-10-01"
+      catalog_rows: 15007
+      catalog_columns: 14
+    use_constraints:
+      - "Defer use until field contract and grain are verified from live metadata."
+  - id: ownership
+    cms_dataset_id: "y2hd-n93e"
+    priority: P2
+    role: optional_context
+    title: "Ownership"
+    catalog_url: "https://data.cms.gov/provider-data/dataset/y2hd-n93e"
+    metadata_api_url: "https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/y2hd-n93e?show-reference-ids"
+    query_api_url: "https://data.cms.gov/provider-data/api/1/datastore/query/y2hd-n93e/0"
+    grain: "ownership relationship record; exact key to be confirmed from live schema"
+    use_constraints:
+      - "Defer unless a defined analysis requires ownership context."
+snapshot_requirements:
+  - dataset_title_and_id
+  - catalog_url_and_exact_api_url
+  - dataset_release_date
+  - dataset_modified_date
+  - planned_update_date_when_available
+  - source_processing_date_when_present
+  - retrieval_timestamp_utc
+  - raw_filename_and_media_type
+  - byte_size
+  - sha256
+  - row_count_and_column_names
+  - target_ccn_filter_and_returned_count
+  - validation_result_and_warnings
+  - immutable_raw_artifact_reference
+target_validation:
+  ccn: "525554"
+  required_for_each_selected_dataset: true
+  record_absence_explicitly: true
+  never_coerce_to_integer: true
+forecasting_constraints:
+  - "No resident-level or aggregate facility-risk prediction."
+  - "Measure-level forecast eligibility is deferred to historical feasibility tasks."
+  - "Do not treat rolling overlapping periods or repeated publication vintages as independent observations."
+  - "Suppress unsupported measures rather than imputing confidence."
