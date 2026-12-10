@@ -34,7 +34,7 @@ sources:
     query_api_url: "https://data.cms.gov/provider-data/api/1/datastore/query/djen-97ju/0"
     grain: "one facility x quality measure x resident type per published measure period"
     expected_ccn_api_property: cms_certification_number_ccn
-    ccn_property_live_verified: false
+    ccn_property_live_verified: true
     observed_release:
       modified: "2026-10-01"
       released: "2026-10-28"
