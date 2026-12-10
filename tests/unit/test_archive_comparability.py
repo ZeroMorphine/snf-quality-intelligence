@@ -355,6 +355,11 @@ def test_measure_summary_reports_missing_scores_and_footnote_states(
     assert measure["footnote_value_counts"]["Footnote for Q2 Measure Score"] == {
         "28": 1
     }
+    period = measure["period_summaries"][0]
+    assert period["measure_period"] == "2024Q3-2025Q2"
+    assert period["scores"]["Q1 Measure Score"] == "10.0"
+    assert period["scores"]["Q2 Measure Score"] == ""
+    assert period["footnotes"]["Footnote for Q2 Measure Score"] == "28"
 
 
 def test_measure_missingness_is_reported_per_reporting_period(tmp_path: Path) -> None:
