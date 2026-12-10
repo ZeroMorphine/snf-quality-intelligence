@@ -56,16 +56,33 @@ The command prints JSON to stdout and does not persist raw data. It makes one-ro
 
 `tests/unit/test_cms_discovery.py` covers metadata parsing, CCN filter encoding, paging parameters, response-envelope parsing, offset pagination, invalid dataset IDs, and transport errors. These tests mock HTTP and do not prove the live CMS response shape or facility presence.
 
-## Live execution blocker and acceptance criteria
+## Live verification results — 2026-12-09
 
-The local execution container could not resolve `data.cms.gov`. A GitHub-hosted runner could resolve the host but received HTTP 403 Forbidden on the first metadata request for `djen-97ju`; retrying with a browser-compatible User-Agent and CMS Referer produced the same 403. The live workflow therefore fails closed and does not report any live API property names, filtered row counts, or Bethel Home matches. The 403 may reflect CMS edge/access controls on hosted-runner traffic; it is not evidence that the dataset or facility record is absent.
+The owner ran the bounded discovery command from the Codespaces environment on branch `phase-0/repository-foundation`. The live API requests succeeded.
 
-TASK-0005 remains open until the command is run from an environment with outbound HTTPS access and confirms:
-1. Metadata identifiers and release fields for all four P0 sources.
-2. Actual record property names for each source.
-3. Successful CCN-filtered responses for MDS Quality Measures, Medicare Claims Quality Measures, and Provider Information.
-4. Exact returned sample counts and CCN values for those three sources.
-5. An unfiltered small sample for Data Collection Intervals, with CCN filtering marked not applicable.
-6. Live pagination behavior and actual response envelope/count semantics.
+| Dataset | ID | CCN-filtered rows returned | API-reported total | Target CCN |
+|---|---|---:|---:|---|
+| MDS Quality Measures | `djen-97ju` | 5-row sample; full pagination retrieved 17 | 17 | All returned rows were `525554` |
+| Medicare Claims Quality Measures | `ijh5-nb2v` | 4 | 4 | `525554` |
+| Nursing Home Data Collection Intervals | `qmdc-9999` | 1 unfiltered sample | Not applicable | Non-facility dataset |
+| Provider Information | `4pq5-n9py` | 1 | 1 | `525554` |
 
-Do not interpret zero rows as proof of facility absence until the field name, filter operator, publication vintage, and response have been checked. Do not proceed to bulk ingestion or predictive modeling from this discovery report alone.
+The actual CCN API property confirmed for the three facility-level sources is `cms_certification_number_ccn`.
+
+### Live pagination acceptance
+
+The owner executed `CMSProviderDataClient.iter_records` for `djen-97ju` with `page_size=5` and CCN `525554`. The terminal output reported:
+
+- `Records retrieved: 17`
+- `Unique CCNs: ['525554']`
+- Measure codes: `401, 404, 406, 407, 408, 409, 410, 415, 430, 434, 451, 452, 454, 472, 479, 480, 481`
+
+This confirms the live pagination path returned all 17 records and that every retrieved row belonged to the target CCN. The MDS API-reported total and retrieved count agree.
+
+The earlier local DNS failure and GitHub-hosted-runner HTTP 403 were environment-specific blockers; they were resolved for this task by running from the owner's Codespaces session. They are not current acceptance blockers.
+
+### Interpretation and remaining boundary
+
+TASK-0005 live discovery and pagination acceptance is complete. This confirms current-release facility presence and current API behavior only. It does not establish historical archive depth, distinct reporting-period counts, or measure-level comparability.
+
+Do not interpret the 17 current MDS rows as 17 historical observations. Do not proceed to bulk ingestion or predictive modeling from this discovery result alone; owner review of the source registry and historical feasibility gates remain required.
