@@ -1,0 +1,66 @@
+name: CMS Live Discovery
+
+on:
+  workflow_dispatch:
+    inputs:
+      ccn:
+        description: Six-character CMS Certification Number
+        required: true
+        default: "525554"
+        type: string
+      sample_size:
+        description: Maximum filtered records per facility-level source
+        required: true
+        default: "5"
+        type: choice
+        options:
+          - "5"
+          - "10"
+          - "25"
+  push:
+    branches:
+      - "phase-0/**"
+    paths:
+      - ".github/workflows/cms-live-discovery.yml"
+      - "src/snf_quality_intelligence/cms_discovery.py"
+
+permissions:
+  contents: read
+
+jobs:
+  live-discovery:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Set up Python
+        run: uv python install 3.12
+      - name: Install project and development dependencies
+        run: uv sync --dev
+      - name: Query CMS metadata and bounded facility samples
+        id: probe
+        continue-on-error: true
+        env:
+          TARGET_CCN: ${{ inputs.ccn || '525554' }}
+          SAMPLE_SIZE: ${{ inputs.sample_size || '5' }}
+        run: |
+          uv run python -m snf_quality_intelligence.cms_discovery \
+            --ccn "$TARGET_CCN" \
+            --sample-size "$SAMPLE_SIZE" \
+            > cms-live-discovery.json
+      - name: Upload bounded discovery report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cms-live-discovery-${{ github.run_id }}
+          path: cms-live-discovery.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Fail if live CMS discovery failed
+        if: steps.probe.outcome != 'success'
+        run: |
+          echo "CMS live discovery failed; inspect the preceding step logs and artifact."
+          exit 1
