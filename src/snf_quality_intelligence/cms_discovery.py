@@ -5,7 +5,7 @@ import json
 import re
 import sys
 from collections.abc import Callable, Iterator, Mapping, Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -49,7 +49,9 @@ def extract_records(payload: object) -> list[dict[str, Any]]:
                 records = candidate
                 break
         if records is None:
-            raise CMSAPIError("CMS response did not contain a recognized records array")
+            raise CMSAPIError(
+                "CMS response did not contain a recognized records array"
+            )
     else:
         raise CMSAPIError("CMS response must be a JSON array or object")
 
@@ -108,8 +110,17 @@ class CMSProviderDataClient:
                 return json.loads(response.read().decode("utf-8"))
         except CMSAPIError:
             raise
-        except (HTTPError, URLError, OSError, TimeoutError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-            raise CMSAPIError(f"CMS request failed for dataset {dataset_id}: {exc}") from exc
+        except (
+            HTTPError,
+            URLError,
+            OSError,
+            TimeoutError,
+            UnicodeDecodeError,
+            json.JSONDecodeError,
+        ) as exc:
+            raise CMSAPIError(
+                f"CMS request failed for dataset {dataset_id}: {exc}"
+            ) from exc
 
     def fetch_metadata(self, dataset_id: str) -> dict[str, Any]:
         self._validate_dataset_id(dataset_id)
@@ -119,11 +130,14 @@ class CMSProviderDataClient:
         )
         payload = self._get_json(url, dataset_id)
         if not isinstance(payload, dict):
-            raise CMSAPIError(f"Metadata response for {dataset_id} was not a JSON object")
+            raise CMSAPIError(
+                f"Metadata response for {dataset_id} was not a JSON object"
+            )
         identifier = payload.get("identifier")
         if identifier is not None and identifier != dataset_id:
             raise CMSAPIError(
-                f"Metadata identifier mismatch: requested {dataset_id}, received {identifier}"
+                f"Metadata identifier mismatch: requested {dataset_id}, "
+                f"received {identifier}"
             )
         return payload
 
@@ -141,11 +155,16 @@ class CMSProviderDataClient:
         if offset < 0:
             raise ValueError("offset must be non-negative")
 
-        params: list[tuple[str, str]] = [("limit", str(limit)), ("offset", str(offset))]
+        params: list[tuple[str, str]] = [
+            ("limit", str(limit)),
+            ("offset", str(offset)),
+        ]
         for index, condition in enumerate(conditions):
             required = {"property", "value", "operator"}
             if set(condition) != required:
-                raise ValueError("Each condition requires property, value, and operator")
+                raise ValueError(
+                    "Each condition requires property, value, and operator"
+                )
             params.extend(
                 (f"conditions[{index}][{key}]", condition[key])
                 for key in ("property", "value", "operator")
@@ -168,7 +187,9 @@ class CMSProviderDataClient:
         conditions: Sequence[Mapping[str, str]] = (),
     ) -> Iterator[dict[str, Any]]:
         if not 1 <= page_size <= MAX_PAGE_SIZE:
-            raise ValueError(f"page_size must be between 1 and {MAX_PAGE_SIZE}")
+            raise ValueError(
+                f"page_size must be between 1 and {MAX_PAGE_SIZE}"
+            )
         offset = 0
         while True:
             page = self.query_records(
@@ -201,7 +222,7 @@ def discover_p0_sources(
     ccn: str = "525554",
     sample_size: int = 5,
 ) -> dict[str, Any]:
-    """Inspect P0 metadata and perform bounded CCN-filtered samples where applicable."""
+    """Inspect P0 metadata and perform bounded CCN samples where applicable."""
     if not re.fullmatch(r"\d{6}", ccn):
         raise ValueError("CCN must be a six-character string")
     if not 1 <= sample_size <= 25:
@@ -218,6 +239,10 @@ def discover_p0_sources(
         sample = client.query_records(dataset_id, limit=1)
         property_names = sample.property_names
         ccn_property = _find_ccn_property(property_names)
+        distributions = metadata.get("distribution")
+        distribution_count = (
+            len(distributions) if isinstance(distributions, list) else None
+        )
         entry: dict[str, Any] = {
             "source": source_name,
             "dataset_id": dataset_id,
@@ -225,9 +250,7 @@ def discover_p0_sources(
             "metadata_identifier": metadata.get("identifier"),
             "metadata_release_date": metadata.get("released"),
             "metadata_modified_date": metadata.get("modified"),
-            "metadata_distribution_count": len(metadata.get("distribution", []))
-            if isinstance(metadata.get("distribution"), list)
-            else None,
+            "metadata_distribution_count": distribution_count,
             "sample_property_names": list(property_names),
             "ccn_property": ccn_property,
         }
@@ -238,7 +261,10 @@ def discover_p0_sources(
                     "ccn_filter_status": "not_applicable_non_facility_dataset",
                     "returned_sample_count": len(sample.records),
                     "target_ccn_match_count": None,
-                    "note": "Dataset describes measure collection intervals, not individual facilities.",
+                    "note": (
+                        "Dataset describes measure collection intervals, "
+                        "not individual facilities."
+                    ),
                 }
             )
         elif ccn_property is None:
@@ -247,7 +273,10 @@ def discover_p0_sources(
                     "ccn_filter_status": "unverified_ccn_property_missing",
                     "returned_sample_count": 0,
                     "target_ccn_match_count": None,
-                    "note": "No CCN property was exposed by the one-row schema probe; no unfiltered bulk query was made.",
+                    "note": (
+                        "No CCN property was exposed by the one-row schema probe; "
+                        "no unfiltered bulk query was made."
+                    ),
                 }
             )
         else:
@@ -277,7 +306,9 @@ def discover_p0_sources(
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Inspect CMS P0 nursing-home source metadata and bounded CCN samples."
+        description=(
+            "Inspect CMS P0 nursing-home source metadata and bounded CCN samples."
+        )
     )
     parser.add_argument("--ccn", default="525554", help="Six-character CMS CCN")
     parser.add_argument("--sample-size", type=int, default=5)
@@ -287,7 +318,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             CMSProviderDataClient(), ccn=args.ccn, sample_size=args.sample_size
         )
     except (CMSAPIError, ValueError) as exc:
-        print(json.dumps({"status": "error", "error": str(exc)}), file=sys.stderr)
+        print(
+            json.dumps({"status": "error", "error": str(exc)}),
+            file=sys.stderr,
+        )
         return 1
     print(json.dumps(report, indent=2, ensure_ascii=False))
     return 0
