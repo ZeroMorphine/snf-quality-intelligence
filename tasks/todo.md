@@ -21,7 +21,7 @@
 
 ## Phase 2 — Historical feasibility
 - [x] TASK-0006: Bounded CMS archive inventory and Bethel target-row verification across 2026-06-24, 2026-08-26, and 2026-10-28 vintages. See [CMS_HISTORICAL_ARCHIVE_INVENTORY.md](../docs/CMS_HISTORICAL_ARCHIVE_INVENTORY.md).
-- [ ] TASK-0007: Compare same-period records and assess per-measure reporting-period/specification comparability (in progress).
+- [ ] TASK-0007: Compare same-period records and assess per-measure reporting-period/specification comparability (in progress). See [CMS_MEASURE_COMPARABILITY.md](../docs/CMS_MEASURE_COMPARABILITY.md).
 - [ ] Owner reviews feasibility findings before predictive development.
 
 ## Phase 3 — Data foundation
