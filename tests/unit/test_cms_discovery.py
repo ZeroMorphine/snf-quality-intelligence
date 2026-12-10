@@ -9,6 +9,7 @@ import pytest
 from snf_quality_intelligence.cms_discovery import (
     CMSAPIError,
     CMSProviderDataClient,
+    discover_p0_sources,
     extract_records,
 )
 
@@ -126,8 +127,6 @@ def test_p0_discovery_filters_facility_sources_but_not_interval_reference() -> N
         metadata[3], {"results": [facility_sample]}, {"results": [facility_match]},
     ]
     client = CMSProviderDataClient(opener=fake_opener(payloads))
-
-    from snf_quality_intelligence.cms_discovery import discover_p0_sources
 
     report = discover_p0_sources(client)
 
