@@ -12,42 +12,43 @@
 - [x] GitHub Actions workflow passes on the feature branch (owner-confirmed).
 - [x] Owner authorized continuation into Phase 1.
 
-## Phase 1 — CMS source discovery
+## Phase 1 — CMS source discovery and first live-data slice
 - [x] TASK-0003: Revalidate CMS catalog and candidate dataset identifiers; document findings in [CMS_SOURCE_DISCOVERY.md](../docs/CMS_SOURCE_DISCOVERY.md).
-- [ ] TASK-0004: Publish source registry with exact fields, resource URLs, periods, refresh cadence, and provenance requirements.
-- [ ] Owner reviews source registry before ingestion.
+- [x] TASK-0004: Publish machine-readable source registry and curated GitHub reference catalog; see [CMS_SOURCE_REGISTRY.md](../docs/CMS_SOURCE_REGISTRY.md).
+- [ ] TASK-0005: Verify live CMS metadata/query response contracts and independently validate target CCN `525554` in selected datasets; build a small tested discovery client.
+- [ ] Owner reviews source registry before bulk ingestion.
 
 ## Phase 2 — Historical feasibility
-- [ ] TASK-0005: Inventory CMS historical archives and publication vintages.
-- [ ] TASK-0006: Assess distinct comparable reporting periods per measure; document eligibility/suppression.
+- [ ] TASK-0006: Inventory CMS historical archives and publication vintages.
+- [ ] TASK-0007: Assess distinct comparable reporting periods per measure; document eligibility/suppression.
 - [ ] Owner reviews feasibility before predictive work.
 
 ## Phase 3 — Data foundation
-- [ ] TASK-0007: Immutable ingestion and manifests.
-- [ ] TASK-0008: Schema validation and data-quality checks.
-- [ ] TASK-0009: Normalization and lineage.
-- [ ] TASK-0010: DuckDB analytical tables and join-integrity checks.
+- [ ] TASK-0008: Immutable ingestion and manifests.
+- [ ] TASK-0009: Schema validation and data-quality checks.
+- [ ] TASK-0010: Normalization and lineage.
+- [ ] TASK-0011: DuckDB analytical tables and join-integrity checks.
 
 ## Phase 4 — Descriptive analytics
-- [ ] TASK-0011: Verify facility profile.
-- [ ] TASK-0012: Wisconsin and U.S. benchmarks.
-- [ ] TASK-0013: Measure-specific descriptive trend engine.
+- [ ] TASK-0012: Verify facility profile.
+- [ ] TASK-0013: Wisconsin and U.S. benchmarks.
+- [ ] TASK-0014: Measure-specific descriptive trend engine.
 
 ## Phase 5 — Dashboard
-- [ ] TASK-0014: Executive Overview.
-- [ ] TASK-0015: Facility Profile.
-- [ ] TASK-0016: Quality Measures.
-- [ ] TASK-0017: Survey & Deficiency Intelligence.
-- [ ] TASK-0018: Staffing & Benchmark Analytics.
+- [ ] TASK-0015: Executive Overview.
+- [ ] TASK-0016: Facility Profile.
+- [ ] TASK-0017: Quality Measures.
+- [ ] TASK-0018: Survey & Deficiency Intelligence.
+- [ ] TASK-0019: Staffing & Benchmark Analytics.
 
 ## Phase 6 — Predictive decision support
-- [ ] TASK-0019: Measure-specific deterioration definitions and eligibility.
-- [ ] TASK-0020: Baseline forecasts.
-- [ ] TASK-0021: Candidate models and chronological validation.
-- [ ] TASK-0022: Calibration and explanations.
-- [ ] TASK-0023: Measure-level decision support and suppression.
+- [ ] TASK-0020: Measure-specific deterioration definitions and eligibility.
+- [ ] TASK-0021: Baseline forecasts.
+- [ ] TASK-0022: Candidate models and chronological validation.
+- [ ] TASK-0023: Calibration and explanations.
+- [ ] TASK-0024: Measure-level decision support and suppression.
 
 ## Phase 7 — Portfolio release
-- [ ] TASK-0024: Reproducibility and regression tests.
-- [ ] TASK-0025: Methodology, model cards, evaluation, limitations.
-- [ ] TASK-0026: Portfolio presentation and owner-approved release.
+- [ ] TASK-0025: Reproducibility and regression tests.
+- [ ] TASK-0026: Methodology, model cards, evaluation, limitations.
+- [ ] TASK-0027: Portfolio presentation and owner-approved release.
