@@ -2,13 +2,13 @@
 
 **Registry date:** 2026-12-09  
 **Status:** source contracts documented; owner review required before ingestion.  
-**Target:** Bethel Home — Miravida Living, CCN `525554`.
+**Target:** Bethel Home — Miravida Living, CCN \`525554\`.
 
 ## Outcome
 
-The machine-readable source inventory is maintained in [`config/source_registry.yaml`](../config/source_registry.yaml). It records selected CMS dataset identifiers, stable catalog/API URL patterns, observed publication metadata, row grain, visible field contracts, and ingestion lineage requirements.
+The machine-readable source inventory is maintained in [\`config/source_registry.yaml\`](../config/source_registry.yaml). It records selected CMS dataset identifiers, stable catalog/API URL patterns, observed publication metadata, row grain, visible field contracts, and ingestion lineage requirements.
 
-The project also maintains a separate [GitHub Reference Repository Catalog](GITHUB_REFERENCE_CATALOG.md). External repositories are references only unless explicitly reviewed and promoted. `snf-acuity-tools` remains independent.
+The project also maintains a separate [GitHub Reference Repository Catalog](GITHUB_REFERENCE_CATALOG.md). External repositories are references only unless explicitly reviewed and promoted. \`snf-acuity-tools\` remains independent.
 
 ## Source selection
 
@@ -22,17 +22,19 @@ The registry intentionally does not include every dataset in the CMS topic. Each
 
 The CMS Provider Data Catalog documents a stable dataset-ID query pattern:
 
-`https://data.cms.gov/provider-data/api/1/datastore/query/{dataset_id}/0`
+\`https://data.cms.gov/provider-data/api/1/datastore/query/{dataset_id}/0\`
 
 The matching metadata endpoint is:
 
-`https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/{dataset_id}?show-reference-ids`
+\`https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/{dataset_id}?show-reference-ids\`
 
-CMS states that dataset IDs persist across refreshes while distribution IDs can change. The registry therefore uses dataset IDs and distribution index `0`, not a hard-coded distribution identifier. The official Provider Data Catalog FAQ gives inconsistent maximum page sizes in different passages (1,500 and 2,000); use a conservative initial page size and verify live pagination behavior before implementing a hard maximum.
+CMS states that dataset IDs persist across refreshes while distribution IDs can change. The registry therefore uses dataset IDs and distribution index \`0\`, not a hard-coded distribution identifier. The official Provider Data Catalog FAQ gives inconsistent maximum page sizes in different passages (1,500 and 2,000); use a conservative initial page size and verify live pagination behavior before implementing a hard maximum.
 
-**Important API boundary:** CMS also documents a newer `data.cms.gov/data-api/v1/dataset/{uuid}/data` API. Do not assume its UUID-based endpoint applies to the Provider Data Catalog's nursing-home dataset identifiers. The nursing-home dataset pages link to the Provider Data Catalog API documented above. Keep the endpoint strategy isolated so it can be changed if CMS migrates these datasets.
+**Important API boundary:** CMS also documents a newer \`data.cms.gov/data-api/v1/dataset/{uuid}/data\` API. Do not assume its UUID-based endpoint applies to the Provider Data Catalog's nursing-home dataset identifiers. The nursing-home dataset pages link to the Provider Data Catalog API documented above. Keep the endpoint strategy isolated so it can be changed if CMS migrates these datasets.
 
-The visible catalog headers are recorded as display labels. TASK-0005 live verification on 2026-12-09 confirmed the normalized CCN property `cms_certification_number_ccn` for MDS Quality Measures, Medicare Claims Quality Measures, and Provider Information. Current-release results for Bethel Home (CCN `525554`) were 17 MDS rows, 4 claims rows, and 1 provider row; live MDS pagination retrieved all 17 records with no CCN mismatch. Data Collection Intervals remains non-facility-level. See [CMS_LIVE_DISCOVERY.md](CMS_LIVE_DISCOVERY.md) for the run evidence. Historical archive row counts remain unverified.
+TASK-0005 live verification on 2026-12-09 confirmed the normalized CCN property \`cms_certification_number_ccn\` for MDS Quality Measures, Medicare Claims Quality Measures, and Provider Information. Current-release results for Bethel Home (CCN \`525554\`) were 17 MDS rows, four claims rows, and one provider row; live MDS pagination retrieved all 17 records with no CCN mismatch. Data Collection Intervals remains non-facility-level. See [CMS_LIVE_DISCOVERY.md](CMS_LIVE_DISCOVERY.md).
+
+TASK-0006 subsequently verified Bethel rows directly in three historical ZIP vintages. The archive sample counts and reporting periods are documented in [CMS_HISTORICAL_ARCHIVE_INVENTORY.md](CMS_HISTORICAL_ARCHIVE_INVENTORY.md). These samples do not establish continuous archive coverage or measure-level forecast eligibility.
 
 ## Temporal semantics
 
@@ -49,7 +51,7 @@ Short-stay MDS collection windows may differ from measure periods because of loo
 
 ## Facility validation
 
-The CMS qualifying-facility list supports the target identity. TASK-0005 additionally verified the current-release target row in each facility-level P0 dataset: MDS 17, claims 4, Provider Information 1. Historical archive presence still needs separate validation. Record explicit zero-row results for any historical vintage and keep the CCN as a six-character string.
+The CMS qualifying-facility list supports the target identity. TASK-0005 verified the current-release target row in each facility-level P0 dataset: MDS 17, claims four, Provider Information one. TASK-0006 verified 17 MDS and four claims rows for CCN \`525554\` in each of the three sampled historical ZIPs. The Data Collection Intervals table is not facility-level and must not be CCN-filtered. Record explicit zero-row results for future selected vintages and keep the CCN as a six-character string.
 
 ## Provenance contract
 
@@ -70,11 +72,11 @@ A new publication is a new snapshot; never overwrite the prior raw artifact.
 
 ## Not completed by TASK-0004
 
-- No bulk source data downloaded or ingested.
-- No target-facility rows verified against the selected live API datasets.
-- No archive depth or historical comparability established.
-- No forecasting eligibility or predictive model approved.
-- No new runtime dependencies or ingestion code added.
+- No bulk source data downloaded or ingested into the project.
+- No full archive-catalog census or proof of continuous P0 file availability.
+- No score/footnote comparison for same-period archived records.
+- No forecast eligibility or predictive model approved.
+- No new runtime dependencies or ingestion code added by TASK-0004.
 
 ## Official CMS references
 

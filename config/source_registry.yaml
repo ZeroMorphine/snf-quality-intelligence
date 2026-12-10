@@ -82,7 +82,7 @@ sources:
     query_api_url: "https://data.cms.gov/provider-data/api/1/datastore/query/ijh5-nb2v/0"
     grain: "one facility x claims-based quality measure x resident type per measure period"
     expected_ccn_api_property: cms_certification_number_ccn
-    ccn_property_live_verified: false
+    ccn_property_live_verified: true
     observed_release:
       modified: "2026-10-01"
       released: "2026-10-28"
@@ -147,7 +147,7 @@ sources:
     query_api_url: "https://data.cms.gov/provider-data/api/1/datastore/query/4pq5-n9py/0"
     grain: "one row per currently active nursing home"
     expected_ccn_api_property: cms_certification_number_ccn
-    ccn_property_live_verified: false
+    ccn_property_live_verified: true
     observed_release:
       modified: "2026-10-01"
       released: "2026-10-28"

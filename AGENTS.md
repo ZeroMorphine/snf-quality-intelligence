@@ -2,7 +2,7 @@
 
 ## Authority and scope
 - The repository owner is the final decision-maker. Agents may inspect, propose, implement approved repository tasks, and report evidence; they may not merge pull requests, change repository settings, deploy, or broaden scope without explicit owner authorization.
-- Treat this repository as independent from `snf-acuity-tools` and all other projects.
+- Treat this repository as independent from \`snf-acuity-tools\` and all other projects.
 - Read this file and the current task/plan before work. The README is the product-goal context.
 - Work only on the assigned phase/task. Do not skip gates to make visible progress.
 
@@ -27,8 +27,9 @@
 - Use a dedicated feature branch. Keep changes small and logically grouped.
 - Inspect the current branch, status, and relevant files before editing.
 - Run focused tests, full tests, and lint appropriate to the change. Report commands and actual outcomes; never imply a command ran when it did not.
-- Do not merge to `main`, force-push, publish a release, or change repository settings without explicit owner approval.
+- Do not merge to \`main\`, force-push, publish a release, or change repository settings without explicit owner approval.
 - Report: task completed, files changed, commands run/results, evidence/data status, risks/blockers, owner decisions needed, and next recommended task.
 
 ## Current phase gate
-Phase 1 is active. Source discovery and registry work do not authorize bulk ingestion or predictive modeling. The owner must review the source registry before bulk ingestion; historical archive/comparability findings and owner review are required before predictive development.
+
+**Phase 2 — historical feasibility is active.** TASK-0005 current-source discovery and TASK-0006 bounded historical archive inventory are complete. TASK-0007 must assess same-period revisions, measure-period overlap, resident-type consistency, footnotes/suppression, and CMS specification changes before any forecasting work. Source-registry owner review remains required before bulk ingestion. Do not implement bulk ingestion, storage, dashboards, or predictive models ahead of their task gates.
