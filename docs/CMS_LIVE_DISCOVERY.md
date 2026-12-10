@@ -1,7 +1,7 @@
 # TASK-0005 — Live CMS API Contract Discovery
 
 **Research date:** 2026-12-09  
-**Implementation status:** discovery client and mocked tests committed; live API execution remains pending because this execution environment cannot resolve external CMS hosts.  
+**Implementation status:** discovery client and mocked tests committed; live API verification and pagination were completed by the owner from Codespaces on 2026-12-09.  
 **Target CCN:** `525554` (string; never cast to integer).
 
 ## CMS API contract verified from current official documentation
@@ -21,10 +21,10 @@ Sources: [PDC API documentation](https://data.cms.gov/provider-data/docs) · [PD
 
 | Dataset | ID | Facility filter status | Evidence |
 |---|---|---|---|
-| MDS Quality Measures | `djen-97ju` | Expected property `cms_certification_number_ccn`; live confirmation pending | CMS page confirms 249,662 rows and 23 columns; API response not reached |
-| Medicare Claims Quality Measures | `ijh5-nb2v` | CCN is a displayed field; API property key pending live confirmation | CMS page preview shows CCN; API response not reached |
+| MDS Quality Measures | `djen-97ju` | `cms_certification_number_ccn` confirmed live | 5-row sample; full pagination retrieved 17 records, all CCN `525554` |
+| Medicare Claims Quality Measures | `ijh5-nb2v` | `cms_certification_number_ccn` confirmed live | 4 records returned; all CCN `525554` |
 | Nursing Home Data Collection Intervals | `qmdc-9999` | Not applicable: reference table, not facility-level | CMS page shows 47 rows and six columns: measure code/description, collection from/to, measure date range, processing date |
-| Provider Information | `4pq5-n9py` | CMS documents API property `cms_certification_number_ccn` | CMS FAQ uses this property in its Provider Information filter example; live response not reached |
+| Provider Information | `4pq5-n9py` | `cms_certification_number_ccn` confirmed live | 1 record returned for CCN `525554` |
 
 The Data Collection Intervals dataset must not be forced through a facility CCN filter. It supplies temporal definitions to interpret measure records by measure code and period.
 
