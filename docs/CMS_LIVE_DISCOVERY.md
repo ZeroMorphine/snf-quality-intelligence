@@ -47,7 +47,7 @@ A dedicated [GitHub Actions workflow](../actions/workflows/cms-live-discovery.ym
 Run locally after `uv sync --dev`:
 
 ```bash
-uv run python -m snf_quality_intelligence.cms_discovery --ccn 525554 --sample-size 5
+PYTHONPATH=src uv run python -m snf_quality_intelligence.cms_discovery --ccn 525554 --sample-size 5
 ```
 
 The command prints JSON to stdout and does not persist raw data. It makes one-row schema probes and at most five filtered records per facility-level source.
