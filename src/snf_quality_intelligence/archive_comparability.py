@@ -129,20 +129,46 @@ def _read_dataset(
         key: rows[0] for key, rows in grouped.items() if len(rows) == 1
     }
 
+    score_fields = tuple(
+        field
+        for field in DATASET_FIELDS[dataset]
+        if not field.startswith("Footnote")
+        and field != "Used in Quality Measure Five Star Rating"
+    )
+    footnote_fields = tuple(
+        field for field in DATASET_FIELDS[dataset] if field.startswith("Footnote")
+    )
     measure_groups: dict[tuple[str, str], dict[str, Any]] = {}
     for key, rows in grouped.items():
         code, resident_type, period = key
         summary_key = (code, resident_type)
         entry = measure_groups.setdefault(
             summary_key,
-            {"measure_code": code, "resident_type": resident_type,
-             "descriptions": set(), "periods": set(), "row_count": 0},
+            {
+                "measure_code": code,
+                "resident_type": resident_type,
+                "descriptions": set(),
+                "periods": set(),
+                "processing_dates": set(),
+                "row_count": 0,
+                "score_missing_counts": dict.fromkeys(score_fields, 0),
+                "footnote_value_counts": {
+                    field: defaultdict(int) for field in footnote_fields
+                },
+            },
         )
         for row in rows:
             if row["Measure Description"]:
                 entry["descriptions"].add(row["Measure Description"])
+            if row["Processing Date"]:
+                entry["processing_dates"].add(row["Processing Date"])
             entry["periods"].add(period)
             entry["row_count"] += 1
+            for field in score_fields:
+                if not row[field]:
+                    entry["score_missing_counts"][field] += 1
+            for field in footnote_fields:
+                entry["footnote_value_counts"][field][row[field] or "(blank)"] += 1
 
     summaries = []
     for key in sorted(measure_groups):
@@ -154,7 +180,13 @@ def _read_dataset(
                 "descriptions": sorted(entry["descriptions"]),
                 "periods": sorted(entry["periods"]),
                 "period_count": len(entry["periods"]),
+                "processing_dates": sorted(entry["processing_dates"]),
                 "row_count": entry["row_count"],
+                "score_missing_counts": entry["score_missing_counts"],
+                "footnote_value_counts": {
+                    field: dict(sorted(counts.items()))
+                    for field, counts in entry["footnote_value_counts"].items()
+                },
             }
         )
 
