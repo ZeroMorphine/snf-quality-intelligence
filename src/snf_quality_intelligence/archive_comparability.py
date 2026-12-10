@@ -1,0 +1,315 @@
+from __future__ import annotations
+
+import csv
+import hashlib
+import io
+import zipfile
+from collections import defaultdict
+from itertools import combinations
+from pathlib import Path
+from typing import Any
+
+CCN_COLUMN = "CMS Certification Number (CCN)"
+KEY_COLUMNS = ("Measure Code", "Resident type", "Measure Period")
+COMMON_COLUMNS = (*KEY_COLUMNS, "Measure Description", "Processing Date")
+DATASET_FIELDS = {
+    "mds": (
+        "Q1 Measure Score",
+        "Footnote for Q1 Measure Score",
+        "Q2 Measure Score",
+        "Footnote for Q2 Measure Score",
+        "Q3 Measure Score",
+        "Footnote for Q3 Measure Score",
+        "Q4 Measure Score",
+        "Footnote for Q4 Measure Score",
+        "Four Quarter Average Score",
+        "Footnote for Four Quarter Average Score",
+        "Used in Quality Measure Five Star Rating",
+    ),
+    "claims": (
+        "Adjusted Score",
+        "Observed Score",
+        "Expected Score",
+        "Footnote for Score",
+        "Used in Quality Measure Five Star Rating",
+    ),
+}
+
+
+class ArchiveComparisonError(ValueError):
+    """Raised when an archive or its measure CSV contract is invalid."""
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _member_for_dataset(
+    archive: zipfile.ZipFile, dataset: str
+) -> str | None:
+    marker = f"qualitymsr_{dataset}"
+    matches = [
+        name
+        for name in archive.namelist()
+        if name.casefold().endswith(".csv") and marker in name.casefold()
+    ]
+    if len(matches) > 1:
+        raise ArchiveComparisonError(
+            f"Archive contains multiple {dataset.upper()} quality-measure CSVs: "
+            f"{matches}"
+        )
+    return matches[0] if matches else None
+
+
+def _read_dataset(
+    archive: zipfile.ZipFile,
+    member: str | None,
+    dataset: str,
+    ccn: str,
+) -> tuple[dict[tuple[str, str, str], dict[str, str]], dict[str, Any]]:
+    if member is None:
+        return {}, {
+            "present": False,
+            "filename": None,
+            "row_count": 0,
+            "unique_key_count": 0,
+            "duplicate_key_count": 0,
+            "duplicate_row_count": 0,
+            "duplicate_keys": [],
+            "measure_codes": [],
+            "measure_summaries": [],
+        }
+
+    required = (CCN_COLUMN, *COMMON_COLUMNS, *DATASET_FIELDS[dataset])
+    grouped: dict[tuple[str, str, str], list[dict[str, str]]] = defaultdict(list)
+    row_count = 0
+
+    try:
+        with archive.open(member) as raw:
+            with io.TextIOWrapper(raw, encoding="utf-8-sig", newline="") as text:
+                reader = csv.DictReader(text)
+                headers = reader.fieldnames or []
+                missing = [field for field in required if field not in headers]
+                if missing:
+                    raise ArchiveComparisonError(
+                        f"{member} is missing required {dataset.upper()} fields: "
+                        f"{', '.join(missing)}"
+                    )
+
+                for raw_row in reader:
+                    if (raw_row.get(CCN_COLUMN) or "").strip() != ccn:
+                        continue
+                    row = {
+                        key: (raw_row.get(key) or "").strip()
+                        for key in required
+                    }
+                    key = tuple(row[column] for column in KEY_COLUMNS)
+                    if any(not value for value in key):
+                        raise ArchiveComparisonError(
+                            f"{member} contains a target-facility row with a "
+                            "blank measure code, resident type, or measure period"
+                        )
+                    grouped[key].append(row)
+                    row_count += 1
+    except ArchiveComparisonError:
+        raise
+    except (OSError, UnicodeDecodeError, csv.Error, KeyError) as exc:
+        raise ArchiveComparisonError(
+            f"Could not read {dataset.upper()} CSV {member}: {exc}"
+        ) from exc
+
+    duplicates = {
+        key: rows for key, rows in grouped.items() if len(rows) > 1
+    }
+    unique_rows = {
+        key: rows[0] for key, rows in grouped.items() if len(rows) == 1
+    }
+
+    measure_groups: dict[tuple[str, str], dict[str, Any]] = {}
+    for key, rows in grouped.items():
+        code, resident_type, period = key
+        summary_key = (code, resident_type)
+        entry = measure_groups.setdefault(
+            summary_key,
+            {"measure_code": code, "resident_type": resident_type,
+             "descriptions": set(), "periods": set(), "row_count": 0},
+        )
+        for row in rows:
+            if row["Measure Description"]:
+                entry["descriptions"].add(row["Measure Description"])
+            entry["periods"].add(period)
+            entry["row_count"] += 1
+
+    summaries = []
+    for key in sorted(measure_groups):
+        entry = measure_groups[key]
+        summaries.append(
+            {
+                "measure_code": entry["measure_code"],
+                "resident_type": entry["resident_type"],
+                "descriptions": sorted(entry["descriptions"]),
+                "periods": sorted(entry["periods"]),
+                "period_count": len(entry["periods"]),
+                "row_count": entry["row_count"],
+            }
+        )
+
+    duplicate_keys = [
+        {
+            "measure_code": key[0],
+            "resident_type": key[1],
+            "measure_period": key[2],
+            "row_count": len(rows),
+        }
+        for key, rows in sorted(duplicates.items())
+    ]
+    summary = {
+        "present": True,
+        "filename": member,
+        "row_count": row_count,
+        "unique_key_count": len(unique_rows),
+        "duplicate_key_count": len(duplicates),
+        "duplicate_row_count": sum(len(rows) - 1 for rows in duplicates.values()),
+        "duplicate_keys": duplicate_keys,
+        "measure_codes": sorted({key[0] for key in grouped}),
+        "measure_summaries": summaries,
+    }
+    return unique_rows, summary
+
+
+def _compare_pair(
+    before_vintage: str,
+    before: dict[str, Any],
+    after_vintage: str,
+    after: dict[str, Any],
+    dataset: str,
+) -> dict[str, Any] | None:
+    before_data = before["datasets"][dataset]
+    after_data = after["datasets"][dataset]
+    if not before_data["present"] or not after_data["present"]:
+        return None
+
+    before_records = before["_records"][dataset]
+    after_records = after["_records"][dataset]
+    shared_keys = sorted(before_records.keys() & after_records.keys())
+    score_and_metadata_fields = (
+        *DATASET_FIELDS[dataset],
+        "Measure Description",
+    )
+    changes = []
+    processing_date_changes = []
+
+    for key in shared_keys:
+        old = before_records[key]
+        new = after_records[key]
+        changed_fields = {
+            field: {"before": old[field], "after": new[field]}
+            for field in score_and_metadata_fields
+            if old[field] != new[field]
+        }
+        if changed_fields:
+            changes.append(
+                {
+                    "measure_code": key[0],
+                    "resident_type": key[1],
+                    "measure_period": key[2],
+                    "fields": changed_fields,
+                }
+            )
+        if old["Processing Date"] != new["Processing Date"]:
+            processing_date_changes.append(
+                {
+                    "measure_code": key[0],
+                    "resident_type": key[1],
+                    "measure_period": key[2],
+                    "before": old["Processing Date"],
+                    "after": new["Processing Date"],
+                }
+            )
+
+    return {
+        "dataset": dataset,
+        "before_vintage": before_vintage,
+        "after_vintage": after_vintage,
+        "shared_record_count": len(shared_keys),
+        "changed_record_count": len(changes),
+        "unchanged_record_count": len(shared_keys) - len(changes),
+        "before_duplicate_key_count": before_data["duplicate_key_count"],
+        "after_duplicate_key_count": after_data["duplicate_key_count"],
+        "changes": changes,
+        "processing_date_change_count": len(processing_date_changes),
+        "processing_date_changes": processing_date_changes,
+    }
+
+
+def compare_archive_vintages(
+    archives: list[tuple[str, str | Path]],
+    *,
+    ccn: str,
+) -> dict[str, Any]:
+    """Compare target-facility measure rows across dated CMS archive ZIPs.
+
+    Matching uses the exact (Measure Code, Resident type, Measure Period) key.
+    Score/footnote changes are reported separately from file Processing Date
+    changes. Duplicate keys are summarized and excluded from pairwise matches.
+    """
+    if not isinstance(ccn, str) or len(ccn) != 6 or not ccn.isdigit():
+        raise ValueError("CCN must be a six-character numeric string")
+    if not archives:
+        raise ValueError("At least one archive vintage is required")
+
+    labels = [label for label, _ in archives]
+    if len(labels) != len(set(labels)):
+        raise ValueError("Archive vintage labels must be unique")
+
+    report: dict[str, Any] = {
+        "target_ccn": ccn,
+        "comparison_key": list(KEY_COLUMNS),
+        "score_fields": {
+            dataset: list(fields) for dataset, fields in DATASET_FIELDS.items()
+        },
+        "archives": [],
+        "comparisons": [],
+    }
+
+    for vintage, archive_path in archives:
+        path = Path(archive_path)
+        if not path.is_file():
+            raise ArchiveComparisonError(f"Archive file does not exist: {path}")
+        try:
+            with zipfile.ZipFile(path) as archive:
+                records: dict[str, dict[tuple[str, str, str], dict[str, str]]] = {}
+                datasets: dict[str, dict[str, Any]] = {}
+                for dataset in ("mds", "claims"):
+                    member = _member_for_dataset(archive, dataset)
+                    unique, summary = _read_dataset(archive, member, dataset, ccn)
+                    records[dataset] = unique
+                    datasets[dataset] = summary
+        except zipfile.BadZipFile as exc:
+            raise ArchiveComparisonError(f"Invalid ZIP archive: {path}") from exc
+
+        report_archive = {
+            "vintage": vintage,
+            "archive": str(path),
+            "sha256": _sha256(path),
+            "datasets": datasets,
+            "_records": records,
+        }
+        report["archives"].append(report_archive)
+
+    for before, after in combinations(report["archives"], 2):
+        for dataset in ("mds", "claims"):
+            comparison = _compare_pair(
+                before["vintage"], before, after["vintage"], after, dataset
+            )
+            if comparison is not None:
+                report["comparisons"].append(comparison)
+
+    for archive in report["archives"]:
+        archive.pop("_records")
+
+    return report
