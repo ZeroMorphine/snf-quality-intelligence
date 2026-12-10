@@ -55,11 +55,13 @@ def test_query_records_encodes_ccn_filter_and_paging() -> None:
         "4pq5-n9py",
         limit=5,
         offset=10,
-        conditions=[{
-            "property": "cms_certification_number_ccn",
-            "value": "525554",
-            "operator": "=",
-        }],
+        conditions=[
+            {
+                "property": "cms_certification_number_ccn",
+                "value": "525554",
+                "operator": "=",
+            }
+        ],
     )
 
     query = parse_qs(urlparse(client.last_url or "").query)
