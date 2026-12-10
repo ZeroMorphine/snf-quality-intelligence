@@ -26,7 +26,7 @@ Python, uv, Streamlit, DuckDB, pandas, Plotly, Pandera, pytest, Ruff, and GitHub
 
 **Phase 1 — source registry published; bounded CMS discovery client implemented; live API contract verification remains pending.** CMS source discovery and candidate source selection are documented, but no bulk CMS data has been ingested, no historical feasibility assessment has been completed, and no predictive model has been trained. The registry requires owner review before bulk ingestion.
 
-Run the bounded live discovery probe with `uv run python -m snf_quality_intelligence.cms_discovery --ccn 525554 --sample-size 5` after `uv sync --dev`. See [CMS live discovery](docs/CMS_LIVE_DISCOVERY.md) for scope and verification status, or use the [CMS Live Discovery workflow](../actions/workflows/cms-live-discovery.yml) to run the bounded probe on GitHub Actions.
+Run the bounded live discovery probe with `PYTHONPATH=src uv run python -m snf_quality_intelligence.cms_discovery --ccn 525554 --sample-size 5` after `uv sync --dev`. See [CMS live discovery](docs/CMS_LIVE_DISCOVERY.md) for scope and verification status, or use the [CMS Live Discovery workflow](../actions/workflows/cms-live-discovery.yml) to run the bounded probe on GitHub Actions.
 
 See [architecture](docs/architecture.md), [risk register](docs/risk_register.md), [CMS source registry](docs/CMS_SOURCE_REGISTRY.md), [GitHub reference catalog](docs/GITHUB_REFERENCE_CATALOG.md), [plan](tasks/plan.md), and [task checklist](tasks/todo.md).
 
