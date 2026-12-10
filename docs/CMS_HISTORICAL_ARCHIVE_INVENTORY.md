@@ -2,7 +2,7 @@
 
 **Research date:** 2026-12-09  
 **Target facility:** Bethel Home — Miravida Living, CCN `525554`  
-**Status:** CMS topic-level archive catalog and published measure-definition history inventoried. Individual ZIP contents/manifests and historical target-facility rows have not yet been inspected. This is a catalog-level feasibility finding, not a completed longitudinal data audit.
+**Status:** CMS topic-level archive catalog, two actual ZIP archive structures, the October manifest, and P0 resource presence verified. Historical target-facility rows in these archive vintages remain to be counted. This is not yet a completed longitudinal data audit.
 
 ## Executive findings
 
@@ -34,6 +34,31 @@ Archive catalog: https://data.cms.gov/provider-data/archived-data/nursing-homes
 **Important interpretation:** a post-2026-07-01 archive that does not contain an MDS or claims CSV is not evidence that the dataset has no historical data. The file may simply not have changed in that update. Its last prior snapshot or manifest-listed archive must be located. For pre-transition snapshots, the same dataset may appear repeatedly even when its reporting-period values did not change.
 
 The archive page's search-indexed listing shows dated entries across 2019–2026. The listing should be rechecked at acquisition time because CMS can add new archives and the retention window can move.
+
+## Owner-run ZIP verification — 2026-12-09
+
+The owner downloaded and inspected two real CMS archive ZIPs in Codespaces. The original ZIPs remain outside the repository under `/tmp/cms-archives/`; they were not committed.
+
+| Archive | Format verified | SHA-256 | P0 file presence |
+|---|---|---|---|
+| `nursing-homes_2026-06-24.zip` | Pre-transition full snapshot; no manifest entry appeared in the ZIP listing | `6f937b9daf74815b02e234d3e9043b09f975e9cfc633e3bbd3811af41c46b0ef` | MDS, claims, provider information, and collection intervals all present |
+| `nursing-homes_2026-10-28.zip` | Post-transition change-only ZIP; `manifest.json` present | `b456ceebba420790142cd833988bbf93e17b7610791a2ba3af6217b6d2b6df28` | MDS, claims, provider information, and collection intervals all present |
+
+The June archive contained:
+- `NH_QualityMsr_MDS_Jun2026.csv` (75,038,954 bytes)
+- `NH_QualityMsr_Claims_Jun2026.csv` (16,571,175 bytes)
+- `NH_ProviderInfo_Jun2026.csv` (9,142,207 bytes)
+- `NH_DataCollectionIntervals_Jun2026.csv` (6,105 bytes)
+
+The October ZIP listing and manifest agree on the four P0 resources:
+- MDS: dataset `djen-97ju`, file `djen-97ju_2026-10-01_NH_QualityMsr_MDS_Oct2026.csv`, 75,046,066 bytes.
+- Claims: dataset `ijh5-nb2v`, file `ijh5-nb2v_2026-10-01_NH_QualityMsr_Claims_Oct2026.csv`, 16,555,350 bytes.
+- Provider Information: dataset `4pq5-n9py`, file `4pq5-n9py_2026-10-01_NH_ProviderInfo_Oct2026.csv`, 9,218,563 bytes.
+- Data Collection Intervals: dataset `qmdc-9999`, file `qmdc-9999_2026-10-01_NH_DataCollectionIntervals_Oct2026.csv`, 6,105 bytes.
+
+The October manifest identifies each as an individual, public dataset resource with `mime_type=text/csv`. The archive listing also contains additional non-P0 datasets; the four listed above are not the entire ZIP contents.
+
+**Interpretation:** the sampled pre- and post-transition archives both contain all four P0 dataset files. This proves presence in these two specific vintages only. It does not prove continuous availability in every change-only archive. For post-transition dates, absence from an individual ZIP must be interpreted through the manifest and prior available version, not as an empty dataset.
 
 ## P0 dataset inventory
 
@@ -105,4 +130,4 @@ No bulk ingestion, database work, forecast eligibility decision, or predictive m
 
 ## Disposition
 
-**Catalog-level archive inventory: complete. Archive-content verification: outstanding.** TASK-0006 remains open until the P0 files and manifests are inspected in actual archive ZIPs and historical target-facility rows are verified. TASK-0007 remains gated on that evidence.
+**CMS catalog and two-archive P0 file/manifest verification: complete. Historical target-row verification: outstanding.** TASK-0006 remains open until CCN `525554` rows and reporting-period fields are checked in the sampled archive CSVs. TASK-0007 remains gated on that evidence.
