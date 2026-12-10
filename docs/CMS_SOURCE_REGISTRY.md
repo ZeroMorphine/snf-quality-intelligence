@@ -1,0 +1,92 @@
+# TASK-0004 — CMS Source Registry
+
+**Registry date:** 2026-12-09  
+**Status:** source contracts documented; owner review required before ingestion.  
+**Target:** Bethel Home — Miravida Living, CCN `525554`.
+
+## Outcome
+
+The machine-readable source inventory is maintained in [`config/source_registry.yaml`](../config/source_registry.yaml). It records selected CMS dataset identifiers, stable catalog/API URL patterns, observed publication metadata, row grain, visible field contracts, and ingestion lineage requirements.
+
+The project also maintains a separate [GitHub Reference Repository Catalog](GITHUB_REFERENCE_CATALOG.md). External repositories are references only unless explicitly reviewed and promoted. `snf-acuity-tools` remains independent.
+
+## Source selection
+
+- **P0:** MDS Quality Measures, Medicare Claims Quality Measures, Nursing Home Data Collection Intervals, Provider Information.
+- **P1:** State US Averages, Survey Summary, Health Deficiencies, Penalties.
+- **P2:** Ownership, deferred unless a defined analysis needs it.
+
+The registry intentionally does not include every dataset in the CMS topic. Each source has a distinct grain and analytical role. In particular, MDS measures, claims-based measures, inspection-cycle summaries, citation-level records, and provider profile rows must not be joined without explicit grain-aware transformations.
+
+## API contract and implementation cautions
+
+The CMS Provider Data Catalog documents a stable dataset-ID query pattern:
+
+`https://data.cms.gov/provider-data/api/1/datastore/query/{dataset_id}/0`
+
+The matching metadata endpoint is:
+
+`https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/{dataset_id}?show-reference-ids`
+
+CMS states that dataset IDs persist across refreshes while distribution IDs can change. The registry therefore uses dataset IDs and distribution index `0`, not a hard-coded distribution identifier. The official Provider Data Catalog FAQ gives inconsistent maximum page sizes in different passages (1,500 and 2,000); use a conservative initial page size and verify live pagination behavior before implementing a hard maximum.
+
+**Important API boundary:** CMS also documents a newer `data.cms.gov/data-api/v1/dataset/{uuid}/data` API. Do not assume its UUID-based endpoint applies to the Provider Data Catalog's nursing-home dataset identifiers. The nursing-home dataset pages link to the Provider Data Catalog API documented above. Keep the endpoint strategy isolated so it can be changed if CMS migrates these datasets.
+
+The visible catalog headers are recorded as display labels. The API's normalized property keys, full metadata response, actual target-facility row counts, and live query response remain unverified and are explicit next-step checks. No successful live CCN-filtered API response is claimed in this task.
+
+## Temporal semantics
+
+Preserve these dates independently:
+- measure period;
+- collection period start/end;
+- measure date range, including gaps;
+- publication/release date;
+- modified date;
+- processing date;
+- retrieval timestamp in UTC.
+
+Short-stay MDS collection windows may differ from measure periods because of look-back periods. Four-quarter averages overlap and must not be treated as independent quarterly observations.
+
+## Facility validation
+
+The CMS qualifying-facility list supports the target identity, but every selected dataset must independently be queried for CCN `525554`. Record the number of rows returned, including explicit zero-row results. Keep the CCN as a six-character string.
+
+## Provenance contract
+
+Every retrieved source artifact must retain:
+- CMS dataset title and ID;
+- exact catalog and API resource URLs;
+- release/modified/planned-update metadata where available;
+- processing date where present;
+- UTC retrieval timestamp;
+- filename, media type, and byte size;
+- SHA-256;
+- row count and column names/schema;
+- CCN filter and returned row count;
+- validation result and warnings;
+- immutable raw-artifact reference.
+
+A new publication is a new snapshot; never overwrite the prior raw artifact.
+
+## Not completed by TASK-0004
+
+- No bulk source data downloaded or ingested.
+- No target-facility rows verified against the selected live API datasets.
+- No archive depth or historical comparability established.
+- No forecasting eligibility or predictive model approved.
+- No new runtime dependencies or ingestion code added.
+
+## Official CMS references
+
+- [Provider Data Catalog API documentation](https://data.cms.gov/provider-data/docs)
+- [Provider Data Catalog API FAQ](https://data.cms.gov/provider-data/about)
+- [MDS Quality Measures](https://data.cms.gov/provider-data/dataset/djen-97ju)
+- [Medicare Claims Quality Measures](https://data.cms.gov/provider-data/dataset/ijh5-nb2v)
+- [Nursing Home Data Collection Intervals](https://data.cms.gov/provider-data/dataset/qmdc-9999)
+- [Provider Information](https://data.cms.gov/provider-data/dataset/4pq5-n9py)
+- [State US Averages](https://data.cms.gov/provider-data/dataset/xcdc-v8bm)
+- [Survey Summary](https://data.cms.gov/provider-data/dataset/tbry-pc2d)
+- [Health Deficiencies](https://data.cms.gov/provider-data/dataset/r5ix-sfxw)
+- [Penalties](https://data.cms.gov/provider-data/dataset/g6vv-u9sr)
+- [Ownership](https://data.cms.gov/provider-data/dataset/y2hd-n93e)
+- [Consolidated Nursing Home Data Dictionary, October 2026](https://data.cms.gov/provider-data/sites/default/files/data_dictionaries/nursing_home/NH_Data_Dictionary.pdf)
