@@ -15,7 +15,8 @@
 ## Phase 1 — CMS source discovery and first live-data slice
 - [x] TASK-0003: Revalidate CMS catalog and candidate dataset identifiers; document findings in [CMS_SOURCE_DISCOVERY.md](../docs/CMS_SOURCE_DISCOVERY.md).
 - [x] TASK-0004: Publish machine-readable source registry and curated GitHub reference catalog; see [CMS_SOURCE_REGISTRY.md](../docs/CMS_SOURCE_REGISTRY.md).
-- [ ] TASK-0005: Verify live CMS metadata/query response contracts and independently validate target CCN `525554` in selected datasets; build a small tested discovery client.
+- [x] Implement bounded CMS discovery client, response parsing, pagination, error handling, and mocked tests (live calls still pending).
+- [ ] TASK-0005 live acceptance: run discovery for metadata and bounded CCN samples; confirm actual property names and row counts. See [CMS_LIVE_DISCOVERY.md](../docs/CMS_LIVE_DISCOVERY.md).
 - [ ] Owner reviews source registry before bulk ingestion.
 
 ## Phase 2 — Historical feasibility
