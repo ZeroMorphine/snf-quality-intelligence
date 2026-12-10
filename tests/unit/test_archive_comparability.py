@@ -355,3 +355,33 @@ def test_measure_summary_reports_missing_scores_and_footnote_states(
     assert measure["footnote_value_counts"]["Footnote for Q2 Measure Score"] == {
         "28": 1
     }
+
+
+def test_measure_missingness_is_reported_per_reporting_period(tmp_path: Path) -> None:
+    archive = write_archive(
+        tmp_path / "sample.zip",
+        mds_rows=[
+            mds_row(
+                **{
+                    "Measure Period": "2024Q3-2025Q2",
+                    "Q1 Measure Score": "",
+                    "Footnote for Q1 Measure Score": "28",
+                }
+            ),
+            mds_row(
+                **{
+                    "Measure Period": "2025Q1-2025Q4",
+                    "Q1 Measure Score": "15.0",
+                    "Footnote for Q1 Measure Score": "",
+                }
+            ),
+        ],
+    )
+
+    report = compare_archive_vintages([("2026-06-24", archive)], ccn=CCN)
+    summaries = report["archives"][0]["datasets"]["mds"]["measure_summaries"]
+
+    assert len(summaries) == 2
+    by_period = {item["measure_period"]: item for item in summaries}
+    assert by_period["2024Q3-2025Q2"]["score_missing_counts"]["Q1 Measure Score"] == 1
+    assert by_period["2025Q1-2025Q4"]["score_missing_counts"]["Q1 Measure Score"] == 0
