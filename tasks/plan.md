@@ -21,8 +21,8 @@ Tasks are maintained in [todo.md](todo.md).
 - **Checkpoint:** environment resolves, smoke test passes, Ruff passes, CI workflow is valid.
 
 ### Phase 1 — CMS source discovery
-- TASK-0003: Revalidate CMS catalog and candidate dataset identifiers.
-- TASK-0004: Publish source registry with fields, periods, refresh cadence, and provenance requirements.
+- [x] TASK-0003: Revalidate CMS catalog and candidate dataset identifiers; findings: [CMS_SOURCE_DISCOVERY.md](../docs/CMS_SOURCE_DISCOVERY.md).
+- TASK-0004: Publish source registry with exact fields, resource URLs, periods, refresh cadence, and provenance requirements.
 - **Checkpoint:** owner reviews source registry before ingestion.
 
 ### Phase 2 — Historical feasibility
