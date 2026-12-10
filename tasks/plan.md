@@ -28,9 +28,17 @@ Tasks are maintained in [todo.md](todo.md).
 - **Checkpoint:** owner reviews source registry before bulk ingestion. Live metadata probing is allowed only as a small, non-destructive discovery request; no bulk ingestion.
 
 ### Phase 2 — Historical feasibility
-- TASK-0006: Inventory available CMS historical archives and publication vintages.
-- TASK-0007: Assess distinct comparable reporting periods per measure and document forecast eligibility.
-- **Checkpoint:** owner reviews feasibility before predictive development.
+- [x] TASK-0006: Inventory available CMS historical archives and publication vintages. Completed within the bounded three-vintage scope; see [CMS_HISTORICAL_ARCHIVE_INVENTORY.md](../docs/CMS_HISTORICAL_ARCHIVE_INVENTORY.md).
+- TASK-0007: Assess measure-level comparability. Keep MDS and claims as separate measure families. Use the archive samples to:
+  1. Validate row-key uniqueness and count distinct `(Measure Code, Resident type, Measure Period)` keys per source and measure.
+  2. Compare score and footnote fields only for exact matching keys across archive vintages; distinguish score revisions from processing-date changes.
+  3. Report per-measure period coverage, code/description continuity, missing values, footnote states, and duplicate keys.
+  4. Interpret MDS Q1–Q4 values as quarter-level fields within the four-quarter `Measure Period`; do not count the four-quarter average or repeated archive snapshots as independent observations.
+  5. Interpret claims adjusted/observed/expected scores against their source date-range period; do not convert overlapping claims windows into quarterly observations.
+  6. Check the measure-code crosswalk and applicable technical specifications, including MDS QM User's Manual v19.0 effective 2027-01-01 and its NHQI removal/respecification changes.
+  7. Use the Data Collection Intervals table to validate collection-window semantics; preserve footnotes and unavailable values.
+  8. Classify evidence as comparable, conditionally comparable, or insufficient for descriptive longitudinal analysis. Do not decide deterioration direction, thresholds, or forecast eligibility; those belong to TASK-0020 after owner review.
+- **Checkpoint:** owner reviews the source registry and historical feasibility findings before bulk ingestion or predictive development.
 
 ### Phase 3 — Data foundation
 - TASK-0008: Implement immutable ingestion and manifests.
