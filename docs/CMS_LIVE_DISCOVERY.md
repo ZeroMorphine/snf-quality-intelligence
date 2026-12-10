@@ -42,6 +42,8 @@ File: `src/snf_quality_intelligence/cms_discovery.py`
 - Inspect the four P0 sources; run at most five CCN-filtered rows per facility-level source.
 - Mark Data Collection Intervals as not applicable for CCN filtering.
 
+A dedicated [GitHub Actions workflow](../actions/workflows/cms-live-discovery.yml) also runs this bounded probe when the discovery client/workflow changes on the feature branch, and can be triggered manually with a selected CCN and sample size. It uploads a 14-day JSON artifact. This workflow does not ingest or retain a full CMS dataset.
+
 Run locally after `uv sync --dev`:
 
 ```bash
