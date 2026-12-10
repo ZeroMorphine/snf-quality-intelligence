@@ -32,7 +32,7 @@ CMS states that dataset IDs persist across refreshes while distribution IDs can 
 
 **Important API boundary:** CMS also documents a newer `data.cms.gov/data-api/v1/dataset/{uuid}/data` API. Do not assume its UUID-based endpoint applies to the Provider Data Catalog's nursing-home dataset identifiers. The nursing-home dataset pages link to the Provider Data Catalog API documented above. Keep the endpoint strategy isolated so it can be changed if CMS migrates these datasets.
 
-The visible catalog headers are recorded as display labels. The API's normalized property keys, full metadata response, actual target-facility row counts, and live query response remain unverified and are explicit next-step checks. No successful live CCN-filtered API response is claimed in this task.
+The visible catalog headers are recorded as display labels. The API's normalized property keys, full metadata response, actual target-facility row counts, and live query response remain unverified and are explicit next-step checks. The bounded discovery client and its current live-verification status are documented in [CMS_LIVE_DISCOVERY.md](CMS_LIVE_DISCOVERY.md). No successful live CCN-filtered API response is claimed in this task.
 
 ## Temporal semantics
 
