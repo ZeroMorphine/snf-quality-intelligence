@@ -91,7 +91,7 @@ def claims_row(**overrides: str) -> dict[str, str]:
 
 def csv_bytes(headers: list[str], rows: list[dict[str, str]]) -> str:
     stream = io.StringIO(newline="")
-    writer = csv.DictWriter(stream, fieldnames=headers)
+    writer = csv.DictWriter(stream, fieldnames=headers, extrasaction="ignore")
     writer.writeheader()
     writer.writerows(rows)
     return stream.getvalue()
