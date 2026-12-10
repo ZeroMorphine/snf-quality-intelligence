@@ -97,7 +97,8 @@ class CMSProviderDataClient:
             url,
             headers={
                 "Accept": "application/json",
-                "User-Agent": "snf-quality-intelligence/0.1 (+public CMS data research)",
+                "User-Agent": "Mozilla/5.0 (compatible; SNFQualityIntelligence/0.1)",
+                "Referer": "https://data.cms.gov/provider-data/",
             },
         )
         try:
