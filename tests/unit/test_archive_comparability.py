@@ -245,3 +245,113 @@ def test_rejects_missing_required_measure_fields(tmp_path: Path) -> None:
 
     with pytest.raises(ArchiveComparisonError, match="Resident type"):
         compare_archive_vintages([("2026-06-24", archive)], ccn=CCN)
+
+
+def test_claims_score_and_footnote_revisions_are_compared(tmp_path: Path) -> None:
+    june = write_archive(
+        tmp_path / "june.zip",
+        claims_rows=[claims_row()],
+    )
+    august = write_archive(
+        tmp_path / "august.zip",
+        claims_rows=[
+            claims_row(
+                **{
+                    "Adjusted Score": "0.15",
+                    "Observed Score": "15.0",
+                    "Expected Score": "12.0",
+                    "Footnote for Score": "28",
+                    "Processing Date": "2026-08-01",
+                }
+            )
+        ],
+    )
+
+    report = compare_archive_vintages(
+        [("2026-06-24", june), ("2026-08-26", august)], ccn=CCN
+    )
+    comparison = next(
+        item for item in report["comparisons"] if item["dataset"] == "claims"
+    )
+
+    assert comparison["changed_record_count"] == 1
+    fields = comparison["changes"][0]["fields"]
+    assert fields["Adjusted Score"] == {"before": "0.10", "after": "0.15"}
+    assert fields["Observed Score"] == {"before": "12.0", "after": "15.0"}
+    assert fields["Expected Score"] == {"before": "11.0", "after": "12.0"}
+    assert fields["Footnote for Score"] == {"before": "", "after": "28"}
+    assert "Processing Date" not in fields
+    assert comparison["processing_date_change_count"] == 1
+
+
+def test_processing_date_only_change_is_not_a_measure_revision(
+    tmp_path: Path,
+) -> None:
+    june = write_archive(
+        tmp_path / "june.zip",
+        mds_rows=[mds_row()],
+        claims_rows=[claims_row()],
+    )
+    august = write_archive(
+        tmp_path / "august.zip",
+        mds_rows=[mds_row(**{"Processing Date": "2026-08-01"})],
+        claims_rows=[claims_row(**{"Processing Date": "2026-08-01"})],
+    )
+
+    report = compare_archive_vintages(
+        [("2026-06-24", june), ("2026-08-26", august)], ccn=CCN
+    )
+    mds = next(item for item in report["comparisons"] if item["dataset"] == "mds")
+
+    assert mds["shared_record_count"] == 1
+    assert mds["changed_record_count"] == 0
+    assert mds["unchanged_record_count"] == 1
+    assert mds["processing_date_change_count"] == 1
+
+
+def test_dataset_omitted_from_change_only_archive_is_not_zero_rows(
+    tmp_path: Path,
+) -> None:
+    june = write_archive(
+        tmp_path / "june.zip",
+        mds_rows=[mds_row()],
+        claims_rows=[claims_row()],
+    )
+    august = write_archive(
+        tmp_path / "august.zip",
+        mds_rows=[mds_row(**{"Processing Date": "2026-08-01"})],
+    )
+
+    report = compare_archive_vintages(
+        [("2026-06-24", june), ("2026-08-26", august)], ccn=CCN
+    )
+    august_claims = report["archives"][1]["datasets"]["claims"]
+
+    assert august_claims["present"] is False
+    assert august_claims["row_count"] == 0
+    assert not any(item["dataset"] == "claims" for item in report["comparisons"])
+
+
+def test_measure_summary_reports_missing_scores_and_footnote_states(
+    tmp_path: Path,
+) -> None:
+    archive = write_archive(
+        tmp_path / "sample.zip",
+        mds_rows=[
+            mds_row(
+                **{
+                    "Q2 Measure Score": "",
+                    "Footnote for Q2 Measure Score": "28",
+                }
+            )
+        ],
+    )
+
+    report = compare_archive_vintages([("2026-06-24", archive)], ccn=CCN)
+    measure = report["archives"][0]["datasets"]["mds"]["measure_summaries"][0]
+
+    assert measure["score_missing_counts"]["Q1 Measure Score"] == 0
+    assert measure["score_missing_counts"]["Q2 Measure Score"] == 1
+    assert measure["footnote_value_counts"]["Footnote for Q2 Measure Score"] == {
+        "28": 1
+    }
