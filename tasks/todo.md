@@ -2,20 +2,20 @@
 
 ## Phase 0 — Repository foundation
 - [x] TASK-0001: Establish repository charter, rules, and initial structure.
-- [ ] TASK-0002: Establish Python quality gates and CI.
+- [x] TASK-0002: Establish Python quality gates and CI (GitHub Actions pass confirmed by owner).
 - [ ] Verify local uv lockfile generation and commit the resulting `uv.lock`.
 
 ### Phase 0 checkpoint
 - [ ] `uv sync --dev` completes and produces a committed lockfile.
-- [ ] `uv run pytest` passes.
-- [ ] `uv run ruff check .` passes.
-- [ ] GitHub Actions workflow passes on the feature branch.
-- [ ] Owner reviews Phase 0 before Phase 1 begins.
+- [ ] `uv run pytest` passes locally.
+- [ ] `uv run ruff check .` passes locally.
+- [x] GitHub Actions workflow passes on the feature branch (owner-confirmed).
+- [x] Owner authorized continuation into Phase 1.
 
 ## Phase 1 — CMS source discovery
-- [ ] TASK-0003: Revalidate CMS catalog and candidate dataset identifiers.
-- [ ] TASK-0004: Publish source registry with fields, periods, refresh cadence, and provenance requirements.
-- [ ] Owner reviews source registry.
+- [x] TASK-0003: Revalidate CMS catalog and candidate dataset identifiers; document findings in [CMS_SOURCE_DISCOVERY.md](../docs/CMS_SOURCE_DISCOVERY.md).
+- [ ] TASK-0004: Publish source registry with exact fields, resource URLs, periods, refresh cadence, and provenance requirements.
+- [ ] Owner reviews source registry before ingestion.
 
 ## Phase 2 — Historical feasibility
 - [ ] TASK-0005: Inventory CMS historical archives and publication vintages.
