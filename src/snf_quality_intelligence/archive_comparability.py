@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import io
+import json
+import sys
 import zipfile
 from collections import defaultdict
 from itertools import combinations
@@ -138,17 +141,17 @@ def _read_dataset(
     footnote_fields = tuple(
         field for field in DATASET_FIELDS[dataset] if field.startswith("Footnote")
     )
-    measure_groups: dict[tuple[str, str], dict[str, Any]] = {}
+    measure_groups: dict[tuple[str, str, str], dict[str, Any]] = {}
     for key, rows in grouped.items():
         code, resident_type, period = key
-        summary_key = (code, resident_type)
+        summary_key = (code, resident_type, period)
         entry = measure_groups.setdefault(
             summary_key,
             {
                 "measure_code": code,
                 "resident_type": resident_type,
                 "descriptions": set(),
-                "periods": set(),
+                "measure_period": period,
                 "processing_dates": set(),
                 "row_count": 0,
                 "score_missing_counts": dict.fromkeys(score_fields, 0),
@@ -162,7 +165,6 @@ def _read_dataset(
                 entry["descriptions"].add(row["Measure Description"])
             if row["Processing Date"]:
                 entry["processing_dates"].add(row["Processing Date"])
-            entry["periods"].add(period)
             entry["row_count"] += 1
             for field in score_fields:
                 if not row[field]:
@@ -178,8 +180,7 @@ def _read_dataset(
                 "measure_code": entry["measure_code"],
                 "resident_type": entry["resident_type"],
                 "descriptions": sorted(entry["descriptions"]),
-                "periods": sorted(entry["periods"]),
-                "period_count": len(entry["periods"]),
+                "measure_period": entry["measure_period"],
                 "processing_dates": sorted(entry["processing_dates"]),
                 "row_count": entry["row_count"],
                 "score_missing_counts": entry["score_missing_counts"],
@@ -268,6 +269,8 @@ def _compare_pair(
         "before_vintage": before_vintage,
         "after_vintage": after_vintage,
         "shared_record_count": len(shared_keys),
+        "before_only_record_count": len(before_records.keys() - after_records.keys()),
+        "after_only_record_count": len(after_records.keys() - before_records.keys()),
         "changed_record_count": len(changes),
         "unchanged_record_count": len(shared_keys) - len(changes),
         "before_duplicate_key_count": before_data["duplicate_key_count"],
@@ -294,6 +297,7 @@ def compare_archive_vintages(
     if not archives:
         raise ValueError("At least one archive vintage is required")
 
+    archives = sorted(archives, key=lambda item: item[0])
     labels = [label for label, _ in archives]
     if len(labels) != len(set(labels)):
         raise ValueError("Archive vintage labels must be unique")
@@ -345,3 +349,39 @@ def compare_archive_vintages(
         archive.pop("_records")
 
     return report
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Compare target-facility records across dated CMS archive ZIPs."
+    )
+    parser.add_argument(
+        "--archive",
+        action="append",
+        required=True,
+        metavar="VINTAGE=ZIP",
+        help="Archive date and ZIP path; repeat once for each archive.",
+    )
+    parser.add_argument("--ccn", default="525554", help="Six-character CMS CCN.")
+    args = parser.parse_args(argv)
+
+    try:
+        archive_args = []
+        for value in args.archive:
+            if "=" not in value:
+                raise ValueError("Use --archive YYYY-MM-DD=/path/to/archive.zip")
+            vintage, path = value.split("=", 1)
+            if not vintage or not path:
+                raise ValueError("Use --archive YYYY-MM-DD=/path/to/archive.zip")
+            archive_args.append((vintage, path))
+        report = compare_archive_vintages(archive_args, ccn=args.ccn)
+    except (ArchiveComparisonError, OSError, ValueError) as exc:
+        print(json.dumps({"status": "error", "error": str(exc)}), file=sys.stderr)
+        return 1
+
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
