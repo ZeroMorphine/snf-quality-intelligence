@@ -1,7 +1,7 @@
 # Architecture
 
 ## Status
-This document describes the approved target architecture. As of Phase 0, only repository governance and the Python project skeleton are implemented. Data pipelines, database models, dashboard pages, and forecasts do not yet exist.
+This document describes the target architecture. Phase 2 historical feasibility is active: repository governance, the bounded CMS discovery client, mocked tests, source registry, and sampled archive research are implemented. Bulk ingestion, analytical database tables, dashboard pages, and forecasts do not yet exist.
 
 ## Architectural principles
 1. **Local-first:** a developer can run the analytical workflow locally without a hosted database or distributed services.
