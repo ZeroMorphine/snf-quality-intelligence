@@ -58,7 +58,7 @@ The command prints JSON to stdout and does not persist raw data. It makes one-ro
 
 ## Live execution blocker and acceptance criteria
 
-This execution environment returned a DNS resolution failure when attempting to reach `data.cms.gov`. No live API property names, filtered row counts, or Bethel Home matches are claimed.
+The local execution container could not resolve `data.cms.gov`. A GitHub-hosted runner could resolve the host but received HTTP 403 Forbidden on the first metadata request for `djen-97ju`; retrying with a browser-compatible User-Agent and CMS Referer produced the same 403. The live workflow therefore fails closed and does not report any live API property names, filtered row counts, or Bethel Home matches. The 403 may reflect CMS edge/access controls on hosted-runner traffic; it is not evidence that the dataset or facility record is absent.
 
 TASK-0005 remains open until the command is run from an environment with outbound HTTPS access and confirms:
 1. Metadata identifiers and release fields for all four P0 sources.
