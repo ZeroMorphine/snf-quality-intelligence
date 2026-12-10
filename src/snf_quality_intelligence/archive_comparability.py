@@ -424,9 +424,9 @@ def compare_archive_vintages(
                     datasets[dataset] = summary
 
                 target_measure_codes = {
-                    key[0]
-                    for dataset_records in records.values()
-                    for key in dataset_records
+                    code
+                    for dataset in ("mds", "claims")
+                    for code in datasets[dataset]["measure_codes"]
                 }
                 datasets["data_collection_intervals"] = _read_intervals(
                     archive, target_measure_codes
