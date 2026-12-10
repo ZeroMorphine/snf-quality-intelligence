@@ -20,8 +20,8 @@ cms_provider_data_catalog:
   pagination:
     parameter: limit_and_offset
     conservative_initial_page_size: 1000
-    maximum_page_size: not_pinned
-    note: "CMS Provider Data Catalog FAQ contains inconsistent maximums in different passages (1,500 and 2,000). Verify live behavior before implementing a maximum."
+    maximum_page_size: 1500
+    note: "CMS Provider Data Catalog FAQ contains inconsistent maximums in different passages (1,500 and 2,000). Client conservatively caps pages at 1,500; verify live behavior before raising the cap."
   endpoint_note: "This registry uses the Provider Data Catalog API documented on the nursing-home dataset pages. Do not substitute the newer data.cms.gov/data-api/v1 UUID endpoint without confirming that the specific PDC dataset has migrated."
 sources:
   - id: mds_quality_measures
@@ -33,6 +33,8 @@ sources:
     metadata_api_url: "https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/djen-97ju?show-reference-ids"
     query_api_url: "https://data.cms.gov/provider-data/api/1/datastore/query/djen-97ju/0"
     grain: "one facility x quality measure x resident type per published measure period"
+    expected_ccn_api_property: cms_certification_number_ccn
+    ccn_property_live_verified: false
     observed_release:
       modified: "2026-10-01"
       released: "2026-10-28"
@@ -79,6 +81,8 @@ sources:
     metadata_api_url: "https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/ijh5-nb2v?show-reference-ids"
     query_api_url: "https://data.cms.gov/provider-data/api/1/datastore/query/ijh5-nb2v/0"
     grain: "one facility x claims-based quality measure x resident type per measure period"
+    expected_ccn_api_property: cms_certification_number_ccn
+    ccn_property_live_verified: false
     observed_release:
       modified: "2026-10-01"
       released: "2026-10-28"
@@ -117,6 +121,8 @@ sources:
     metadata_api_url: "https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/qmdc-9999?show-reference-ids"
     query_api_url: "https://data.cms.gov/provider-data/api/1/datastore/query/qmdc-9999/0"
     grain: "one measure or collection category x collection interval"
+    facility_level: false
+    ccn_filter_applicability: not_applicable
     observed_release:
       modified: "2026-10-01"
       released: "2026-10-28"
@@ -140,6 +146,8 @@ sources:
     metadata_api_url: "https://data.cms.gov/provider-data/api/1/metastore/schemas/dataset/items/4pq5-n9py?show-reference-ids"
     query_api_url: "https://data.cms.gov/provider-data/api/1/datastore/query/4pq5-n9py/0"
     grain: "one row per currently active nursing home"
+    expected_ccn_api_property: cms_certification_number_ccn
+    ccn_property_live_verified: false
     observed_release:
       modified: "2026-10-01"
       released: "2026-10-28"
