@@ -413,15 +413,15 @@ def test_data_collection_intervals_are_matched_to_target_measure_codes(
         dict(zip(INTERVAL_HEADERS, [
             "401", "Measure 401", "2024-04-01", "2025-03-31",
             "2024Q2-2025Q1", "2025-06-01",
-        ])),
+        ], strict=True)),
         dict(zip(INTERVAL_HEADERS, [
             "521", "Measure 521", "2024-10-01", "2025-09-30",
             "20241001-20250930", "2025-06-01",
-        ])),
+        ], strict=True)),
         dict(zip(INTERVAL_HEADERS, [
             "999", "Unrelated measure", "2024-01-01", "2024-12-31",
             "2024", "2025-06-01",
-        ])),
+        ], strict=True)),
     ]
     archive = write_archive(
         tmp_path / "sample.zip",
