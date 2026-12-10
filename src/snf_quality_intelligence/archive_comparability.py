@@ -175,6 +175,8 @@ def _read_dataset(
     summaries = []
     for key in sorted(measure_groups):
         entry = measure_groups[key]
+        rows = grouped[key]
+        record = rows[0] if len(rows) == 1 else None
         summaries.append(
             {
                 "measure_code": entry["measure_code"],
@@ -183,6 +185,22 @@ def _read_dataset(
                 "measure_period": entry["measure_period"],
                 "processing_dates": sorted(entry["processing_dates"]),
                 "row_count": entry["row_count"],
+                "record_status": "unique" if record is not None else "duplicate_key_ambiguous",
+                "scores": (
+                    {field: record[field] for field in score_fields}
+                    if record is not None
+                    else None
+                ),
+                "footnotes": (
+                    {field: record[field] for field in footnote_fields}
+                    if record is not None
+                    else None
+                ),
+                "used_in_quality_measure_five_star_rating": (
+                    record["Used in Quality Measure Five Star Rating"]
+                    if record is not None
+                    else None
+                ),
                 "score_missing_counts": entry["score_missing_counts"],
                 "footnote_value_counts": {
                     field: dict(sorted(counts.items()))
