@@ -32,7 +32,7 @@ CMS states that dataset IDs persist across refreshes while distribution IDs can 
 
 **Important API boundary:** CMS also documents a newer `data.cms.gov/data-api/v1/dataset/{uuid}/data` API. Do not assume its UUID-based endpoint applies to the Provider Data Catalog's nursing-home dataset identifiers. The nursing-home dataset pages link to the Provider Data Catalog API documented above. Keep the endpoint strategy isolated so it can be changed if CMS migrates these datasets.
 
-The visible catalog headers are recorded as display labels. The API's normalized property keys, full metadata response, actual target-facility row counts, and live query response remain unverified and are explicit next-step checks. The bounded discovery client and its current live-verification status are documented in [CMS_LIVE_DISCOVERY.md](CMS_LIVE_DISCOVERY.md). No successful live CCN-filtered API response is claimed in this task.
+The visible catalog headers are recorded as display labels. TASK-0005 live verification on 2026-12-09 confirmed the normalized CCN property `cms_certification_number_ccn` for MDS Quality Measures, Medicare Claims Quality Measures, and Provider Information. Current-release results for Bethel Home (CCN `525554`) were 17 MDS rows, 4 claims rows, and 1 provider row; live MDS pagination retrieved all 17 records with no CCN mismatch. Data Collection Intervals remains non-facility-level. See [CMS_LIVE_DISCOVERY.md](CMS_LIVE_DISCOVERY.md) for the run evidence. Historical archive row counts remain unverified.
 
 ## Temporal semantics
 
@@ -49,7 +49,7 @@ Short-stay MDS collection windows may differ from measure periods because of loo
 
 ## Facility validation
 
-The CMS qualifying-facility list supports the target identity, but every selected dataset must independently be queried for CCN `525554`. Record the number of rows returned, including explicit zero-row results. Keep the CCN as a six-character string.
+The CMS qualifying-facility list supports the target identity. TASK-0005 additionally verified the current-release target row in each facility-level P0 dataset: MDS 17, claims 4, Provider Information 1. Historical archive presence still needs separate validation. Record explicit zero-row results for any historical vintage and keep the CCN as a six-character string.
 
 ## Provenance contract
 
