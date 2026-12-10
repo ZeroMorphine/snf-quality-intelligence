@@ -68,6 +68,85 @@ def _member_for_dataset(
     return matches[0] if matches else None
 
 
+INTERVAL_DATASET_ID = "qmdc-9999"
+INTERVAL_FIELDS = (
+    "Measure Code",
+    "Measure Description",
+    "Data Collection Period From Date",
+    "Data Collection Period Through Date",
+    "Measure Date Range",
+    "Processing Date",
+)
+
+
+def _read_intervals(
+    archive: zipfile.ZipFile, target_measure_codes: set[str]
+) -> dict[str, Any]:
+    matches = [
+        name
+        for name in archive.namelist()
+        if name.casefold().endswith(".csv")
+        and (
+            INTERVAL_DATASET_ID in name.casefold()
+            or "datacollectionintervals" in name.casefold()
+        )
+    ]
+    if len(matches) > 1:
+        raise ArchiveComparisonError(
+            f"Archive contains multiple data collection interval CSVs: {matches}"
+        )
+    if not matches:
+        return {
+            "present": False,
+            "filename": None,
+            "source_row_count": 0,
+            "matched_measure_codes": [],
+            "unmatched_measure_codes": sorted(target_measure_codes),
+            "matched_rows": [],
+        }
+
+    filename = matches[0]
+    with archive.open(filename) as raw:
+        with io.TextIOWrapper(raw, encoding="utf-8-sig", newline="") as text:
+            reader = csv.DictReader(text)
+            missing = [
+                field for field in INTERVAL_FIELDS
+                if field not in (reader.fieldnames or [])
+            ]
+            if missing:
+                raise ArchiveComparisonError(
+                    f"{filename} is missing data collection interval fields: "
+                    f"{', '.join(missing)}"
+                )
+
+            source_row_count = 0
+            matched_rows = []
+            matched_codes = set()
+            for raw_row in reader:
+                source_row_count += 1
+                row = {
+                    field: (raw_row.get(field) or "").strip()
+                    for field in INTERVAL_FIELDS
+                }
+                code = row["Measure Code"]
+                if code in target_measure_codes:
+                    matched_rows.append(row)
+                    matched_codes.add(code)
+
+    return {
+        "present": True,
+        "filename": filename,
+        "source_row_count": source_row_count,
+        "matched_measure_codes": sorted(matched_codes),
+        "unmatched_measure_codes": sorted(target_measure_codes - matched_codes),
+        "matched_rows": matched_rows,
+        "filter_note": (
+            "Matched by Measure Code to the target CCN's MDS/claims records; "
+            "the interval dataset is not facility-level and was not CCN-filtered."
+        ),
+    }
+
+
 def _read_dataset(
     archive: zipfile.ZipFile,
     member: str | None,
@@ -343,6 +422,15 @@ def compare_archive_vintages(
                     unique, summary = _read_dataset(archive, member, dataset, ccn)
                     records[dataset] = unique
                     datasets[dataset] = summary
+
+                target_measure_codes = {
+                    key[0]
+                    for dataset_records in records.values()
+                    for key in dataset_records
+                }
+                datasets["data_collection_intervals"] = _read_intervals(
+                    archive, target_measure_codes
+                )
         except zipfile.BadZipFile as exc:
             raise ArchiveComparisonError(f"Invalid ZIP archive: {path}") from exc
 
