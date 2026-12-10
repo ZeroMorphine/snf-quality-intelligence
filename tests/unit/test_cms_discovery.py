@@ -105,3 +105,37 @@ def test_http_errors_include_dataset_context() -> None:
 
     with pytest.raises(CMSAPIError, match="4pq5-n9py"):
         client.fetch_metadata("4pq5-n9py")
+
+
+
+def test_p0_discovery_filters_facility_sources_but_not_interval_reference() -> None:
+    metadata = [
+        {"identifier": dataset_id, "title": dataset_id}
+        for dataset_id in ("djen-97ju", "ijh5-nb2v", "qmdc-9999", "4pq5-n9py")
+    ]
+    facility_sample = {"cms_certification_number_ccn": "000001"}
+    interval_sample = {"measure_code": "004"}
+    facility_match = {
+        "cms_certification_number_ccn": "525554",
+        "provider_name": "BETHEL HOME",
+    }
+    payloads = [
+        metadata[0], {"results": [facility_sample]}, {"results": [facility_match]},
+        metadata[1], {"results": [facility_sample]}, {"results": [facility_match]},
+        metadata[2], {"results": [interval_sample]},
+        metadata[3], {"results": [facility_sample]}, {"results": [facility_match]},
+    ]
+    client = CMSProviderDataClient(opener=fake_opener(payloads))
+
+    from snf_quality_intelligence.cms_discovery import discover_p0_sources
+
+    report = discover_p0_sources(client)
+
+    sources = {source["dataset_id"]: source for source in report["sources"]}
+    assert sources["djen-97ju"]["target_ccn_match_count"] == 1
+    assert sources["ijh5-nb2v"]["target_ccn_match_count"] == 1
+    assert sources["4pq5-n9py"]["target_ccn_match_count"] == 1
+    assert (
+        sources["qmdc-9999"]["ccn_filter_status"]
+        == "not_applicable_non_facility_dataset"
+    )
