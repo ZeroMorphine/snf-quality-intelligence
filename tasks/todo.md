@@ -15,12 +15,12 @@
 ## Phase 1 — CMS source discovery and first live-data slice
 - [x] TASK-0003: Revalidate CMS catalog and candidate dataset identifiers; document findings in [CMS_SOURCE_DISCOVERY.md](../docs/CMS_SOURCE_DISCOVERY.md).
 - [x] TASK-0004: Publish machine-readable source registry and curated GitHub reference catalog; see [CMS_SOURCE_REGISTRY.md](../docs/CMS_SOURCE_REGISTRY.md).
-- [x] Implement bounded CMS discovery client, response parsing, pagination, error handling, and mocked tests (live calls still pending).
-- [ ] TASK-0005 live acceptance: run [CMS Live Discovery](../../actions/workflows/cms-live-discovery.yml) for metadata and bounded CCN samples; confirm actual property names and row counts. See [CMS_LIVE_DISCOVERY.md](../docs/CMS_LIVE_DISCOVERY.md).
+- [x] Implement bounded CMS discovery client, response parsing, pagination, error handling, and mocked tests.
+- [x] TASK-0005 live acceptance: verified current P0 metadata/query behavior, actual CCN property, target-facility sample counts, and MDS offset pagination. See [CMS_LIVE_DISCOVERY.md](../docs/CMS_LIVE_DISCOVERY.md).
 - [ ] Owner reviews source registry before bulk ingestion.
 
 ## Phase 2 — Historical feasibility
-- [ ] TASK-0006: Inventory CMS historical archives and publication vintages.
+- [ ] TASK-0006: Inventory CMS historical archives and publication vintages (catalog-level inventory documented; actual ZIP/manifest content verification remains open). See [CMS_HISTORICAL_ARCHIVE_INVENTORY.md](../docs/CMS_HISTORICAL_ARCHIVE_INVENTORY.md).
 - [ ] TASK-0007: Assess distinct comparable reporting periods per measure; document eligibility/suppression.
 - [ ] Owner reviews feasibility before predictive work.
 
