@@ -13,7 +13,7 @@ MDS Quality Measures and Medicare Claims Quality Measures remain separate famili
 
 ## Three-vintage evidence already verified
 
-The owner streamed Bethel target-facility rows from the June 24, August 26, and October 28, 2026 archive ZIPs. Each contained 17 MDS rows and four claims rows, with the same 17 MDS codes (401, 404, 406, 407, 408, 409, 410, 415, 430, 434, 451, 452, 454, 472, 479, 480) and four claims codes (521, 522, 551, 552).
+The owner streamed Bethel target-facility rows from the June 24, August 26, and October 28, 2026 archive ZIPs. Each contained 17 MDS rows and four claims rows, with the same 17 MDS codes (401, 404, 406, 407, 408, 409, 410, 415, 430, 434, 451, 452, 454, 472, 479, 480, 481) and four claims codes (521, 522, 551, 552).
 
 | Archive vintage | MDS reporting period(s) | Claims reporting period |
 |---|---|---|
