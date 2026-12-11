@@ -3,12 +3,12 @@
 ## Phase 0 — Repository foundation
 - [x] TASK-0001: Establish repository charter, rules, and initial structure.
 - [x] TASK-0002: Establish Python quality gates and CI (GitHub Actions pass confirmed by owner).
-- [ ] Verify local uv lockfile generation and commit the resulting \`uv.lock\`.
+- [x] Verify local uv lockfile generation and commit the resulting `uv.lock`.
 
 ### Phase 0 checkpoint
-- [ ] \`uv sync --dev\` completes and produces a committed lockfile.
-- [ ] \`uv run pytest\` passes locally.
-- [ ] \`uv run ruff check .\` passes locally.
+- [x] `uv sync --dev --locked` completes with committed lockfile.
+- [x] `uv run pytest` passes locally.
+- [x] `uv run ruff check .` passes locally.
 - [x] GitHub Actions workflow passes on the feature branch (owner-confirmed).
 - [x] Owner authorized continuation into Phase 1.
 
@@ -21,7 +21,7 @@
 
 ## Phase 2 — Historical feasibility
 - [x] TASK-0006: Bounded CMS archive inventory and Bethel target-row verification across 2026-06-24, 2026-08-26, and 2026-10-28 vintages. See [CMS_HISTORICAL_ARCHIVE_INVENTORY.md](../docs/CMS_HISTORICAL_ARCHIVE_INVENTORY.md).
-- [ ] TASK-0007: Compare same-period records and assess per-measure reporting-period/specification comparability (in progress). See [CMS_MEASURE_COMPARABILITY.md](../docs/CMS_MEASURE_COMPARABILITY.md).
+- [ ] TASK-0007: Compare same-period records and assess per-measure reporting-period/specification comparability (in progress; three-vintage comparator run and aggregate evidence review complete; specification mapping and per-measure disposition remain). See [CMS_MEASURE_COMPARABILITY.md](../docs/CMS_MEASURE_COMPARABILITY.md).
 - [ ] Owner reviews feasibility findings before predictive development.
 
 ## Phase 3 — Data foundation

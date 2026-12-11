@@ -1,6 +1,6 @@
 # TASK-0007 — CMS Measure-Level Comparability Assessment
 
-**Status:** in progress. The archive comparator and synthetic tests are implemented. Running the utility against the owner's three local CMS ZIPs and reviewing the output remain outstanding. Exact code-to-specification mapping also remains open.
+**Status:** in progress. The comparator and synthetic tests are implemented, and the three-vintage comparator was executed and aggregate findings reviewed on 2026-12-11. Exact code-to-specification mapping and per-measure descriptive disposition remain open. The detailed JSON and ZIP files were not persisted after the Codespace restart.
 
 **Research date:** December 9, 2026  
 **Target facility:** Bethel Home — Miravida Living, CCN \`525554\`
@@ -21,7 +21,7 @@ The owner streamed Bethel target-facility rows from the June 24, August 26, and 
 | 2026-08-26 | \`2024Q3-2025Q2\`; \`2025Q2-2026Q1\` | \`20250101-20251231\` |
 | 2026-10-28 | \`2025Q3-2026Q2\` | \`20250401-20260331\` |
 
-The only exact reporting-period overlap demonstrated in these samples is MDS \`2024Q3-2025Q2\` in June and August. That supports a same-period revision check, but prior target-row summaries did not include score and footnote values. Claims periods advance across each sample; there is no exact repeated claims period. These are publication vintages, not three independent time-series observations.
+The only exact MDS reporting-period overlap demonstrated in these samples is 2024Q3-2025Q2, shared by June and August. The executed comparator found two shared unique MDS keys in this period: codes 454 and 472. Both were unchanged across the compared score, footnote, description, and Five-Star inclusion fields. Their Processing Date changed from 2026-06-01 to 2026-08-01. The other 15 MDS keys in each of those vintages had different reporting periods. No exact MDS keys were shared in comparisons involving October. Claims periods advance across all three samples, with no exact repeated claims key. These are publication vintages, not three independent time-series observations.
 
 Archive hashes and file inventory are in [CMS_HISTORICAL_ARCHIVE_INVENTORY.md](CMS_HISTORICAL_ARCHIVE_INVENTORY.md).
 
@@ -42,6 +42,57 @@ The standard-library module \`snf_quality_intelligence.archive_comparability\`:
 
 Score and footnote values remain source strings. Blank scores are not converted to zero. MDS and claims results are not combined, and score direction is not interpreted.
 
+## Executed comparison results (2026-12-11)
+
+All three archive ZIPs passed ZIP integrity checks and SHA-256 verification.
+The comparator completed for target CCN `525554`.
+
+| Archive vintage | SHA-256 | MDS rows | MDS duplicate keys | Claims rows | Claims duplicate keys | Interval source rows | Matched interval rows |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 2026-06-24 | `6f937b9daf74815b02e234d3e9043b09f975e9cfc633e3bbd3811af41c46b0ef` | 17 | 0 | 4 | 0 | 47 | 21 |
+| 2026-08-26 | `cd828b01bb1958701a9c244d1473cb6ae9f55c825017ae01a67462c50f3b4935` | 17 | 0 | 4 | 0 | 47 | 21 |
+| 2026-10-28 | `b456ceebba420790142cd833988bbf93e17b7610791a2ba3af6217b6d2b6df28` | 17 | 0 | 4 | 0 | 47 | 21 |
+
+### MDS pairwise findings
+
+- June to August: two shared exact keys, codes `454` and `472`, both for period `2024Q3-2025Q2`.
+- Both records were unchanged across score, footnote, description, and Five-Star inclusion fields.
+- Processing Date changed from `2026-06-01` to `2026-08-01` for both records.
+- There were 15 before-only and 15 after-only records because their reporting periods differed.
+- June to October and August to October had zero shared exact MDS keys.
+
+### Claims pairwise findings
+
+No exact reporting keys were shared between any archive pair. The claims reporting windows were:
+
+- `20241001-20250930`
+- `20250101-20251231`
+- `20250401-20260331`
+
+The windows overlap in calendar time but are not exact reporting-period repeats. This sample does not establish same-period claims revisions.
+
+### Missing scores and footnotes
+
+In each archive:
+
+- MDS quarterly score fields each had two missing values.
+- MDS Four Quarter Average Score had zero missing values.
+- MDS codes `454` and `472` carried quarterly footnote `28`.
+- Claims Adjusted Score, Observed Score, and Expected Score had zero missing values.
+- No nonblank claims score footnotes were observed.
+
+Missing values remain missing; they are not interpreted as zero.
+
+### Data Collection Intervals
+
+Each archive contained 47 source interval rows and 21 matched interval rows. All 21 observed target measure codes (17 MDS and four claims) were matched; no target codes were unmatched.
+
+This is code-level metadata matching. It does not establish that every collection date range is equivalent to its corresponding published measure period.
+
+### Evidence retention limitation
+
+The detailed comparator JSON and ZIP files were held under `/tmp` and were unavailable after the Codespace restart. The aggregate findings above were transcribed from the reviewed terminal summary supplied by the owner. Exact numeric score values are not reproduced here. Re-run the comparator from retained source archives before undertaking any further score-level audit.
+
 ### Data Collection Intervals
 
 The CMS [Nursing Home Data Collection Intervals](https://data.cms.gov/provider-data/dataset/qmdc-9999) table is not facility-level. The comparator reads it without a CCN filter and matches by \`Measure Code\` to codes present in the target facility's MDS or claims rows. It preserves these CMS fields:
@@ -57,14 +108,14 @@ Multiple interval rows per code are retained. Unmatched target codes are reporte
 
 ### Run in the owner's Codespace
 
-The ZIPs are local to the Codespace and are intentionally not committed. Run from the repository root:
+Store ZIPs outside Git in `/workspaces/snf-quality-intelligence-data/cms-archives/`. This is separate from the repository and avoids using `/tmp` for artifacts that should survive ordinary Codespace restarts. Do not commit raw CMS ZIPs. Run from the repository root:
 
 \`\`\`bash
 PYTHONPATH=src uv run python -m snf_quality_intelligence.archive_comparability \\
-  --archive 2026-06-24=/tmp/cms-archives/nursing-homes_2026-06-24.zip \\
-  --archive 2026-08-26=/tmp/cms-archives/nursing-homes_2026-08-26.zip \\
-  --archive 2026-10-28=/tmp/cms-archives/nursing-homes_2026-10-28.zip \\
-  --ccn 525554 > /tmp/cms-archive-comparison.json
+  --archive 2026-06-24=/workspaces/snf-quality-intelligence-data/cms-archives/nursing-homes_2026-06-24.zip \\
+  --archive 2026-08-26=/workspaces/snf-quality-intelligence-data/cms-archives/nursing-homes_2026-08-26.zip \\
+  --archive 2026-10-28=/workspaces/snf-quality-intelligence-data/cms-archives/nursing-homes_2026-10-28.zip \\
+  --ccn 525554 > /workspaces/snf-quality-intelligence-data/cms-archive-comparison.json
 \`\`\`
 
 Review:
@@ -105,11 +156,12 @@ These are family-level preliminary dispositions, not approval for every individu
 ## Completion criteria
 
 Keep TASK-0007 open until:
-1. The comparator is run on all three ZIPs and the JSON is reviewed.
-2. The June–August same-period MDS comparison is recorded, including unchanged values and score/footnote differences.
-3. Data Collection Intervals are reconciled against the observed MDS/claims measure codes and reporting windows.
-4. Each observed PDC code is mapped to the applicable MDS manual or claims specifications and effective-date changes.
-5. Descriptive comparability is classified per measure with evidence.
+
+1. [x] The comparator is run on all three ZIPs and aggregate findings are reviewed.
+2. [x] The June-August same-period MDS comparison is recorded, including unchanged compared fields and Processing Date changes.
+3. [ ] Data Collection Interval date ranges are reviewed against the published reporting periods. Code-level matching is complete; period alignment remains open.
+4. [ ] Each observed PDC code is mapped to the applicable MDS manual or claims specifications and effective-date changes.
+5. [ ] Descriptive comparability is classified per measure with evidence.
 
 Forecast direction, thresholds, and eligibility remain outside TASK-0007. No bulk ingestion or predictive modeling is authorized by this assessment; source-registry and feasibility owner review remain gates.
 
