@@ -1,11 +1,13 @@
 import hashlib
-from pathlib import Path
+import pathlib
 
 import duckdb
 import pytest
 
 from snf_quality_intelligence.measure_explorer_data import load_measure_explorer
 
+
+ARCHIVE_HASH = "a" * 64
 
 OBSERVATION_COLUMNS = (
     "source_family", "ccn", "measure_code", "measure_description", "resident_type",
@@ -40,7 +42,7 @@ def _row(**overrides) -> dict:
         "occurrence_count": 3,
         "version_ids_json": '["version-a", "version-b"]',
         "source_vintages_json": '["2026-06-24", "2026-08-26"]',
-        "archive_hashes_json": '["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]',
+        "archive_hashes_json": f'["{ARCHIVE_HASH}"]',
         "source_files_json": '["mds.csv"]',
         "source_row_numbers_json": '[{"vintage": "2026-06-24", "row_number": 2}]',
         "within_publication_duplicate": False,
@@ -58,11 +60,11 @@ def _row(**overrides) -> dict:
 
 
 def _build_database(
-    path: Path,
+    path: pathlib.Path,
     *,
     validation_status: str = "passed",
     source_tables_unchanged: bool = True,
-) -> Path:
+) -> pathlib.Path:
     connection = duckdb.connect(str(path))
     connection.execute(
         """
@@ -179,7 +181,7 @@ def _build_database(
     return path
 
 
-def test_loads_canonical_observations_and_parses_source_lineage(tmp_path: Path) -> None:
+def test_loads_canonical_observations_and_parses_source_lineage(tmp_path: pathlib.Path) -> None:
     database = _build_database(tmp_path / "trends.duckdb")
 
     result = load_measure_explorer(database)
@@ -198,7 +200,7 @@ def test_loads_canonical_observations_and_parses_source_lineage(tmp_path: Path) 
     assert claims["overlapping_period_labels"] == ["20250401-20260331"]
 
 
-def test_rejects_missing_database(tmp_path: Path) -> None:
+def test_rejects_missing_database(tmp_path: pathlib.Path) -> None:
     with pytest.raises(FileNotFoundError, match="DuckDB database"):
         load_measure_explorer(tmp_path / "missing.duckdb")
 
@@ -208,7 +210,7 @@ def test_rejects_missing_database(tmp_path: Path) -> None:
     [("failed", True), ("passed", False)],
 )
 def test_rejects_unvalidated_trend_run(
-    tmp_path: Path,
+    tmp_path: pathlib.Path,
     validation_status: str,
     source_tables_unchanged: bool,
 ) -> None:
@@ -222,7 +224,7 @@ def test_rejects_unvalidated_trend_run(
         load_measure_explorer(database)
 
 
-def test_rejects_unknown_observation_grain(tmp_path: Path) -> None:
+def test_rejects_unknown_observation_grain(tmp_path: pathlib.Path) -> None:
     database = _build_database(tmp_path / "trends.duckdb")
     connection = duckdb.connect(str(database))
     row = _row(observation_grain="future_unknown_grain")
@@ -237,7 +239,7 @@ def test_rejects_unknown_observation_grain(tmp_path: Path) -> None:
         load_measure_explorer(database)
 
 
-def test_rejects_invalid_lineage_json(tmp_path: Path) -> None:
+def test_rejects_invalid_lineage_json(tmp_path: pathlib.Path) -> None:
     database = _build_database(tmp_path / "trends.duckdb")
     connection = duckdb.connect(str(database))
     connection.execute(
@@ -253,7 +255,7 @@ def test_rejects_invalid_lineage_json(tmp_path: Path) -> None:
         load_measure_explorer(database)
 
 
-def test_database_hash_is_unchanged_by_explorer_load(tmp_path: Path) -> None:
+def test_database_hash_is_unchanged_by_explorer_load(tmp_path: pathlib.Path) -> None:
     database = _build_database(tmp_path / "trends.duckdb")
     before = hashlib.sha256(database.read_bytes()).hexdigest()
 
