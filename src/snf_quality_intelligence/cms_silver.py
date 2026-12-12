@@ -187,7 +187,7 @@ def _sha256(raw: bytes) -> str:
 
 
 def _jsonl_bytes(records: list[dict[str, Any]]) -> bytes:
-    return b"".join(_canonical_bytes(record) + b"\\n" for record in records)
+    return b"".join(_canonical_bytes(record) + b"\n" for record in records)
 
 
 def transform_snapshot(
@@ -284,7 +284,7 @@ def transform_snapshot(
         (stage / "manifest.json").write_bytes(
             json.dumps(
                 run_manifest, ensure_ascii=False, sort_keys=True, indent=2
-            ).encode("utf-8") + b"\\n"
+            ).encode("utf-8") + b"\n"
         )
         os.rename(stage, final_dir)
     except Exception:
