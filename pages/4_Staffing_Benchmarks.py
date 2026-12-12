@@ -149,9 +149,10 @@ def main() -> None:
                 width="stretch",
             )
         if national_only:
+            st.subheader("U.S.-only fields")
             st.caption(
-                "U.S.-only fields: CMS does not publish a Wisconsin value for these "
-                "State US Averages columns. No Wisconsin column is shown."
+                "CMS does not publish a Wisconsin value for these State US Averages "
+                "columns. No Wisconsin column is shown."
             )
             st.dataframe(
                 _context_rows(national_only, include_wisconsin=False),
