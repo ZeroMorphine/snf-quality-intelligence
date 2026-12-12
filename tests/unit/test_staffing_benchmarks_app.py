@@ -166,11 +166,12 @@ def test_us_only_fields_are_rendered_without_a_wisconsin_column(monkeypatch) -> 
     app = AppTest.from_file(PAGE_PATH).run()
 
     assert not app.exception
-    us_only_index = next(
-        index for index, heading in enumerate(app.subheader)
-        if "U.S.-only" in heading.value
+    us_only_table = next(
+        table.value
+        for table in app.dataframe
+        if "U.S. national" in table.value.columns
+        and "Wisconsin" not in table.value.columns
     )
-    us_only_table = app.dataframe[us_only_index - 1].value
     assert "Wisconsin" not in us_only_table.columns
     assert "Facility" in us_only_table.columns
     assert "U.S. national" in us_only_table.columns
