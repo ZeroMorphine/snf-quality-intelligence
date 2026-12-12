@@ -2,6 +2,7 @@ import sys
 from pathlib import Path
 from types import ModuleType
 
+import pytest
 from streamlit.testing.v1 import AppTest
 
 from snf_quality_intelligence.measure_explorer_data import prepare_chart_data
@@ -101,9 +102,17 @@ def _data() -> dict:
     }
 
 
-def _install_loader(monkeypatch) -> None:
+def _install_loader(
+    monkeypatch,
+    *,
+    measure_description: str = "Long-stay measure example",
+) -> None:
+    data = _data()
+    for row in data["observations"]:
+        if row["measure_code"] == "401":
+            row["measure_description"] = measure_description
     module = ModuleType("snf_quality_intelligence.measure_explorer_data")
-    module.load_measure_explorer = lambda path: _data()
+    module.load_measure_explorer = lambda path: data
     module.prepare_chart_data = prepare_chart_data
     monkeypatch.setitem(sys.modules, "snf_quality_intelligence.measure_explorer_data", module)
 
@@ -140,6 +149,27 @@ def test_renders_available_filters_chart_summary_and_always_visible_table(monkey
     assert app.dataframe
     assert "2025Q1" in str(app.dataframe[0].value)
     assert any("Select a point" in item.value for item in app.caption)
+
+
+@pytest.mark.parametrize(
+    "description",
+    [
+        "Long-stay measure example",
+        "Short-stay measure example",
+        "Measure example (short-stay)",
+    ],
+)
+def test_displays_concise_measure_name_without_stay_qualifier(
+    monkeypatch,
+    description: str,
+) -> None:
+    monkeypatch.setenv("SNF_QUALITY_DATABASE", "/tmp/accepted-trends.duckdb")
+    _install_loader(monkeypatch, measure_description=description)
+
+    app = AppTest.from_file(PAGE_PATH).run()
+
+    assert not app.exception
+    assert any(item.value.lower() == "measure example" for item in app.subheader)
 
 
 def test_claims_selection_exposes_overlap_warning(monkeypatch) -> None:

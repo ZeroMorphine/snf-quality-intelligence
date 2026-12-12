@@ -106,6 +106,11 @@ def test_renders_executive_overview_from_read_only_data_contract(monkeypatch) ->
         "Suppressed mappings",
         "Comparable mappings",
     } <= metric_labels
+    metric_values = {metric.label: metric.value for metric in app.metric}
+    assert metric_values["Overall CMS rating"] == "Star: 4"
+    assert metric_values["Health inspection rating"] == "Star: 3"
+    assert metric_values["Quality measure rating"] == "Star: 5"
+    assert metric_values["Staffing rating"] == "Star: Not available"
     visible_warnings = [item.value for item in app.warning]
     assert any("overlapping" in warning.lower() for warning in visible_warnings)
     assert any("footnote 28" in warning.lower() for warning in visible_warnings)

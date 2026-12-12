@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 from typing import Any
 
 import duckdb
@@ -26,6 +27,14 @@ def _display(value: Any) -> str:
     if value is None or (isinstance(value, str) and not value.strip()):
         return "Not available"
     return str(value)
+
+
+def _measure_display_name(description: str) -> str:
+    """Remove long-/short-stay qualifiers from the UI label, not source data."""
+    concise = re.sub(r"\b(?:long|short)[ -]stay\b", "", description, flags=re.IGNORECASE)
+    concise = re.sub(r"\(\s*\)", "", concise)
+    concise = re.sub(r"\s+", " ", concise).strip(" \t\r\n-–—:;,")
+    return concise or description
 
 
 def _score(row: dict[str, Any], family: str) -> str:
@@ -122,7 +131,7 @@ def main() -> None:
         selected_measure_code = primary_filters[1].selectbox(
             "Measure",
             measure_codes,
-            format_func=lambda code: f"{code} — {descriptions_by_code[code][0]}",
+            format_func=lambda code: f"{code} — {_measure_display_name(descriptions_by_code[code][0])}",
             key=f"quality_measure_{family}",
         )
         measure_rows = [
@@ -130,6 +139,7 @@ def main() -> None:
         ]
         measure_descriptions = descriptions_by_code[selected_measure_code]
         measure_description = measure_descriptions[0]
+        display_measure_description = _measure_display_name(measure_description)
 
         refinement_filters = st.columns(2)
         resident_types = sorted({row["resident_type"] for row in measure_rows})
@@ -168,10 +178,11 @@ def main() -> None:
         observation_grain=grain,
     )
 
-    if len(measure_descriptions) > 1:
+    display_descriptions = sorted({_measure_display_name(value) for value in measure_descriptions})
+    if len(display_descriptions) > 1:
         st.caption(
-            "CMS source descriptions vary across these canonical observations: "
-            + " · ".join(measure_descriptions)
+            "CMS measure labels vary across these canonical observations: "
+            + " · ".join(display_descriptions)
         )
     st.caption(
         "The initial view uses a stable first available MDS measure by code, not a performance "
@@ -207,9 +218,9 @@ def main() -> None:
         )
 
     st.divider()
-    st.subheader(measure_description)
+    st.subheader(display_measure_description)
     st.caption(
-        f"{FAMILY_LABELS[family]} · {GRAIN_LABELS[grain]} · "
+        f"{FAMILY_LABELS[family]} · Measure {selected_measure_code} · {GRAIN_LABELS[grain]} · "
         f"Resident type: {resident_type}"
     )
 
@@ -259,7 +270,7 @@ def main() -> None:
             key=f"quality_chart_{family}_{selected_measure_code}_{resident_type}_{grain}",
             on_select="rerun",
             alt=(
-                f"{measure_description} for {FAMILY_LABELS[family]} and resident type "
+                f"{display_measure_description} for {FAMILY_LABELS[family]} and resident type "
                 f"{resident_type}, shown as {GRAIN_LABELS[grain]}. Footnotes, reporting "
                 "periods, status, and source lineage are available in the tooltip and table."
             ),

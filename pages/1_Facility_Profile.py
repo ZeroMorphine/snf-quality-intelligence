@@ -19,7 +19,7 @@ def _display(value: Any) -> str:
 
 def _rating(value: Any) -> str:
     rendered = _display(value)
-    return f"{rendered} / 5 stars" if rendered != "Not available" else rendered
+    return f"Star: {rendered}"
 
 
 def main() -> None:
