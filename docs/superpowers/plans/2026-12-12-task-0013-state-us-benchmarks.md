@@ -48,26 +48,32 @@
 - `main(argv: Sequence[str] | None = None) -> int`, with `--output-dir` for the external capture root.
 - Consume the live metadata endpoint for `xcdc-v8bm`, the metadata/catalog-selected CSV URL, and the exact official data-dictionary PDF URL verified from the CMS catalog/project registry.
 
-- [ ] **Step 1: Write failing tests.** Cover matching metadata identifier, current CSV resource resolution, exact raw-byte retention, retrieval timestamp, manifest hashes/byte sizes, wrong dataset ID, no CSV distribution, ambiguous current CSV resources, HTTP/encoding failure, repeated run ID, and existing output directory.
-- [ ] **Step 2: Run the tests and confirm they fail** because the module/API does not exist.
+- [x] **Step 1: Write failing tests.** Cover matching metadata identifier, current CSV resource resolution, exact raw-byte retention, retrieval timestamp, manifest hashes/byte sizes, wrong dataset ID, no CSV distribution, ambiguous current CSV resources, HTTP/encoding failure, repeated run ID, and existing output directory.
+- [x] **Step 2: Run the tests and confirm they fail** because the module/API does not exist.
 
 Run: `uv run pytest tests/unit/test_cms_state_us_averages.py -q`  
 Expected: FAIL for missing module/API.
 
-- [ ] **Step 3: Implement the minimum source-specific adapter.** Inject opener and clock. Fetch exact metadata response bytes; require identifier `xcdc-v8bm`; resolve one current CSV distribution from CMS metadata/catalog evidence; download exact CSV and official dictionary PDF bytes. Record resolved URLs; do not synthesize them. Stage and atomically publish under `../snf-quality-intelligence-data/state-us-averages/<UTC-run-id>/`; refuse overwrite. Expose the acquisition CLI used in Task 5.
-- [ ] **Step 4: Write the external acquisition manifest.** Record dataset ID/title, catalog/metadata/resource/dictionary URLs, release/modified/issued/planned-update metadata, UTC retrieval time, media types, byte sizes, and SHA-256 hashes. Raw source bytes remain outside Git.
-- [ ] **Step 5: Run the focused tests and require PASS.**
+- [x] **Step 3: Implement the minimum source-specific adapter.** Inject opener and clock. Fetch exact metadata response bytes; require identifier `xcdc-v8bm`; resolve one current CSV distribution from CMS metadata/catalog evidence; download exact CSV and official dictionary PDF bytes. Record resolved URLs; do not synthesize them. Stage and atomically publish under `../snf-quality-intelligence-data/state-us-averages/<UTC-run-id>/`; refuse overwrite. Expose the acquisition CLI used in Task 5.
+- [x] **Step 4: Write the external acquisition manifest.** Record dataset ID/title, catalog/metadata/resource/dictionary URLs, release/modified/issued/planned-update metadata, UTC retrieval time, media types, byte sizes, and SHA-256 hashes. Raw source bytes remain outside Git.
+- [x] **Step 5: Run the focused tests and require PASS.**
 
 Run: `uv run pytest tests/unit/test_cms_state_us_averages.py -q`  
 Expected: PASS.
 
-- [ ] **Step 6: Commit this slice.**
+- [x] **Step 6: Commit this slice.**
 
 ```bash
 git add src/snf_quality_intelligence/cms_state_us_averages.py tests/unit/test_cms_state_us_averages.py
 git diff --cached --check
 git commit -m "feat: acquire CMS State US Averages snapshot"
 ```
+
+**Execution record (2026-12-12):**  
+- RED: commit `7b1edd6` produced eight expected failures because the acquisition module was absent; 99 existing tests passed.
+- GREEN: commits `66b450d` and `5533875` implement the adapter and final provenance/lint correction.
+- Verification: GitHub Actions run [48940804549](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/48940804549) completed successfully; full suite **108 passed**, Ruff **all checks passed**. The full suite included the new acquisition test file; it was not separately invoked as an isolated command.
+- Live CMS capture remains a later Codespaces execution step; the unit tests use exact-byte fixtures and do not claim live acquisition.
 
 ### Task 2: Validate the benchmark snapshot without changing source bytes
 
