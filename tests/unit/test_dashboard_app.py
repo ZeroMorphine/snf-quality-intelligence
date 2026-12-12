@@ -2,9 +2,9 @@ import sys
 from pathlib import Path
 from types import ModuleType
 
-APP_PATH = Path(__file__).resolve().parents[2] / "app.py"
-
 from streamlit.testing.v1 import AppTest
+
+APP_PATH = Path(__file__).resolve().parents[2] / "app.py"
 
 
 def _overview() -> dict:
