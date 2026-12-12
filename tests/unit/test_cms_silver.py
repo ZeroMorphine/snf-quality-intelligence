@@ -53,7 +53,7 @@ def test_mds_mapping_keeps_quarter_average_footnotes_and_period_separate() -> No
         "q2_measure_score": "",
         "footnote_for_q2_measure_score": "",
         "q3_measure_score": None,
-        "footnote_for_q3_measure_score": None,
+        "footnote_for_q3_measure_score": "28",
         "q4_measure_score": "3",
         "footnote_for_q4_measure_score": "",
         "four_quarter_average_score": "1.5",
@@ -71,7 +71,7 @@ def test_mds_mapping_keeps_quarter_average_footnotes_and_period_separate() -> No
     assert result["published_measure_period"] == "2025Q3-2026Q2"
     assert result["value_states"]["quarterly_scores.q1"] == "present"
     assert result["value_states"]["quarterly_scores.q2"] == "blank"
-    assert result["value_states"]["quarterly_scores.q3"] == "explicit_null"
+    assert result["value_states"]["quarterly_scores.q3"] == "unavailable"
     assert result["source_attributes"] == {"new_cms_field": "preserve-me"}
     assert result["source_record_sha256"] == hashlib.sha256(
         json.dumps(row, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
