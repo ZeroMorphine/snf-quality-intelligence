@@ -280,7 +280,9 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         report = verify_dashboard_mvp(args.database)
-    except (OSError, ValueError, RuntimeError, KeyError, TypeError, AttributeError, duckdb.Error) as exc:
+    except (
+        OSError, ValueError, RuntimeError, KeyError, TypeError, AttributeError, duckdb.Error
+    ) as exc:
         print(
             json.dumps({"status": "failed", "error": str(exc)}, indent=2),
             file=sys.stderr,
