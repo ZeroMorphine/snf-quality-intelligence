@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-12  
 **Status:** Implementation design for the dashboard MVP validation gap  
-**Target:** Bethel Home — Miravida Living, CCN \`525554\`
+**Target:** Bethel Home — Miravida Living, CCN `525554`
 
 ## Intent
 
@@ -10,7 +10,7 @@ Provide one reproducible command that verifies the exact accepted TASK-0014 Duck
 
 ## Goals
 
-- Require the explicitly supplied \`SNF_QUALITY_DATABASE\` path (or an explicit CLI path).
+- Require the explicitly supplied `SNF_QUALITY_DATABASE` path (or an explicit CLI path).
 - Verify the file SHA-256 against the accepted TASK-0014 artifact before reading.
 - Exercise the Executive Overview, Quality Measures, Survey & Deficiencies, and Staffing & Benchmarks data loaders.
 - Check target CCN, TASK-0014 run identity/integrity, observed row counts, P1/P0 context boundaries, and TASK-0020 suppression invariants.
@@ -32,16 +32,16 @@ Provide one reproducible command that verifies the exact accepted TASK-0014 Duck
 
 ## Design
 
-Add \`scripts/verify_dashboard_mvp.py\`. Its public function is \`verify_dashboard_mvp(database_path: str | Path) -> dict[str, Any]\`; its CLI accepts \`--database\` or reads \`SNF_QUALITY_DATABASE\`. The command checks the fixed accepted TASK-0014 SHA-256 and run ID, invokes the existing read-only loader functions, validates the 21 TASK-0020 measure definitions remain suppressed with null thresholds, and verifies the file hash is unchanged.
+Implement `verify_dashboard_mvp(database_path: str | Path) -> dict[str, Any]` in `src/snf_quality_intelligence/dashboard_mvp_verification.py`. Add a module entry point so the command runs as `python -m snf_quality_intelligence.dashboard_mvp_verification`; its CLI accepts `--database` or reads `SNF_QUALITY_DATABASE`. The command checks the fixed accepted TASK-0014 SHA-256 and run ID, invokes the existing read-only loader functions, validates the 21 TASK-0020 measure definitions remain suppressed with null thresholds, and verifies the file hash is unchanged.
 
-The JSON result reports only counts and source/run identifiers, not the filesystem path or source values. Errors are written to stderr as JSON. The accepted TASK-0014 database, accepted TASK-0013 source database hash, and expected source record totals are constants in the verification script so a different artifact cannot silently pass. Updating those constants requires a separately owner-accepted data artifact and matching evidence.
+The JSON result reports only counts and source/run identifiers, not the filesystem path or source values. Errors are written to stderr as JSON. The accepted TASK-0014 database, accepted TASK-0013 source database hash, and expected source record totals are constants in the verification module so a different artifact cannot silently pass. Updating those constants requires a separately owner-accepted data artifact and matching evidence.
 
 The test suite uses a temporary file and stubbed loader return values to prove orchestration, artifact pinning, eligibility suppression, and post-read immutability; existing loader tests continue to exercise their SQL contracts against synthetic DuckDB files.
 
 ## Constraints and acceptance
 
-- All source/database reads remain through existing \`read_only=True\` loader implementations.
-- Only public facility-level CMS data for CCN \`525554\` is in scope.
+- All source/database reads remain through existing `read_only=True` loader implementations.
+- Only public facility-level CMS data for CCN `525554` is in scope.
 - No PHI, credentials, private facility data, or operational records.
 - No forecast or meaningful-change threshold may be enabled.
 - Full pytest and Ruff CI must pass.
