@@ -2,10 +2,17 @@ from __future__ import annotations
 
 import hashlib
 import json
+from pathlib import Path
+
+from test_cms_validation import build_snapshot
 
 import pytest
 
-from snf_quality_intelligence.cms_silver import map_source_record, value_state
+from snf_quality_intelligence.cms_silver import (
+    map_source_record,
+    transform_snapshot,
+    value_state,
+)
 
 LINEAGE = {
     "bronze_snapshot_id": "snapshot-001",
@@ -137,3 +144,50 @@ def test_provider_mapping_preserves_unmapped_fields_and_string_identifiers() -> 
 def test_unknown_source_is_rejected() -> None:
     with pytest.raises(ValueError, match="not an approved P0 source"):
         map_source_record("unknown", {}, LINEAGE)
+
+
+
+def _snapshot_hashes(root: Path) -> dict[str, str]:
+    return {
+        path.relative_to(root).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in sorted(root.rglob("*"))
+        if path.is_file()
+    }
+
+
+def test_transform_is_repeatable_and_preserves_bronze(tmp_path: Path) -> None:
+    snapshot = build_snapshot(tmp_path / "bronze" / "snapshot")
+    before = _snapshot_hashes(snapshot)
+
+    first = transform_snapshot(snapshot, tmp_path / "silver-a")
+    second = transform_snapshot(snapshot, tmp_path / "silver-b")
+
+    assert _snapshot_hashes(snapshot) == before
+    first_manifest = json.loads((first / "manifest.json").read_text())
+    second_manifest = json.loads((second / "manifest.json").read_text())
+    assert first_manifest["bronze_manifest_sha256"] == hashlib.sha256(
+        (snapshot / "manifest.json").read_bytes()
+    ).hexdigest()
+    assert first_manifest["outputs"] == second_manifest["outputs"]
+    for output in first_manifest["outputs"]:
+        assert (first / output["file"]).read_bytes() == (
+            second / output["file"]
+        ).read_bytes()
+    assert first_manifest["source_count"] == 4
+    mds = json.loads((first / "mds_quality_measures.jsonl").read_text().splitlines()[0])
+    assert mds["bronze_page_file"].endswith("000000.json")
+    assert mds["bronze_record_index"] == 0
+    assert len(mds["source_record_sha256"]) == 64
+
+
+def test_transform_rejects_invalid_bronze_without_publishing(tmp_path: Path) -> None:
+    snapshot = build_snapshot(tmp_path / "bronze" / "snapshot")
+    manifest_path = snapshot / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["sources"][0]["pages"][0]["sha256"] = "0" * 64
+    manifest_path.write_text(json.dumps(manifest))
+
+    with pytest.raises(ValueError, match="validation failed"):
+        transform_snapshot(snapshot, tmp_path / "silver")
+
+    assert not (tmp_path / "silver").exists()
