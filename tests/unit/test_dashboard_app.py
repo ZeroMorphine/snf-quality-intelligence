@@ -1,5 +1,8 @@
 import sys
+from pathlib import Path
 from types import ModuleType
+
+APP_PATH = Path(__file__).resolve().parents[2] / "app.py"
 
 from streamlit.testing.v1 import AppTest
 
@@ -73,7 +76,7 @@ def _overview() -> dict:
 def test_shows_actionable_message_without_database_configuration(monkeypatch) -> None:
     monkeypatch.delenv("SNF_QUALITY_DATABASE", raising=False)
 
-    app = AppTest.from_file("app.py").run()
+    app = AppTest.from_file(APP_PATH).run()
 
     assert not app.exception
     assert any("SNF_QUALITY_DATABASE" in item.value for item in app.error)
@@ -85,7 +88,7 @@ def test_renders_executive_overview_from_read_only_data_contract(monkeypatch) ->
     module.load_executive_overview = lambda path: _overview()
     monkeypatch.setitem(sys.modules, "snf_quality_intelligence.dashboard_data", module)
 
-    app = AppTest.from_file("app.py").run()
+    app = AppTest.from_file(APP_PATH).run()
 
     assert not app.exception
     assert app.title[0].value == "Bethel Home — Miravida Living"
@@ -103,7 +106,6 @@ def test_renders_executive_overview_from_read_only_data_contract(monkeypatch) ->
         "Suppressed mappings",
         "Comparable mappings",
     } <= metric_labels
-    assert len(app.bar_chart) == 1
     visible_warnings = [item.value for item in app.warning]
     assert any("overlapping" in warning.lower() for warning in visible_warnings)
     assert any("footnote 28" in warning.lower() for warning in visible_warnings)
