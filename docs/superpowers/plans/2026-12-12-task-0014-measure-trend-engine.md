@@ -176,6 +176,7 @@ git commit -m "feat: publish measure trend DuckDB derivative"
 - It fingerprints every pre-existing base table's schema and logical rows, verifies the copied and enriched database retain all seven TASK-0013 tables unchanged, verifies new-table row counts, checks the base database/WAL plus archive/config/crosswalk hashes immediately before publish, and atomically renames the completed run directory. Failure rolls back the DuckDB transaction and removes staging.
 - CLI coverage runs `python -m snf_quality_intelligence.measure_trend_database` with explicit archive arguments.
 - Final verification: [CI run 217](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49009246302) passed **198 tests** and Ruff.
+- Final hardening added unique archive-path enforcement, persisted-row-count assertions, and a final pre-publication re-hash of the base DB, ZIPs, boundary config, and crosswalk. The latest [CI run 223](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49009408319) passed **199 tests** and Ruff.
 - Execution adaptation: the connected GitHub environment provides branch edits and Actions, not the Codespaces worktree or external data directory. The full CI run includes both focused test modules; the explicitly isolated pytest command was not run. No live CMS ZIP or TASK-0013 database was read, and no production/external DuckDB derivative was created. Task 4 remains the live evidence gate.
 
 ### Task 4: Live Codespaces verification and evidence
@@ -189,6 +190,39 @@ git commit -m "feat: publish measure trend DuckDB derivative"
 - Three inventoried CMS ZIPs under `/workspaces/snf-quality-intelligence-data/cms-archives/`; verify the expected SHA-256 values from `docs/CMS_HISTORICAL_ARCHIVE_INVENTORY.md` before using.
 - External output root `/workspaces/snf-quality-intelligence-data/duckdb/task-0014-trends/`.
 
+**Current execution status — 2026-12-12:** Steps 1–5 are not yet executed. The connected GitHub environment cannot access the Codespaces external data directory or its shell. Do not create the evidence report until the actual Codespaces run returns its input/output hashes and validation results.
+
+The expected input hashes, sourced from the owner-accepted TASK-0013 evidence and the historical archive inventory, are:
+
+- TASK-0013 benchmark database: `bc0f617541c13e7f076475dffeffa255eec16ded26b146268ce643c12a2b26c3`
+- 2026-06-24 CMS ZIP: `6f937b9daf74815b02e234d3e9043b09f975e9cfc633e3bbd3811af41c46b0ef`
+- 2026-08-26 CMS ZIP: `cd828b01bb1958701a9c244d1473cb6ae9f55c825017ae01a67462c50f3b4935`
+- 2026-10-28 CMS ZIP: `b456ceebba420790142cd833988bbf93e17b7610791a2ba3af6217b6d2b6df28`
+
+After the branch is checked out cleanly in Codespaces, execute from the repository root:
+
+```bash
+set -euo pipefail
+
+BASE_DB="../snf-quality-intelligence-data/duckdb/task-0013-benchmarks/20261212T070250.021077Z/snf_quality_benchmarks.duckdb"
+ARCHIVE_DIR="../snf-quality-intelligence-data/cms-archives"
+
+printf '%s  %s\\n' \
+  'bc0f617541c13e7f076475dffeffa255eec16ded26b146268ce643c12a2b26c3' "$BASE_DB" \
+  | sha256sum --check -
+
+printf '%s  %s\\n' \
+  '6f937b9daf74815b02e234d3e9043b09f975e9cfc633e3bbd3811af41c46b0ef' "$ARCHIVE_DIR/nursing-homes_2026-06-24.zip" \
+  'cd828b01bb1958701a9c244d1473cb6ae9f55c825017ae01a67462c50f3b4935' "$ARCHIVE_DIR/nursing-homes_2026-08-26.zip" \
+  'b456ceebba420790142cd833988bbf93e17b7610791a2ba3af6217b6d2b6df28' "$ARCHIVE_DIR/nursing-homes_2026-10-28.zip" \
+  | sha256sum --check -
+
+sha256sum config/measure_specification_boundaries.json config/benchmark_crosswalk.json
+PYTHONPATH=src uv run python -m snf_quality_intelligence.measure_trend_database
+```
+
+Record the actual config/crosswalk hashes and CLI JSON output in the evidence report. A mismatch must stop the run; do not fetch substitute archives.
+
 - [ ] **Step 1: Verify the branch, clean worktree, base database, all three archive hashes, and boundary-config hash.** Stop on any mismatch; do not fetch replacement vintages or expand source scope without owner review.
 
 - [ ] **Step 2: Run the live builder.** Record CLI success, output path, validation counts, conflicts, unresolved duplicates, specification segments, claims overlaps, base database SHA-256 before/after, and output database SHA-256.
@@ -196,7 +230,7 @@ git commit -m "feat: publish measure trend DuckDB derivative"
 - [ ] **Step 3: Run repository verification.**
 
 ```bash
-PYTHONPATH=src uv run pytest tests/unit/test_archive_comparability.py tests/unit/test_measure_trends.py -q
+PYTHONPATH=src uv run pytest tests/unit/test_archive_comparability.py tests/unit/test_measure_trends.py tests/unit/test_measure_trend_database.py -q
 uv run pytest -q
 uv run ruff check .
 git diff --check
