@@ -270,7 +270,8 @@ def main() -> None:
                     )
         else:
             st.caption(
-                "Select a point to inspect its period, footnote, specification, and source details. "
+                "Select a point to inspect its period, footnote, specification, and "
+                "source details. "
                 "The complete filtered table is always available below."
             )
     else:
