@@ -1,0 +1,477 @@
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+CCN = "525554"
+ROOT = Path(__file__).resolve().parents[2]
+BOUNDARY_CONFIG = ROOT / "config" / "measure_specification_boundaries.json"
+
+MDS_QUARTER_SCORE_FIELDS = tuple(f"Q{i} Measure Score" for i in range(1, 5))
+MDS_QUARTER_FOOTNOTE_FIELDS = tuple(
+    f"Footnote for Q{i} Measure Score" for i in range(1, 5)
+)
+
+
+def mds_row(**overrides: str) -> dict[str, str]:
+    row = {
+        "CMS Certification Number (CCN)": CCN,
+        "Measure Code": "401",
+        "Measure Description": "Example MDS measure",
+        "Resident type": "Long Stay",
+        "Q1 Measure Score": "10.000",
+        "Footnote for Q1 Measure Score": "",
+        "Q2 Measure Score": "10.125",
+        "Footnote for Q2 Measure Score": "",
+        "Q3 Measure Score": "10.250",
+        "Footnote for Q3 Measure Score": "",
+        "Q4 Measure Score": "10.300",
+        "Footnote for Q4 Measure Score": "",
+        "Four Quarter Average Score": "10.169",
+        "Footnote for Four Quarter Average Score": "",
+        "Used in Quality Measure Five Star Rating": "Y",
+        "Measure Period": "2025Q3-2026Q2",
+        "Processing Date": "2026-06-01",
+    }
+    row.update(overrides)
+    return row
+
+
+def claims_row(**overrides: str) -> dict[str, str]:
+    row = {
+        "CMS Certification Number (CCN)": CCN,
+        "Measure Code": "521",
+        "Measure Description": "Example claims measure",
+        "Resident type": "Short Stay",
+        "Adjusted Score": "0.10",
+        "Observed Score": "12.0",
+        "Expected Score": "11.0",
+        "Footnote for Score": "",
+        "Used in Quality Measure Five Star Rating": "Y",
+        "Measure Period": "20241001-20250930",
+        "Processing Date": "2026-06-01",
+    }
+    row.update(overrides)
+    return row
+
+
+def occurrence(
+    row: dict[str, str],
+    *,
+    source_row_number: int,
+    duplicate_key_status: str = "unique",
+) -> dict[str, Any]:
+    return {
+        "source_row_number": source_row_number,
+        "natural_key": {
+            "Measure Code": row["Measure Code"],
+            "Resident type": row["Resident type"],
+            "Measure Period": row["Measure Period"],
+        },
+        "duplicate_key_status": duplicate_key_status,
+        "row": row,
+    }
+
+
+def dataset(rows: list[dict[str, Any]], family: str) -> dict[str, Any]:
+    return {
+        "present": True,
+        "filename": f"NH_QualityMsr_{family.upper()}_test.csv",
+        "row_count": len(rows),
+        "rows": rows,
+    }
+
+
+def archive_data(
+    *,
+    mds_rows: list[dict[str, Any]] | None = None,
+    claims_rows: list[dict[str, Any]] | None = None,
+    vintage: str = "2026-06-24",
+    archive_hash: str = "a" * 64,
+) -> dict[str, Any]:
+    mds_rows = [mds_row()] if mds_rows is None else mds_rows
+    claims_rows = [claims_row()] if claims_rows is None else claims_rows
+    return {
+        "target_ccn": CCN,
+        "archives": [
+            {
+                "vintage": vintage,
+                "archive": f"/archives/{vintage}.zip",
+                "sha256": archive_hash,
+                "datasets": {
+                    "mds": dataset(
+                        [
+                            occurrence(row, source_row_number=index + 2)
+                            for index, row in enumerate(mds_rows)
+                        ],
+                        "mds",
+                    ),
+                    "claims": dataset(
+                        [
+                            occurrence(row, source_row_number=index + 2)
+                            for index, row in enumerate(claims_rows)
+                        ],
+                        "claims",
+                    ),
+                },
+            }
+        ],
+    }
+
+
+def load_boundaries() -> dict[str, Any]:
+    from snf_quality_intelligence.measure_trends import load_specification_boundaries
+
+    return load_specification_boundaries(BOUNDARY_CONFIG)
+
+
+def build_versions(
+    source_data: dict[str, Any],
+) -> list[dict[str, Any]]:
+    from snf_quality_intelligence.measure_trends import (
+        build_measure_observation_versions,
+    )
+
+    return build_measure_observation_versions(source_data, load_boundaries())
+
+
+def resolve(versions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    from snf_quality_intelligence.measure_trends import (
+        resolve_measure_trend_observations,
+    )
+
+    return resolve_measure_trend_observations(versions)
+
+
+def test_loads_only_the_five_reviewed_mds_boundaries() -> None:
+    boundaries = load_boundaries()
+
+    assert boundaries["schema_version"] == "1.0"
+    assert boundaries["target_ccn"] == CCN
+    by_code = {item["measure_code"]: item for item in boundaries["boundaries"]}
+    assert set(by_code) == {"401", "451", "479", "480", "481"}
+    assert {item["effective_date"] for item in by_code.values()} == {"2026-01-01"}
+    assert by_code["401"]["before"] == {
+        "reference": "N028.03",
+        "version": "V16",
+    }
+    assert by_code["401"]["after"] == {
+        "reference": "N028.04",
+        "version": "V18",
+    }
+    assert by_code["481"]["before"]["reference"] == "N031.04"
+    assert by_code["481"]["after"]["reference"] == "N047.01"
+
+
+def test_rejects_invalid_boundary_configuration(tmp_path: Path) -> None:
+    config = tmp_path / "boundaries.json"
+    config.write_text(
+        '{"schema_version":"1.0","target_ccn":"525554","boundaries":[]}',
+        encoding="utf-8",
+    )
+
+    from snf_quality_intelligence.measure_trends import load_specification_boundaries
+
+    with pytest.raises(ValueError, match="five reviewed MDS boundaries"):
+        load_specification_boundaries(config)
+
+
+def test_mds_q1_through_q4_map_oldest_to_newest_and_keep_window_value() -> None:
+    versions = build_versions(archive_data())
+    quarters = [row for row in versions if row["observation_grain"] == "mds_quarter"]
+    windows = [
+        row for row in versions
+        if row["observation_grain"] == "mds_four_quarter_window"
+    ]
+
+    assert [row["observation_period_label"] for row in quarters] == [
+        "2025Q3",
+        "2025Q4",
+        "2026Q1",
+        "2026Q2",
+    ]
+    assert [row["quarter_slot"] for row in quarters] == ["Q1", "Q2", "Q3", "Q4"]
+    assert [row["raw_score"] for row in quarters] == [
+        "10.000",
+        "10.125",
+        "10.250",
+        "10.300",
+    ]
+    assert [row["period_start"] for row in quarters] == [
+        "2025-07-01",
+        "2025-10-01",
+        "2026-01-01",
+        "2026-04-01",
+    ]
+    assert [row["period_end"] for row in quarters] == [
+        "2025-09-30",
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+    ]
+    assert len(windows) == 1
+    assert windows[0]["observation_period_label"] == "2025Q3-2026Q2"
+    assert windows[0]["raw_score"] == "10.169"
+    assert windows[0]["specification_boundary_status"] == "crosses_boundary"
+
+
+@pytest.mark.parametrize(
+    "period",
+    [
+        "2025Q3-2026Q1",
+        "2025Q4-2026Q2",
+        "2026Q2-2025Q3",
+        "2025-2026",
+        "2025Q5-2026Q4",
+    ],
+)
+def test_rejects_malformed_reversed_or_non_four_quarter_mds_periods(
+    period: str,
+) -> None:
+    source = archive_data(
+        mds_rows=[mds_row(**{"Measure Period": period})],
+    )
+
+    with pytest.raises(ValueError, match="exactly four contiguous quarters"):
+        build_versions(source)
+
+
+@pytest.mark.parametrize("measure_code", ["454", "472"])
+def test_footnote_28_creates_one_annual_observation_without_quarter_rows(
+    measure_code: str,
+) -> None:
+    overrides = {"Measure Code": measure_code}
+    overrides.update({field: "" for field in MDS_QUARTER_SCORE_FIELDS})
+    overrides.update({field: "28" for field in MDS_QUARTER_FOOTNOTE_FIELDS})
+    overrides["Four Quarter Average Score"] = "6.250"
+    source = archive_data(mds_rows=[mds_row(**overrides)])
+
+    versions = build_versions(source)
+    mds_versions = [row for row in versions if row["source_family"] == "mds"]
+
+    assert len(mds_versions) == 1
+    annual = mds_versions[0]
+    assert annual["observation_grain"] == "mds_annual_period"
+    assert annual["raw_score"] == "6.250"
+    assert annual["quarter_value_state"] == "annual-quarter-unavailable"
+    assert annual["raw_quarter_footnotes"] == {
+        "Q1": "28",
+        "Q2": "28",
+        "Q3": "28",
+        "Q4": "28",
+    }
+
+
+def test_footnote_28_with_a_quarter_score_fails_closed() -> None:
+    source = archive_data(
+        mds_rows=[
+            mds_row(
+                **{
+                    "Q1 Measure Score": "1.0",
+                    "Footnote for Q1 Measure Score": "28",
+                }
+            )
+        ],
+    )
+
+    with pytest.raises(ValueError, match="footnote 28 but contains a quarterly score"):
+        build_versions(source)
+
+
+def test_blank_zero_and_other_footnotes_remain_distinct() -> None:
+    source = archive_data(
+        mds_rows=[
+            mds_row(
+                **{
+                    "Q1 Measure Score": "0",
+                    "Footnote for Q1 Measure Score": "1",
+                    "Q2 Measure Score": "",
+                    "Footnote for Q2 Measure Score": "",
+                    "Q3 Measure Score": "3.5",
+                    "Footnote for Q3 Measure Score": "A",
+                }
+            )
+        ],
+    )
+
+    quarters = [
+        row for row in build_versions(source)
+        if row["observation_grain"] == "mds_quarter"
+    ]
+
+    assert quarters[0]["raw_score"] == "0"
+    assert quarters[0]["value_state"] == "present"
+    assert quarters[0]["raw_footnote"] == "1"
+    assert quarters[1]["raw_score"] == ""
+    assert quarters[1]["value_state"] == "blank/missing"
+    assert quarters[2]["raw_footnote"] == "A"
+
+
+def test_identical_repeated_quarters_collapse_but_keep_both_versions() -> None:
+    row = mds_row()
+    source = archive_data(mds_rows=[row], vintage="2026-06-24")
+    second = archive_data(
+        mds_rows=[{**row, "Processing Date": "2026-08-01"}],
+        vintage="2026-08-26",
+        archive_hash="b" * 64,
+    )
+    source["archives"].extend(second["archives"])
+
+    versions = build_versions(source)
+    canonical = resolve(versions)
+    q1 = next(
+        item for item in canonical
+        if item["observation_grain"] == "mds_quarter"
+        and item["observation_period_label"] == "2025Q3"
+    )
+
+    assert q1["resolution_status"] == "resolved"
+    assert q1["canonical_score"] == "10.000"
+    assert q1["occurrence_count"] == 2
+    assert len(q1["version_ids"]) == 2
+
+
+def test_conflicting_publication_score_or_footnote_has_no_canonical_value() -> None:
+    original = mds_row()
+    revised = mds_row(**{"Q1 Measure Score": "12.000"})
+    source = archive_data(mds_rows=[original], vintage="2026-06-24")
+    second = archive_data(
+        mds_rows=[revised],
+        vintage="2026-08-26",
+        archive_hash="b" * 64,
+    )
+    source["archives"].extend(second["archives"])
+
+    q1 = next(
+        item for item in resolve(build_versions(source))
+        if item["observation_grain"] == "mds_quarter"
+        and item["observation_period_label"] == "2025Q3"
+    )
+
+    assert q1["resolution_status"] == "cross_publication_conflict"
+    assert q1["value_state"] == "cross-publication-conflict"
+    assert q1["canonical_score"] is None
+    assert q1["occurrence_count"] == 2
+
+
+def test_duplicate_natural_keys_within_one_archive_remain_ambiguous() -> None:
+    original = mds_row()
+    duplicate = mds_row(**{"Q1 Measure Score": "99.0"})
+    source = archive_data(mds_rows=[original, duplicate])
+    for item in source["archives"][0]["datasets"]["mds"]["rows"]:
+        item["duplicate_key_status"] = "duplicate_key_ambiguous"
+
+    q1 = next(
+        item for item in resolve(build_versions(source))
+        if item["observation_grain"] == "mds_quarter"
+        and item["observation_period_label"] == "2025Q3"
+    )
+
+    assert q1["resolution_status"] == "duplicate_key_ambiguous"
+    assert q1["value_state"] == "duplicate-key-ambiguous"
+    assert q1["canonical_score"] is None
+    assert q1["occurrence_count"] == 2
+
+
+def test_claims_keep_exact_date_ranges_and_report_overlapping_windows() -> None:
+    claims = [
+        claims_row(**{"Measure Period": "20241001-20250930"}),
+        claims_row(**{"Measure Period": "20250101-20251231"}),
+        claims_row(**{"Measure Period": "20250401-20260331"}),
+    ]
+    source = archive_data(mds_rows=[], claims_rows=claims)
+    versions = build_versions(source)
+    canonical = resolve(versions)
+    periods = [
+        row for row in canonical
+        if row["source_family"] == "claims"
+    ]
+
+    assert {row["observation_grain"] for row in periods} == {
+        "claims_reporting_period"
+    }
+    assert {(row["period_start"], row["period_end"]) for row in periods} == {
+        ("2024-10-01", "2025-09-30"),
+        ("2025-01-01", "2025-12-31"),
+        ("2025-04-01", "2026-03-31"),
+    }
+    assert all(len(row["overlapping_period_labels"]) == 2 for row in periods)
+    assert all("score_change_from_prior_quarter" not in row for row in periods)
+    assert all(row["canonical_adjusted_score"] == "0.10" for row in periods)
+
+
+@pytest.mark.parametrize(
+    "period",
+    ["20250101-20241231", "20251301-20260331", "2025-01-01/2025-12-31"],
+)
+def test_rejects_invalid_or_reversed_claims_periods(period: str) -> None:
+    source = archive_data(
+        mds_rows=[],
+        claims_rows=[claims_row(**{"Measure Period": period})],
+    )
+
+    with pytest.raises(ValueError, match="valid YYYYMMDD-YYYYMMDD"):
+        build_versions(source)
+
+
+def test_specification_boundary_splits_quarters_and_blocks_cross_boundary_delta() -> None:
+    source = archive_data(
+        mds_rows=[
+            mds_row(
+                **{
+                    "Q1 Measure Score": "1",
+                    "Q2 Measure Score": "2",
+                    "Q3 Measure Score": "3",
+                    "Q4 Measure Score": "4",
+                }
+            )
+        ],
+        claims_rows=[],
+    )
+    versions = build_versions(source)
+    quarters = [row for row in versions if row["observation_grain"] == "mds_quarter"]
+    canonical = resolve(versions)
+    trend = {
+        row["observation_period_label"]: row
+        for row in canonical
+        if row["observation_grain"] == "mds_quarter"
+    }
+
+    by_period = {row["observation_period_label"]: row for row in quarters}
+    assert by_period["2025Q3"]["specification_segment"] == "N028.03|V16"
+    assert by_period["2026Q1"]["specification_segment"] == "N028.04|V18"
+    assert trend["2025Q3"].get("score_change_from_prior_quarter") is None
+    assert trend["2025Q4"]["score_change_from_prior_quarter"] == "1"
+    assert trend["2026Q1"].get("score_change_from_prior_quarter") is None
+    assert trend["2026Q2"]["score_change_from_prior_quarter"] == "1"
+
+
+def test_quarter_differences_require_present_consecutive_unfootnoted_values() -> None:
+    source = archive_data(
+        mds_rows=[
+            mds_row(
+                **{
+                    "Q1 Measure Score": "1",
+                    "Q1 Measure Score": "1.000",
+                    "Footnote for Q1 Measure Score": "A",
+                    "Q2 Measure Score": "",
+                    "Q3 Measure Score": "3.125",
+                    "Q4 Measure Score": "3.250",
+                }
+            )
+        ],
+        claims_rows=[],
+    )
+
+    trend = {
+        row["observation_period_label"]: row
+        for row in resolve(build_versions(source))
+        if row["observation_grain"] == "mds_quarter"
+    }
+
+    assert trend["2025Q3"].get("score_change_from_prior_quarter") is None
+    assert trend["2025Q4"].get("score_change_from_prior_quarter") is None
+    assert trend["2026Q1"].get("score_change_from_prior_quarter") is None
+    assert trend["2026Q2"]["score_change_from_prior_quarter"] == "0.125"
