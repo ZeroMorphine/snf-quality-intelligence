@@ -1,5 +1,5 @@
 from decimal import Decimal
-from json import dumps, loads
+from json import dumps
 from pathlib import Path
 
 import duckdb
