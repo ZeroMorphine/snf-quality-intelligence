@@ -73,7 +73,14 @@ def _build_database(
         statement = (
             "INSERT INTO provider_information VALUES (?, ?, ?, ?, " + cast + ")"
         )
-        values = (ccn, "Bethel Home — Miravida Living", source_dataset_id, "2026-10-01", payload)
+        stored_payload = 1 if attributes_type == "INTEGER" else payload
+        values = (
+            ccn,
+            "Bethel Home — Miravida Living",
+            source_dataset_id,
+            "2026-10-01",
+            stored_payload,
+        )
     else:
         statement = "INSERT INTO provider_information VALUES (?, ?, ?, ?)"
         values = (ccn, "Bethel Home — Miravida Living", source_dataset_id, "2026-10-01")
