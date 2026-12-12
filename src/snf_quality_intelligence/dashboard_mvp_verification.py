@@ -29,6 +29,10 @@ EXPECTED_TASK0014_RUN_ID = "20261212T184652.440074Z"
 EXPECTED_TASK0013_DATABASE_SHA256 = (
     "bc0f617541c13e7f076475dffeffa255eec16ded26b146268ce64312a2b26c3"
 )
+EXPECTED_TASK0013_RUN_ID = "20261212T070250.021077Z"
+EXPECTED_BENCHMARK_CROSSWALK_SHA256 = (
+    "30117335aa1c615480fe04c8958e84c88c8cc6e77f1c4583843f05bfec165eb8"
+)
 
 
 def _sha256(path: Path) -> str:
@@ -123,16 +127,23 @@ def verify_dashboard_mvp(database_path: str | Path) -> dict[str, Any]:
         benchmark_run = benchmark_data["run_metadata"]
         benchmark_status_counts = benchmark_data["status_counts"]
         benchmark_comparisons = benchmark_data["comparisons"]
+        observed_benchmark_counts = {
+            status: sum(row.get("status") == status for row in benchmark_comparisons)
+            for status in ("context_only", "suppressed", "comparable")
+        }
         _require(
-            benchmark_run["source_dataset_id"] == "xcdc-v8bm"
+            benchmark_run["run_id"] == EXPECTED_TASK0013_RUN_ID
+            and benchmark_run["source_dataset_id"] == "xcdc-v8bm"
             and benchmark_run["target_ccn"] == TARGET_CCN
             and benchmark_run["p0_table_invariance_verified"] is True
             and benchmark_run["source_p0_database_sha256"]
             == EXPECTED_TASK0013_DATABASE_SHA256
-            and bool(benchmark_run["crosswalk_sha256"])
+            and benchmark_run["crosswalk_sha256"]
+            == EXPECTED_BENCHMARK_CROSSWALK_SHA256
             and len(benchmark_comparisons) == 21
-            and benchmark_status_counts
+            and observed_benchmark_counts
             == {"context_only": 20, "suppressed": 1, "comparable": 0}
+            and benchmark_status_counts == observed_benchmark_counts
             and benchmark_status_counts == overview["benchmark_counts"],
             "Quality Measures benchmark context does not match accepted TASK-0013 lineage/counts",
         )
