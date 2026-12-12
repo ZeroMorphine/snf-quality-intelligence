@@ -10,6 +10,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import duckdb
+
 from .dashboard_data import load_executive_overview
 from .measure_explorer_data import load_measure_explorer
 from .measure_trends import TARGET_CCN
@@ -218,7 +220,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         report = verify_dashboard_mvp(args.database)
-    except (OSError, ValueError, RuntimeError) as exc:
+    except (OSError, ValueError, RuntimeError, duckdb.Error) as exc:
         print(
             json.dumps({"status": "failed", "error": str(exc)}, indent=2),
             file=sys.stderr,
