@@ -3,8 +3,9 @@
 **Date:** 2026-12-12
 **Repository:** `ZeroMorphine/snf-quality-intelligence`
 **Branch:** `phase-0/task-0018-survey-deficiency-reconciled`
+**Code head:** `e4ecc3f94aefdda31f21468e6508899c5a88e072`
 **Base:** `phase-0/task-0017-quality-measures-reconciled` at `0a6c367742b6c6d100835beffac28068af5ead56`
-**Reconciled base:** `0a6c367742b6c6d100835beffac28068af5ead56`
+**Reconciled base:** `phase-0/task-0017-quality-measures-reconciled` at `0a6c367742b6c6d100835beffac28068af5ead56`
 
 ## Result
 
@@ -39,7 +40,14 @@ No new dependency, CMS source acquisition, schema, ETL, database, benchmark cros
 
 ## Automated verification
 
-A new CI run is required on the reconciled branch. The prior stacked implementation passed 260 tests and Ruff, but this clean branch must be revalidated against the reconciled TASK-0017 base. No dependency declaration or lockfile change is part of TASK-0018.
+GitHub Actions [run 49040281433](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49040281433) passed on reconciled code head `e4ecc3f94aefdda31f21468e6508899c5a88e072`:
+
+- Python 3.12.16
+- `uv sync --dev`: succeeded
+- `uv run pytest`: **251 passed in 9.31 seconds**
+- `uv run ruff check .`: **All checks passed**
+
+No dependency declaration or lockfile change is part of TASK-0018.
 
 A local `git diff --check` was not run because implementation used the GitHub repository connector rather than a local worktree. The synthetic DuckDB test verifies that the loader does not modify its fixture database.
 

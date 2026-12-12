@@ -89,7 +89,8 @@
 ## Verification record — 2026-12-12
 
 - Implementation branch: `phase-0/task-0018-survey-deficiency-reconciled`.
-- Exact code/test head verified by The prior implementation branch passed 260 tests and Ruff; a fresh CI run on the reconciled branch is required before this change is submitted.
+- Reconciled base: `phase-0/task-0017-quality-measures-reconciled` at `0a6c367742b6c6d100835beffac28068af5ead56`.
+- Exact code/test head verified by The reconciled branch CI [run 49040281433](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49040281433) passed all 251 tests and Ruff on code head `e4ecc3f94aefdda31f21468e6508899c5a88e072`.
 - CI used Python 3.12.16 and `uv sync --dev`.
 - No source, dependency, lockfile, database schema, or data artifact changed. `uv.lock` and `pyproject.toml` are unchanged; no lock regeneration was required.
 - The loader uses `duckdb.connect(..., read_only=True)` and closes in a `finally` block. Synthetic DuckDB coverage verifies hash invariance.
