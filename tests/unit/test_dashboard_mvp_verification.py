@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts import verify_dashboard_mvp as verifier
+from snf_quality_intelligence import dashboard_mvp_verification as verifier
 
 TARGET_CCN = "525554"
 TASK0014_RUN_ID = "20261212T184652.440074Z"
