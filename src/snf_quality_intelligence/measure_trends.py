@@ -426,12 +426,12 @@ def build_measure_observation_versions(
             }
             annual = any(value == "28" for value in quarter_footnotes.values())
             if annual:
+                if any(value != "" for value in quarter_scores.values()):
+                    raise ValueError("MDS record has footnote 28 but contains a quarterly score")
                 if code not in ANNUAL_MDS_CODES:
                     raise ValueError(
                         f"MDS measure {code} has footnote 28 without documented annual status"
                     )
-                if any(value != "" for value in quarter_scores.values()):
-                    raise ValueError("MDS record has footnote 28 but contains a quarterly score")
                 start = quarters[0][1]
                 end = quarters[-1][2]
                 spec = _specification(code, start, end, boundary_by_code)
@@ -608,8 +608,9 @@ def _canonical_base(
         "canonical_adjusted_score": None,
         "canonical_observed_score": None,
         "canonical_expected_score": None,
-        "score_change_from_prior_quarter": None,
     }
+    if first["source_family"] == "mds" and first["observation_grain"] == "mds_quarter":
+        result["score_change_from_prior_quarter"] = None
 
     if status != "resolved":
         return result
