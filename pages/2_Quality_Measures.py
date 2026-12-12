@@ -100,8 +100,8 @@ def main() -> None:
     default_family = "mds" if "mds" in families else families[0]
     with st.container(border=True):
         st.subheader("Choose a measure")
-        filter_columns = st.columns(4)
-        family = filter_columns[0].selectbox(
+        primary_filters = st.columns(2)
+        family = primary_filters[0].selectbox(
             "Source family",
             families,
             index=families.index(default_family),
@@ -117,7 +117,7 @@ def main() -> None:
             )
             for code in measure_codes
         }
-        selected_measure_code = filter_columns[1].selectbox(
+        selected_measure_code = primary_filters[1].selectbox(
             "Measure",
             measure_codes,
             format_func=lambda code: f"{code} — {descriptions_by_code[code][0]}",
@@ -126,10 +126,12 @@ def main() -> None:
         measure_rows = [
             row for row in family_rows if row["measure_code"] == selected_measure_code
         ]
-        measure_description = descriptions_by_code[selected_measure_code][0]
+        measure_descriptions = descriptions_by_code[selected_measure_code]
+        measure_description = measure_descriptions[0]
 
+        refinement_filters = st.columns(2)
         resident_types = sorted({row["resident_type"] for row in measure_rows})
-        resident_type = filter_columns[2].selectbox(
+        resident_type = refinement_filters[0].selectbox(
             "Resident type",
             resident_types,
             key=f"quality_resident_{family}_{selected_measure_code}",
@@ -138,8 +140,17 @@ def main() -> None:
             row for row in measure_rows if row["resident_type"] == resident_type
         ]
 
-        grains = sorted({row["observation_grain"] for row in resident_rows})
-        grain = filter_columns[3].selectbox(
+        grain_order = (
+            "mds_quarter",
+            "mds_four_quarter_window",
+            "mds_annual_period",
+            "claims_reporting_period",
+        )
+        grains = sorted(
+            {row["observation_grain"] for row in resident_rows},
+            key=grain_order.index,
+        )
+        grain = refinement_filters[1].selectbox(
             "Reporting grain",
             grains,
             format_func=lambda value: GRAIN_LABELS.get(value, value),
@@ -155,6 +166,11 @@ def main() -> None:
         observation_grain=grain,
     )
 
+    if len(measure_descriptions) > 1:
+        st.caption(
+            "CMS source descriptions vary across these canonical observations: "
+            + " · ".join(measure_descriptions)
+        )
     st.caption(
         "The initial view uses a stable first available MDS measure by code, not a performance "
         "ranking. Change any filter to explore another measure or reporting grain."
@@ -208,7 +224,10 @@ def main() -> None:
                 "type": "category",
                 "data": prepared["categories"],
                 "name": "Reporting period",
-                "axisLabel": {"rotate": 25, "hideOverlap": True},
+                "axisLabel": {
+                    "rotate": 25 if family == "claims" else 0,
+                    "hideOverlap": True,
+                },
             },
             "yAxis": {"type": "value", "name": "Source-reported score", "scale": True},
             "series": prepared["series"],
