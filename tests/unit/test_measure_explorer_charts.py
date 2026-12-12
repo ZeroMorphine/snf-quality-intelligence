@@ -17,6 +17,7 @@ def _row(
     return {
         "source_family": family,
         "measure_code": "401",
+        "measure_description": "Example CMS measure",
         "resident_type": "Long-Stay",
         "observation_grain": grain,
         "observation_period_label": period,
