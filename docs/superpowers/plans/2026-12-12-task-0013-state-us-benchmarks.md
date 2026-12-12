@@ -53,7 +53,7 @@
 Run: `uv run pytest tests/unit/test_cms_state_us_averages.py -q`  
 Expected: FAIL for missing module/API.
 
-- [ ] **Step 3: Implement the minimum source-specific adapter.** Inject opener and clock. Fetch exact metadata response bytes; require identifier `xcdc-v8bm`; resolve one current CSV distribution from CMS metadata/catalog evidence; download exact CSV and official dictionary PDF bytes. Record resolved URLs; do not synthesize them. Stage and atomically publish under `../snf-quality-intelligence-data/state-us-averages/<UTC-run-id>/`; refuse overwrite.
+- [ ] **Step 3: Implement the minimum source-specific adapter.** Inject opener and clock. Fetch exact metadata response bytes; require identifier `xcdc-v8bm`; resolve one current CSV distribution from CMS metadata/catalog evidence; download exact CSV and official dictionary PDF bytes. Record resolved URLs; do not synthesize them. Stage and atomically publish under `../snf-quality-intelligence-data/state-us-averages/<UTC-run-id>/`; refuse overwrite. Expose the acquisition CLI used in Task 5.
 - [ ] **Step 4: Write the external acquisition manifest.** Record dataset ID/title, catalog/metadata/resource/dictionary URLs, release/modified/issued/planned-update metadata, UTC retrieval time, media types, byte sizes, and SHA-256 hashes. Raw source bytes remain outside Git.
 - [ ] **Step 5: Run the focused tests and require PASS.**
 
@@ -130,6 +130,7 @@ git commit -m "feat: define CMS benchmark comparability crosswalk"
 
 **Interface:**
 - `build_benchmark_database(source_database: str | Path, snapshot_dir: str | Path, crosswalk_path: str | Path, output_run_dir: str | Path) -> Path`
+- `main(argv: Sequence[str] | None = None) -> int`, with `--source-database`, `--snapshot`, `--crosswalk`, and `--output-dir` arguments.
 
 - [ ] **Step 1: Add failing integration tests.** Use a synthetic TASK-0011 DuckDB fixture. Assert new `state_us_averages`, `benchmark_comparisons`, and `benchmark_run_metadata` tables; preservation of all source headers/values as text; provenance hashes; and unchanged schemas/logical rows in all four P0 tables. Test invalid/missing source DB, failed snapshot validation, existing output directory, comparison failure, and staging cleanup.
 - [ ] **Step 2: Run the focused tests and confirm the new assertions fail.**
@@ -137,7 +138,7 @@ git commit -m "feat: define CMS benchmark comparability crosswalk"
 Run: `uv run pytest tests/unit/test_cms_benchmarks.py -q`  
 Expected: FAIL for new builder behavior.
 
-- [ ] **Step 3: Implement the minimal staged-copy builder.** Hash the original P0 DB, copy it to a unique external staging directory, add the three benchmark tables to the copy, insert all 54 source rows preserving original columns/text values, write provenance and measure-level comparison results, and create an external run manifest/validation report. Keep the source DB and raw capture read-only.
+- [ ] **Step 3: Implement the minimal staged-copy builder.** Hash the original P0 DB, copy it to a unique external staging directory, add the three benchmark tables to the copy, insert all 54 source rows preserving original columns/text values, write provenance and measure-level comparison results, and create an external run manifest/validation report. Keep the source DB and raw capture read-only. Expose the CLI arguments listed above.
 - [ ] **Step 4: Verify P0 invariance and atomic publication.** Compare P0 table schemas and canonical logical rows before/after extension; verify the original database SHA-256 is unchanged. Publish only after all checks pass; refuse overwrite; remove staging artifacts on failure. Record source DB, CSV, metadata, dictionary, and crosswalk hashes.
 - [ ] **Step 5: Run the focused tests and require PASS.**
 - [ ] **Step 6: Commit this slice.**
