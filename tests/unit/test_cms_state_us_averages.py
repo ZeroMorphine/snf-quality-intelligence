@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import csv
 import hashlib
-import io
 import importlib
 import importlib.util
+import io
 import json
 from datetime import UTC, datetime
 from pathlib import Path
