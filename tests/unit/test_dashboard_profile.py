@@ -62,9 +62,9 @@ def test_renders_verified_identity_ratings_and_source_dates(monkeypatch) -> None
     assert "Bethel Home — Miravida Living" in visible_text
     assert "225 N Eagle St" in visible_text
     assert "Oshkosh" in visible_text
-    assert "525554" in visible_text
     metric_values = {metric.label: metric.value for metric in app.metric}
     assert metric_values["Certified beds"] == "100"
+    assert metric_values["CMS Certification Number"] == "525554"
     assert metric_values["Overall CMS rating"] == "4 / 5 stars"
     assert metric_values["Health inspection rating"] == "3 / 5 stars"
     assert metric_values["Quality measure rating"] == "5 / 5 stars"
