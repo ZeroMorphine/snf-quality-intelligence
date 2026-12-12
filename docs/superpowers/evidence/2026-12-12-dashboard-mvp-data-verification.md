@@ -38,7 +38,7 @@ The current accepted values pinned into this integration check are:
 | Target facility CCN | `525554` |
 | TASK-0014 run ID | `20261212T184652.440074Z` |
 | TASK-0014 database SHA-256 | `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead` |
-| TASK-0013 source database SHA-256 | `bc0f617541c13e7f076475dffeffa255eec16ded26b146268ce64312a2b26c3` |
+| TASK-0013 source database SHA-256 | `bc0f617541c13e7f076475dffeffa255eec16ded26b146268ce643c12a2b26c3` |
 | P0 MDS / claims source rows | 17 / 4 |
 | TASK-0014 publication versions / canonical observations | 243 / 151 |
 | Benchmark dispositions | 20 context-only / 1 suppressed / 0 comparable |
