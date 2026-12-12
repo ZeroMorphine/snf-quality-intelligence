@@ -222,7 +222,10 @@ def acquire_state_us_averages(
             },
             "distribution": {
                 "media_type": resource_media_type,
-                "title": selected_distribution.get("title") or _distribution_data(selected_distribution).get("title"),
+                "title": (
+                    selected_distribution.get("title")
+                    or _distribution_data(selected_distribution).get("title")
+                ),
             },
             "files": {
                 "metadata.json": _manifest_file_entry(
