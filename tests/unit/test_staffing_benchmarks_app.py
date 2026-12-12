@@ -146,7 +146,10 @@ def test_renders_separate_facility_wisconsin_and_national_context(monkeypatch) -
 
     assert not app.exception
     assert app.title[0].value == "Staffing & Benchmark Context"
-    captions = " ".join(item.value for item in app.caption)
+    captions = " ".join(
+        [item.value for item in app.caption]
+        + [item.value for item in app.info]
+    )
     assert "2026-10-01" in captions
     assert "2026-11-01" in captions
     assert "not an aligned comparison" in captions.lower()
