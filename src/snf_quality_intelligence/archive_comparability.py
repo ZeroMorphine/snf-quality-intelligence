@@ -214,18 +214,19 @@ def _read_dataset(
     duplicates = {
         key: rows for key, rows in grouped.items() if len(rows) > 1
     }
-    occurrence_rows = [
-        {
-            "source_row_number": source_row_number,
-            "natural_key": dict(zip(KEY_COLUMNS, key, strict=True)),
-            "duplicate_key_status": (
-                "duplicate_key_ambiguous" if key in duplicates else "unique"
-            ),
-            "row": row,
-        }
-        for source_row_number, row in occurrences
-        for key in [tuple(row[column] for column in KEY_COLUMNS)]
-    ]
+    occurrence_rows = []
+    for source_row_number, row in occurrences:
+        key = tuple(row[column] for column in KEY_COLUMNS)
+        occurrence_rows.append(
+            {
+                "source_row_number": source_row_number,
+                "natural_key": dict(zip(KEY_COLUMNS, key, strict=True)),
+                "duplicate_key_status": (
+                    "duplicate_key_ambiguous" if key in duplicates else "unique"
+                ),
+                "row": row,
+            }
+        )
     unique_rows = {
         key: rows[0] for key, rows in grouped.items() if len(rows) == 1
     }
