@@ -100,10 +100,10 @@ Rules for all charts:
 
 ## 7. Interaction and accessibility requirements
 
-- ECharts zoom slider and inside zoom/pan for chronological series.
+- Show an ECharts zoom slider only when the selected history contains more than 12 categories. Do not capture the mouse wheel for inside zoom, which can interfere with normal page scrolling.
 - Hover tooltip containing measure, source family, resident type, exact period label/range, value, footnote, resolution state, and specification segment where applicable.
-- Point or brush selection using Streamlit's `on_select` interface; selected rows are shown in a separate detail table or detail section.
-- A visible, filter-synchronized data table remains available even when no chart point is selected.
+- Single-point selection using Streamlit's `on_select` interface; selection opens a concise detail section. Brush selection is intentionally omitted to keep the default interaction simple.
+- A visible, filter-synchronized data table remains available even when no chart point is selected; chart interaction is optional and never the only way to access values.
 - Provide a meaningful `alt` description for each chart. Do not rely on color or hover alone to convey a result.
 - Use ECharts' JSON-compatible configuration only; custom JavaScript formatter callbacks and `renderItem` are unsupported by `st.echarts_chart` and are out of scope.
 - Preserve keyboard navigation for Streamlit filters and selection controls. Provide table-based access to exact values and footnotes.
