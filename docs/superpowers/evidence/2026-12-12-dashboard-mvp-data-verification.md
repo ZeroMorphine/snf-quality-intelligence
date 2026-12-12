@@ -38,11 +38,12 @@ The current accepted values pinned into this integration check are:
 | Target facility CCN | `525554` |
 | TASK-0014 run ID | `20261212T184652.440074Z` |
 | TASK-0014 database SHA-256 | `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead` |
-| TASK-0013 source database SHA-256 | `bc0f617541c13e7f076475dffeffa255eec16ded26b146268ce643c12a2b26c3` |
+| TASK-0013 source database SHA-256 | `bc0f617541c13e7f076475dffeffa255eec16ded26b146268ce64312a2b26c3` |
 | P0 MDS / claims source rows | 17 / 4 |
 | TASK-0014 publication versions / canonical observations | 243 / 151 |
 | Benchmark dispositions | 20 context-only / 1 suppressed / 0 comparable |
-| Quality Measures benchmark-context rows | 21 (20 context-only / 1 suppressed / 0 comparable) |\n| Survey summary fields | 20 |
+| Quality Measures benchmark-context rows | 21 (20 context-only / 1 suppressed / 0 comparable) |
+| Survey summary fields | 20 |
 | Staffing mappings | 16 context-only / 8 facility-only |
 | Staffing footnotes | 6 |
 | TASK-0020 measure definitions | 21 |
@@ -55,7 +56,8 @@ The verifier reuses all five existing database loaders, including the separate Q
 - Run [49036712028](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49036712028) showed the new contract tests failing because the verifier function was absent (7 new verifier tests failed while the previous 294 tests passed).
 - Run [49037488048](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49037488048) showed the CLI regression test failing because package-module execution returned exit code 0 without invoking the verifier.
 - Review tests were expanded for absent and weakened TASK-0020 safeguards. Run [49038062831](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038062831) reproduced five fail-open cases (missing forecast flag, non-final threshold status, missing threshold, disabled owner approval, and removed no-auto-label policy); the final verifier rejects each.
-- The function and module entry point were then implemented. The final head passed all 309 tests and Ruff.\n- Run [49038330166](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038330166) reproduced two additional integration gaps: the benchmark-context source lineage and status-count checks were absent. The final verifier invokes and validates that loader; the subsequent CI passed all 309 tests and Ruff.
+- The function and module entry point were then implemented. The final head passed all 309 tests and Ruff.
+- Run [49038330166](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038330166) reproduced two additional integration gaps: the benchmark-context source lineage and status-count checks were absent. The final verifier invokes and validates that loader; the subsequent CI passed all 309 tests and Ruff.
 
 ## Not verified in this execution
 
