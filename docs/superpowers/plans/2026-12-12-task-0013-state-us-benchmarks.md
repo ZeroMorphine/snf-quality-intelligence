@@ -120,16 +120,24 @@ git commit -m "feat: validate CMS state benchmark snapshot"
 - `load_benchmark_crosswalk(path: str | Path, headers: Sequence[str]) -> list[dict[str, Any]]`
 - `compute_benchmark_comparisons(connection: Any, benchmark_rows: Sequence[Mapping[str, str | None]], crosswalk: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]`
 
-- [ ] **Step 1: Write failing tests.** Cover valid MDS and claims mappings, duplicate mapping keys, absent benchmark headers, unknown source family/value fields, invalid status/unit, P0 lookup with zero/one/multiple exact matches, context-only/suppressed no-delta behavior, and blank/zero/invalid/high-precision values.
-- [ ] **Step 2: Run the focused tests and confirm the new tests fail.**
+- [x] **Step 1: Write failing tests.** Cover valid MDS and claims mappings, duplicate mapping keys, absent benchmark headers, unknown source family/value fields, invalid status/unit, P0 lookup with zero/one/multiple exact matches, context-only/suppressed no-delta behavior, and blank/zero/invalid/high-precision values.
+- [x] **Step 2: Run the focused tests and confirm the new tests fail.**
 
 Run: `uv run pytest tests/unit/test_cms_benchmarks.py -q`  
-Expected: FAIL for missing crosswalk/API.
+Expected: FAIL for missing crosswalk/API. The RED failure was confirmed by CI test collection.
 
-- [ ] **Step 3: Build the crosswalk from actual captured headers, CMS dictionary, and existing measure specification review.** Each entry records benchmark column, P0 source family, PDC measure code, resident type, exact P0 value field, exact published-period selector, unit/difference type, specification reference/version, temporal basis, status (`comparable`, `context_only`, or `suppressed`), and rationale. Include only supported quality-measure fields; exclude ratings, staffing, deficiencies, penalties, and unrelated attributes. Similar names alone do not establish equivalence.
-- [ ] **Step 4: Implement validation and arithmetic.** Require exactly one P0 record for the specified CCN, source family, measure code, resident type, and published period; never silently choose a latest/arbitrary row. Read exact `WI` and `NATION` values. Parse only approved mapped cells with `Decimal`. Calculate signed facility-minus-benchmark differences only for `comparable` entries; use percentage-point differences for percentage measures. Keep MDS and claims separate. Context-only returns values/reason without a difference; suppressed returns no numeric comparison values.
-- [ ] **Step 5: Run the focused tests and require PASS.**
-- [ ] **Step 6: Commit the crosswalk/calculation slice.**
+- [x] **Step 3: Build the crosswalk from actual captured headers, CMS dictionary, and existing measure specification review.** Each entry records benchmark column, P0 source family, PDC measure code, resident type, exact P0 value field, exact published-period selector, unit/difference type, specification reference/version, temporal basis, status (`comparable`, `context_only`, or `suppressed`), and rationale. Include only supported quality-measure fields; exclude ratings, staffing, deficiencies, penalties, and unrelated attributes. Similar names alone do not establish equivalence.
+- [x] **Step 4: Implement validation and arithmetic.** Require exactly one P0 record for the specified CCN, source family, measure code, resident type, and published period; never silently choose a latest/arbitrary row. Read exact `WI` and `NATION` values. Parse only approved mapped cells with `Decimal`. Calculate signed facility-minus-benchmark differences only for `comparable` entries; use percentage-point differences for percentage measures. Keep MDS and claims separate. Context-only returns values/reason without a difference; suppressed returns no numeric comparison values.
+- [x] **Step 5: Run the focused tests and require PASS.** The new test module is included in the repository-wide CI pytest run (144 total passed); no separate single-file run was claimed.
+- [x] **Step 6: Commit the crosswalk/calculation slice.**
+
+**Execution record (2026-12-12):**  
+- RED: commit `55d927f` added 22 benchmark tests before the implementation. CI run [48943454786](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/48943454786) failed at collection with the expected missing `cms_benchmarks` module; the prior 122 tests remained collected.
+- Crosswalk evidence: 21 quality-measure fields mapped (17 MDS and four claims). P0 MDS values use `four_quarter_average_score`; claims values use `adjusted_score`. Each entry has an exact P0 period selector, resident type, unit, and specification/version note. The P1 dictionary has no benchmark measure-period field; its Processing Date is retrieval metadata. A matching P0/P1 processing date therefore does not prove reporting-period equivalence.
+- Disposition: **20 context-only, one suppressed, zero comparable**. Context-only entries retain P0/WI/NATION values without deltas. MDS measure 481 is suppressed because its P0 period crosses the legacy-to-hybrid specification boundary effective 2026-01-01 and the P1 row does not identify the benchmark definition. No raw source rows or benchmark values were committed.
+- GREEN: implementation and crosswalk are in `8e7b421`; subsequent validation/style-only corrections culminated in `9c89996`. MDS and claims are queried from separate P0 tables; exact selectors and one-row cardinality are enforced; blanks/non-finite values suppress, zero is retained, and arithmetic uses `Decimal`.
+- Final verification: GitHub Actions run [48944070622](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/48944070622) completed successfully: **144 passed**, Ruff **all checks passed**. The test module is part of the full suite; a separate focused command remains listed for live Codespaces verification.
+- This task does not establish temporal comparability for any field and deliberately produces no signed benchmark differences from this P1 vintage.
 
 ```bash
 git add config/benchmark_crosswalk.json src/snf_quality_intelligence/cms_benchmarks.py tests/unit/test_cms_benchmarks.py
