@@ -41,6 +41,10 @@ def test_value_state_distinguishes_zero_null_blank_and_missing(
     assert value_state(present, value) == expected
 
 
+def test_documented_suppression_state_is_not_collapsed_to_blank() -> None:
+    assert value_state(True, "", documented_state="suppressed") == "suppressed"
+
+
 def test_mds_mapping_keeps_quarter_average_footnotes_and_period_separate() -> None:
     row = {
         "cms_certification_number_ccn": "525554",
@@ -191,3 +195,23 @@ def test_transform_rejects_invalid_bronze_without_publishing(tmp_path: Path) -> 
         transform_snapshot(snapshot, tmp_path / "silver")
 
     assert not (tmp_path / "silver").exists()
+
+
+
+def test_unknown_footnote_is_retained_as_a_warning(tmp_path: Path) -> None:
+    rows = {
+        dataset_id: [item["row"].copy()]
+        for dataset_id, item in __import__(
+            "test_cms_validation"
+        ).DATA.items()
+    }
+    rows["djen-97ju"][0]["footnote_for_q1_measure_score"] = "99"
+    snapshot = build_snapshot(tmp_path / "bronze" / "snapshot", rows)
+
+    result = transform_snapshot(snapshot, tmp_path / "silver")
+    manifest = json.loads((result / "manifest.json").read_text())
+    assert any(
+        warning["code"] == "unclassified_footnote"
+        and warning["field"] == "footnote_for_q1_measure_score"
+        for warning in manifest["transformation_warnings"]
+    )
