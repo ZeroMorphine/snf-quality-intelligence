@@ -544,3 +544,29 @@ def test_quarter_difference_uses_decimal_precision_without_float_rounding() -> N
     assert trend["2025Q4"]["score_change_from_prior_quarter"] == (
         "2E-19"
     )
+
+
+
+def test_retains_existing_crosswalk_specification_metadata_for_both_families() -> None:
+    source = archive_data(
+        mds_rows=[mds_row(**{"Measure Code": "404"})],
+        claims_rows=[claims_row(**{"Measure Code": "521"})],
+    )
+    versions = build_versions(source)
+    mds_version = next(
+        item for item in versions
+        if item["source_family"] == "mds" and item["observation_grain"] == "mds_quarter"
+    )
+    claims_version = next(
+        item for item in versions if item["source_family"] == "claims"
+    )
+
+    assert mds_version["specification_reference"] == "N029.03 (V16/V18)"
+    assert mds_version["specification_version"] == "V16/V18"
+    assert mds_version["specification_segment"] == "N029.03 (V16/V18)|V16/V18"
+    assert "June 2025 update" in claims_version["specification_reference"]
+    assert "June 2025 technical specification" in claims_version["specification_version"]
+    assert claims_version["specification_segment"] == "not_applicable"
+    assert claims_version["specification_boundary_status"] == (
+        "claims_version_retained_not_temporally_segmented"
+    )
