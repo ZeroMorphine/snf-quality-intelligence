@@ -1,6 +1,6 @@
 # TASK-0018 — Survey & Deficiency Summary Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Expose existing P0 Provider Information health-inspection cycle summary fields without acquiring new CMS sources or implying citation-level analysis.
 
@@ -39,12 +39,12 @@
 - Create: `src/snf_quality_intelligence/survey_deficiency_data.py`
 - Create: `tests/unit/test_survey_deficiency_data.py`
 
-- [ ] Write synthetic DuckDB fixture and failing tests for exactly-one-provider loading, dataset ID validation, required schema, duplicate rows, missing database, malformed/non-object JSON, and read-only hash invariance.
-- [ ] Add field-state assertions for an absent key, explicit null, blank string, numeric zero, and non-zero string.
-- [ ] Run focused test and confirm expected RED.
-- [ ] Implement `load_survey_deficiency_summary(database_path, *, ccn=TARGET_CCN)`.
-- [ ] Preserve source attribute strings; return every declared field with its value state.
-- [ ] Run focused tests and Ruff; confirm GREEN.
+- [x] Write synthetic DuckDB fixture and failing tests for exactly-one-provider loading, dataset ID validation, required schema, duplicate rows, missing database, malformed/non-object JSON, and read-only hash invariance.
+- [x] Add field-state assertions for an absent key, explicit null, blank string, numeric zero, and non-zero string.
+- [x] Run focused test and confirm expected RED.
+- [x] Implement `load_survey_deficiency_summary(database_path, *, ccn=TARGET_CCN)`.
+- [x] Preserve source attribute strings; return every declared field with its value state.
+- [x] Run focused tests and Ruff; confirm GREEN.
 
 ### Task 2: Native Survey & Deficiency page
 
@@ -52,14 +52,13 @@
 - Create: `pages/3_Survey_Deficiencies.py`
 - Modify: `app.py`
 - Create: `tests/unit/test_survey_deficiencies_app.py`
-- Modify: `tests/unit/test_dashboard_app.py`
 
-- [ ] Add AppTest coverage for missing configuration, successful rendering, exact cycle2/3 label, summary scope disclosure, and all unavailable states.
-- [ ] Run the page AppTest and establish RED.
-- [ ] Implement the page with identity, Cycle 1 (0–12 months), Cycle 2/3 (13–36 months), and three-year summary sections.
-- [ ] Include exact source survey date, source processing date, footnote, values, and field states; no calculation or relabeling.
-- [ ] Add one native top-navigation page entry while preserving Executive Overview as the default route.
-- [ ] Run focused AppTests and Ruff.
+- [x] Add AppTest coverage for missing configuration, successful rendering, exact cycle2/3 label, summary scope disclosure, and all unavailable states.
+- [x] Run the page AppTest and establish RED.
+- [x] Implement the page with identity, Cycle 1 (0–12 months), Cycle 2/3 (13–36 months), and three-year summary sections.
+- [x] Include exact source survey date, source processing date, footnote, values, and field states; no calculation or relabeling.
+- [x] Add one native top-navigation page entry while preserving Executive Overview as the default route.
+- [x] Run focused AppTests and Ruff.
 
 ### Task 3: Integrated verification and evidence
 
@@ -67,21 +66,35 @@
 - Create: `docs/superpowers/evidence/2026-12-12-task-0018-survey-deficiency-summary.md`
 - Modify: this plan's completion record.
 
-- [ ] Run the full `uv run pytest -q` suite and `uv run ruff check .` through CI.
-- [ ] Check `uv.lock` unchanged; no lock regeneration is expected.
-- [ ] Inspect the exact CI head and record test/lint results.
-- [ ] Record that the external TASK-0014 DB was not modified; synthetic loader hash test is not a substitute for a real Codespaces before/after hash.
-- [ ] Keep the PR draft and unmerged; do not deploy.
-- [ ] Leave live Codespaces/database/browser checks open until the owner completes them.
+- [x] Run the full `uv run pytest -q` suite and `uv run ruff check .` through CI.
+- [x] Check `uv.lock` unchanged; no lock regeneration is expected.
+- [x] Inspect the exact CI head and record test/lint results.
+- [x] Record that the external TASK-0014 DB was not modified; synthetic loader hash test is not a substitute for a real Codespaces before/after hash.
+- [x] Keep the PR draft and unmerged; do not deploy.
+- [x] Leave live Codespaces/database/browser checks open until the owner completes them.
 
 ---
 
 ## Acceptance checklist
 
-- [ ] Only existing P0 Provider Information row is consumed.
-- [ ] No additional CMS dataset is downloaded or queried.
-- [ ] The 20 field contract values retain source meaning and status.
-- [ ] Cycle2/3 is explicitly combined and labelled.
-- [ ] No citation-level analysis or regulatory inference is shown.
-- [ ] AppTest, full suite, and Ruff pass.
-- [ ] No merge or deployment.
+- [x] Only existing P0 Provider Information row is consumed.
+- [x] No additional CMS dataset is downloaded or queried.
+- [x] The 20 field contract values retain source meaning and status.
+- [x] Cycle2/3 is explicitly combined and labelled.
+- [x] No citation-level analysis or regulatory inference is shown.
+- [x] AppTest, full suite, and Ruff pass.
+- [x] No merge or deployment.
+
+
+## Verification record — 2026-12-12
+
+- Implementation branch: `phase-0/task-0018-survey-deficiency-summary`.
+- Exact code/test head verified by GitHub Actions run [49031038434](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49031038434): **260 tests passed**, and **Ruff: All checks passed**.
+- CI used Python 3.12.16 and `uv sync --dev`.
+- No source, dependency, lockfile, database schema, or data artifact changed. `uv.lock` and `pyproject.toml` are unchanged; no lock regeneration was required.
+- The loader uses `duckdb.connect(..., read_only=True)` and closes in a `finally` block. Synthetic DuckDB coverage verifies hash invariance.
+- The accepted external TASK-0014 database was not mounted in this execution; actual retained values and its live before/after hash were not rechecked here.
+- The UI test uses the declared field contract with synthetic data. Live rendering against the actual database, browser navigation, keyboard behavior, and viewport checks remain open.
+- No new CMS source was acquired. This is not citation-level analysis; the page uses only retained P0 Provider Information fields.
+- No merge or deployment occurred. PR review remains draft; owner acceptance is not implied by CI.
+
