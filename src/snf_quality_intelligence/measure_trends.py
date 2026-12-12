@@ -123,6 +123,44 @@ def load_specification_boundaries(path: str | Path) -> dict[str, Any]:
     }
 
 
+def _load_measure_specifications() -> dict[tuple[str, str, str], dict[str, str]]:
+    """Read measure lineage from the already-reviewed benchmark crosswalk."""
+    path = Path(__file__).resolve().parents[2] / "config" / "benchmark_crosswalk.json"
+    document = _read_json(path, label="benchmark crosswalk")
+    if (
+        not isinstance(document, Mapping)
+        or document.get("schema_version") != "1.0"
+        or document.get("target_ccn") != TARGET_CCN
+    ):
+        raise ValueError("Benchmark crosswalk schema or target CCN is invalid")
+    entries = document.get("entries")
+    if not isinstance(entries, list) or not entries:
+        raise ValueError("Benchmark crosswalk must contain measure specification entries")
+
+    specifications = {}
+    for entry in entries:
+        if not isinstance(entry, Mapping):
+            raise ValueError("Benchmark crosswalk entry must be an object")
+        family = entry.get("source_family")
+        code = entry.get("measure_code")
+        resident_type = entry.get("resident_type")
+        reference = entry.get("specification_reference")
+        version = entry.get("specification_version")
+        if family not in {"mds", "claims"} or not all(
+            isinstance(value, str) and value.strip()
+            for value in (code, resident_type, reference, version)
+        ):
+            raise ValueError("Benchmark crosswalk has incomplete specification metadata")
+        key = (family, code, resident_type)
+        if key in specifications:
+            raise ValueError(f"Benchmark crosswalk contains duplicate measure metadata: {key}")
+        specifications[key] = {
+            "specification_reference": reference,
+            "specification_version": version,
+        }
+    return specifications
+
+
 def _quarter_ordinal(label: str) -> int:
     match = re.fullmatch(r"(\d{4})Q([1-4])", label)
     if match is None:
@@ -192,13 +230,16 @@ def _specification(
     period_start: str,
     period_end: str,
     boundaries: Mapping[str, Mapping[str, Any]],
+    measure_specification: Mapping[str, str],
 ) -> dict[str, Any]:
     boundary = boundaries.get(measure_code)
     if boundary is None:
+        reference = measure_specification["specification_reference"]
+        version = measure_specification["specification_version"]
         return {
-            "specification_reference": None,
-            "specification_version": None,
-            "specification_segment": "not_configured",
+            "specification_reference": reference,
+            "specification_version": version,
+            "specification_segment": f"{reference}|{version}",
             "specification_boundary_status": "no_documented_boundary",
         }
 
@@ -412,11 +453,15 @@ def build_measure_observation_versions(
     if set(boundary_by_code) != BOUNDARY_CODES:
         raise ValueError("Boundary config must contain exactly the five reviewed MDS boundaries")
 
+    measure_specifications = _load_measure_specifications()
     versions: list[dict[str, Any]] = []
     for archive in archives:
         for occurrence in archive["datasets"]["mds"]["rows"]:
             row = occurrence["row"]
             code = row["Measure Code"]
+            specification = measure_specifications.get(("mds", code, row["Resident type"]))
+            if specification is None:
+                raise ValueError(f"MDS measure {code} has no approved crosswalk specification")
             quarters = _mds_period(row["Measure Period"])
             quarter_scores = {
                 f"Q{i}": row[field] for i, field in enumerate(QUARTER_SCORE_FIELDS, start=1)
@@ -434,7 +479,7 @@ def build_measure_observation_versions(
                     )
                 start = quarters[0][1]
                 end = quarters[-1][2]
-                spec = _specification(code, start, end, boundary_by_code)
+                spec = _specification(code, start, end, boundary_by_code, specification)
                 versions.append(
                     _make_version(
                         archive,
@@ -459,7 +504,7 @@ def build_measure_observation_versions(
                 slot = f"Q{index}"
                 field = QUARTER_SCORE_FIELDS[index - 1]
                 footnote_field = QUARTER_FOOTNOTE_FIELDS[index - 1]
-                spec = _specification(code, start, end, boundary_by_code)
+                spec = _specification(code, start, end, boundary_by_code, specification)
                 versions.append(
                     _make_version(
                         archive,
@@ -480,7 +525,7 @@ def build_measure_observation_versions(
 
             start = quarters[0][1]
             end = quarters[-1][2]
-            spec = _specification(code, start, end, boundary_by_code)
+            spec = _specification(code, start, end, boundary_by_code, specification)
             versions.append(
                 _make_version(
                     archive,
@@ -501,6 +546,10 @@ def build_measure_observation_versions(
 
         for occurrence in archive["datasets"]["claims"]["rows"]:
             row = occurrence["row"]
+            code = row["Measure Code"]
+            specification = measure_specifications.get(("claims", code, row["Resident type"]))
+            if specification is None:
+                raise ValueError(f"Claims measure {code} has no approved crosswalk specification")
             start, end = _claims_period(row["Measure Period"])
             versions.append(
                 _make_version(
@@ -514,6 +563,11 @@ def build_measure_observation_versions(
                     quarter_slot=None,
                     raw_score=row["Adjusted Score"],
                     raw_footnote=row["Footnote for Score"],
+                    specification={
+                        **specification,
+                        "specification_segment": "not_applicable",
+                        "specification_boundary_status": "claims_version_retained_not_temporally_segmented",
+                    },
                 )
             )
 
