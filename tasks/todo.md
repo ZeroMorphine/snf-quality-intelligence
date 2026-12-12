@@ -3,13 +3,13 @@
 ## Phase 0 — Repository foundation
 - [x] TASK-0001: Establish repository charter, rules, and initial structure.
 - [x] TASK-0002: Establish Python quality gates and CI.
-- [x] Verify local uv lockfile generation and commit \`uv.lock\`.
+- [x] Verify local uv lockfile generation and commit `uv.lock`.
 
 ## Phase 1 — CMS source discovery and first live-data slice
 - [x] TASK-0003: Revalidate CMS catalog and candidate dataset identifiers.
 - [x] TASK-0004: Publish machine-readable source registry and reference catalog.
 - [x] TASK-0005: Implement bounded discovery and verify live source behavior.
-- [x] Owner approved four P0 source contracts for TASK-0008; P1/P2 excluded.
+- [x] Owner approved four P0 source contracts for TASK-0008; P1/P2 excluded except the explicit TASK-0013 exception recorded in README.
 
 ## Phase 2 — Historical feasibility
 - [x] TASK-0006: Bounded CMS archive inventory and target-row verification.
@@ -20,11 +20,11 @@
 - [x] TASK-0008: Immutable acquisition and manifests for four owner-approved P0 sources.
 - [x] TASK-0009: Offline schema and data-quality validation; Codespaces verification, lint, full tests, zero-error snapshot validation, and raw-file hash immutability evidence accepted.
 - [x] TASK-0010: Silver implementation, retained-snapshot verification, and owner acceptance complete; 22 focused tests, 65 full-suite tests, Ruff, and diff check passed. See [acceptance record](../docs/superpowers/plans/2026-12-11-task-0010-silver-layer-contract.md).
-- [ ] TASK-0011: Owner-authorized — implement DuckDB analytical store and join-integrity checks. See [implementation plan](../docs/superpowers/plans/2026-12-11-task-0011-duckdb-analytical-store.md).
+- [ ] TASK-0011: Owner-authorized DuckDB analytical store; committed on its dedicated remote feature branch. Local owner acceptance/evidence integration status must be reconciled before task close. See [implementation plan](../docs/superpowers/plans/2026-12-11-task-0011-duckdb-analytical-store.md).
 
 ## Phase 4 — Descriptive analytics
-- [ ] TASK-0012: Verify facility profile.
-- [ ] TASK-0013: Wisconsin and U.S. benchmarks.
+- [x] TASK-0012: Facility-profile verification owner-accepted 2026-12-12; evidence commit `8b53339` is local and must be pushed/integrated before remote checklist closure.
+- [ ] TASK-0013: Owner-authorized P1 State US Averages (`xcdc-v8bm`) acquisition, field-level crosswalk, and Wisconsin/U.S. benchmark comparisons. [Approved design](../docs/superpowers/specs/2026-12-12-task-0013-state-us-benchmarks-design.md) · [Implementation plan](../docs/superpowers/plans/2026-12-12-task-0013-state-us-benchmarks.md).
 - [ ] TASK-0014: Measure-specific descriptive trend engine.
 
 ## Phase 5 — Dashboard
