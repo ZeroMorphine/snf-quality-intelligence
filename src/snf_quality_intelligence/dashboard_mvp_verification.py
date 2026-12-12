@@ -126,7 +126,8 @@ def verify_dashboard_mvp(database_path: str | Path) -> dict[str, Any]:
 
         _require(
             sum(overview["benchmark_counts"].values()) == 21,
-            "Executive Overview benchmark mapping count does not match the accepted TASK-0013 crosswalk",
+            "Executive Overview benchmark mapping count does not match "
+            "the accepted TASK-0013 crosswalk",
         )
 
         _require(
