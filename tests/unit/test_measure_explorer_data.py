@@ -1,10 +1,13 @@
 import duckdb
 import pytest
 
-from snf_quality_intelligence.measure_explorer_data import load_measure_explorer
-
-
 ARCHIVE_HASH = "a" * 64
+
+
+def __load_measure_explorer(database):
+    from snf_quality_intelligence.measure_explorer_data import load_measure_explorer
+
+    return _load_measure_explorer(database)
 
 OBSERVATION_COLUMNS = (
     "source_family", "ccn", "measure_code", "measure_description", "resident_type",
@@ -181,7 +184,7 @@ def _build_database(
 def test_loads_canonical_observations_and_parses_source_lineage(tmp_path) -> None:
     database = _build_database(tmp_path / "trends.duckdb")
 
-    result = load_measure_explorer(database)
+    result = _load_measure_explorer(database)
 
     assert len(result["observations"]) == 7
     assert result["run_metadata"]["run_id"] == "run-001"
@@ -218,7 +221,7 @@ def test_rejects_unvalidated_trend_run(
     )
 
     with pytest.raises(ValueError, match="TASK-0014"):
-        load_measure_explorer(database)
+        _load_measure_explorer(database)
 
 
 def test_rejects_unknown_observation_grain(tmp_path) -> None:
@@ -233,7 +236,7 @@ def test_rejects_unknown_observation_grain(tmp_path) -> None:
     connection.close()
 
     with pytest.raises(ValueError, match="Unsupported TASK-0014 observation grain"):
-        load_measure_explorer(database)
+        _load_measure_explorer(database)
 
 
 def test_rejects_invalid_lineage_json(tmp_path) -> None:
@@ -249,7 +252,7 @@ def test_rejects_invalid_lineage_json(tmp_path) -> None:
     connection.close()
 
     with pytest.raises(ValueError, match="Invalid JSON in source_vintages_json"):
-        load_measure_explorer(database)
+        _load_measure_explorer(database)
 
 
 def test_database_hash_is_unchanged_by_explorer_load(tmp_path) -> None:
@@ -258,7 +261,7 @@ def test_database_hash_is_unchanged_by_explorer_load(tmp_path) -> None:
     database = _build_database(tmp_path / "trends.duckdb")
     before = hashlib.sha256(database.read_bytes()).hexdigest()
 
-    load_measure_explorer(database)
+    _load_measure_explorer(database)
 
     after = hashlib.sha256(database.read_bytes()).hexdigest()
     assert after == before
