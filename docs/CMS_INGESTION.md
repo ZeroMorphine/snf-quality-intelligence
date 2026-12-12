@@ -65,7 +65,27 @@ The first live snapshot exposed a processing-date field-name mismatch in the man
 
 **Disposition:** TASK-0008 acquisition, manifest, and integrity acceptance criteria are met. No P1/P2 source, normalization, analytical database, or predictive work was included. The PR remains draft and unmerged pending separate owner review.
 
-Next: TASK-0009 proposes independent schema and data-quality validation of immutable snapshots before any normalization. See [the validation plan](superpowers/plans/2026-12-11-task-0009-cms-snapshot-validation.md).
+**Disposition:** TASK-0008 acquisition, manifest, and integrity acceptance criteria are met. No P1/P2 source, normalization, analytical database, or predictive work was included. The PR remains draft and unmerged pending separate owner review.
+
+## TASK-0009 — Offline snapshot validation (completed)
+
+The read-only validator is implemented in `src/snf_quality_intelligence/cms_validation.py`. It validates the four approved P0 sources, source-specific required fields, CCN filtering, periods and processing dates, nonblank numeric scores, duplicate natural keys, page offsets/counts, safe paths, metadata/page byte sizes, SHA-256 hashes, and manifest reconciliation. Additional fields are surfaced as warnings. The CLI performs no network requests and does not write to the snapshot.
+
+**Owner-run execution evidence — 2026-12-12**
+
+- Branch: `phase-0/task-0008-immutable-ingestion`
+- Final pushed commit: `4c7f4d7f7e2fff682c087b9707d7f0c454c21b54`
+- Snapshot: `../snf-quality-intelligence-data/cms-p0/20261212T015737.505576Z` (outside Git).
+- Focused validator tests: 17 passed.
+- Full test suite: 43 passed.
+- Ruff: all checks passed.
+- `git diff --check`: passed.
+- Snapshot report: `passed_with_warnings`; zero errors across all four approved source IDs for CCN `525554`.
+- Extra CMS record fields were retained as explicit warnings.
+- Before/after SHA-256 inventories compared with no differences, confirming the validator did not modify snapshot files.
+- Working tree clean after the lint-only commit; commit pushed to origin.
+
+**Disposition:** TASK-0009 is technically accepted and closed. TASK-0010 normalization remains a separate, unauthorized task. Predictive development remains gated by owner review of historical feasibility. PR #1 remains draft and unmerged.
 
 
 ## TASK-0009 — Offline snapshot validation (owner-authorized)
