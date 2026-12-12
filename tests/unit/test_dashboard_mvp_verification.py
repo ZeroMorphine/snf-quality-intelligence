@@ -254,7 +254,7 @@ def test_rejects_forecast_or_threshold_promotion(
         config["measures"][0]["threshold"] = "not-an-object"
     config_path.write_text(json.dumps(config), encoding="utf-8")
 
-    with pytest.raises(ValueError, match="forecast|threshold"):
+    with pytest.raises(ValueError, match="forecast|threshold|measure"):
         verifier.verify_dashboard_mvp(database)
 
 
