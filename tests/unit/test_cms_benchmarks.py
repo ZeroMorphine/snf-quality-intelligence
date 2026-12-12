@@ -1,5 +1,5 @@
-import json
 from decimal import Decimal
+from json import dumps, loads
 from pathlib import Path
 
 import duckdb
@@ -50,7 +50,7 @@ def entry(
 def write_crosswalk(tmp_path: Path, entries: list[dict]) -> Path:
     path = tmp_path / "crosswalk.json"
     path.write_text(
-        json.dumps(
+        dumps(
             {
                 "schema_version": "1.0",
                 "dataset_id": "xcdc-v8bm",

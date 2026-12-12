@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping, Sequence
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from collections.abc import Mapping, Sequence
 from typing import Any
 
 DATASET_ID = "xcdc-v8bm"
