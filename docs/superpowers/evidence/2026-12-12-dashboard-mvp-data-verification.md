@@ -3,7 +3,7 @@
 **Date:** 2026-12-12  
 **Status:** Technical CI complete; live artifact and browser acceptance remain open  
 **Branch:** `phase-0/dashboard-mvp-data-verification`  
-**Verified implementation head:** `15982033c691ebd092308e0e497b1332d36b6f57`
+**Verified implementation head:** `ebfa1483d27360588b1b581cc2341f6d31fd973a`
 
 ## Scope
 
@@ -21,11 +21,11 @@ It also accepts `--database` as an explicit path. Missing configuration, an unex
 
 ## CI verification
 
-GitHub Actions run [49037554665](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49037554665) completed successfully on the exact implementation head above.
+GitHub Actions run [49038141913](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49037554665) completed successfully on the exact implementation head above.
 
 - Python 3.12.16.
 - `uv sync --dev`: passed.
-- `uv run pytest`: **302 passed**.
+- `uv run pytest`: **307 passed**.
 - `uv run ruff check .`: **All checks passed**.
 - No changes to `pyproject.toml`, `uv.lock`, runtime dependencies, source data, or DuckDB schema.
 
@@ -54,6 +54,7 @@ The verifier reuses existing database loaders; it does not issue duplicate SQL. 
 
 - Run [49036712028](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49036712028) showed the new contract tests failing because the verifier function was absent (7 new verifier tests failed while the previous 294 tests passed).
 - Run [49037488048](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49037488048) showed the CLI regression test failing because package-module execution returned exit code 0 without invoking the verifier.
+- Review tests were expanded for absent and weakened TASK-0020 safeguards. Run [49038062831](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038062831) reproduced five fail-open cases (missing forecast flag, non-final threshold status, missing threshold, disabled owner approval, and removed no-auto-label policy); the final verifier rejects each.
 - The function and module entry point were then implemented. The final head passed all 302 tests and Ruff.
 
 ## Not verified in this execution
