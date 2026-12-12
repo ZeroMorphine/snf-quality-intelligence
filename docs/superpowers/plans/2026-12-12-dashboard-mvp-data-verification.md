@@ -75,13 +75,13 @@
 ## Verification record — 2026-12-12
 
 - Implementation branch: `phase-0/dashboard-mvp-data-verification`.
-- Final implementation head at CI verification: `49d8d2f74a14fadfa869679bfc43e8f44ff671ef`.
-- GitHub Actions run [49039043044](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49039043044) passed on that exact head:
+- Final implementation head at CI verification: `1277f8c607bdcf62cf13de52c2ddd7c0371ac709`.
+- GitHub Actions run [49039359511](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49039043044) passed on that exact head:
   - Python 3.12.16; `uv sync --dev`: passed.
   - `uv run pytest`: **316 passed**.
   - `uv run ruff check .`: **All checks passed**.
 - No dependency, `pyproject.toml`, or `uv.lock` change.
-- TDD RED evidence: GitHub Actions run [49036712028](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49036712028) showed the new verifier contract tests failing because the verifier function was absent; run [49037488048](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49037488048) showed the package-module CLI test failing because module execution returned 0 without the CLI guard. Review then added five fail-closed cases for missing or weakened TASK-0020 flags; run [49038062831](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038062831) confirmed the verifier incorrectly accepted them before the guard was tightened. The final implementation passed all 316 tests. The separate Quality Measures benchmark-context loader is included and validated for its P0 lineage, P1 dataset identity, 21 comparison rows, and 20/1/0 dispositions. TDD RED for those two benchmark-context safeguards is recorded in run [49038330166](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038330166).
+- TDD RED evidence: GitHub Actions run [49036712028](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49036712028) showed the new verifier contract tests failing because the verifier function was absent; run [49037488048](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49037488048) showed the package-module CLI test failing because module execution returned 0 without the CLI guard. Review then added five fail-closed cases for missing or weakened TASK-0020 flags; run [49038062831](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038062831) confirmed the verifier incorrectly accepted them before the guard was tightened. The final implementation passed all 316 tests, including benchmark run identity/crosswalk hash, processing-date, observed-row-disposition, malformed eligibility-config, and resolved-observation checks. The separate Quality Measures benchmark-context loader is included and validated for its P0 lineage, P1 dataset identity, 21 comparison rows, and 20/1/0 dispositions. TDD RED for those two benchmark-context safeguards is recorded in run [49038330166](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038330166).
 - The CLI is invoked from the repository root with `PYTHONPATH="$PWD/src"`, for example:
 
 ```bash
