@@ -359,6 +359,12 @@ def build_measure_trend_database(
         )
 
     vintage_labels = [vintage for vintage, _ in archives]
+    archive_paths = [
+        str(Path(archive_path).expanduser().resolve())
+        for _, archive_path in archives
+    ]
+    if len(archive_paths) != len(set(archive_paths)):
+        raise ValueError("Archive ZIP paths must be unique across the inventoried vintages")
     if tuple(sorted(vintage_labels)) != ARCHIVE_VINTAGES:
         raise ValueError(
             "Builder requires exactly the three inventoried archive vintages: "
@@ -489,6 +495,20 @@ def build_measure_trend_database(
                     raise RuntimeError(
                         "Trend enrichment created an unexpected database object"
                     )
+                expected_rows = {
+                    ADDED_TABLES[0]: len(versions),
+                    ADDED_TABLES[1]: len(observations),
+                    ADDED_TABLES[2]: 1,
+                }
+                for table, expected_count in expected_rows.items():
+                    actual_count = connection.execute(
+                        f"SELECT COUNT(*) FROM {_quote_identifier(table)}"
+                    ).fetchone()[0]
+                    if actual_count != expected_count:
+                        raise RuntimeError(
+                            f"{table} row count mismatch: expected {expected_count}, "
+                            f"found {actual_count}"
+                        )
             except BaseException:
                 connection.execute("ROLLBACK")
                 raise
@@ -634,6 +654,20 @@ def build_measure_trend_database(
             _json_text(validation) + "\n",
             encoding="utf-8",
         )
+        if _sha256_file(source) != source_hash_before:
+            raise RuntimeError("TASK-0013 base database changed before publication")
+        if wal_path.exists() and wal_path.stat().st_size:
+            raise RuntimeError("TASK-0013 base database acquired a non-empty DuckDB WAL")
+        if _sha256_file(boundary_path) != boundary_hash:
+            raise RuntimeError("Specification boundary config changed before publication")
+        if _sha256_file(crosswalk_path) != crosswalk_hash:
+            raise RuntimeError("Measure crosswalk changed before publication")
+        for archive in archive_manifest:
+            archive_path = Path(archive["archive_path"])
+            if _sha256_file(archive_path) != archive["archive_sha256"]:
+                raise RuntimeError(
+                    f"CMS archive changed before publication: {archive_path}"
+                )
         if target.exists() or target.is_symlink():
             raise FileExistsError(
                 f"Trend database run appeared during publication; refusing overwrite: {target}"
