@@ -285,11 +285,18 @@ Capture a sorted SHA-256 inventory of the complete Bronze snapshot before and af
 
 ## 11. Owner gate
 
-**Current disposition: design proposed, not implemented, not accepted.**
+**Current disposition: implementation authorized by owner; implementation and verification in progress.**
 
-Owner decisions required before implementation:
-1. Approve this Silver contract and the proposed JSONL output format.
-2. Confirm the field mappings against the live retained snapshot, especially the 102-column Provider Information source. Unmapped provider fields will be preserved as raw `source_attributes`; no claim of complete semantic mapping is made.
-3. Authorize implementation slices 0010a–0010d, or revise scope.
+Owner authorization covers the four P0 sources, source-faithful JSONL outputs, lineage, value-state preservation, validation, and deterministic transformation. It does not authorize TASK-0011 DuckDB, P1/P2 acquisition, dashboards, or predictive work.
 
-No TASK-0010 implementation, normalization run, DuckDB work, P1/P2 acquisition, dashboard, or predictive modeling is authorized by this design document alone.
+Provider Information's additional catalog fields are retained under `source_attributes` until individually mapped. This is a deliberate preservation strategy, not a claim that all 102 columns have semantic mappings.
+
+Implementation status:
+- [x] Initial source-specific mapping functions and value-state helper added.
+- [x] Offline snapshot validation is invoked before transformation.
+- [x] JSONL output, per-record lineage, run manifest, and validation report added.
+- [x] Focused tests authored for mappings, value states, repeatability, warnings, and Bronze immutability.
+- [ ] Codespaces test/lint execution and live retained-snapshot verification.
+- [ ] Owner acceptance after reviewing actual outputs and verification evidence.
+
+Implementation remains incomplete until the unchecked verification and acceptance items pass.
