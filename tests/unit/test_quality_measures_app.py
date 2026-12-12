@@ -220,6 +220,7 @@ def test_renders_available_filters_chart_summary_and_always_visible_table(monkey
         [item.value for item in app.caption]
         + [item.value for item in app.subheader]
         + [item.value for item in app.info]
+        + [f"{item.label} {item.value}" for item in app.metric]
     )
     assert "Wisconsin" in visible_text
     assert "U.S." in visible_text
