@@ -29,10 +29,10 @@
 
 ## Phase 5 — Dashboard
 - [x] TASK-0015: Executive Overview — technically complete on `phase-0/task-0015-executive-overview`; accepted TASK-0014 database loaded in Codespaces, Streamlit server started and web preview opened, database hash unchanged, lockfile committed, 211 local and CI tests passed, Ruff and diff checks passed. **Owner acceptance remains a separate, unrecorded gate.** [Live evidence](../docs/superpowers/evidence/2026-12-12-task-0015-executive-overview.md) · [Design](../docs/superpowers/specs/2026-12-12-task-0015-executive-overview-design.md) · [Plan](../docs/superpowers/plans/2026-12-12-task-0015-executive-overview.md).
-- [ ] TASK-0016: Facility Profile.
-- [ ] TASK-0017: Quality Measures.
-- [ ] TASK-0018: Survey & Deficiency Intelligence.
-- [ ] TASK-0019: Staffing & Benchmark Analytics.
+- [ ] TASK-0016: Facility Profile — technically implemented on `phase-0/task-0016-facility-profile` (draft PR #3); live database/browser verification and owner acceptance remain separate.
+- [ ] TASK-0017: Quality Measures — technically implemented on `phase-0/task-0017-quality-measures-reconciled` (draft PR #10); 234 CI tests and Ruff pass; live accepted-database/browser checks and owner acceptance remain open.
+- [ ] TASK-0018: Survey & Deficiency Intelligence — technically implemented on `phase-0/task-0018-survey-deficiency-reconciled` (draft PR #11); read-only P0 Provider Information cycle summary only (not citation-level); 251 CI tests and Ruff pass. Live database/browser verification and owner acceptance remain separate.
+- [ ] TASK-0019: Staffing & Benchmark Analytics — technically implemented on `phase-0/task-0019-staffing-benchmark-analytics`; 16 context-only mappings, seven U.S.-only P1 fields, eight facility-only fields, and six source footnotes. 287 tests and Ruff pass. Draft PR review, live external database verification, and owner acceptance remain separate.
 
 ## Phase 6 — Predictive decision support
 - [ ] TASK-0020: Measure-specific deterioration definitions and eligibility.
