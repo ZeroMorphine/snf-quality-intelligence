@@ -1,0 +1,267 @@
+"""Interactive, source-faithful CMS Quality Measures Explorer."""
+
+from __future__ import annotations
+
+import os
+from typing import Any
+
+import duckdb
+import streamlit as st
+
+from snf_quality_intelligence.measure_explorer_data import (
+    load_measure_explorer,
+    prepare_chart_data,
+)
+
+FAMILY_LABELS = {"mds": "MDS Quality Measures", "claims": "Medicare Claims"}
+GRAIN_LABELS = {
+    "mds_quarter": "MDS quarterly score",
+    "mds_four_quarter_window": "MDS four-quarter window",
+    "mds_annual_period": "MDS annual period",
+    "claims_reporting_period": "Claims reporting period",
+}
+
+
+def _display(value: Any) -> str:
+    if value is None or (isinstance(value, str) and not value.strip()):
+        return "Not available"
+    return str(value)
+
+
+def _score(row: dict[str, Any], family: str) -> str:
+    field = "canonical_score" if family == "mds" else "canonical_adjusted_score"
+    return _display(row.get(field))
+
+
+def _selected_observations(event: Any, series_rows: dict[int, list]) -> list[dict[str, Any]]:
+    selection = getattr(event, "selection", None)
+    if selection is None and hasattr(event, "get"):
+        selection = event.get("selection", {})
+    if selection is None:
+        return []
+
+    groups = selection.get("selected", []) if hasattr(selection, "get") else []
+    selected = []
+    for group in groups:
+        series_index = group.get("series_index")
+        indices = group.get("data_indices", [])
+        rows = series_rows.get(series_index, [])
+        for index in indices:
+            if isinstance(index, int) and 0 <= index < len(rows):
+                row = rows[index]
+                if row is not None:
+                    selected.append(row)
+    return selected
+
+
+def _table_rows(observations: list[dict[str, Any]], family: str) -> list[dict[str, str]]:
+    return [
+        {
+            "Reporting period": row["observation_period_label"],
+            "Score": _score(row, family),
+            "Footnote": _display(row.get("canonical_footnote")),
+            "Value state": _display(row.get("value_state")),
+            "Resolution": _display(row.get("resolution_status")),
+            "Specification segment": _display(row.get("specification_segment")),
+            "Overlapping periods": ", ".join(row.get("overlapping_period_labels", []))
+            or "None recorded",
+            "Source vintages": ", ".join(row.get("source_vintages", [])),
+            "Source files": ", ".join(row.get("source_files", [])),
+        }
+        for row in observations
+    ]
+
+
+def main() -> None:
+    st.set_page_config(page_title="Quality Measures", layout="wide")
+    st.title("Quality Measures")
+    st.caption("Explore source-reported history for Bethel Home — Miravida Living · CCN 525554")
+
+    database_path = os.environ.get("SNF_QUALITY_DATABASE", "").strip()
+    if not database_path:
+        st.error(
+            "Set SNF_QUALITY_DATABASE to the accepted TASK-0014 "
+            "snf_quality_trends.duckdb file before opening the explorer."
+        )
+        return
+
+    try:
+        data = load_measure_explorer(database_path)
+    except (OSError, ValueError, duckdb.Error) as exc:
+        st.error(f"Quality Measures data unavailable: {exc}")
+        return
+
+    observations = data["observations"]
+    if not observations:
+        st.info("No canonical observations are available for this facility in the selected database.")
+        return
+
+    families = sorted({row["source_family"] for row in observations})
+    default_family = "mds" if "mds" in families else families[0]
+    with st.container(border=True):
+        st.subheader("Choose a measure")
+        filter_columns = st.columns(4)
+        family = filter_columns[0].selectbox(
+            "Source family",
+            families,
+            index=families.index(default_family),
+            format_func=lambda value: FAMILY_LABELS.get(value, value),
+            key="quality_measure_source",
+        )
+        family_rows = [row for row in observations if row["source_family"] == family]
+
+        measures = sorted(
+            {
+                (row["measure_code"], row["measure_description"])
+                for row in family_rows
+            },
+            key=lambda value: (value[0], value[1]),
+        )
+        selected_measure = filter_columns[1].selectbox(
+            "Measure",
+            measures,
+            format_func=lambda value: f"{value[0]} — {value[1]}",
+            key=f"quality_measure_{family}",
+        )
+        measure_rows = [
+            row for row in family_rows if row["measure_code"] == selected_measure[0]
+        ]
+
+        resident_types = sorted({row["resident_type"] for row in measure_rows})
+        resident_type = filter_columns[2].selectbox(
+            "Resident type",
+            resident_types,
+            key=f"quality_resident_{family}_{selected_measure[0]}",
+        )
+        resident_rows = [
+            row for row in measure_rows if row["resident_type"] == resident_type
+        ]
+
+        grains = sorted({row["observation_grain"] for row in resident_rows})
+        grain = filter_columns[3].selectbox(
+            "Reporting grain",
+            grains,
+            format_func=lambda value: GRAIN_LABELS.get(value, value),
+            key=f"quality_grain_{family}_{selected_measure[0]}_{resident_type}",
+        )
+
+    selected_rows = [
+        row for row in resident_rows if row["observation_grain"] == grain
+    ]
+    prepared = prepare_chart_data(
+        selected_rows,
+        source_family=family,
+        observation_grain=grain,
+    )
+
+    st.caption(
+        "The initial view uses a stable first available MDS measure by code, not a performance "
+        "ranking. Change any filter to explore another measure or reporting grain."
+    )
+    summary_columns = st.columns(3)
+    summary_columns[0].metric("Canonical observations", f"{len(selected_rows):,}")
+    summary_columns[1].metric("Resolved numeric points", f"{prepared['plotted_count']:,}")
+    summary_columns[2].metric("Retained but not plotted", f"{prepared['excluded_count']:,}")
+
+    if family == "claims" and any(
+        row["overlapping_period_labels"] for row in selected_rows
+    ):
+        st.warning(
+            "Some claims reporting periods overlap. They are displayed as separate reporting "
+            "windows, not independent samples; no period deltas are calculated."
+        )
+    if grain == "mds_annual_period" and any(
+        row.get("quarter_value_state") == "annual-quarter-unavailable"
+        for row in selected_rows
+    ):
+        st.info(
+            "Footnote 28 marks annual MDS values whose quarterly values are unavailable. "
+            "The chart shows annual observations only; it does not create quarterly values."
+        )
+    if any(
+        row.get("specification_boundary_status") == "crosses_boundary"
+        for row in selected_rows
+    ):
+        st.info(
+            "This view contains a reporting window that crosses a CMS specification boundary. "
+            "The window is shown as a separate point; no quarterly line bridges that boundary."
+        )
+
+    st.divider()
+    st.subheader(selected_measure[1])
+    st.caption(
+        f"{FAMILY_LABELS[family]} · {GRAIN_LABELS[grain]} · "
+        f"Resident type: {resident_type}"
+    )
+
+    if prepared["plotted_count"]:
+        chart_spec = {
+            "tooltip": {
+                "trigger": "axis" if grain == "mds_quarter" else "item",
+                "confine": True,
+            },
+            "legend": {"top": 8},
+            "grid": {"left": 72, "right": 24, "top": 52, "bottom": 60, "containLabel": True},
+            "dataset": prepared["datasets"],
+            "xAxis": {
+                "type": "category",
+                "data": prepared["categories"],
+                "name": "Reporting period",
+                "axisLabel": {"rotate": 25, "hideOverlap": True},
+            },
+            "yAxis": {"type": "value", "name": "Source-reported score", "scale": True},
+            "series": prepared["series"],
+        }
+        if len(prepared["categories"]) > 12:
+            chart_spec["dataZoom"] = [
+                {"type": "slider", "height": 16, "bottom": 8}
+            ]
+
+        event = st.echarts_chart(
+            chart_spec,
+            theme="streamlit",
+            renderer="svg",
+            height=430,
+            key=f"quality_chart_{family}_{selected_measure[0]}_{resident_type}_{grain}",
+            on_select="rerun",
+            alt=(
+                f"{selected_measure[1]} for {FAMILY_LABELS[family]} and resident type "
+                f"{resident_type}, shown as {GRAIN_LABELS[grain]}. Footnotes, reporting "
+                "periods, status, and source lineage are available in the tooltip and table."
+            ),
+        )
+        selected = _selected_observations(event, prepared["series_rows"])
+        if selected:
+            st.subheader("Selected observation details")
+            st.dataframe(_table_rows(selected, family), hide_index=True, width="stretch")
+        else:
+            st.caption(
+                "Select a point to inspect its period, footnote, specification, and source details. "
+                "The complete filtered table is always available below."
+            )
+    else:
+        st.info(
+            "No resolved numeric values are available to plot for this selection. "
+            "The source observations remain available in the table below."
+        )
+
+    st.subheader("All filtered observations")
+    st.dataframe(_table_rows(selected_rows, family), hide_index=True, width="stretch")
+
+    with st.expander("How to read this view"):
+        st.write(
+            "Only resolved, present, finite numeric scores are plotted. Footnotes remain "
+            "annotations and do not silently suppress an otherwise valid score. Missing, "
+            "blank, conflicting, and ambiguous observations remain in the table. MDS quarterly "
+            "lines are separated by specification segment and broken at missing quarters. "
+            "Four-quarter MDS windows, annual MDS values, and claims reporting periods are "
+            "shown as unconnected points."
+        )
+        st.write(
+            f"Trend run: {data['run_metadata']['run_id']} · "
+            f"Validation: {data['run_metadata']['validation_status']}"
+        )
+
+
+if __name__ == "__main__":
+    main()
