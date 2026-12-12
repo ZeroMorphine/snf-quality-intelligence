@@ -645,9 +645,7 @@ def build_benchmark_database(
     ) != DATASET_ID:
         raise ValueError(f"Snapshot manifest must identify {DATASET_ID}")
 
-    crosswalk_document = _verify_crosswalk_evidence(
-        crosswalk, snapshot_manifest, validation
-    )
+    _verify_crosswalk_evidence(crosswalk, snapshot_manifest, validation)
     headers, benchmark_rows = _read_snapshot_rows(snapshot)
     entries = load_benchmark_crosswalk(crosswalk, headers)
     crosswalk_hash = _sha256_file(crosswalk)
@@ -661,110 +659,114 @@ def build_benchmark_database(
             dir=target.parent,
         )
     )
-    database_path = staging / "snf_quality_benchmarks.duckdb"
-    connection = None
     try:
-        shutil.copy2(source, database_path)
-        if _sha256_file(database_path) != source_hash_before:
-            raise RuntimeError("Copied P0 database hash differs from source baseline")
-
-        connection = duckdb.connect(str(database_path))
-        copied_p0_state = _p0_database_state(connection)
-        if copied_p0_state != p0_before:
-            raise RuntimeError("Copied P0 table schemas or logical rows differ from source")
-
-        comparisons = compute_benchmark_comparisons(
-            connection, benchmark_rows, entries
-        )
-        _create_state_table(connection, headers, benchmark_rows)
-        _create_comparison_table(connection, comparisons)
-
-        counts = {
-            status: sum(
-                comparison["status"] == status for comparison in comparisons
+        database_path = staging / "snf_quality_benchmarks.duckdb"
+        connection = None
+        try:
+            shutil.copy2(source, database_path)
+            if _sha256_file(database_path) != source_hash_before:
+                raise RuntimeError("Copied P0 database hash differs from source baseline")
+    
+            connection = duckdb.connect(str(database_path))
+            copied_p0_state = _p0_database_state(connection)
+            if copied_p0_state != p0_before:
+                raise RuntimeError("Copied P0 table schemas or logical rows differ from source")
+    
+            comparisons = compute_benchmark_comparisons(
+                connection, benchmark_rows, entries
             )
-            for status in ("comparable", "context_only", "suppressed")
-        }
-        run_metadata = {
+            _create_state_table(connection, headers, benchmark_rows)
+            _create_comparison_table(connection, comparisons)
+    
+            counts = {
+                status: sum(
+                    comparison["status"] == status for comparison in comparisons
+                )
+                for status in ("comparable", "context_only", "suppressed")
+            }
+            run_metadata = {
+                "run_id": target.name,
+                "created_at_utc": datetime.now(UTC).isoformat(),
+                "snapshot_retrieved_at_utc": snapshot_manifest["retrieved_at_utc"],
+                "benchmark_processing_date": snapshot_processing_date,
+                "source_p0_database_path": str(source),
+                "source_p0_database_sha256": source_hash_before,
+                "crosswalk_path": str(crosswalk),
+                "crosswalk_sha256": crosswalk_hash,
+                "p1_row_count": len(benchmark_rows),
+                "comparison_count": len(comparisons),
+                "comparable_count": counts["comparable"],
+                "context_only_count": counts["context_only"],
+                "suppressed_count": counts["suppressed"],
+                "p0_table_invariance_verified": True,
+            }
+            _create_run_metadata_table(connection, run_metadata)
+    
+            p0_after = _p0_database_state(connection)
+            if p0_after != p0_before:
+                raise RuntimeError(
+                    "Benchmark enrichment changed a P0 table schema or logical row"
+                )
+        finally:
+            if connection is not None:
+                connection.close()
+    
+        source_hash_after = _sha256_file(source)
+        if source_hash_after != source_hash_before:
+            raise RuntimeError("P0 source database changed during benchmark enrichment")
+    
+        database_hash = _sha256_file(database_path)
+        run_manifest = {
             "run_id": target.name,
-            "created_at_utc": datetime.now(UTC).isoformat(),
+            "created_at_utc": run_metadata["created_at_utc"],
+            "source_dataset_id": DATASET_ID,
+            "target_ccn": TARGET_CCN,
+            "snapshot_directory": str(snapshot),
             "snapshot_retrieved_at_utc": snapshot_manifest["retrieved_at_utc"],
             "benchmark_processing_date": snapshot_processing_date,
+            "snapshot_validation": validation,
+            "source_files": {
+                filename: {
+                    "sha256": snapshot_files[filename]["sha256"],
+                    "byte_size": snapshot_files[filename]["byte_size"],
+                }
+                for filename in (
+                    "metadata.json",
+                    "state_us_averages.csv",
+                    "nursing_home_data_dictionary.pdf",
+                )
+            },
             "source_p0_database_path": str(source),
             "source_p0_database_sha256": source_hash_before,
+            "source_p0_database_sha256_after": source_hash_after,
             "crosswalk_path": str(crosswalk),
             "crosswalk_sha256": crosswalk_hash,
+            "crosswalk_entry_count": len(entries),
             "p1_row_count": len(benchmark_rows),
             "comparison_count": len(comparisons),
-            "comparable_count": counts["comparable"],
-            "context_only_count": counts["context_only"],
-            "suppressed_count": counts["suppressed"],
-            "p0_table_invariance_verified": True,
+            "comparison_status_counts": counts,
+            "p0_table_invariance_verified": p0_after == p0_before,
+            "p0_table_state": p0_after,
+            "output_database": database_path.name,
+            "output_database_sha256": database_hash,
         }
-        _create_run_metadata_table(connection, run_metadata)
-
-        p0_after = _p0_database_state(connection)
-        if p0_after != p0_before:
-            raise RuntimeError(
-                "Benchmark enrichment changed a P0 table schema or logical row"
-            )
-    finally:
-        if connection is not None:
-            connection.close()
-
-    source_hash_after = _sha256_file(source)
-    if source_hash_after != source_hash_before:
-        raise RuntimeError("P0 source database changed during benchmark enrichment")
-
-    database_hash = _sha256_file(database_path)
-    run_manifest = {
-        "run_id": target.name,
-        "created_at_utc": run_metadata["created_at_utc"],
-        "source_dataset_id": DATASET_ID,
-        "target_ccn": TARGET_CCN,
-        "snapshot_directory": str(snapshot),
-        "snapshot_retrieved_at_utc": snapshot_manifest["retrieved_at_utc"],
-        "benchmark_processing_date": snapshot_processing_date,
-        "snapshot_validation": validation,
-        "source_files": {
-            filename: {
-                "sha256": snapshot_files[filename]["sha256"],
-                "byte_size": snapshot_files[filename]["byte_size"],
-            }
-            for filename in (
-                "metadata.json",
-                "state_us_averages.csv",
-                "nursing_home_data_dictionary.pdf",
-            )
-        },
-        "source_p0_database_path": str(source),
-        "source_p0_database_sha256": source_hash_before,
-        "source_p0_database_sha256_after": source_hash_after,
-        "crosswalk_path": str(crosswalk),
-        "crosswalk_sha256": crosswalk_hash,
-        "crosswalk_entry_count": len(entries),
-        "p1_row_count": len(benchmark_rows),
-        "comparison_count": len(comparisons),
-        "comparison_status_counts": counts,
-        "p0_table_invariance_verified": p0_after == p0_before,
-        "p0_table_state": p0_after,
-        "output_database": database_path.name,
-        "output_database_sha256": database_hash,
-    }
-    (staging / "run_manifest.json").write_text(
-        json.dumps(run_manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-    )
-    if target.exists():
-        raise FileExistsError(
-            f"Benchmark database run appeared during publication; refusing overwrite: {target}"
+        (staging / "run_manifest.json").write_text(
+            json.dumps(run_manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
         )
-    try:
-        os.rename(staging, target)
+        if target.exists():
+            raise FileExistsError(
+                f"Benchmark database run appeared during publication; refusing overwrite: {target}"
+            )
+        try:
+            os.rename(staging, target)
+        finally:
+            if staging.exists():
+                shutil.rmtree(staging, ignore_errors=True)
+        return target / database_path.name
     finally:
         if staging.exists():
             shutil.rmtree(staging, ignore_errors=True)
-    return target / database_path.name
 
 
 def main(argv: Sequence[str] | None = None) -> int:
