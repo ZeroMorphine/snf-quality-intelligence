@@ -116,7 +116,7 @@ Rules for all charts:
 - Query only the selected target CCN and the required observation/version fields. Keep the small initial dataset in memory; no cache, ETL, serving database, materialized view, or new table is justified.
 - Continue using explicit `SNF_QUALITY_DATABASE`; do not scan for a latest artifact.
 - Every connection uses `read_only=True`, closes after query completion, and does not expose a mutation API.
-- Because `st.echarts_chart` does not exist in Streamlit 1.50 and was introduced in 1.64, update the supported dependency floor to `streamlit>=1.64,<2` when implementation is approved; current lock resolution is Streamlit 1.68.0. Regenerate and commit `uv.lock`. No standalone ECharts, Plotly, pyecharts, React, or other chart dependency is proposed.
+- Because `st.echarts_chart` was introduced in Streamlit 1.64 and its `on_select` selection event is documented from 1.67, update the supported dependency floor to `streamlit>=1.67,<2` when implementation is approved; current lock resolution is Streamlit 1.68.0. Regenerate and commit `uv.lock`. No standalone ECharts, Plotly, pyecharts, React, or other chart dependency is proposed.
 
 ## 9. Acceptance criteria
 
@@ -146,3 +146,4 @@ This document defines the proposed design only. No product code, dependency file
 - Streamlit ECharts API: https://docs.streamlit.io/develop/api-reference/charts/st.echarts_chart
 - Streamlit chart selection and design guidance: https://docs.streamlit.io/develop/concepts/design/charts
 - Streamlit 1.64 release notes (introduces `st.echarts_chart`): https://docs.streamlit.io/develop/quick-reference/release-notes/2026
+- Streamlit 1.67 release notes (adds ECharts point/brush selection via `on_select`): https://docs.streamlit.io/develop/quick-reference/release-notes/2026
