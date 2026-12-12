@@ -318,7 +318,6 @@ def main() -> None:
 
     try:
         data = load_measure_explorer(database_path)
-        benchmark_data = load_benchmark_context(database_path)
     except (OSError, ValueError, duckdb.Error) as exc:
         st.error(f"Quality Measures data unavailable: {exc}")
         return
@@ -328,6 +327,12 @@ def main() -> None:
         st.info(
             "No canonical observations are available for this facility in the selected database."
         )
+        return
+
+    try:
+        benchmark_data = load_benchmark_context(database_path)
+    except (OSError, ValueError, duckdb.Error) as exc:
+        st.error(f"Wisconsin/U.S. benchmark context unavailable: {exc}")
         return
 
     families = sorted({row["source_family"] for row in observations})
