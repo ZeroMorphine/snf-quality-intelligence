@@ -12,7 +12,7 @@ The project also maintains a separate [GitHub Reference Repository Catalog](GITH
 
 ## Owner approval
 
-On 2026-12-11, the repository owner approved TASK-0008 acquisition of the four P0 sources listed below: MDS Quality Measures (`djen-97ju`), Medicare Claims Quality Measures (`ijh5-nb2v`), Nursing Home Data Collection Intervals (`qmdc-9999`), and Provider Information (`4pq5-n9py`). Approval is limited to immutable raw snapshots and acquisition manifests. P1 and P2 sources are not approved. The approval does not authorize normalization, forecasting, or changes to downstream eligibility rules.
+On 2026-12-11, the repository owner approved TASK-0008 acquisition of the four P0 sources listed below: MDS Quality Measures (`djen-97ju`), Medicare Claims Quality Measures (`ijh5-nb2v`), Nursing Home Data Collection Intervals (`qmdc-9999`), and Provider Information (`4pq5-n9py`). That approval is limited to immutable raw snapshots and acquisition manifests; it does not generally approve P1 or P2 sources. A separate, narrow owner exception on 2026-12-12 authorized CMS State US Averages (`xcdc-v8bm`) for TASK-0013 only. This is not a general registry promotion and does not authorize Survey Summary, Health Deficiencies, Penalties, Ownership, or any other P1/P2 source. It does not change the P0 ingestion/Silver contracts or authorize forecasting.
 
 ## Source selection
 
