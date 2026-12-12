@@ -193,7 +193,10 @@ def test_loads_canonical_observations_and_parses_source_lineage(tmp_path: Path) 
 
     assert len(result["observations"]) == 7
     assert result["run_metadata"]["run_id"] == "run-001"
-    quarter = next(row for row in result["observations"] if row["observation_period_label"] == "2025Q1")
+    quarter = next(
+        row for row in result["observations"]
+        if row["observation_period_label"] == "2025Q1"
+    )
     assert quarter["observation_period_label"] == "2025Q1"
     assert quarter["source_vintages"] == ["2026-06-24", "2026-08-26"]
     assert quarter["version_ids"] == ["version-a", "version-b"]
