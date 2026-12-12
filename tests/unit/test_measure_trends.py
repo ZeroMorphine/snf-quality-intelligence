@@ -781,10 +781,10 @@ def test_builds_external_trend_database_and_preserves_every_task0013_table(
             """
         ).fetchone()
         assert claims == ("0.10", "resolved", 3)
-        [run_metadata] = connection.execute(
+        run_metadata = connection.execute(
             """
-            SELECT target_ccn, archive_count, version_count, observation_count,
-                   source_tables_unchanged
+            SELECT target_ccn, validation_status, archive_count, version_count,
+                   observation_count, source_tables_unchanged
             FROM measure_trend_run_metadata
             """
         ).fetchone()
