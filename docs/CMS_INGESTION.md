@@ -48,7 +48,7 @@ TASK-0008 acceptance required:
 
 ## Execution evidence — 2026-12-11 owner review
 
-<PRIVATE_DATE> is the local owner-review date; the Codespaces run timestamps below are UTC.
+Owner review date: 2026-12-11 (local). The Codespaces snapshot retrieval timestamp below is UTC.
 
 - Branch: `phase-0/task-0008-immutable-ingestion`
 - Accepted code HEAD: `723ba184c3589604fe7902c76df05fc483187b5b`
