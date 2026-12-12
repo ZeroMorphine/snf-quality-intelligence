@@ -159,6 +159,11 @@ def acquire_state_us_averages(
             raise CMSStateAveragesError("CMS metadata response was not a JSON object")
 
         resource_url, resource_media_type = resolve_csv_distribution(metadata)
+        selected_distribution = next(
+            item
+            for item in metadata["distribution"]
+            if isinstance(item, Mapping) and item.get("downloadURL") == resource_url
+        )
         csv_bytes = _request_bytes(
             resource_url,
             label="CSV",
@@ -189,6 +194,10 @@ def acquire_state_us_averages(
             "metadata_url": METADATA_URL,
             "resource_url": resource_url,
             "dictionary_url": DICTIONARY_URL,
+            "dictionary_version_note": (
+                "PDF cover identifies October 2026; Table 3 page 13 footer "
+                "identifies June 2026. Retain and review the exact PDF bytes."
+            ),
             "retrieved_at_utc": retrieved_at.isoformat(),
             "source_metadata": {
                 field: metadata.get(field)
@@ -203,9 +212,7 @@ def acquire_state_us_averages(
             },
             "distribution": {
                 "media_type": resource_media_type,
-                "title": metadata.get("distribution", [{}])[0].get("title")
-                if metadata.get("distribution")
-                else None,
+                "title": selected_distribution.get("title"),
             },
             "files": {
                 "metadata.json": _manifest_file_entry(

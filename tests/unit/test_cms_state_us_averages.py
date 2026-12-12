@@ -4,10 +4,11 @@ import hashlib
 import importlib
 import importlib.util
 import json
-import pytest
 from datetime import UTC, datetime
 from pathlib import Path
 from urllib.error import URLError
+
+import pytest
 
 MODULE = "snf_quality_intelligence.cms_state_us_averages"
 DATASET_ID = "xcdc-v8bm"
@@ -146,6 +147,10 @@ def test_acquires_exact_source_bytes_and_records_provenance(tmp_path: Path) -> N
     assert manifest["retrieved_at_utc"] == RETRIEVED_AT.isoformat()
     assert manifest["resource_url"] == CSV_URL
     assert manifest["dictionary_url"] == DICTIONARY_URL
+    assert manifest["distribution"]["title"] == "State US Averages CSV"
+    assert "Table 3 page 13 footer identifies June 2026" in manifest[
+        "dictionary_version_note"
+    ]
     assert manifest["files"]["metadata.json"]["byte_size"] == len(metadata_bytes)
     assert manifest["files"]["metadata.json"]["sha256"] == hashlib.sha256(
         metadata_bytes
@@ -188,6 +193,22 @@ def test_http_failure_does_not_publish_a_partial_capture(tmp_path: Path) -> None
         module.acquire_state_us_averages(
             output_root,
             opener=opener,
+            clock=lambda: RETRIEVED_AT,
+        )
+
+    assert list(output_root.iterdir()) == []
+
+
+def test_invalid_metadata_encoding_does_not_publish_a_partial_capture(
+    tmp_path: Path,
+) -> None:
+    module = _module()
+    output_root = tmp_path / "external"
+
+    with pytest.raises(module.CMSStateAveragesError, match="UTF-8 JSON"):
+        module.acquire_state_us_averages(
+            output_root,
+            opener=lambda *_args, **_kwargs: FakeResponse(bytes([255, 254])),
             clock=lambda: RETRIEVED_AT,
         )
 
