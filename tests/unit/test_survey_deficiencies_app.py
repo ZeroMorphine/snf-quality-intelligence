@@ -4,6 +4,13 @@ from types import ModuleType
 
 from streamlit.testing.v1 import AppTest
 
+from snf_quality_intelligence.survey_deficiency_data import (
+    CYCLE_1_FIELDS,
+    CYCLE_2_3_FIELDS,
+    SURVEY_DEFICIENCY_FIELDS,
+    THREE_YEAR_FIELDS,
+)
+
 PAGE_PATH = (
     Path(__file__).resolve().parents[2] / "pages" / "3_Survey_Deficiencies.py"
 )
@@ -103,6 +110,10 @@ def _summary() -> dict:
 
 def _install_loader(monkeypatch, *, data: dict | None = None, error: str | None = None) -> None:
     module = ModuleType("snf_quality_intelligence.survey_deficiency_data")
+    module.CYCLE_1_FIELDS = CYCLE_1_FIELDS
+    module.CYCLE_2_3_FIELDS = CYCLE_2_3_FIELDS
+    module.SURVEY_DEFICIENCY_FIELDS = SURVEY_DEFICIENCY_FIELDS
+    module.THREE_YEAR_FIELDS = THREE_YEAR_FIELDS
     if error is not None:
         def fail(path: str, *, ccn: str = "525554") -> dict:
             raise ValueError(error)
