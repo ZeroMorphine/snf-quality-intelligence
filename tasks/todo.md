@@ -14,7 +14,7 @@
 ## Phase 2 — Historical feasibility
 - [x] TASK-0006: Bounded CMS archive inventory and target-row verification.
 - [x] TASK-0007: Bounded measure comparability assessment.
-- [ ] Owner reviews feasibility findings before predictive development.
+- [x] Owner reviewed TASK-0007 feasibility findings on 2026-12-12 and authorized TASK-0020 only; baseline forecasts and later predictive tasks remain separately gated.
 
 ## Phase 3 — Data foundation
 - [x] TASK-0008: Immutable acquisition and manifests for four owner-approved P0 sources.
@@ -35,8 +35,8 @@
 - [ ] TASK-0019: Staffing & Benchmark Analytics — technically implemented on `phase-0/task-0019-staffing-benchmark-analytics`; 16 context-only mappings, seven U.S.-only P1 fields, eight facility-only fields, and six source footnotes. 287 tests and Ruff pass. Draft PR review, live external database verification, and owner acceptance remain separate.
 
 ## Phase 6 — Predictive decision support
-- [ ] TASK-0020: Measure-specific deterioration definitions and eligibility.
-- [ ] TASK-0021: Baseline forecasts.
+- [ ] TASK-0020: Measure-specific deterioration definitions and eligibility — authorized 2026-12-12; implementation submitted on `phase-0/task-0020-deterioration-eligibility` for owner review. All 21 current definitions are suppressed and numeric thresholds remain unset.
+- [ ] TASK-0021: Baseline forecasts — requires separate owner authorization after TASK-0020 review.
 - [ ] TASK-0022: Candidate models and chronological validation.
 - [ ] TASK-0023: Calibration and explanations.
 - [ ] TASK-0024: Measure-level decision support and suppression.
