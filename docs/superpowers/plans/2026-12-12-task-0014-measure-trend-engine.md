@@ -47,25 +47,32 @@
 - Reuse `_member_for_dataset`, the existing CSV/key validation in `_read_dataset`, and the existing ZIP hashing logic. Do not add a second CSV parser.
 - Unlike the diagnostic comparator, this strict reader must fail if either selected archive lacks its MDS or claims file.
 
-- [ ] **Step 1: Write failing tests.** Add tests for preserving all target rows including duplicate-key rows; returning archive hash, filename and source row number; rejecting invalid CCN, duplicate vintage labels, missing MDS/claims file, ambiguous source CSVs, and malformed required fields.
-- [ ] **Step 2: Run the new tests and confirm they fail.**
+- [x] **Step 1: Write failing tests.** Add tests for preserving all target rows including duplicate-key rows; returning archive hash, filename and source row number; rejecting invalid CCN, duplicate vintage labels, missing MDS/claims file, ambiguous source CSVs, and malformed required fields.
+- [x] **Step 2: Run the new tests and confirm they fail.**
 
 Run: `uv run pytest tests/unit/test_archive_comparability.py -q`  
 Expected: failures for the missing public reader/API, with existing comparator tests still collected.
 
-- [ ] **Step 3: Implement the smallest shared-reader change.** Extend the internal read result to expose grouped rows and row numbers while preserving the current comparator's unique-key and summary behavior. Implement the strict public wrapper using those same helpers.
-- [ ] **Step 4: Run the focused archive tests.**
+- [x] **Step 3: Implement the smallest shared-reader change.** Extend the internal read result to expose grouped rows and row numbers while preserving the current comparator's unique-key and summary behavior. Implement the strict public wrapper using those same helpers.
+- [x] **Step 4: Run the focused archive tests.**
 
 Run: `uv run pytest tests/unit/test_archive_comparability.py -q`  
 Expected: all archive tests pass.
 
-- [ ] **Step 5: Commit this slice.**
+- [x] **Step 5: Commit this slice.**
 
 ```bash
 git add -- src/snf_quality_intelligence/archive_comparability.py tests/unit/test_archive_comparability.py
 git diff --cached --check
 git commit -m "feat: expose CMS archive measure occurrences"
 ```
+
+**Task 1 execution record — 2026-12-12**
+
+- RED: commit `1f0215013dcb760244a69eb66a2db3d575bf0e28`; GitHub Actions run 175 showed 12 new strict-reader tests failing at the absent API while the existing 150 tests passed.
+- GREEN: implementation commit `e09b45082de7ac75f735559d4d8e7ea2794c6116`, followed by clarity refactor `7c7e59aa53703f108d8dfc6c718b46f2680a7afe`; run 177 passed 162 tests and Ruff.
+- Shared archive parser remains the only CSV ingestion path. Existing comparator tests verify that its prior comparison behavior is retained.
+- Verification adaptation: the available GitHub connection provides branch file edits and Actions, not a checked-out worktree or shell. The target test module ran within the full `uv run pytest` suite; a separate focused-only invocation was unavailable. No external CMS archives or databases were read or modified in this task.
 
 ### Task 2: Normalize quarter/period observations and resolve publication versions
 
