@@ -85,7 +85,9 @@ def load_specification_boundaries(path: str | Path) -> dict[str, Any]:
             raise ValueError("Each measure boundary must be an object")
         code = entry.get("measure_code")
         if not isinstance(code, str) or code not in BOUNDARY_CODES or code in seen:
-            raise ValueError("Boundary config must contain exactly the five reviewed MDS boundaries")
+            raise ValueError(
+                "Boundary config must contain exactly the five reviewed MDS boundaries"
+            )
         seen.add(code)
         effective = entry.get("effective_date")
         _iso_date(effective, f"Boundary {code} effective_date")
@@ -145,10 +147,9 @@ def _quarter_dates(ordinal: int) -> tuple[str, str]:
     month = (quarter - 1) * 3 + 1
     start = date(year, month, 1)
     if quarter == 4:
-        next_start = date(year + 1, 1, 1) if year < 9999 else date.max
+        end = date(year, 12, 31)
     else:
-        next_start = date(year, month + 3, 1)
-    end = next_start - timedelta(days=1)
+        end = date(year, month + 3, 1) - timedelta(days=1)
     return start.isoformat(), end.isoformat()
 
 
@@ -351,22 +352,32 @@ def _validate_archive_data(archive_data: Mapping[str, Any]) -> list[Mapping[str,
                 raise ValueError(f"Archive {vintage} {family.upper()} filename is missing")
             rows = source.get("rows")
             if not isinstance(rows, list) or source.get("row_count") != len(rows):
-                raise ValueError(f"Archive {vintage} {family.upper()} row count does not match rows")
+                raise ValueError(
+                    f"Archive {vintage} {family.upper()} row count does not match rows"
+                )
             for occurrence in rows:
                 if not isinstance(occurrence, Mapping):
-                    raise ValueError(f"Archive {vintage} {family.upper()} occurrence must be an object")
+                    raise ValueError(
+                        f"Archive {vintage} {family.upper()} occurrence must be an object"
+                    )
                 number = occurrence.get("source_row_number")
                 if isinstance(number, bool) or not isinstance(number, int) or number < 2:
-                    raise ValueError(f"Archive {vintage} {family.upper()} source row number is invalid")
+                    raise ValueError(
+                        f"Archive {vintage} {family.upper()} source row number is invalid"
+                    )
                 if occurrence.get("duplicate_key_status") not in {
                     "unique",
                     "duplicate_key_ambiguous",
                 }:
-                    raise ValueError(f"Archive {vintage} {family.upper()} duplicate status is invalid")
+                    raise ValueError(
+                        f"Archive {vintage} {family.upper()} duplicate status is invalid"
+                    )
                 row = occurrence.get("row")
                 natural_key = occurrence.get("natural_key")
                 if not isinstance(row, Mapping) or not isinstance(natural_key, Mapping):
-                    raise ValueError(f"Archive {vintage} {family.upper()} row or natural key is missing")
+                    raise ValueError(
+                        f"Archive {vintage} {family.upper()} row or natural key is missing"
+                    )
                 missing = required - set(row)
                 if missing:
                     raise ValueError(
@@ -381,7 +392,9 @@ def _validate_archive_data(archive_data: Mapping[str, Any]) -> list[Mapping[str,
                     "Measure Period": row["Measure Period"],
                 }
                 if dict(natural_key) != expected_key or not all(expected_key.values()):
-                    raise ValueError(f"Archive {vintage} {family.upper()} natural key does not match row")
+                    raise ValueError(
+                        f"Archive {vintage} {family.upper()} natural key does not match row"
+                    )
     return sorted(archives, key=lambda item: item["vintage"])
 
 
@@ -414,7 +427,9 @@ def build_measure_observation_versions(
             annual = any(value == "28" for value in quarter_footnotes.values())
             if annual:
                 if code not in ANNUAL_MDS_CODES:
-                    raise ValueError(f"MDS measure {code} has footnote 28 without documented annual status")
+                    raise ValueError(
+                        f"MDS measure {code} has footnote 28 without documented annual status"
+                    )
                 if any(value != "" for value in quarter_scores.values()):
                     raise ValueError("MDS record has footnote 28 but contains a quarterly score")
                 start = quarters[0][1]
@@ -536,7 +551,6 @@ def _comparison_signature(version: Mapping[str, Any]) -> tuple[Any, ...]:
 
 def _canonical_base(
     group: Sequence[Mapping[str, Any]],
-    signature: tuple[Any, ...],
     status: str,
 ) -> dict[str, Any]:
     first = group[0]
@@ -722,7 +736,7 @@ def resolve_measure_trend_observations(
         else:
             status = "resolved"
             signature = next(iter(signatures))
-        observations.append(_canonical_base(group, signature, status))
+        observations.append(_canonical_base(group, status))
 
     _add_claims_overlaps(observations)
     _add_quarter_differences(observations)
