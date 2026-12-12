@@ -54,7 +54,7 @@ Tasks are maintained in [todo.md](todo.md).
 - **Checkpoint:** descriptive outputs remain source-linked and separately validated. TASK-0014 is owner-accepted; separate owner authorization is required before downstream dashboard or predictive tasks begin.
 
 ### Phase 5 — Dashboard
-- TASK-0015: Executive Overview.
+- [ ] TASK-0015: Executive Overview — implementation in progress on `phase-0/task-0015-executive-overview`; read-only DuckDB access, Streamlit AppTest, 211 CI tests, and Ruff passed. Live Codespaces validation and committed `uv.lock` refresh remain open. [Design](../docs/superpowers/specs/2026-12-12-task-0015-executive-overview-design.md) · [Implementation plan](../docs/superpowers/plans/2026-12-12-task-0015-executive-overview.md).
 - TASK-0016: Facility Profile.
 - TASK-0017: Quality Measures.
 - TASK-0018: Survey & Deficiency Intelligence.

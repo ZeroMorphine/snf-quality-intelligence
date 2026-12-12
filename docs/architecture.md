@@ -1,7 +1,7 @@
 # Architecture
 
 ## Status
-This document describes the target architecture and current implementation boundary. Phase 3 data foundation is active: TASK-0008 immutable Bronze acquisition, TASK-0009 offline validation, and TASK-0010 Silver transformation are complete; TASK-0010 was owner-accepted on 2026-12-11. TASK-0011 DuckDB analytical storage is owner-authorized and in progress on a dedicated feature branch. Dashboard pages and forecasts do not yet exist.
+This document describes the target architecture and current implementation boundary. The Phase 3 data foundation and Phase 4 descriptive analytics have recorded task-specific completion states; TASK-0014 was owner-accepted on 2026-12-12. Phase 5 dashboard work is active: TASK-0015's first Streamlit Executive Overview is in implementation on a dedicated feature branch. It reads the selected accepted TASK-0014 DuckDB derivative through a read-only data layer. The remaining dashboard pages and all forecasts are separate future tasks.
 
 ## Architectural principles
 1. **Local-first:** a developer can run the analytical workflow locally without a hosted database or distributed services.
@@ -73,4 +73,4 @@ Before forecasting, the project must establish that archived releases contain co
 Where data supports it, charts should identify target facility value, Wisconsin and U.S. benchmark, relative position in available distributions, reporting period, source freshness, and provenance.
 
 ## Current implementation boundary
-Phase 3 data foundation is active. Implemented foundations include bounded CMS live-source discovery, the three-vintage historical comparability assessment, immutable four-source Bronze acquisition, offline Bronze validation, and the accepted deterministic Silver transformation. TASK-0011 adds a local DuckDB analytical store from the accepted Silver run; it must preserve source-family separation, CCN string identifiers, value states, and full Bronze/Silver lineage. The database artifact remains outside Git. Gold descriptive measures, benchmarks, dashboards, and forecasts are later phases and remain outside TASK-0011.
+The accepted data foundations include bounded CMS live-source discovery, immutable Bronze acquisition, offline validation, deterministic Silver transformation, the local DuckDB analytical store, CMS benchmark context, and the TASK-0014 descriptive history derivative. The generated database artifacts remain outside Git. TASK-0015's Executive Overview reads the selected TASK-0014 derivative in read-only mode; ingestion and analytical logic remain outside the presentation layer. Facility Profile, Quality Measures, Survey & Deficiency Intelligence, Staffing & Benchmark Analytics, and all predictive work remain separate tasks.

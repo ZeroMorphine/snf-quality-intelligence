@@ -28,7 +28,7 @@
 - [x] TASK-0014: Owner-accepted 2026-12-12 on `phase-0/task-0014-trend-engine-design`; live three-vintage CMS validation and corrected external DuckDB derivative verified. 243 source versions, 151 resolved observations, 6 footnote-28 annual versions, 24 preserved quarter-footnote cells, and all 8 base tables unchanged. Focused tests 62 passed, full suite 200 passed, Ruff and diff check passed. Acceptance closes TASK-0014 only; downstream tasks and merging remain separately gated. [Live evidence](../docs/superpowers/evidence/2026-12-12-task-0014-measure-trends.md) · [Approved design](../docs/superpowers/specs/2026-12-12-task-0014-measure-trend-engine-design.md) · [Implementation plan](../docs/superpowers/plans/2026-12-12-task-0014-measure-trend-engine.md).
 
 ## Phase 5 — Dashboard
-- [ ] TASK-0015: Executive Overview.
+- [ ] TASK-0015: Executive Overview — in progress on `phase-0/task-0015-executive-overview`; 211 CI tests and Ruff passed. Live Codespaces validation and `uv.lock` refresh remain open. [Design](../docs/superpowers/specs/2026-12-12-task-0015-executive-overview-design.md) · [Plan](../docs/superpowers/plans/2026-12-12-task-0015-executive-overview.md).
 - [ ] TASK-0016: Facility Profile.
 - [ ] TASK-0017: Quality Measures.
 - [ ] TASK-0018: Survey & Deficiency Intelligence.

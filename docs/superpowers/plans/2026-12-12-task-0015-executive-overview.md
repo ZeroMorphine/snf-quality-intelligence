@@ -43,17 +43,17 @@
 - Returns `provider`, `source_counts`, `trend_counts`, `benchmark_counts`, `limitations`, `source_processing_dates`, and `run_metadata`.
 - The function owns and closes its connection. No connection or mutation API escapes the module.
 
-- [ ] **Step 1: Write synthetic DuckDB fixtures and failing tests.** Cover one matching provider, independent CMS rating fields, distinct MDS/claims counts, the four observation grains, source-version versus observation counts, benchmark dispositions, claims overlap count/references, annual-quarter-unavailable count, run hashes/status, and archive manifest.
-- [ ] **Step 2: Run the new tests and confirm RED.** Run `uv run pytest tests/unit/test_dashboard_data.py -q`. Expected: import/function failures before the data module exists.
-- [ ] **Step 3: Implement the minimal read-only loader.** Validate required tables/columns and exactly one provider row for CCN `525554`; require passed trend validation, unchanged source tables, and equal source hashes before returning summary data. Parse only the small provenance/overlap JSON values needed for display.
-- [ ] **Step 4: Verify focused tests GREEN.** Run `uv run pytest tests/unit/test_dashboard_data.py -q`; all new data-layer cases pass.
-- [ ] **Step 5: Commit the data layer and tests.** `feat: add read-only executive overview data access`.
+- [x] **Step 1: Write synthetic DuckDB fixtures and failing tests.** Cover one matching provider, independent CMS rating fields, distinct MDS/claims counts, the four observation grains, source-version versus observation counts, benchmark dispositions, claims overlap count/references, annual-quarter-unavailable count, run hashes/status, and archive manifest.
+- [x] **Step 2: Run the new tests and confirm RED.** Run `uv run pytest tests/unit/test_dashboard_data.py -q`. Expected: import/function failures before the data module exists.
+- [x] **Step 3: Implement the minimal read-only loader.** Validate required tables/columns and exactly one provider row for CCN `525554`; require passed trend validation, unchanged source tables, and equal source hashes before returning summary data. Parse only the small provenance/overlap JSON values needed for display.
+- [x] **Step 4: Verify focused tests GREEN.** Run `uv run pytest tests/unit/test_dashboard_data.py -q`; all new data-layer cases pass.
+- [x] **Step 5: Commit the data layer and tests.** `feat: add read-only executive overview data access`.
 
 ### Task 2: Streamlit Executive Overview page
 
 **Files:**
 - Create: `app.py`
-- Modify: `pyproject.toml` (add `streamlit>=1.40,<2`)
+- Modify: `pyproject.toml` (add `streamlit>=1.50,<2`)
 - Modify: `uv.lock` (regenerate with `uv lock`)
 - Test: `tests/unit/test_dashboard_app.py`
 
@@ -62,11 +62,11 @@
 - Configuration: environment variable `SNF_QUALITY_DATABASE`; missing configuration displays the exact required setup.
 - Data: imports `load_executive_overview`; all SQL stays in Task 1.
 
-- [ ] **Step 1: Write Streamlit AppTest cases.** Verify a clear configuration error when the environment variable is absent, and verify that a valid synthetic database renders the facility header, four rating labels, coverage, benchmark caveat, temporal limitations, and provenance.
-- [ ] **Step 2: Run the new AppTest cases and confirm RED.** Run `uv run pytest tests/unit/test_dashboard_app.py -q`. Expected: missing app/dependency before implementation.
+- [x] **Step 1: Write Streamlit AppTest cases.** Verify a clear configuration error when the environment variable is absent, and verify that a valid synthetic database renders the facility header, four rating labels, coverage, benchmark caveat, temporal limitations, and provenance.
+- [x] **Step 2: Run the new AppTest cases and confirm RED.** Run `uv run pytest tests/unit/test_dashboard_app.py -q`. Expected: missing app/dependency before implementation.
 - [ ] **Step 3: Add Streamlit and refresh the lock.** Add the single required runtime dependency and run `uv lock`; do not add a separate plotting library.
-- [ ] **Step 4: Implement the page.** Use Streamlit's native metrics, dataframe/table, and bar chart; show official CMS ratings separately; label counts precisely; provide a provenance expander; and render an actionable error on missing/invalid data.
-- [ ] **Step 5: Verify the AppTest cases GREEN.** Run `uv run pytest tests/unit/test_dashboard_app.py -q`.
+- [x] **Step 4: Implement the page.** Use Streamlit's native metrics, dataframe/table, and bar chart; show official CMS ratings separately; label counts precisely; provide a provenance expander; and render an actionable error on missing/invalid data.
+- [x] **Step 5: Verify the AppTest cases GREEN.** Run `uv run pytest tests/unit/test_dashboard_app.py -q`.
 - [ ] **Step 6: Commit the page, dependency, lock, and tests.** `feat: add executive overview dashboard`.
 
 ### Task 3: Live Codespaces verification and task evidence
@@ -92,3 +92,17 @@ TASK-0015 is technically complete only when the page renders from the selected a
 ## Explicit Owner Boundary
 
 The owner authorized an independent TASK-0015 Executive Overview build and selected Approach A (direct read-only DuckDB access). This does not authorize other dashboard pages, additional sources, database/schema changes, predictive logic, deployment, or merge to `main`.
+
+
+## Execution record — 2026-12-12
+
+**Branch:** `phase-0/task-0015-executive-overview`
+
+**Completed and committed:**
+- Task 1 read-only loader and synthetic DuckDB tests: required table/column checks, exactly-one-provider validation, passed TASK-0014 run/invariance validation, four-grain coverage, benchmark dispositions, overlap/footnote/specification caveats, source processing dates, and provenance.
+- Task 2 Streamlit page and AppTest: explicit `SNF_QUALITY_DATABASE`, no auto-discovery, native Streamlit metrics/table/chart, separate source families, source provenance, clear missing-configuration and invalid-data errors.
+- Streamlit lower bound is `>=1.50` to use the current dataframe `width="stretch"` API without deprecation warnings. CI resolved Streamlit `1.68.0` from the declared range.
+
+**Verification:** GitHub Actions run [49014457404](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49014457404) completed successfully: **211 tests passed in 7.65s**; Ruff **All checks passed**.
+
+**Still open:** regenerate and commit `uv.lock` from the resolved Streamlit dependency set; run the page in Codespaces against the exact accepted TASK-0014 external database; compare its SHA-256 before/after; record actual live output in the evidence report. Task 2 Step 3 and Step 6 remain open until the lockfile is committed. Task 3 remains unstarted/incomplete. Owner acceptance is separate.
