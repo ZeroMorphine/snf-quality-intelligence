@@ -4,7 +4,7 @@
 
 **Goal:** Add one reproducible, read-only integration command for the exact accepted TASK-0014 DuckDB artifact.
 
-**Architecture:** Reuse the four existing dashboard data loaders and verify their outputs against the target facility, accepted run/artifact identity, source-context boundaries, and the still-suppressed TASK-0020 contract. Hash the database before and after all reads. Run the command directly as a package module; no extra wrapper script.
+**Architecture:** Reuse the five existing data-loader functions used by the four dashboard pages and verify their outputs against the target facility, accepted run/artifact identity, source-context boundaries, and the still-suppressed TASK-0020 contract. Hash the database before and after all reads. Run the command directly as a package module; no extra wrapper script.
 
 **Tech Stack:** Python 3.12+ standard library, existing DuckDB/Streamlit application modules, pytest, Ruff. No dependency changes.
 
@@ -51,7 +51,7 @@
 
 - [x] Implement SHA-256 streaming using the standard library.
 - [x] Verify the accepted TASK-0014 file hash and run ID.
-- [x] Call the existing Executive Overview, measure explorer, survey/deficiency, and staffing/benchmark loaders.
+- [x] Call the Executive Overview, measure explorer, Quality Measures benchmark-context, survey/deficiency, and staffing/benchmark loaders.
 - [x] Validate CCN, canonical observation count, source family record totals, benchmark mapping dispositions, P1 lineage, 20 survey fields, 24 staffing mappings, six footnotes, and all 21 suppressed eligibility definitions.
 - [x] Re-hash in a `finally` block and fail on any mutation.
 - [x] Add JSON stdout/stderr CLI behavior with `--database` and `SNF_QUALITY_DATABASE`.
@@ -76,12 +76,12 @@
 
 - Implementation branch: `phase-0/dashboard-mvp-data-verification`.
 - Final implementation head at CI verification: `ebfa1483d27360588b1b581cc2341f6d31fd973a`.
-- GitHub Actions run [49038141913](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49037554665) passed on that exact head:
+- GitHub Actions run [49038141913](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038390217) passed on that exact head:
   - Python 3.12.16; `uv sync --dev`: passed.
-  - `uv run pytest`: **307 passed**.
+  - `uv run pytest`: **309 passed**.
   - `uv run ruff check .`: **All checks passed**.
 - No dependency, `pyproject.toml`, or `uv.lock` change.
-- TDD RED evidence: GitHub Actions run [49036712028](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49036712028) showed the new verifier contract tests failing because the verifier function was absent; run [49037488048](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49037488048) showed the package-module CLI test failing because module execution returned 0 without the CLI guard. Review then added five fail-closed cases for missing or weakened TASK-0020 flags; run [49038062831](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038062831) confirmed the verifier incorrectly accepted them before the guard was tightened. The final implementation passed all 307 tests.
+- TDD RED evidence: GitHub Actions run [49036712028](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49036712028) showed the new verifier contract tests failing because the verifier function was absent; run [49037488048](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49037488048) showed the package-module CLI test failing because module execution returned 0 without the CLI guard. Review then added five fail-closed cases for missing or weakened TASK-0020 flags; run [49038062831](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038062831) confirmed the verifier incorrectly accepted them before the guard was tightened. The final implementation passed all 309 tests.
 - The CLI is invoked from the repository root with `PYTHONPATH="$PWD/src"`, for example:
 
 ```bash
