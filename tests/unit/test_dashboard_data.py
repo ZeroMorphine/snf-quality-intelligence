@@ -1,5 +1,4 @@
 import hashlib
-import json
 from pathlib import Path
 
 import duckdb
@@ -50,13 +49,15 @@ def _build_database(
 
     for table in ("mds_quality_measures", "medicare_claims_quality_measures"):
         connection.execute(
-            f"CREATE TABLE {table} (ccn VARCHAR, measure_code VARCHAR, source_processing_date VARCHAR)"
+            f"CREATE TABLE {table} ("
+            "ccn VARCHAR, measure_code VARCHAR, source_processing_date VARCHAR)"
         )
     connection.execute(
         "INSERT INTO mds_quality_measures SELECT '525554', '401', '2026-10-01' FROM range(17)"
     )
     connection.execute(
-        "INSERT INTO medicare_claims_quality_measures SELECT '525554', '521', '2026-10-01' FROM range(4)"
+        "INSERT INTO medicare_claims_quality_measures "
+        "SELECT '525554', '521', '2026-10-01' FROM range(4)"
     )
 
     connection.execute("CREATE TABLE benchmark_comparisons (status VARCHAR)")
@@ -82,7 +83,8 @@ def _build_database(
         INSERT INTO measure_observation_versions VALUES
             ('525554', 'mds', 'mds_quarter', 'present', 'before'),
             ('525554', 'mds', 'mds_four_quarter_window', 'present', 'crosses_boundary'),
-            ('525554', 'mds', 'mds_annual_period', 'annual-quarter-unavailable', 'no_documented_boundary'),
+            ('525554', 'mds', 'mds_annual_period', 'annual-quarter-unavailable',
+             'no_documented_boundary'),
             ('525554', 'claims', 'claims_reporting_period', 'present', 'no_documented_boundary')
         """
     )
