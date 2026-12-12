@@ -554,7 +554,13 @@ def _canonical_base(
     status: str,
 ) -> dict[str, Any]:
     first = group[0]
-    conflicts = len({_comparison_signature(item) for item in group}) > 1
+    signatures_by_vintage: dict[str, set[tuple[Any, ...]]] = defaultdict(set)
+    for item in group:
+        signatures_by_vintage[item["source_vintage"]].add(_comparison_signature(item))
+    cross_publication_conflict = (
+        len(signatures_by_vintage) > 1
+        and len({frozenset(value) for value in signatures_by_vintage.values()}) > 1
+    )
     duplicate_sources = [
         item for item in group
         if item["source_record_status"] == "duplicate_key_ambiguous"
@@ -601,7 +607,7 @@ def _canonical_base(
         ],
         "description_variants": sorted({item["measure_description"] for item in group}),
         "within_publication_duplicate": bool(duplicate_sources or same_publication_repeats),
-        "has_cross_publication_conflict": conflicts,
+        "has_cross_publication_conflict": cross_publication_conflict,
         "quarter_value_state": first["quarter_value_state"],
         "canonical_score": None,
         "canonical_footnote": None,
