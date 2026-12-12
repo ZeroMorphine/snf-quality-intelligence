@@ -195,7 +195,7 @@ git commit -m "feat: publish benchmark-enriched DuckDB copy"
 - Completed Tasks 1–4.
 - Verify this existing live P0 database path before use: `/workspaces/snf-quality-intelligence-data/duckdb/task-0011-live-a/snf_quality.duckdb`.
 
-- [ ] **Step 1: Run source acquisition in Codespaces.**
+- [x] **Step 1: Run source acquisition in Codespaces.**
 
 ```bash
 PYTHONPATH=src uv run python -m snf_quality_intelligence.cms_state_us_averages \
@@ -204,7 +204,7 @@ PYTHONPATH=src uv run python -m snf_quality_intelligence.cms_state_us_averages \
 
 Expected: one new immutable snapshot outside Git with current metadata, resolved URL, row/column counts, and source hashes. Review any release/dictionary discrepancy before proceeding.
 
-- [ ] **Step 2: Build the new benchmark database in Codespaces.**
+- [x] **Step 2: Build the new benchmark database in Codespaces.**
 
 ```bash
 PYTHONPATH=src uv run python -m snf_quality_intelligence.cms_benchmarks \
@@ -216,7 +216,7 @@ PYTHONPATH=src uv run python -m snf_quality_intelligence.cms_benchmarks \
 
 Expected: a new external database run; original P0 DB hash unchanged; P0 schemas/rows identical; comparison statuses/counts recorded. No raw CSV, PDF, or DuckDB artifacts enter Git.
 
-- [ ] **Step 3: Run repository verification.**
+- [x] **Step 3: Run repository verification.**
 
 ```bash
 PYTHONPATH=src uv run pytest tests/unit/test_cms_state_us_averages.py tests/unit/test_cms_benchmarks.py -q
@@ -227,8 +227,8 @@ git diff --check
 
 Expected: focused tests, full suite, Ruff, and diff check all pass. Do not weaken gates.
 
-- [ ] **Step 4: Write the evidence report.** Record dataset/release metadata, retrieval time, external capture path, CSV/metadata/PDF/crosswalk/source-DB/output-DB hashes, row/column counts, field-level crosswalk results, WI/NATION validation, comparable/context-only/suppressed counts, limitations, and exact test outputs. State that benchmark differences do not establish causation or deterioration.
-- [ ] **Step 5: Review and commit only the evidence report.**
+- [x] **Step 4: Write the evidence report.** Record dataset/release metadata, retrieval time, external capture path, CSV/metadata/PDF/crosswalk/source-DB/output-DB hashes, row/column counts, field-level crosswalk results, WI/NATION validation, comparable/context-only/suppressed counts, limitations, and exact test outputs. State that benchmark differences do not establish causation or deterioration.
+- [x] **Step 5: Review and commit only the evidence report.**
 
 ```bash
 git add docs/superpowers/evidence/2026-12-12-task-0013-state-us-benchmarks.md
@@ -237,6 +237,15 @@ git diff --cached
 git commit -m "docs: record TASK-0013 benchmark evidence"
 ```
 
+
+**Execution record (2026-12-12):**  
+- Live source capture: `xcdc-v8bm`, released 2026-12-02, modified 2026-11-01, P1 processing date 2026-11-01; retrieved at `2026-12-12T06:36:09.728598+00:00`. External snapshot `/workspaces/snf-quality-intelligence-data/state-us-averages/20261212T063609.728598Z`; validator passed with 54 rows × 51 columns, exactly one WI and one NATION row, and one consistent processing date.
+- Live database build: `/workspaces/snf-quality-intelligence-data/duckdb/task-0013-benchmarks/20261212T070250.021077Z/snf_quality_benchmarks.duckdb`; 54 P1 rows; status counts 0 comparable, 20 context-only, 1 suppressed.
+- P0 source DB SHA-256 before/after: `718865fd3336585c4324c0b26cdaf14cedc04f4b98501a4ef9e1b1c9f6a85252` (identical). The builder also verified schemas and logical rows in all four P0 tables. Enriched DB SHA-256: `bc0f617541c13e7f076475dffeffa255eec16ded26b146268ce643c12a2b26c3`.
+- Focused Tests: **51 passed**; full suite: **150 passed**; Ruff: **All checks passed**; `git diff --check`: passed.
+- Evidence report committed alone in `35632761f2112a958ff1e1988c39c6f3e8361061`: [TASK-0013 live benchmark evidence](../evidence/2026-12-12-task-0013-state-us-benchmarks.md). This plan-status update is a separate documentation-only commit.
+- GitHub Actions run [48944717020](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/48944717020) completed successfully with **150 passed** and Ruff **all checks passed**.
+- No raw CMS files, source P0 DB, enriched DB, or other generated database artifact was committed. No main merge or unrelated P0 changes occurred.
 ## Completion Gate
 
 TASK-0013 is technically complete only after live acquisition, schema validation, crosswalk, benchmark calculations, P0 invariance, external artifact hashes, focused/full tests, Ruff, diff check, and evidence review pass. Owner acceptance is a separate final gate. TASK-0014 must not begin before TASK-0013 is accepted.
