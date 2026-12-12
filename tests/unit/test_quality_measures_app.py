@@ -127,7 +127,9 @@ def _benchmark_context(
                 "p0_processing_date": "2026-10-01",
                 "facility_value": "10.5" if status in {"context_only", "comparable"} else None,
                 "wi_benchmark_value": "8.4" if status in {"context_only", "comparable"} else None,
-                "nation_benchmark_value": "9.1" if status in {"context_only", "comparable"} else None,
+                "nation_benchmark_value": (
+                    "9.1" if status in {"context_only", "comparable"} else None
+                ),
                 "delta_wi": "2.1" if status == "comparable" else None,
                 "delta_nation": "1.4" if status == "comparable" else None,
                 "suppression_reason": (
