@@ -219,8 +219,18 @@ def main() -> None:
                 "trigger": "axis" if grain == "mds_quarter" else "item",
                 "confine": True,
             },
-            "legend": {"top": 8},
-            "grid": {"left": 72, "right": 24, "top": 52, "bottom": 60, "containLabel": True},
+            "legend": {
+                "show": len(prepared["series"]) > 1,
+                "top": 8,
+            },
+            "aria": {"enabled": True},
+            "grid": {
+                "left": 72,
+                "right": 24,
+                "top": 52 if len(prepared["series"]) > 1 else 28,
+                "bottom": 60,
+                "containLabel": True,
+            },
             "dataset": prepared["datasets"],
             "xAxis": {
                 "type": "category",
@@ -234,6 +244,8 @@ def main() -> None:
             "yAxis": {"type": "value", "name": "Source-reported score", "scale": True},
             "series": prepared["series"],
         }
+        if grain == "mds_quarter":
+            chart_spec["tooltip"]["axisPointer"] = {"type": "cross"}
         if len(prepared["categories"]) > 12:
             chart_spec["dataZoom"] = [
                 {"type": "slider", "height": 16, "bottom": 8}
