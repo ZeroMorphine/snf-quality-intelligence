@@ -94,6 +94,9 @@ def _data() -> dict:
         "run_metadata": {
             "run_id": "20261212T184652.440074Z",
             "validation_status": "passed",
+            "source_tables_unchanged": True,
+            "source_database_sha256_before": "a" * 64,
+            "source_database_sha256_after": "a" * 64,
         },
     }
 
