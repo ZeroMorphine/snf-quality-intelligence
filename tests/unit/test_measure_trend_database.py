@@ -535,3 +535,24 @@ def test_builder_rejects_unmapped_measure_and_does_not_publish(tmp_path: Path) -
         build_measure_trend_database(source, archives, BOUNDARY_CONFIG, output)
 
     assert not output.exists()
+
+
+def test_builder_rejects_duplicate_archive_paths_for_distinct_vintages(
+    tmp_path: Path,
+) -> None:
+    from snf_quality_intelligence.measure_trend_database import (
+        build_measure_trend_database,
+    )
+
+    source = tmp_path / "source.duckdb"
+    create_task0013_database(source)
+    archives = write_three_trend_archives(tmp_path / "archives")
+    archives[-1] = (archives[-1][0], archives[0][1])
+
+    with pytest.raises(ValueError, match="archive ZIP paths must be unique"):
+        build_measure_trend_database(
+            source,
+            archives,
+            BOUNDARY_CONFIG,
+            tmp_path / "external-output" / "run-duplicate-archive",
+        )
