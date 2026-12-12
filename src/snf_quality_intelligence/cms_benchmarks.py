@@ -3,7 +3,8 @@ from __future__ import annotations
 import json
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 DATASET_ID = "xcdc-v8bm"
 TARGET_CCN = "525554"

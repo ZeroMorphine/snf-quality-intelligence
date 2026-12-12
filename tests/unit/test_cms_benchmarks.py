@@ -1,5 +1,5 @@
-from decimal import Decimal
 import json
+from decimal import Decimal
 from pathlib import Path
 
 import duckdb
@@ -12,7 +12,9 @@ from snf_quality_intelligence.cms_benchmarks import (
 
 
 UTI_COLUMN = "Percentage of long stay residents with a urinary tract infection"
-CLAIMS_COLUMN = "Percentage of short stay residents who were rehospitalized after a nursing home admission"
+CLAIMS_COLUMN = (
+    "Percentage of short stay residents who were rehospitalized after a nursing home admission"
+  )
 HEADERS = ["State or Nation", "Processing Date", UTI_COLUMN, CLAIMS_COLUMN]
 
 
