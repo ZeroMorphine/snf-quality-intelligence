@@ -248,7 +248,7 @@ def test_preserves_provider_and_benchmark_field_states(tmp_path: Path) -> None:
 def test_rejects_duplicate_provider_rows(tmp_path: Path) -> None:
     database = _build_database(tmp_path / "duplicate-provider.duckdb", duplicate_provider=True)
 
-    with pytest.raises(ValueError, match="exactly one provider"):
+    with pytest.raises(ValueError, match="exactly one Provider Information row"):
         load_staffing_benchmark_context(database)
 
 
@@ -256,8 +256,8 @@ def test_rejects_duplicate_provider_rows(tmp_path: Path) -> None:
     ("kwargs", "message"),
     [
         ({"provider_source_id": "other"}, "Provider Information"),
-        ({"source_dataset_id": "other"}, "benchmark dataset"),
-        ({"target_ccn": "000000"}, "benchmark metadata"),
+        ({"source_dataset_id": "other"}, "Benchmark dataset"),
+        ({"target_ccn": "000000"}, "benchmark metadata row"),
         ({"invariance_verified": False}, "invariance"),
         ({"wi_rows": 2}, "exactly one WI"),
         ({"nation_rows": 0}, "exactly one NATION"),
