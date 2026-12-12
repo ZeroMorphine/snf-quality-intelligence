@@ -135,6 +135,7 @@ def verify_dashboard_mvp(database_path: str | Path) -> dict[str, Any]:
             benchmark_run["run_id"] == EXPECTED_TASK0013_RUN_ID
             and benchmark_run["source_dataset_id"] == "xcdc-v8bm"
             and benchmark_run["target_ccn"] == TARGET_CCN
+            and benchmark_run["benchmark_processing_date"] == "2026-11-01"
             and benchmark_run["p0_table_invariance_verified"] is True
             and benchmark_run["source_p0_database_sha256"]
             == EXPECTED_TASK0013_DATABASE_SHA256
@@ -175,21 +176,32 @@ def verify_dashboard_mvp(database_path: str | Path) -> dict[str, Any]:
             "Staffing & Benchmarks mapping or footnote counts do not match the crosswalk",
         )
 
-        measures = eligibility.get("measures", [])
+        measures = eligibility.get("measures")
+        _require(
+            isinstance(measures, list)
+            and len(measures) == 21
+            and all(isinstance(measure, dict) for measure in measures),
+            "TASK-0020 eligibility configuration must contain 21 measure objects",
+        )
+        measure_codes = [measure.get("measure_code") for measure in measures]
+        _require(
+            all(isinstance(code, str) and code for code in measure_codes)
+            and len(set(measure_codes)) == 21,
+            "TASK-0020 measure codes must be unique, non-empty strings",
+        )
         forecast_eligible = sum(
             measure.get("forecast_eligible") is True for measure in measures
         )
         thresholds_established = sum(
-            measure.get("threshold", {}).get("value") is not None
+            isinstance(measure.get("threshold"), dict)
+            and measure["threshold"].get("value") is not None
             for measure in measures
         )
         _require(
             eligibility.get("task_id") == "TASK-0020"
             and eligibility.get("target_ccn") == TARGET_CCN
-            and eligibility.get("status") == "draft_owner_review"
-            and len(measures) == 21
-            and len({measure.get("measure_code") for measure in measures}) == 21,
-            "TASK-0020 eligibility configuration identity or measure set is invalid",
+            and eligibility.get("status") == "draft_owner_review",
+            "TASK-0020 eligibility configuration identity is invalid",
         )
         threshold_policy = eligibility.get("threshold_policy")
         _require(
@@ -268,7 +280,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         report = verify_dashboard_mvp(args.database)
-    except (OSError, ValueError, RuntimeError, duckdb.Error) as exc:
+    except (OSError, ValueError, RuntimeError, KeyError, TypeError, AttributeError, duckdb.Error) as exc:
         print(
             json.dumps({"status": "failed", "error": str(exc)}, indent=2),
             file=sys.stderr,
