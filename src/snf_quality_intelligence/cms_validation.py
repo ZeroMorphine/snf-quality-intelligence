@@ -261,6 +261,8 @@ def validate_snapshot(
         context = {"source_id": dataset_id}
         if source.get("source_name") != spec["name"]:
             _error(errors, "Source name does not match approved registry", **context)
+        if source.get("identifier") != dataset_id:
+            _error(errors, "Manifest source identifier mismatch", **context)
         if source.get("facility_level") is not spec["facility"]:
             _error(errors, "facility_level does not match approved source contract", **context)
         expected_filter = (
@@ -341,13 +343,15 @@ def validate_snapshot(
                 row_hash = _sha256(json.dumps(row, sort_keys=True, separators=(",", ":")).encode())
                 exact_rows[row_hash] += 1
                 if dataset_id in ("djen-97ju", "ijh5-nb2v"):
-                    natural = (
-                        row.get(CCN_FIELD), row.get("measure_code"),
-                        row.get("resident_type"), row.get("measure_period"),
+                    natural = tuple(
+                        json.dumps(row.get(field), sort_keys=True)
+                        for field in (
+                            CCN_FIELD, "measure_code", "resident_type", "measure_period"
+                        )
                     )
                     natural_keys[natural] += 1
                 elif dataset_id == "4pq5-n9py":
-                    natural_keys[(row.get(CCN_FIELD),)] += 1
+                    natural_keys[(json.dumps(row.get(CCN_FIELD)),)] += 1
                 source_rows.append(row)
             expected_offset += len(rows)
 
