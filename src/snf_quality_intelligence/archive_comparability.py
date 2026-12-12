@@ -8,6 +8,7 @@ import json
 import sys
 import zipfile
 from collections import defaultdict
+from collections.abc import Sequence
 from itertools import combinations
 from pathlib import Path
 from typing import Any
@@ -152,7 +153,11 @@ def _read_dataset(
     member: str | None,
     dataset: str,
     ccn: str,
-) -> tuple[dict[tuple[str, str, str], dict[str, str]], dict[str, Any]]:
+) -> tuple[
+    dict[tuple[str, str, str], dict[str, str]],
+    dict[str, Any],
+    list[dict[str, Any]],
+]:
     if member is None:
         return {}, {
             "present": False,
@@ -164,10 +169,11 @@ def _read_dataset(
             "duplicate_keys": [],
             "measure_codes": [],
             "measure_summaries": [],
-        }
+        }, []
 
     required = (CCN_COLUMN, *COMMON_COLUMNS, *DATASET_FIELDS[dataset])
     grouped: dict[tuple[str, str, str], list[dict[str, str]]] = defaultdict(list)
+    occurrences: list[tuple[int, dict[str, str]]] = []
     row_count = 0
 
     try:
@@ -182,7 +188,7 @@ def _read_dataset(
                         f"{', '.join(missing)}"
                     )
 
-                for raw_row in reader:
+                for source_row_number, raw_row in enumerate(reader, start=2):
                     if (raw_row.get(CCN_COLUMN) or "").strip() != ccn:
                         continue
                     row = {
@@ -196,6 +202,7 @@ def _read_dataset(
                             "blank measure code, resident type, or measure period"
                         )
                     grouped[key].append(row)
+                    occurrences.append((source_row_number, row))
                     row_count += 1
     except ArchiveComparisonError:
         raise
@@ -207,6 +214,18 @@ def _read_dataset(
     duplicates = {
         key: rows for key, rows in grouped.items() if len(rows) > 1
     }
+    occurrence_rows = [
+        {
+            "source_row_number": source_row_number,
+            "natural_key": dict(zip(KEY_COLUMNS, key, strict=True)),
+            "duplicate_key_status": (
+                "duplicate_key_ambiguous" if key in duplicates else "unique"
+            ),
+            "row": row,
+        }
+        for source_row_number, row in occurrences
+        for key in [tuple(row[column] for column in KEY_COLUMNS)]
+    ]
     unique_rows = {
         key: rows[0] for key, rows in grouped.items() if len(rows) == 1
     }
@@ -308,7 +327,75 @@ def _read_dataset(
         "measure_codes": sorted({key[0] for key in grouped}),
         "measure_summaries": summaries,
     }
-    return unique_rows, summary
+    return unique_rows, summary, occurrence_rows
+
+
+def read_archive_measure_rows(
+    archives: Sequence[tuple[str, str | Path]],
+    *,
+    ccn: str,
+) -> dict[str, Any]:
+    """Read all target-facility MDS and claims occurrences from complete archives.
+
+    Source row numbers are CSV record numbers including the header as row 1.
+    Duplicate natural keys remain present and are explicitly marked ambiguous.
+    """
+    if not isinstance(ccn, str) or len(ccn) != 6 or not ccn.isdigit():
+        raise ValueError("CCN must be a six-character numeric string")
+    if not archives:
+        raise ValueError("At least one archive vintage is required")
+
+    labels = [label for label, _ in archives]
+    if any(not isinstance(label, str) or not label.strip() for label in labels):
+        raise ValueError("Archive vintage labels must be non-empty strings")
+    if len(labels) != len(set(labels)):
+        raise ValueError("Archive vintage labels must be unique")
+
+    report: dict[str, Any] = {"target_ccn": ccn, "archives": []}
+    for vintage, archive_path in sorted(archives, key=lambda item: item[0]):
+        path = Path(archive_path)
+        if not path.is_file():
+            raise ArchiveComparisonError(f"Archive file does not exist: {path}")
+
+        archive_sha256 = _sha256(path)
+        try:
+            with zipfile.ZipFile(path) as archive:
+                datasets: dict[str, dict[str, Any]] = {}
+                for dataset in ("mds", "claims"):
+                    member = _member_for_dataset(archive, dataset)
+                    if member is None:
+                        raise ArchiveComparisonError(
+                            f"Archive {vintage} is missing required "
+                            f"{dataset.upper()} quality-measure CSV"
+                        )
+                    _, summary, rows = _read_dataset(
+                        archive, member, dataset, ccn
+                    )
+                    datasets[dataset] = {
+                        "present": True,
+                        "filename": member,
+                        "row_count": summary["row_count"],
+                        "rows": rows,
+                    }
+        except zipfile.BadZipFile as exc:
+            raise ArchiveComparisonError(
+                f"Invalid or corrupt ZIP archive: {path}"
+            ) from exc
+
+        if _sha256(path) != archive_sha256:
+            raise ArchiveComparisonError(
+                f"Archive changed while it was being read: {path}"
+            )
+        report["archives"].append(
+            {
+                "vintage": vintage,
+                "archive": str(path),
+                "sha256": archive_sha256,
+                "datasets": datasets,
+            }
+        )
+
+    return report
 
 
 def _compare_pair(
@@ -419,7 +506,9 @@ def compare_archive_vintages(
                 datasets: dict[str, dict[str, Any]] = {}
                 for dataset in ("mds", "claims"):
                     member = _member_for_dataset(archive, dataset)
-                    unique, summary = _read_dataset(archive, member, dataset, ccn)
+                    unique, summary, _ = _read_dataset(
+                        archive, member, dataset, ccn
+                    )
                     records[dataset] = unique
                     datasets[dataset] = summary
 
