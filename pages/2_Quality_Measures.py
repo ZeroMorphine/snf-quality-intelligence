@@ -170,7 +170,7 @@ def _render_benchmark_context(row: dict[str, Any] | None) -> None:
         st.info(
             "These are separate source values for context, not a direct comparison. "
             "The benchmark publication does not establish the matching measure period "
-            "and specification, so no facility-minus-benchmark delta is calculated."
+            "and specification. No delta is shown."
         )
     else:
         st.caption(
