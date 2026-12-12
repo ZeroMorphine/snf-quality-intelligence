@@ -1,9 +1,9 @@
 # TASK-0019 — Staffing & Benchmark Analytics Evidence
 
-**Date:** 2026-12-12  
-**Repository:** `ZeroMorphine/snf-quality-intelligence`  
-**Branch:** `phase-0/task-0019-staffing-benchmark-analytics`  
-**Base:** `phase-0/task-0018-survey-deficiency-summary` at `019e58a8ec720361f389992c024356fbc8b64058`  
+**Date:** 2026-12-12
+**Repository:** `ZeroMorphine/snf-quality-intelligence`
+**Branch:** `phase-0/task-0019-staffing-benchmark-analytics`
+**Base:** `phase-0/task-0018-survey-deficiency-summary` at `019e58a8ec720361f389992c024356fbc8b64058`
 **Code/test head verified by CI:** `1db6de2854d4e7c74b2c6625b0f530819dacfb6e`
 
 ## Result
