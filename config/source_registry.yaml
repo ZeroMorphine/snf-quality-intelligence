@@ -1,5 +1,8 @@
 version: 1
-registry_status: owner_review_required
+registry_status: owner_approved_p0_only
+owner_approval:
+  date: "2026-12-11"
+  scope: "TASK-0008 immutable acquisition of the four P0 sources only; P1/P2 excluded."
 research_date: "2026-12-09"
 target_facility:
   name: "Bethel Home"
