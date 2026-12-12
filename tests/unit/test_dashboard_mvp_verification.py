@@ -23,12 +23,12 @@ def _eligibility_config() -> dict:
         "task_id": "TASK-0020",
         "target_ccn": TARGET_CCN,
         "status": "draft_owner_review",
-        "threshold_policy": {"numeric_thresholds_set": 0},
+        "threshold_policy": {\n            "numeric_thresholds_set": 0,\n            "no_automatic_deterioration_label_until_threshold_approved": True,\n        },
         "measures": [
             {
                 "measure_code": f"{index:03d}",
                 "forecast_eligible": False,
-                "threshold": {"value": None, "status": "not_established"},
+                "threshold": {\n                    "value": None,\n                    "status": "not_established",\n                    "requires_owner_approval": True,\n                    "requires_measure_specific_evidence": True,\n                },
             }
             for index in range(21)
         ],
@@ -180,7 +180,7 @@ def test_rejects_inconsistent_facility_or_trend_run_identity(
         verifier.verify_dashboard_mvp(database)
 
 
-@pytest.mark.parametrize("mutation", ["enabled", "threshold"])
+@pytest.mark.parametrize(\n    "mutation",\n    [\n        "enabled",\n        "missing_forecast_flag",\n        "threshold",\n        "threshold_status",\n        "missing_threshold",\n        "missing_owner_approval",\n        "policy",\n    ],\n)
 def test_rejects_forecast_or_threshold_promotion(
     tmp_path: Path, monkeypatch, mutation: str
 ) -> None:
