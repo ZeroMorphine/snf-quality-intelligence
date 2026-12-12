@@ -29,7 +29,7 @@
 ## Review Focus
 
 - Unknown observation grain or source family: fail closed with a clear error, do not silently omit future records.
-- Numeric parsing failure, NaN, infinity, null, or footnoted value: exclude from plotted points but retain in the table/status counts.
+- Numeric parsing failure, NaN, infinity, null, or unresolved value: exclude from plotted points but retain in the table/status counts. A resolved, present numeric value with a footnote remains eligible and visibly annotated.
 - MDS specification segment transition or missing quarter: create a visible gap and never connect across the discontinuity.
 - Claims period overlap: keep exact reporting-period range and explicitly state the periods are overlapping/non-independent; no delta.
 - Stale chart selection after filters change: validate selected index against the current filtered plotted-row collection before showing detail.
@@ -61,9 +61,9 @@
 
 **Interfaces:**
 - Produces: small pure helpers for numeric eligibility and chart preparation, with stable observation-row identity through filtered/sorted chart data.
-- Numeric eligibility is finite numeric score + resolved status + present value state. Use MDS `canonical_score`; use claims `canonical_adjusted_score` as the primary plotted value.
+- Numeric eligibility is a finite numeric score + resolved status + present value state. Footnotes are annotations, not filters: a resolved/present numeric value with a non-empty footnote remains plotted and the footnote stays visible in hover/detail/table. Use MDS `canonical_score`; use claims `canonical_adjusted_score` as the primary plotted value.
 
-- [ ] **Step 1: Write failing tests for chart preparation.** Test no numeric point for blank/null/non-numeric/infinite/footnoted or unresolved/conflicting rows; prove the full record remains in the filtered table; test order, identity, and no line-connection across gaps/specification segments.
+- [ ] **Step 1: Write failing tests for chart preparation.** Test no numeric point for blank/null/non-numeric/infinite or unresolved/conflicting rows; prove a resolved numeric row with a non-empty footnote remains plotted and annotated; prove every excluded record remains in the filtered table; test order, identity, and no line-connection across gaps/specification segments.
 - [ ] **Step 2: Run tests and confirm RED.**
 - [ ] **Step 3: Implement minimal pure helpers.** Parse numeric values with `Decimal` (reject non-finite); return the same source rows for table/detail use; for quarter lines, build ordered categories with null placeholders for missing periods and separate line series by specification segment. Null placeholders represent missing chart positions only, never synthetic observations.
 - [ ] **Step 4: Run focused tests and confirm GREEN.** Expected: all eligibility, gap, segment, and row-identity assertions pass.
@@ -84,7 +84,7 @@
 - [ ] **Step 3: Implement compact filters.** Keep source family and measure as the primary selectors; place resident type and valid grain in a compact refinement row. Use stable, human-readable labels with code/description visible. Default to MDS with a deterministic, disclosed available selection; never rank or imply importance. Stack controls on narrow screens.
 - [ ] **Step 4: Implement the chart.** Use `st.echarts_chart` with `theme="streamlit"`, `on_select="rerun"`, and a stable key. Add point selection and an inside zoom; show a slider only when the selected series is long enough to benefit. Use readable axes, tooltips, and `alt` descriptions. No JavaScript callbacks or custom components.
 - [ ] **Step 5: Implement grain-specific display.** MDS quarters use a line with one series per specification segment and explicit null gaps. Four-quarter MDS, annual MDS, and claims use unconnected scatter points with exact period labels. Never combine families or grains.
-- [ ] **Step 6: Implement selected-point details and the always-visible filtered table.** Read selected `data_indices` only after validating them against the current plotted-row list; reset/ignore stale indices after filter changes. The table includes exact period, raw reported score, footnote, value/resolution state, specification segment, overlap details, and source lineage.
+- [ ] **Step 6: Implement selected-point details and the always-visible filtered table.** Configure `selectedMode="single"`. Maintain a series-index-to-plotted-row mapping because ECharts selection indices are series-local; validate each selected index against the current filtered series before showing details, and reset/ignore stale selections after filter changes. The table includes exact period, raw reported score, footnote, value/resolution state, specification segment, overlap details, and source lineage.
 - [ ] **Step 7: Keep the primary experience calm.** Show essential caveats adjacent to the chart; put detailed provenance and technical notes in an expander. Avoid multiple competing charts, excessive controls, or a toolbar full of optional features.
 - [ ] **Step 8: Run the focused AppTest and Ruff.** Expected: page renders with fixture-backed data, chart options match selected grain, selection details render, and no console/Streamlit exceptions occur.
 - [ ] **Step 9: Commit only the page and its tests.**
