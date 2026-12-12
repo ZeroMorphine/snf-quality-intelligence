@@ -26,7 +26,7 @@ Provide one reproducible command that verifies the exact accepted TASK-0014 Duck
 
 ## Approaches considered
 
-1. **One read-only integration command (selected).** Calls the five existing data-loader functions, including the separate Quality Measures benchmark-context loader, validates the pinned artifact and shared invariants, and checks hash immutability. It reuses existing application code and dependencies.
+1. **One read-only integration command (selected).** Calls the four distinct data-loader functions used by the reconciled dashboard, validates the pinned artifact and shared invariants, and checks hash immutability. It reuses existing application code and dependencies.
 2. **Another synthetic DuckDB test suite.** Useful for logic isolation, but it would repeat the tests already present and still would not validate the accepted external artifact.
 3. **Browser automation.** Could exercise rendered pages, but it requires a browser runtime and UI-specific dependencies; it is not necessary to close the current data-loader integration gap and is not available through the repository connector.
 

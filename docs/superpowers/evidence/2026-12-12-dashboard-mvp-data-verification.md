@@ -20,9 +20,15 @@ uv run python -m snf_quality_intelligence.dashboard_mvp_verification
 
 It also accepts `--database` as an explicit path. Missing configuration, an unexpected artifact hash, inconsistent lineage, forecast/threshold promotion, a loader error, or a changed database hash results in a non-zero exit and structured JSON error.
 
-## Prior implementation verification
+## CI verification
 
-The original verifier branch passed GitHub Actions [run 49039043044](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49039043044) with 316 tests and Ruff. That result is retained as development evidence; the clean branch above must pass a fresh CI run before this reconciled PR is submitted.
+GitHub Actions [run 49041784777](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49041784777) passed on final reconciled head `2f2715890f9dda93fe7caa1bef0da263f01b19da`:
+
+- Python 3.12.16.
+- `uv sync --dev`: passed.
+- `uv run pytest`: **307 passed in 12.96 seconds**.
+- `uv run ruff check .`: **All checks passed**.
+- No changes to `pyproject.toml`, `uv.lock`, runtime dependencies, source data, or DuckDB schema.
 
 ## Contract checked by the verifier
 
@@ -55,7 +61,7 @@ The verifier pins the TASK-0013 run ID, P1 processing date, and exact source cro
 - Run [49037488048](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49037488048) showed the CLI regression test failing because package-module execution returned exit code 0 without invoking the verifier.
 - Review tests were expanded for absent and weakened TASK-0020 safeguards. Run [49038062831](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038062831) reproduced five fail-open cases (missing forecast flag, non-final threshold status, missing threshold, disabled owner approval, and removed no-auto-label policy); the final verifier rejects each.
 - The function and module entry point were then implemented. The final code head passed all 316 tests and Ruff.
-- Run [49038330166](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038330166) reproduced two additional integration gaps: the benchmark-context source lineage and status-count checks were absent. The final verifier invokes and validates that loader; the final implementation CI passed all 316 tests and Ruff (run [49039043044](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49039043044)).
+- The old verifier branch depended on a separate Quality Measures benchmark-context loader that was not part of the reconciled TASK-0017 application. The first clean-chain run exposed the missing import; the revised verifier uses the actual Staffing & Benchmarks loader's TASK-0013 run ID, processing date, source hash, and source-crosswalk hash, alongside the persisted 20/1/0 benchmark disposition counts returned by Executive Overview. A stale five-item test-fixture unpack was corrected. Final clean-chain run [49041784777](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49041784777) passed 307 tests and Ruff.
 
 ## Not verified in this execution
 
