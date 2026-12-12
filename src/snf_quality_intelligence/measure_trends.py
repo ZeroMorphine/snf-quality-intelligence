@@ -566,7 +566,9 @@ def build_measure_observation_versions(
                     specification={
                         **specification,
                         "specification_segment": "not_applicable",
-                        "specification_boundary_status": "claims_version_retained_not_temporally_segmented",
+                        "specification_boundary_status": (
+                            "claims_version_retained_not_temporally_segmented"
+                        ),
                     },
                 )
             )
