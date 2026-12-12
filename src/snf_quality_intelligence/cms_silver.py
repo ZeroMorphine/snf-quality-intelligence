@@ -3,8 +3,8 @@ from __future__ import annotations
 import argparse
 import calendar
 import hashlib
-import re
 import json
+import re
 import os
 import shutil
 import tempfile
@@ -31,6 +31,7 @@ COMMON_FIELDS = {
     "citytown": "city",
     "state": "state",
     "zip_code": "postal_code",
+    "location": "source_location",
     "measure_code": "measure_code",
     "measure_description": "measure_description",
     "resident_type": "resident_type",
@@ -129,7 +130,9 @@ def value_state(
 
 
 def _iso_interval_date(value: object, field: str) -> str:
-    if not isinstance(value, str):
+    if not isinstance(value, str) or not re.fullmatch(
+        r"\d{2}/\d{2}/\d{4}", value
+    ):
         raise ValueError(f"{field} must be an MM/DD/YYYY string")
     try:
         return datetime.strptime(value, "%m/%d/%Y").date().isoformat()
@@ -229,6 +232,9 @@ def map_source_record(
     source_attributes = {
         key: value for key, value in row.items() if key not in mapped_fields
     }
+    for key, value in source_attributes.items():
+        states[f"source_attributes.{key}"] = value_state(True, value)
+
     record = {
         "silver_schema_version": SCHEMA_VERSION,
         "source_dataset_id": dataset_id,

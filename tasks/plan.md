@@ -43,9 +43,9 @@ Tasks are maintained in [todo.md](todo.md).
 ### Phase 3 — Data foundation
 - [x] TASK-0008: Implemented and live-verified immutable acquisition and manifests for the four owner-approved P0 sources only. Preserve exact raw metadata/page responses, hashes, request URLs, release metadata, row counts, schema, CCN filter results, processing dates, and validation warnings. Store snapshots outside Git. Evidence: [CMS_INGESTION.md](../docs/CMS_INGESTION.md).
 - [x] TASK-0009: Completed offline validation of the four owner-approved P0 snapshots before normalization. Owner-authorized implementation and Codespaces verification passed; 17 focused tests, 43 full-suite tests, Ruff, zero-error snapshot validation, and before/after SHA-256 immutability comparison are recorded. Additional CMS fields remain visible warnings. See [CMS snapshot validation](../docs/superpowers/plans/2026-12-11-task-0009-cms-snapshot-validation.md) and [CMS ingestion evidence](../docs/CMS_INGESTION.md).
-- [ ] TASK-0010: Implementing owner-authorized Silver transformations for four P0 sources; mappings, lineage, value states, validation, JSONL orchestration, and focused tests are in place pending Codespaces execution and live snapshot review. [Implementation plan](../docs/superpowers/plans/2026-12-11-task-0010-silver-layer-contract.md).
-- [ ] TASK-0011: Build DuckDB analytical tables and join-integrity checks.
-- **Checkpoint:** owner accepts the Silver contract and separately authorizes implementation; deterministic transformation and raw immutability evidence required before TASK-0010 closure.
+- [x] TASK-0010: Owner-accepted Silver implementation and live verification for the four approved P0 sources; 69 records, verified lineage/integrity, deterministic outputs, immutable Bronze, 22 focused tests, and 65 full-suite tests. [Acceptance record](../docs/superpowers/plans/2026-12-11-task-0010-silver-layer-contract.md).
+- [ ] TASK-0011: Owner-authorized DuckDB analytical store, Silver ingestion, schema and key constraints, Provider join integrity, interval coverage diagnostics, and atomic publication. Plan: [TASK-0011 implementation plan](../docs/superpowers/plans/2026-12-11-task-0011-duckdb-analytical-store.md).
+- **Checkpoint:** TASK-0010 is owner-accepted. TASK-0011 proceeds on its dedicated feature branch; predictive development and P1/P2 expansion remain gated.
 
 ### Phase 4 — Descriptive analytics
 - TASK-0012: Verify facility profile.

@@ -1,9 +1,9 @@
 # TASK-0010 — Silver-layer contract and implementation gate
 
-**Status:** Design proposed; implementation not authorized.
+**Status:** Owner-accepted; implementation and live verification complete.
 **Baseline:** `1f7e1cfbccdebf70fae9d6ebdeff31e346e27e96`
 **Scope:** Four owner-approved P0 CMS sources only; CCN `525554` for facility sources.
-**Purpose:** Define a deterministic, auditable raw-to-Silver transformation contract before writing transformation code.
+**Purpose:** Define and document the deterministic, auditable raw-to-Silver transformation contract and its verified implementation.
 
 ## 1. Decisions and non-goals
 
@@ -24,7 +24,7 @@ Read only a completed snapshot directory containing:
 - each source's exact `metadata.json`;
 - each page listed in the source manifest.
 
-Run the existing offline validator before transformation. A failed validation blocks the run. A `passed_with_warnings` result is allowed only when warnings are retained in the Silver run report and do not indicate an unresolved mapping or semantic ambiguity.
+Run the existing offline validator before transformation. A failed validation blocks the run. A `passed_with_warnings` result is preserved in the Silver run report. The status alone does not establish that warnings are acceptable: every warning class must be reviewed and dispositioned before the Silver run is accepted. An unresolved mapping or semantic ambiguity blocks acceptance, even if transformation artifacts were produced.
 
 ### Silver output layout (proposed)
 
@@ -53,10 +53,9 @@ Every Silver record carries a common lineage envelope:
 - `bronze_page_file` and `bronze_page_sha256`;
 - `bronze_page_offset` and `bronze_record_index` (zero-based within that page);
 - `source_record_sha256` (SHA-256 of canonical JSON for the source record);
-- `transformation_version`;
-- `transformed_at_utc`.
+- `transformation_version`.
 
-The Silver manifest records input snapshot path/ID, manifest hash, validator status and warnings, source IDs, input/output row counts, output hashes/byte sizes, schema version, transformation version, run timestamp, and per-source errors/warnings. Record-level lineage must resolve to exactly one raw page and record. Do not rely on row order alone as identity.
+The Silver manifest records input snapshot path/ID, manifest hash, validator status and warnings, source IDs, input/output row counts, output hashes/byte sizes, schema version, transformation version, run timestamp, and per-source errors/warnings. The operational `transformed_at_utc` timestamp belongs to the manifest, not the deterministic per-record payload. Record-level lineage must resolve to exactly one raw page and record. Do not rely on row order alone as identity.
 
 Determinism applies to transformed record content and output bytes for the same input snapshot and transformation version. The operational `transformed_at_utc` is run metadata and is not part of the deterministic record payload; sort keys and JSON serialization must be stable. Do not use random IDs.
 
@@ -220,7 +219,7 @@ Specification lifecycle:
 - Source warning from TASK-0009 that is not a blocking integrity failure.
 - A type conversion was intentionally not applied because the source value was not safely parseable, provided the raw value and state are preserved.
 
-Warnings must include source ID, record locator, field (when applicable), warning code, and message. Errors must include the same context and prevent publication of a partial Silver run. Stage outputs in a temporary directory and publish atomically only after all four source outputs and manifest validate. A failed run leaves no completed Silver run directory.
+Silver transformation warnings must include source ID, the most specific available locator (record, page, or source), field when applicable, warning code, and message. Do not invent a record locator for a source-level warning. Inherited Bronze validator warnings are preserved verbatim under `bronze_validation`; retain their native structure rather than inventing warning codes or fields. Bronze validation errors retain their available context, and a `failed` validator status prevents Silver publication. Transformation errors prevent publication of a partial Silver run. Stage outputs in a temporary directory and publish atomically only after all four source outputs and manifest validate.
 
 ## 7. Determinism and tests
 
@@ -242,18 +241,18 @@ Required tests:
 
 Tests should be standard-library/pytest compatible with existing repository patterns. No network calls in transformation tests.
 
-## 8. Proposed implementation slices (only after owner approval)
+## 8. Implementation record
 
-1. **TASK-0010a — Contract fixtures and mapping tests:** build minimal representative raw fixtures for all four source families; test the mapping and value-state contract before implementation.
-2. **TASK-0010b — Deterministic record transformation:** implement four small source-specific mapping functions and the smallest shared lineage/value-state helpers required.
-3. **TASK-0010c — Run orchestration and publication:** add offline CLI, stage outputs, manifest, hashes, warnings/errors, and atomic publication.
-4. **TASK-0010d — Acceptance verification:** run focused tests, full suite, Ruff, and raw snapshot before/after hash comparison; review output and owner acceptance.
+1. **TASK-0010a — Contract fixtures and mapping tests:** implemented for all four source families, including mapping and value-state regression coverage.
+2. **TASK-0010b — Deterministic record transformation:** implemented with source-specific mappings and shared lineage/value-state handling.
+3. **TASK-0010c — Run orchestration and publication:** implemented with offline validation, JSONL outputs, manifest, hashes, warnings/errors, and staged publication.
+4. **TASK-0010d — Verification:** Codespaces tests, Ruff, retained-snapshot validation, repeat-run output comparison, and Bronze immutability checks completed.
 
-Keep each slice small and independently reviewable. Do not add a generic transformation framework, plugin system, database, or configuration layer unless an observed requirement demands it.
+Provider Information extras are preserved in `source_attributes`; each retained attribute receives an individual value-state classification while the original raw value is retained. No speculative mappings are added for unknown fields.
 
-## 9. Verification commands (proposed; run after implementation)
+## 9. Verification commands and recorded results
 
-From repository root, after implementation is separately authorized:
+Run from the repository root:
 
 ```bash
 PYTHONPATH=src uv run pytest tests/unit/test_cms_silver.py -q
@@ -283,21 +282,23 @@ The command refuses to overwrite an existing deterministic run directory. Use a 
 
 Capture a sorted SHA-256 inventory of the complete Bronze snapshot before and after transformation and require no differences. Verify output hashes by rerunning the same transformation into a separate temporary destination and comparing the record JSONL files byte-for-byte. Keep generated Silver data and reports outside Git.
 
+Recorded verification: focused Silver tests passed (22); full test suite passed (65); Ruff passed; `git diff --check` was clean. The retained Bronze snapshot validated with zero errors and 22 additional-field warnings: 17 MDS, four claims, and one Provider. All 145 observed fields were accounted for: 58 explicitly mapped and 87 Provider fields retained in `source_attributes` with value states. Silver `transformation_warnings` was empty. Two Silver runs produced the same deterministic run ID and byte-identical record JSONL outputs; all 69 records had complete lineage. The Bronze SHA-256 inventory was unchanged. Generated Silver data remained outside Git.
+
 ## 10. Acceptance criteria
 
-- [ ] Every P0 source has an explicit field mapping reviewed against the actual captured schema.
-- [ ] Every Silver record has demonstrable record-to-page-to-snapshot lineage and source hashes.
-- [ ] Null, zero, blank, missing, suppressed, unavailable, and not-applicable states remain distinguishable.
-- [ ] Reporting period, processing date, collection interval, publication vintage, and specification boundaries remain separate.
-- [ ] Validation errors and warnings have defined severity, context, and publication behavior.
-- [ ] Deterministic transformations are proven by repeat-run byte/hash equality tests.
-- [ ] Implementation scope, exclusions, and exact verification commands are documented.
-- [ ] Bronze snapshot hashes remain unchanged.
-- [ ] Owner reviews actual field mapping against captured data and explicitly authorizes implementation.
+- [x] Every P0 source has an explicit field mapping reviewed against the actual captured schema; additional Provider attributes are retained with value states until individually mapped.
+- [x] Every Silver record has demonstrable record-to-page-to-snapshot lineage and source hashes.
+- [x] Null, zero, blank, missing, suppressed, unavailable, and not-applicable states remain distinguishable.
+- [x] Reporting period, processing date, collection interval, publication vintage, and specification boundaries remain separate.
+- [x] Validation errors block publication; warning context and retention are defined, and the retained snapshot's 22 warnings have documented non-blocking dispositions.
+- [x] Deterministic transformations are proven by repeat-run byte/hash equality tests.
+- [x] Implementation scope, exclusions, and exact verification commands are documented.
+- [x] Bronze snapshot hashes remain unchanged.
+- [x] Owner reviewed the actual field mappings and verification evidence and accepted TASK-0010 on 2026-12-11.
 
 ## 11. Owner gate
 
-**Current disposition: implementation authorized by owner; implementation and verification in progress.**
+**Current disposition: TASK-0010 owner-accepted on 2026-12-11.**
 
 Owner authorization covers the four P0 sources, source-faithful JSONL outputs, lineage, value-state preservation, validation, and deterministic transformation. It does not authorize TASK-0011 DuckDB, P1/P2 acquisition, dashboards, or predictive work.
 
@@ -308,7 +309,7 @@ Implementation status:
 - [x] Offline snapshot validation is invoked before transformation.
 - [x] JSONL output, per-record lineage, run manifest, and validation report added.
 - [x] Focused tests authored for mappings, value states, repeatability, warnings, and Bronze immutability.
-- [ ] Codespaces test/lint execution and live retained-snapshot verification.
-- [ ] Owner acceptance after reviewing actual outputs and verification evidence.
+- [x] Codespaces test/lint execution and live retained-snapshot verification.
+- [x] Owner acceptance after reviewing actual outputs and verification evidence.
 
-Implementation remains incomplete until the unchecked verification and acceptance items pass.
+TASK-0010 implementation, verification, and owner acceptance are complete.

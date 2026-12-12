@@ -5,7 +5,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 from test_cms_validation import DATA, build_snapshot
 
 from snf_quality_intelligence.cms_silver import (
@@ -121,7 +120,7 @@ def test_intervals_are_not_assigned_a_facility_ccn() -> None:
     }
     result = map_source_record("qmdc-9999", row, LINEAGE)
     assert result["ccn"] is None
-    assert result["ccn_state"] == "not_applicable"
+    assert result["value_states"]["ccn"] == "not_applicable"
     assert result["collection_period_start"] == "2023-10-01"
     assert result["collection_period_end"] == "2025-09-30"
     assert result["measure_date_range"] == ""
@@ -203,6 +202,37 @@ def test_transform_rejects_invalid_bronze_without_publishing(tmp_path: Path) -> 
 
 
 
+def test_transform_preserves_bronze_validation_warnings(tmp_path: Path) -> None:
+    rows = {
+        dataset_id: [item["row"].copy()]
+        for dataset_id, item in DATA.items()
+    }
+    rows["djen-97ju"][0]["new_cms_field"] = "preserve-me"
+    snapshot = build_snapshot(tmp_path / "bronze" / "snapshot", rows)
+
+    result = transform_snapshot(snapshot, tmp_path / "silver")
+    manifest = json.loads((result / "manifest.json").read_text())
+    validation = json.loads((result / "validation.json").read_text())
+
+    assert validation["status"] == "passed_with_warnings"
+    assert validation["errors"] == []
+    assert validation["warnings"] == [
+        {
+            "message": "Additional record fields: ['new_cms_field']",
+            "source_id": "djen-97ju",
+            "record": 0,
+        }
+    ]
+    assert manifest["bronze_validation"] == validation
+    assert manifest["transformation_warnings"] == []
+
+    mds = json.loads(
+        (result / "mds_quality_measures.jsonl").read_text().splitlines()[0]
+    )
+    assert mds["source_attributes"]["new_cms_field"] == "preserve-me"
+    assert mds["value_states"]["source_attributes.new_cms_field"] == "present"
+
+
 def test_unknown_footnote_is_retained_as_a_warning(tmp_path: Path) -> None:
     rows = {
         dataset_id: [item["row"].copy()]
@@ -218,3 +248,74 @@ def test_unknown_footnote_is_retained_as_a_warning(tmp_path: Path) -> None:
         and warning["field"] == "footnote_for_q1_measure_score"
         for warning in manifest["transformation_warnings"]
     )
+
+
+@pytest.mark.parametrize(
+    ("source_id", "row"),
+    [
+        (
+            "djen-97ju",
+            {
+                "cms_certification_number_ccn": "525554",
+                "location": "Oshkosh, WI",
+                "measure_code": "401",
+                "measure_period": "2025Q3-2026Q2",
+            },
+        ),
+        (
+            "ijh5-nb2v",
+            {
+                "cms_certification_number_ccn": "525554",
+                "location": "Oshkosh, WI",
+                "measure_code": "521",
+                "measure_period": "20250401-20260331",
+            },
+        ),
+    ],
+)
+def test_mds_and_claims_map_source_location(
+    source_id: str, row: dict[str, str]
+) -> None:
+    result = map_source_record(source_id, row, LINEAGE)
+    assert result["source_location"] == "Oshkosh, WI"
+    assert "location" not in result["source_attributes"]
+
+
+@pytest.mark.parametrize("value", ["1/2/2025", "01/2/2025", "1/02/2025"])
+def test_interval_dates_reject_non_padded_month_or_day(value: str) -> None:
+    from snf_quality_intelligence.cms_silver import _iso_interval_date
+
+    with pytest.raises(ValueError, match="MM/DD/YYYY"):
+        _iso_interval_date(value, "collection_period_start")
+
+
+def test_interval_dates_reject_invalid_calendar_date() -> None:
+    from snf_quality_intelligence.cms_silver import _iso_interval_date
+
+    with pytest.raises(ValueError, match="Invalid collection_period_start"):
+        _iso_interval_date("02/30/2025", "collection_period_start")
+
+
+def test_source_attributes_preserve_raw_values_and_classify_states() -> None:
+    row = {
+        "cms_certification_number_ccn": "525554",
+        "measure_code": "401",
+        "measure_period": "2025Q3-2026Q2",
+        "extra_zero": 0,
+        "extra_null": None,
+        "extra_blank": "",
+        "extra_text": "retained",
+    }
+
+    result = map_source_record("djen-97ju", row, LINEAGE)
+
+    assert result["source_attributes"] == {
+        "extra_zero": 0,
+        "extra_null": None,
+        "extra_blank": "",
+        "extra_text": "retained",
+    }
+    assert result["value_states"]["source_attributes.extra_zero"] == "present"
+    assert result["value_states"]["source_attributes.extra_null"] == "explicit_null"
+    assert result["value_states"]["source_attributes.extra_blank"] == "blank"
+    assert result["value_states"]["source_attributes.extra_text"] == "present"
