@@ -125,11 +125,11 @@ def _benchmark_context(
                 "rationale": "The CMS benchmark processing date is not a matched measure period.",
                 "benchmark_processing_date": "2026-11-01",
                 "p0_processing_date": "2026-10-01",
-                "facility_value": "10.5" if status == "context_only" else None,
-                "wi_benchmark_value": "8.4" if status == "context_only" else None,
-                "nation_benchmark_value": "9.1" if status == "context_only" else None,
-                "delta_wi": None,
-                "delta_nation": None,
+                "facility_value": "10.5" if status in {"context_only", "comparable"} else None,
+                "wi_benchmark_value": "8.4" if status in {"context_only", "comparable"} else None,
+                "nation_benchmark_value": "9.1" if status in {"context_only", "comparable"} else None,
+                "delta_wi": "2.1" if status == "comparable" else None,
+                "delta_nation": "1.4" if status == "comparable" else None,
                 "suppression_reason": (
                     "Measure period crosses a specification transition."
                     if status == "suppressed" else None
@@ -329,10 +329,12 @@ def test_measure_without_approved_benchmark_mapping_shows_no_mapping_state(
     monkeypatch,
 ) -> None:
     monkeypatch.setenv("SNF_QUALITY_DATABASE", "/tmp/accepted-trends.duckdb")
+    mismatched_population = _benchmark_context()["comparisons"][0]
+    mismatched_population["resident_type"] = "Short Stay"
     _install_loader(
         monkeypatch,
         benchmark_status="none",
-        benchmark_comparisons=[],
+        benchmark_comparisons=[mismatched_population],
     )
 
     app = AppTest.from_file(PAGE_PATH).run()
@@ -358,3 +360,20 @@ def test_claims_page_shows_separate_source_context_and_overlap_evidence(monkeypa
     ).lower()
     assert "reporting period" in evidence_copy
     assert "evidence review" in evidence_copy
+
+
+
+def test_comparable_benchmark_mapping_displays_approved_stored_deltas(monkeypatch) -> None:
+    monkeypatch.setenv("SNF_QUALITY_DATABASE", "/tmp/accepted-trends.duckdb")
+    _install_loader(monkeypatch, benchmark_status="comparable")
+
+    app = AppTest.from_file(PAGE_PATH).run()
+
+    assert not app.exception
+    visible_text = " ".join(
+        [item.value for item in app.caption]
+        + [item.value for item in app.markdown]
+        + [item.value for item in app.info]
+    )
+    assert "Facility minus Wisconsin: 2.1 percentage points" in visible_text
+    assert "Facility minus U.S.: 1.4 percentage points" in visible_text
