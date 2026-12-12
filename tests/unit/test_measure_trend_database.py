@@ -92,9 +92,10 @@ def write_trend_archive(
     *,
     include_mds: bool = True,
     include_claims: bool = True,
+    claims_code: str = "521",
 ) -> Path:
     mds = mds_row(**{"Processing Date": vintage})
-    claims = claims_row(**{"Processing Date": vintage})
+    claims = claims_row(**{"Processing Date": vintage, "Measure Code": claims_code})
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         if include_mds:
             archive.writestr("NH_QualityMsr_MDS_test.csv", _csv_content([mds]))
@@ -493,3 +494,44 @@ def test_cli_builds_trend_database_from_explicit_archives(tmp_path: Path) -> Non
     assert Path(result["database_path"]).is_file()
     assert result["source_tables_unchanged"] is True
     assert result["counts"]["version_count"] == 18
+
+
+def test_builder_rejects_corrupt_duckdb_input_before_staging(tmp_path: Path) -> None:
+    from snf_quality_intelligence.measure_trend_database import (
+        build_measure_trend_database,
+    )
+
+    source = tmp_path / "corrupt.duckdb"
+    source.write_bytes(b"this is not a DuckDB database")
+    archives = write_three_trend_archives(tmp_path / "archives")
+
+    with pytest.raises(duckdb.Error):
+        build_measure_trend_database(
+            source,
+            archives,
+            BOUNDARY_CONFIG,
+            tmp_path / "external-output" / "run-corrupt",
+        )
+
+
+def test_builder_rejects_unmapped_measure_and_does_not_publish(tmp_path: Path) -> None:
+    from snf_quality_intelligence.measure_trend_database import (
+        build_measure_trend_database,
+    )
+
+    source = tmp_path / "source.duckdb"
+    create_task0013_database(source)
+    archives = write_three_trend_archives(tmp_path / "archives")
+    vintage = ARCHIVE_VINTAGES[-1]
+    unmapped_archive = write_trend_archive(
+        tmp_path / f"unmapped-{vintage}.zip",
+        vintage,
+        claims_code="999",
+    )
+    archives[-1] = (vintage, unmapped_archive)
+    output = tmp_path / "external-output" / "run-unmapped"
+
+    with pytest.raises(ValueError, match="Claims measure 999 has no approved crosswalk"):
+        build_measure_trend_database(source, archives, BOUNDARY_CONFIG, output)
+
+    assert not output.exists()
