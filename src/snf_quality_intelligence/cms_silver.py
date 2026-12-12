@@ -37,6 +37,16 @@ COMMON_FIELDS = {
     "used_in_quality_measure_five_star_rating": "included_in_five_star_rating",
 }
 
+PROVIDER_FIELDS = {
+    "cms_certification_number_ccn": "ccn",
+    "provider_name": "provider_name",
+    "provider_address": "provider_address",
+    "citytown": "city",
+    "state": "state",
+    "zip_code": "postal_code",
+    "processing_date": "source_processing_date",
+}
+
 SOURCE_FIELDS = {
     "djen-97ju": {
         **COMMON_FIELDS,
@@ -67,7 +77,7 @@ SOURCE_FIELDS = {
         "processing_date": "source_processing_date",
     },
     "4pq5-n9py": {
-        **COMMON_FIELDS,
+        **PROVIDER_FIELDS,
         "number_of_certified_beds": "certified_bed_count",
         "overall_rating": "overall_rating",
         "health_inspection_rating": "health_inspection_rating",
