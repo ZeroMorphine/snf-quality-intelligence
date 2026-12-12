@@ -17,7 +17,7 @@
 - [x] TASK-0004: Publish machine-readable source registry and curated GitHub reference catalog; see [CMS_SOURCE_REGISTRY.md](../docs/CMS_SOURCE_REGISTRY.md).
 - [x] Implement bounded CMS discovery client, response parsing, pagination, error handling, and mocked tests.
 - [x] TASK-0005 live acceptance: verified current P0 metadata/query behavior, actual CCN property, target-facility sample counts, and MDS offset pagination. See [CMS_LIVE_DISCOVERY.md](../docs/CMS_LIVE_DISCOVERY.md).
-- [ ] Owner reviews source registry before bulk ingestion.
+- [x] Owner reviewed and approved the four P0 source contracts for TASK-0008 on 2026-12-11; P1/P2 excluded.
 
 ## Phase 2 — Historical feasibility
 - [x] TASK-0006: Bounded CMS archive inventory and Bethel target-row verification across 2026-06-24, 2026-08-26, and 2026-10-28 vintages. See [CMS_HISTORICAL_ARCHIVE_INVENTORY.md](../docs/CMS_HISTORICAL_ARCHIVE_INVENTORY.md).
@@ -25,7 +25,7 @@
 - [ ] Owner reviews feasibility findings before predictive development.
 
 ## Phase 3 — Data foundation
-- [ ] TASK-0008: Immutable ingestion and manifests (blocked pending owner review/approval of the four P0 sources in the CMS source registry).
+- [ ] TASK-0008: Implement immutable acquisition and manifests for the four approved P0 sources; implementation and mocked tests added, live Codespaces acquisition and snapshot review pending. See [CMS_INGESTION.md](../docs/CMS_INGESTION.md).
 - [ ] TASK-0009: Schema validation and data-quality checks.
 - [ ] TASK-0010: Normalization and lineage.
 - [ ] TASK-0011: DuckDB analytical tables and join-integrity checks.
