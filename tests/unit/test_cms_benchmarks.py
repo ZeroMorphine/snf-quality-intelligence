@@ -1,6 +1,6 @@
-from decimal import Decimal
-from json import dumps
-from pathlib import Path
+import decimal
+import json
+import pathlib
 
 import duckdb
 import pytest
@@ -47,10 +47,10 @@ def entry(
     }
 
 
-def write_crosswalk(tmp_path: Path, entries: list[dict]) -> Path:
+def write_crosswalk(tmp_path: pathlib.Path, entries: list[dict]) -> pathlib.Path:
     path = tmp_path / "crosswalk.json"
     path.write_text(
-        dumps(
+        json.dumps(
             {
                 "schema_version": "1.0",
                 "dataset_id": "xcdc-v8bm",
@@ -126,7 +126,7 @@ def connection_with_p0() -> duckdb.DuckDBPyConnection:
     return connection
 
 
-def test_loads_mds_and_claims_crosswalk_entries(tmp_path: Path) -> None:
+def test_loads_mds_and_claims_crosswalk_entries(tmp_path: pathlib.Path) -> None:
     claims = entry(
         p1_column=CLAIMS_COLUMN,
         source_family="claims",
@@ -142,14 +142,14 @@ def test_loads_mds_and_claims_crosswalk_entries(tmp_path: Path) -> None:
     assert [item["source_family"] for item in result] == ["mds", "claims"]
 
 
-def test_rejects_duplicate_p0_crosswalk_key(tmp_path: Path) -> None:
+def test_rejects_duplicate_p0_crosswalk_key(tmp_path: pathlib.Path) -> None:
     path = write_crosswalk(tmp_path, [entry(), entry(p1_column=CLAIMS_COLUMN)])
 
     with pytest.raises(ValueError, match="(?i)duplicate"):
         load_benchmark_crosswalk(path, HEADERS)
 
 
-def test_rejects_benchmark_column_absent_from_snapshot(tmp_path: Path) -> None:
+def test_rejects_benchmark_column_absent_from_snapshot(tmp_path: pathlib.Path) -> None:
     path = write_crosswalk(tmp_path, [entry(p1_column="Missing CMS field")])
 
     with pytest.raises(ValueError, match="header"):
@@ -166,7 +166,7 @@ def test_rejects_benchmark_column_absent_from_snapshot(tmp_path: Path) -> None:
     ],
 )
 def test_rejects_unknown_family_field_status_or_unit(
-    tmp_path: Path,
+    tmp_path: pathlib.Path,
     changes: dict,
 ) -> None:
     path = write_crosswalk(tmp_path, [{**entry(), **changes}])
@@ -185,9 +185,9 @@ def test_context_only_returns_values_without_differences() -> None:
         connection.close()
 
     assert result["status"] == "context_only"
-    assert result["facility_value"] == Decimal("1.315789")
-    assert result["wi_benchmark_value"] == Decimal("2.695709")
-    assert result["nation_benchmark_value"] == Decimal("1.543512")
+    assert result["facility_value"] == decimal.Decimal("1.315789")
+    assert result["wi_benchmark_value"] == decimal.Decimal("2.695709")
+    assert result["nation_benchmark_value"] == decimal.Decimal("1.543512")
     assert result["delta_wi"] is None
     assert result["delta_nation"] is None
 
@@ -201,8 +201,8 @@ def test_comparable_uses_exact_decimal_percentage_point_differences() -> None:
     finally:
         connection.close()
 
-    assert result["delta_wi"] == Decimal("-1.379920")
-    assert result["delta_nation"] == Decimal("-0.227723")
+    assert result["delta_wi"] == decimal.Decimal("-1.379920")
+    assert result["delta_nation"] == decimal.Decimal("-0.227723")
     assert result["difference_unit"] == "percentage_points"
 
 
@@ -224,7 +224,7 @@ def test_claims_entry_reads_adjusted_score_from_claims_table() -> None:
         connection.close()
 
     assert result["source_family"] == "claims"
-    assert result["facility_value"] == Decimal("21.488175")
+    assert result["facility_value"] == decimal.Decimal("21.488175")
     assert result["delta_wi"] is None
 
 
@@ -309,9 +309,9 @@ def test_zero_is_not_treated_as_missing_and_high_precision_is_preserved() -> Non
     finally:
         connection.close()
 
-    assert result["facility_value"] == Decimal("0")
-    assert result["wi_benchmark_value"] == Decimal(precise)
-    assert result["delta_wi"] == Decimal("-2.123456789012345678901234")
+    assert result["facility_value"] == decimal.Decimal("0")
+    assert result["wi_benchmark_value"] == decimal.Decimal(precise)
+    assert result["delta_wi"] == decimal.Decimal("-2.123456789012345678901234")
 
 
 def test_suppressed_crosswalk_entry_exposes_no_numeric_values() -> None:
