@@ -1,6 +1,6 @@
 # TASK-0019 — Staffing & Benchmark Analytics Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Display already-retained facility staffing and turnover values with their applicable Wisconsin and U.S. context, respecting CMS's U.S.-only field restrictions.
 
@@ -39,9 +39,9 @@
 - Create: `config/staffing_benchmark_crosswalk.json`
 - Create: `tests/unit/test_staffing_benchmark_crosswalk.py`
 
-- [ ] Declare the 16 contextual field mappings and 8 facility-only values from the spec.
-- [ ] Test unique keys, exact P0 keys/P1 headers, valid geography policies, source units and CMS U.S.-only policies.
-- [ ] Run focused crosswalk tests; establish RED before the config exists, then GREEN after adding it.
+- [x] Declare the 16 contextual field mappings and 8 facility-only values from the spec.
+- [x] Test unique keys, exact P0 keys/P1 headers, valid geography policies, source units and CMS U.S.-only policies.
+- [x] Run focused crosswalk tests; establish RED before the config exists, then GREEN after adding it.
 
 ### Task 2: Read-only staffing benchmark loader
 
@@ -52,11 +52,11 @@
 **Interface:**
 - `load_staffing_benchmark_context(database_path: str | Path, *, ccn: str = TARGET_CCN) -> dict[str, Any]`
 
-- [ ] Write synthetic DuckDB fixtures for P0 provider row, P1 State US Averages rows (WI/NATION), and P1 metadata.
-- [ ] Add failing tests for required schema, dataset identity, unique rows, date consistency, state/national values, U.S.-only suppression, facility-only values, and read-only hash invariance.
-- [ ] Run focused tests and confirm RED.
-- [ ] Implement read-only loader with exact config-driven field selection and source state preservation.
-- [ ] Run focused tests and Ruff; confirm GREEN.
+- [x] Write synthetic DuckDB fixtures for P0 provider row, P1 State US Averages rows (WI/NATION), and P1 metadata.
+- [x] Add failing tests for required schema, dataset identity, unique rows, date consistency, state/national values, U.S.-only suppression, facility-only values, and read-only hash invariance.
+- [x] Run focused tests and confirm RED.
+- [x] Implement read-only loader with exact config-driven field selection and source state preservation.
+- [x] Run focused tests and Ruff; confirm GREEN.
 
 ### Task 3: Native Staffing & Benchmarks page
 
@@ -65,12 +65,12 @@
 - Modify: `app.py`
 - Create: `tests/unit/test_staffing_benchmarks_app.py`
 
-- [ ] Add AppTests for missing config, successful page rendering, U.S.-only values not displaying a WI column, source-date disclosure, missing values, and loader errors.
-- [ ] Run AppTests and establish RED.
-- [ ] Render staffing rating, reported levels, weekend measures, turnover, case-mix, adjusted facility-only metrics and footnotes.
-- [ ] Include source processing dates separately and a no-direct-comparison caveat.
-- [ ] Add native top-navigation entry, preserving Executive Overview as default.
-- [ ] Run focused AppTests and Ruff; confirm GREEN.
+- [x] Add AppTests for missing config, successful page rendering, U.S.-only values not displaying a WI column, source-date disclosure, missing values, and loader errors.
+- [x] Run AppTests and establish RED.
+- [x] Render staffing rating, reported levels, weekend measures, turnover, case-mix, adjusted facility-only metrics and footnotes.
+- [x] Include source processing dates separately and a no-direct-comparison caveat.
+- [x] Add native top-navigation entry, preserving Executive Overview as default.
+- [x] Run focused AppTests and Ruff; confirm GREEN.
 
 ### Task 4: Evidence and roadmap
 
@@ -78,20 +78,39 @@
 - Create: `docs/superpowers/evidence/2026-12-12-task-0019-staffing-benchmark-analytics.md`
 - Modify: `tasks/todo.md` and this plan.
 
-- [ ] Run full `uv run pytest` and `uv run ruff check .` via CI.
-- [ ] Record exact head and successful test/lint runs.
-- [ ] Record the P0/P1 source boundaries and U.S.-only values.
-- [ ] Be explicit that the external TASK-0014 DB was not changed and live hash has not been rechecked by this execution.
-- [ ] Leave the PR draft/unmerged; no deployment.
+- [x] Run full `uv run pytest` and `uv run ruff check .` via CI.
+- [x] Record exact head and successful test/lint runs.
+- [x] Record the P0/P1 source boundaries and U.S.-only values.
+- [x] Be explicit that the external TASK-0014 DB was not changed and live hash has not been rechecked by this execution.
+- [x] Leave the PR draft/unmerged; no deployment.
 
 ---
 
 ## Acceptance checklist
 
-- [ ] 16 contextual mappings and 8 facility-only values are crosswalked exactly.
-- [ ] U.S.-only fields never display a Wisconsin value.
-- [ ] Separate Facility/WI/U.S. context is displayed only for fields CMS publishes by those geographies.
-- [ ] Source processing dates remain distinct and visible.
-- [ ] No calculated delta, rank, score, or performance conclusion is added.
-- [ ] AppTest, full suite and Ruff pass.
-- [ ] No new source/data artifact/schema/dependency/merge/deployment.
+- [x] 16 contextual mappings and 8 facility-only values are crosswalked exactly.
+- [x] U.S.-only fields never display a Wisconsin value.
+- [x] Separate Facility/WI/U.S. context is displayed only for fields CMS publishes by those geographies.
+- [x] Source processing dates remain distinct and visible.
+- [x] No calculated delta, rank, score, or performance conclusion is added.
+- [x] AppTest, full suite and Ruff pass.
+- [x] No new source/data artifact/schema/dependency/merge/deployment.
+
+
+## Verification record — 2026-12-12
+
+- Implementation branch: `phase-0/task-0019-staffing-benchmark-analytics`.
+- Verified code/test head: `1db6de2854d4e7c74b2c6625b0f530819dacfb6e`.
+- GitHub Actions run [49032249493](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49032249493) completed successfully on that exact head:
+  - `uv sync --dev`: passed.
+  - `uv run pytest`: **287 passed**.
+  - `uv run ruff check .`: **All checks passed**.
+- CI used Python 3.12.16. No test, lint, or CI threshold was relaxed.
+- No dependency, lockfile, schema, database, raw source, source registry, or acquisition contract changed. `pyproject.toml` and `uv.lock` are unchanged; `uv lock --check` was not rerun.
+- The new loader uses `duckdb.connect(..., read_only=True)` and closes in `finally`. Synthetic DuckDB tests verify the data file hash is unchanged after loading.
+- The accepted external TASK-0014 database was not mounted in this execution. No actual Bethel staffing values or live database before/after hash were re-measured. Codespaces verification remains an owner-side check.
+- A local `git diff --check` was not run because this implementation used the GitHub repository connector rather than a local worktree. All touched Python files were scanned for lines over 100 characters; none remain. The GitHub compare patch will also be checked for added trailing whitespace before PR creation.
+- Live browser/responsive/keyboard acceptance remains deferred along with the broader UX polish. Streamlit AppTests do not constitute a live visual review.
+- The crosswalk uses 16 context-only facility/P1 mappings, including seven P1 U.S.-only fields, eight facility-only fields and six separate footnote annotations. It does not add any calculated difference, ranking, benchmark score or staffing adequacy claim.
+- No merge or deployment occurred. PR review remains draft; owner acceptance is not implied by CI.
+
