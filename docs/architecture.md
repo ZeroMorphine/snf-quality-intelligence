@@ -1,7 +1,7 @@
 # Architecture
 
 ## Status
-This document describes the target architecture and current implementation boundary. The Phase 3 data foundation and Phase 4 descriptive analytics have recorded task-specific completion states; TASK-0014 was owner-accepted on 2026-12-12. Phase 5 dashboard work is active: TASK-0015's first Streamlit Executive Overview is in implementation on a dedicated feature branch. It reads the selected accepted TASK-0014 DuckDB derivative through a read-only data layer. The remaining dashboard pages and all forecasts are separate future tasks.
+This document describes the target architecture and current implementation boundary. The Phase 3 data foundation and Phase 4 descriptive analytics have recorded task-specific completion states; TASK-0014 was owner-accepted on 2026-12-12. TASK-0015's first Streamlit Executive Overview is technically complete on its dedicated feature branch. It reads the selected accepted TASK-0014 DuckDB derivative through a read-only data layer; Codespaces live verification demonstrated successful loading and an unchanged database hash. The remaining dashboard pages and all forecasts are separate future tasks requiring their own authorization.
 
 ## Architectural principles
 1. **Local-first:** a developer can run the analytical workflow locally without a hosted database or distributed services.

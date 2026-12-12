@@ -76,7 +76,7 @@ This would duplicate the ingestion and analytical layers, risk changing temporal
 
 - Python 3.12+, existing DuckDB dependency, uv, Streamlit, pytest, and Ruff.
 - Add Streamlit only as the dependency required to render the page. Use its native charts and standard UI primitives.
-- Launch locally with `SNF_QUALITY_DATABASE=/path/to/snf_quality_trends.duckdb uv run streamlit run app.py`.
+- Launch locally after exporting the source-layout import path: `export PYTHONPATH="$PWD/src"`, then `SNF_QUALITY_DATABASE=/path/to/snf_quality_trends.duckdb uv run streamlit run app.py`. The repository intentionally keeps `[tool.uv] package = false`; do not change packaging merely to avoid this environment variable.
 - The app is local-first; database path must be explicitly configured.
 
 ## 8. Acceptance criteria

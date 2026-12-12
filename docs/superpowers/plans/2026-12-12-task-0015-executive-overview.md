@@ -64,10 +64,10 @@
 
 - [x] **Step 1: Write Streamlit AppTest cases.** Verify a clear configuration error when the environment variable is absent, and verify that a valid synthetic database renders the facility header, four rating labels, coverage, benchmark caveat, temporal limitations, and provenance.
 - [x] **Step 2: Run the new AppTest cases and confirm RED.** Run `uv run pytest tests/unit/test_dashboard_app.py -q`. Expected: missing app/dependency before implementation.
-- [ ] **Step 3: Add Streamlit and refresh the lock.** Add the single required runtime dependency and run `uv lock`; do not add a separate plotting library.
+- [x] **Step 3: Add Streamlit and refresh the lock.** Add the single required runtime dependency and run `uv lock`; do not add a separate plotting library.
 - [x] **Step 4: Implement the page.** Use Streamlit's native metrics, dataframe/table, and bar chart; show official CMS ratings separately; label counts precisely; provide a provenance expander; and render an actionable error on missing/invalid data.
 - [x] **Step 5: Verify the AppTest cases GREEN.** Run `uv run pytest tests/unit/test_dashboard_app.py -q`.
-- [ ] **Step 6: Commit the page, dependency, lock, and tests.** `feat: add executive overview dashboard`.
+- [x] **Step 6: Commit the page, dependency, lock, and tests.** `feat: add executive overview dashboard`.
 
 ### Task 3: Live Codespaces verification and task evidence
 
@@ -79,11 +79,11 @@
 - Create: `docs/superpowers/evidence/2026-12-12-task-0015-executive-overview.md`
 - Modify: this plan's execution record/checklist.
 
-- [ ] **Step 1: Run focused, full, and lint checks.** Run both dashboard test modules, `uv run pytest -q`, `uv run ruff check .`, and `git diff --check`.
-- [ ] **Step 2: Run the app against the accepted external TASK-0014 DB.** Set `SNF_QUALITY_DATABASE` to the explicit accepted artifact; confirm ratings, source counts, trend grains, benchmark dispositions, limitations, and provenance render from the live database.
-- [ ] **Step 3: Verify read-only behavior.** Record the selected database SHA-256 before and after the app session; hashes must match.
-- [ ] **Step 4: Record evidence and update task status.** Document commands, actual outcomes, data artifact path/hash, and any limitations. Mark TASK-0015 technically complete only after all checks; owner acceptance remains a separate gate.
-- [ ] **Step 5: Commit evidence and synchronized project status.** `docs: record TASK-0015 dashboard verification`.
+- [x] **Step 1: Run focused, full, and lint checks.** Run both dashboard test modules, `uv run pytest -q`, `uv run ruff check .`, and `git diff --check`.
+- [x] **Step 2: Run the app against the accepted external TASK-0014 DB.** Set `SNF_QUALITY_DATABASE` to the explicit accepted artifact; confirm ratings, source counts, trend grains, benchmark dispositions, limitations, and provenance render from the live database.
+- [x] **Step 3: Verify read-only behavior.** Record the selected database SHA-256 before and after the app session; hashes must match.
+- [x] **Step 4: Record evidence and update task status.** Document commands, actual outcomes, data artifact path/hash, and any limitations. Mark TASK-0015 technically complete only after all checks; owner acceptance remains a separate gate.
+- [x] **Step 5: Commit evidence and synchronized project status.** `docs: record TASK-0015 dashboard verification`.
 
 ## Completion Gate
 
@@ -105,4 +105,6 @@ The owner authorized an independent TASK-0015 Executive Overview build and selec
 
 **Verification:** GitHub Actions run [49014457404](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49014457404) completed successfully: **211 tests passed in 7.65s**; Ruff **All checks passed**.
 
-**Still open:** regenerate and commit `uv.lock` from the resolved Streamlit dependency set; run the page in Codespaces against the exact accepted TASK-0014 external database; compare its SHA-256 before/after; record actual live output in the evidence report. Task 2 Step 3 and Step 6 remain open until the lockfile is committed. Task 3 remains unstarted/incomplete. Owner acceptance is separate.
+**Live verification and lockfile: complete.** Codespaces `uv lock --check` passed; the full suite passed (**211 tests in 6.85s**); Ruff passed; `git diff --check` passed. Focused dashboard AppTest passed (**1 test in 1.41s**). The accepted external TASK-0014 derivative was loaded successfully and the Streamlit server started on port 8501; the owner reported that the Codespaces web preview opened, and the process stopped normally with Ctrl+C and no application traceback. The exact dashboard database SHA-256 was unchanged before/after (`903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`). Evidence is recorded in `docs/superpowers/evidence/2026-12-12-task-0015-executive-overview.md`.
+
+The lockfile was committed and pushed in `a5f2b48cede29766220959ac9f7efee3e9036fc2`. GitHub Actions run [49015516618](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49015516618) passed on that commit: **211 tests in 7.10s**, Ruff passed. `uv.lock` is now part of the reproducible dependency state. TASK-0015 is technically complete; owner acceptance remains a separate decision and has not been recorded.
