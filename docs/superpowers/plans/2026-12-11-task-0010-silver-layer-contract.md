@@ -166,6 +166,7 @@ Rules:
 - Preserve the raw value and raw footnote alongside any parsed numeric/date value.
 - Unknown footnote codes remain `unclassified_footnote` warnings, not silently interpreted statuses.
 - Do not convert a source's literal string `"0"` to a null-like value.
+- The mapping helper can carry an explicitly documented `suppressed` state, but no unverified CMS suppression footnote code is guessed. Unknown footnotes remain warnings until their semantics are verified.
 
 Implementation should use a small shared value-state helper only if multiple source mappers need it; avoid a general-purpose data-quality framework.
 
@@ -190,7 +191,7 @@ Specification lifecycle:
 - Use `docs/CMS_MEASURE_COMPARABILITY.md` as the current evidence crosswalk, not as a universal assertion of comparability.
 - Preserve known breaks: MDS code 410 legacy N013.02 → hybrid N048.01 effective 2027-01-01; code 481 legacy N031.04 → hybrid N047.01 effective 2026-01-01; code 409 retirement effective 2027-01-01; code 472 retirement effective 2027-01-01; code 451/479/480 specification and/or risk-adjustment changes.
 - Do not backcast hybrid specifications, stitch across series breaks, or infer missing specification version from code alone.
-- Unknown specification mapping is an explicit unresolved state/warning, not an invented version.
+- Unknown specification mapping is an explicit unresolved state/warning, not an invented version. The current mapper emits `specification_resolution_status=crosswalk_review_required` and a reference to `docs/CMS_MEASURE_COMPARABILITY.md` for MDS and claims records; it deliberately does not assign a specification version automatically. A period-aware, measure-specific crosswalk resolver remains a separately reviewable enhancement.
 
 ## 6. Validation and warning contract
 
