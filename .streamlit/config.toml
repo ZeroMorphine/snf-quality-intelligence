@@ -8,4 +8,4 @@ font = "sans serif"
 baseRadius = "medium"
 buttonRadius = "small"
 showWidgetBorder = true
-chartCategoricalColors = ["#176B70", "#2F7EA8", "#D29A36", "#6B7A89", "#A45A52"]
+chartCategoricalColors = ["#176B70", "#2F7EA8", "#8A5A00", "#596774", "#A45A52"]
