@@ -10,11 +10,10 @@ from snf_quality_intelligence.cms_benchmarks import (
     load_benchmark_crosswalk,
 )
 
-
 UTI_COLUMN = "Percentage of long stay residents with a urinary tract infection"
 CLAIMS_COLUMN = (
     "Percentage of short stay residents who were rehospitalized after a nursing home admission"
-  )
+    )
 HEADERS = ["State or Nation", "Processing Date", UTI_COLUMN, CLAIMS_COLUMN]
 
 
