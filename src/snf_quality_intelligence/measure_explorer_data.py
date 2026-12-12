@@ -72,14 +72,14 @@ SUPPORTED_FAMILY_GRAINS = {
     ("claims", "claims_reporting_period"),
 }
 TOOLTIP_FIELDS = [
-    "period",
-    "score",
-    "footnote",
-    "resolution_status",
-    "specification_segment",
-    "source_vintages",
-    "source_files",
-    "overlapping_periods",
+    "Reporting period",
+    "Score",
+    "Footnote",
+    "Resolution status",
+    "Specification segment",
+    "Source vintages",
+    "Source files",
+    "Overlapping periods",
 ]
 
 
@@ -198,7 +198,7 @@ def load_measure_explorer(
             )
             if family_grain not in SUPPORTED_FAMILY_GRAINS:
                 raise ValueError(
-                    "Unsupported source family/grain in TASK-0014 observations: "
+                    "Unsupported TASK-0014 observation grain or source family: "
                     f"{family_grain[0]}/{family_grain[1]}"
                 )
             for column, output in JSON_FIELDS.items():
@@ -247,14 +247,14 @@ def _numeric_score(row: dict[str, Any], *, source_family: str) -> float | None:
 
 def _chart_record(row: dict[str, Any], score: float | None) -> dict[str, Any]:
     return {
-        "period": row["observation_period_label"],
-        "score": score,
-        "footnote": row.get("canonical_footnote") or "",
-        "resolution_status": row["resolution_status"],
-        "specification_segment": row.get("specification_segment") or "Not recorded",
-        "source_vintages": ", ".join(row.get("source_vintages", [])),
-        "source_files": ", ".join(row.get("source_files", [])),
-        "overlapping_periods": ", ".join(row.get("overlapping_period_labels", [])),
+        "Reporting period": row["observation_period_label"],
+        "Score": score,
+        "Footnote": row.get("canonical_footnote") or "",
+        "Resolution status": row["resolution_status"],
+        "Specification segment": row.get("specification_segment") or "Not recorded",
+        "Source vintages": ", ".join(row.get("source_vintages", [])),
+        "Source files": ", ".join(row.get("source_files", [])),
+        "Overlapping periods": ", ".join(row.get("overlapping_period_labels", [])),
     }
 
 
@@ -329,14 +329,14 @@ def prepare_chart_data(
                 if match is None:
                     source.append(
                         {
-                            "period": label,
-                            "score": None,
-                            "footnote": "",
-                            "resolution_status": "no resolved numeric observation",
-                            "specification_segment": segment,
-                            "source_vintages": "",
-                            "source_files": "",
-                            "overlapping_periods": "",
+                            "Reporting period": label,
+                            "Score": None,
+                            "Footnote": "",
+                            "Resolution status": "no resolved numeric observation",
+                            "Specification segment": segment,
+                            "Source vintages": "",
+                            "Source files": "",
+                            "Overlapping periods": "",
                         }
                     )
                     selected_rows.append(None)
