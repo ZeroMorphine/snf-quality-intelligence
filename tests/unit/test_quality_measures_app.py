@@ -5,6 +5,7 @@ from types import ModuleType
 import pytest
 from streamlit.testing.v1 import AppTest
 
+import snf_quality_intelligence.dashboard_data as dashboard_data
 from snf_quality_intelligence.measure_explorer_data import prepare_chart_data
 
 PAGE_PATH = (
@@ -172,12 +173,12 @@ def _install_loader(
         sys.modules, "snf_quality_intelligence.measure_explorer_data", explorer_module
     )
 
-    dashboard_module = ModuleType("snf_quality_intelligence.dashboard_data")
-    dashboard_module.load_benchmark_context = lambda path: _benchmark_context(
-        status=benchmark_status, comparisons=benchmark_comparisons
-    )
-    monkeypatch.setitem(
-        sys.modules, "snf_quality_intelligence.dashboard_data", dashboard_module
+    monkeypatch.setattr(
+        dashboard_data,
+        "load_benchmark_context",
+        lambda path: _benchmark_context(
+            status=benchmark_status, comparisons=benchmark_comparisons
+        ),
     )
 
 
@@ -199,23 +200,26 @@ def test_renders_available_filters_chart_summary_and_always_visible_table(monkey
     assert not app.exception
     assert app.title[0].value == "Quality Measures"
     assert {item.label for item in app.selectbox} == {
-        "Source family",
-        "Measure",
-        "Resident type",
+        "Source",
+        "Quality measure",
+        "Resident population",
         "Reporting grain",
     }
     assert app.selectbox[0].value == "mds"
     assert app.selectbox[3].value == "mds_quarter"
     metrics = {item.label: item.value for item in app.metric}
-    assert metrics["Canonical observations"] == "2"
+    assert metrics["Source observations"] == "2"
     assert metrics["Resolved numeric points"] == "2"
     assert metrics["Retained but not plotted"] == "0"
     assert app.dataframe
     assert "2025Q1" in str(app.dataframe[0].value)
     assert any("Select a point" in item.value for item in app.caption)
-    visible_table = str(app.dataframe[0].value)
-    assert "Archive SHA-256" not in visible_table
-    assert "Source files" not in visible_table
+    table_text = [str(table.value) for table in app.dataframe]
+    assert any(
+        "Reporting period" in table and "Specification" in table
+        and "Source files" not in table
+        for table in table_text
+    )
     visible_text = " ".join(
         [item.value for item in app.caption]
         + [item.value for item in app.subheader]
