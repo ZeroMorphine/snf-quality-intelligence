@@ -5,10 +5,13 @@ import pathlib
 import duckdb
 import pytest
 
+from snf_quality_intelligence import cms_benchmarks
 from snf_quality_intelligence.cms_benchmarks import (
+    build_benchmark_database,
     compute_benchmark_comparisons,
     load_benchmark_crosswalk,
 )
+from snf_quality_intelligence.cms_state_us_averages import EXPECTED_HEADERS, STATE_CODES
 
 UTI_COLUMN = "Percentage of long stay residents with a urinary tract infection"
 CLAIMS_COLUMN = (
@@ -46,18 +49,19 @@ def entry(
     }
 
 
-def write_crosswalk(tmp_path: pathlib.Path, entries: list[dict]) -> pathlib.Path:
+def write_crosswalk(
+    tmp_path: pathlib.Path, entries: list[dict], evidence: dict | None = None
+) -> pathlib.Path:
     path = tmp_path / "crosswalk.json"
-    path.write_text(
-        json.dumps(
-            {
-                "schema_version": "1.0",
-                "dataset_id": "xcdc-v8bm",
-                "target_ccn": "525554",
-                "entries": entries,
-            }
-        )
-    )
+    document = {
+        "schema_version": "1.0",
+        "dataset_id": "xcdc-v8bm",
+        "target_ccn": "525554",
+        "entries": entries,
+    }
+    if evidence is not None:
+        document["evidence"] = evidence
+    path.write_text(json.dumps(document))
     return path
 
 
@@ -351,3 +355,310 @@ def test_rejects_missing_duplicate_or_mixed_benchmark_geographies_and_dates(
             compute_benchmark_comparisons(connection, rows, [entry()])
     finally:
         connection.close()
+
+
+
+P0_TABLES = (
+    "mds_quality_measures",
+    "medicare_claims_quality_measures",
+    "data_collection_intervals",
+    "provider_information",
+)
+
+
+def create_p0_database(path: pathlib.Path, *, include_all_tables: bool = True) -> None:
+    connection = duckdb.connect(str(path))
+    connection.execute(
+        """
+        CREATE TABLE mds_quality_measures (
+            ccn VARCHAR,
+            measure_code VARCHAR,
+            resident_type VARCHAR,
+            published_measure_period VARCHAR,
+            four_quarter_average_score VARCHAR,
+            source_processing_date VARCHAR
+        )
+        """
+    )
+    connection.execute(
+        """
+        INSERT INTO mds_quality_measures VALUES
+            ('525554', '407', 'Long Stay', '2025Q3-2026Q2', '1.315789', '2026-11-01')
+        """
+    )
+    connection.execute(
+        """
+        CREATE TABLE medicare_claims_quality_measures (
+            ccn VARCHAR,
+            measure_code VARCHAR,
+            resident_type VARCHAR,
+            published_measure_period VARCHAR,
+            adjusted_score VARCHAR,
+            source_processing_date VARCHAR
+        )
+        """
+    )
+    if include_all_tables:
+        connection.execute(
+            """
+            CREATE TABLE data_collection_intervals (
+                measure_code VARCHAR,
+                collection_period_start DATE,
+                collection_period_end DATE,
+                source_processing_date VARCHAR
+            )
+            """
+        )
+        connection.execute(
+            """
+            INSERT INTO data_collection_intervals VALUES
+                ('407', DATE '2025-07-01', DATE '2026-06-30', '20261101')
+            """
+        )
+        connection.execute(
+            """
+            CREATE TABLE provider_information (
+                ccn VARCHAR,
+                provider_name VARCHAR,
+                state VARCHAR
+            )
+            """
+        )
+        connection.execute(
+            "INSERT INTO provider_information VALUES ('525554', 'Bethel Home', 'WI')"
+        )
+    connection.close()
+
+
+def p0_database_state(path: pathlib.Path) -> dict:
+    connection = duckdb.connect(str(path), read_only=True)
+    try:
+        result = {}
+        for table in P0_TABLES:
+            schema = connection.execute(f"PRAGMA table_info('{table}')").fetchall()
+            rows = connection.execute(f'SELECT * FROM "{table}"').fetchall()
+            result[table] = {
+                "schema": schema,
+                "rows": sorted(json.dumps(row, default=str) for row in rows),
+            }
+        return result
+    finally:
+        connection.close()
+
+
+def file_sha256(path: pathlib.Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def create_valid_snapshot(root: pathlib.Path) -> tuple[pathlib.Path, dict]:
+    root.mkdir()
+    metadata = {
+        "identifier": "xcdc-v8bm",
+        "title": "State US Averages",
+        "issued": "2025-07-01",
+        "modified": "2026-11-01",
+        "released": "2026-12-02",
+    }
+    metadata_bytes = json.dumps(metadata, sort_keys=True).encode("utf-8")
+    dictionary_bytes = b"%PDF-1.7\nsynthetic nursing home dictionary\n"
+    buffer = io.StringIO(newline="")
+    writer = csv.DictWriter(buffer, fieldnames=EXPECTED_HEADERS, lineterminator="\n")
+    writer.writeheader()
+    geographies = [
+        "WI",
+        "NATION",
+        *[code for code in sorted(STATE_CODES) if code != "WI"][:52],
+    ]
+    for geography in geographies:
+        row = {header: "" for header in EXPECTED_HEADERS}
+        row["State or Nation"] = geography
+        row["Processing Date"] = "2026-11-01"
+        if geography == "WI":
+            row[UTI_COLUMN] = "2.695709"
+        elif geography == "NATION":
+            row[UTI_COLUMN] = "1.543512"
+        writer.writerow(row)
+    csv_bytes = buffer.getvalue().encode("utf-8")
+    (root / "metadata.json").write_bytes(metadata_bytes)
+    (root / "state_us_averages.csv").write_bytes(csv_bytes)
+    (root / "nursing_home_data_dictionary.pdf").write_bytes(dictionary_bytes)
+
+    retrieved_at = "2026-12-12T06:36:09.728598+00:00"
+    file_bytes = {
+        "metadata.json": metadata_bytes,
+        "state_us_averages.csv": csv_bytes,
+        "nursing_home_data_dictionary.pdf": dictionary_bytes,
+    }
+    files = {
+        name: {
+            "byte_size": len(raw),
+            "sha256": hashlib.sha256(raw).hexdigest(),
+        }
+        for name, raw in file_bytes.items()
+    }
+    manifest = {
+        "manifest_version": 1,
+        "run_id": "synthetic-snapshot",
+        "dataset_id": "xcdc-v8bm",
+        "dataset_title": "State US Averages",
+        "retrieved_at_utc": retrieved_at,
+        "source_metadata": {
+            field: metadata[field] for field in ("released", "modified", "issued")
+        },
+        "files": files,
+    }
+    (root / "manifest.json").write_text(json.dumps(manifest, indent=2))
+    evidence = {
+        "snapshot_retrieved_at_utc": retrieved_at,
+        "benchmark_processing_date": "2026-11-01",
+        "source_metadata": manifest["source_metadata"],
+        "files": {
+            name: {
+                "sha256": item["sha256"],
+                "byte_size": item["byte_size"],
+            }
+            for name, item in files.items()
+        },
+    }
+    return root, evidence
+
+
+def test_builds_benchmark_database_and_preserves_all_p0_tables(
+    tmp_path: pathlib.Path,
+) -> None:
+    source_db = tmp_path / "source.duckdb"
+    create_p0_database(source_db)
+    source_hash = file_sha256(source_db)
+    source_state = p0_database_state(source_db)
+    snapshot, evidence = create_valid_snapshot(tmp_path / "snapshot")
+    crosswalk_path = write_crosswalk(tmp_path, [entry()], evidence)
+    output_dir = tmp_path / "runs" / "run-001"
+
+    result_path = build_benchmark_database(
+        source_db, snapshot, crosswalk_path, output_dir
+    )
+
+    assert result_path == output_dir / "snf_quality_benchmarks.duckdb"
+    assert result_path.is_file()
+    assert file_sha256(source_db) == source_hash
+    assert p0_database_state(result_path) == source_state
+
+    connection = duckdb.connect(str(result_path), read_only=True)
+    try:
+        assert connection.execute("SELECT COUNT(*) FROM state_us_averages").fetchone()[0] == 54
+        assert connection.execute(
+            'SELECT "Percentage of long stay residents with a urinary tract infection" '
+            'FROM state_us_averages WHERE "State or Nation" = ?',
+            ["WI"],
+        ).fetchone()[0] == "2.695709"
+        assert connection.execute(
+            'SELECT "Overall Rating" FROM state_us_averages WHERE "State or Nation" = ?',
+            ["WI"],
+        ).fetchone()[0] is None
+        columns = connection.execute("PRAGMA table_info('state_us_averages')").fetchall()
+        assert [column[1] for column in columns] == EXPECTED_HEADERS
+        assert all(column[2] == "VARCHAR" for column in columns)
+
+        [comparison] = connection.execute(
+            """
+            SELECT status, facility_value, wi_benchmark_value,
+                   nation_benchmark_value, delta_wi, delta_nation
+            FROM benchmark_comparisons
+            """
+        ).fetchall()
+        assert comparison == (
+            "context_only", "1.315789", "2.695709", "1.543512", None, None
+        )
+        assert connection.execute(
+            "SELECT source_dataset_id, context_only_count, suppressed_count, "
+            "comparable_count FROM benchmark_run_metadata"
+        ).fetchone() == ("xcdc-v8bm", 1, 0, 0)
+    finally:
+        connection.close()
+
+    run_manifest = json.loads((output_dir / "run_manifest.json").read_text())
+    assert run_manifest["source_p0_database_sha256"] == source_hash
+    assert run_manifest["output_database_sha256"] == file_sha256(result_path)
+    assert run_manifest["source_files"]["state_us_averages.csv"]["sha256"] == (
+        evidence["files"]["state_us_averages.csv"]["sha256"]
+    )
+
+
+def test_rejects_missing_p0_database_without_publishing(tmp_path: pathlib.Path) -> None:
+    snapshot, evidence = create_valid_snapshot(tmp_path / "snapshot")
+    crosswalk_path = write_crosswalk(tmp_path, [entry()], evidence)
+    output_dir = tmp_path / "runs" / "run-001"
+
+    with pytest.raises(FileNotFoundError):
+        build_benchmark_database(
+            tmp_path / "missing.duckdb", snapshot, crosswalk_path, output_dir
+        )
+
+    assert not output_dir.exists()
+
+
+def test_rejects_snapshot_hash_mismatch_without_publishing(tmp_path: pathlib.Path) -> None:
+    source_db = tmp_path / "source.duckdb"
+    create_p0_database(source_db)
+    snapshot, evidence = create_valid_snapshot(tmp_path / "snapshot")
+    csv_path = snapshot / "state_us_averages.csv"
+    csv_path.write_bytes(csv_path.read_bytes() + b"\n")
+    crosswalk_path = write_crosswalk(tmp_path, [entry()], evidence)
+    output_dir = tmp_path / "runs" / "run-001"
+
+    with pytest.raises(ValueError, match="snapshot validation"):
+        build_benchmark_database(source_db, snapshot, crosswalk_path, output_dir)
+
+    assert not output_dir.exists()
+
+
+def test_rejects_crosswalk_evidence_for_different_snapshot(tmp_path: pathlib.Path) -> None:
+    source_db = tmp_path / "source.duckdb"
+    create_p0_database(source_db)
+    snapshot, evidence = create_valid_snapshot(tmp_path / "snapshot")
+    evidence["files"]["state_us_averages.csv"]["sha256"] = "0" * 64
+    crosswalk_path = write_crosswalk(tmp_path, [entry()], evidence)
+    output_dir = tmp_path / "runs" / "run-001"
+
+    with pytest.raises(ValueError, match="crosswalk evidence"):
+        build_benchmark_database(source_db, snapshot, crosswalk_path, output_dir)
+
+    assert not output_dir.exists()
+
+
+def test_refuses_existing_output_directory(tmp_path: pathlib.Path) -> None:
+    source_db = tmp_path / "source.duckdb"
+    create_p0_database(source_db)
+    snapshot, evidence = create_valid_snapshot(tmp_path / "snapshot")
+    crosswalk_path = write_crosswalk(tmp_path, [entry()], evidence)
+    output_dir = tmp_path / "runs" / "run-001"
+    output_dir.mkdir(parents=True)
+    sentinel = output_dir / "keep.txt"
+    sentinel.write_text("do not overwrite")
+
+    with pytest.raises(FileExistsError):
+        build_benchmark_database(source_db, snapshot, crosswalk_path, output_dir)
+
+    assert sentinel.read_text() == "do not overwrite"
+
+
+def test_removes_staging_directory_when_comparison_fails(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source_db = tmp_path / "source.duckdb"
+    create_p0_database(source_db)
+    snapshot, evidence = create_valid_snapshot(tmp_path / "snapshot")
+    crosswalk_path = write_crosswalk(tmp_path, [entry()], evidence)
+    output_root = tmp_path / "runs"
+    output_dir = output_root / "run-001"
+
+    def fail_comparison(*args, **kwargs):
+        raise RuntimeError("synthetic comparison failure")
+
+    monkeypatch.setattr(cms_benchmarks, "compute_benchmark_comparisons", fail_comparison)
+
+    with pytest.raises(RuntimeError, match="synthetic comparison failure"):
+        build_benchmark_database(source_db, snapshot, crosswalk_path, output_dir)
+
+    assert not output_dir.exists()
+    assert not list(output_root.glob(".*.staging-*"))
