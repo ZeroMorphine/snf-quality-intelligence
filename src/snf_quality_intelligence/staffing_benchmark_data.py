@@ -87,8 +87,13 @@ def _load_crosswalk() -> tuple[dict[str, Any], str]:
         raise ValueError("Staffing benchmark crosswalk must be a JSON object")
 
     contract = document.get("source_contract")
-    if not isinstance(contract, Mapping) or contract.get("provider_dataset_id") != PROVIDER_DATASET_ID:
-        raise ValueError("Staffing crosswalk has an invalid Provider Information source contract")
+    if (
+        not isinstance(contract, Mapping)
+        or contract.get("provider_dataset_id") != PROVIDER_DATASET_ID
+    ):
+        raise ValueError(
+            "Staffing crosswalk has an invalid Provider Information source contract"
+        )
     if (
         contract.get("benchmark_dataset_id") != BENCHMARK_DATASET_ID
         or contract.get("target_ccn") != TARGET_CCN
@@ -133,7 +138,9 @@ def _load_crosswalk() -> tuple[dict[str, Any], str]:
                 raise ValueError(f"Context-only staffing field cannot be facility-only: {key}")
             p1_columns.add(p1_column)
         elif p1_column is not None or entry["geography_policy"] != "FACILITY_ONLY":
-            raise ValueError(f"Facility-only staffing field has an invalid geography mapping: {key}")
+            raise ValueError(
+                f"Facility-only staffing field has an invalid geography mapping: {key}"
+            )
 
     footnotes = document.get("footnotes", [])
     if not isinstance(footnotes, list):
@@ -213,7 +220,9 @@ def load_staffing_benchmark_context(
                 + ", ".join(sorted(missing_provider_columns))
             )
         if provider_columns["source_attributes"].upper() not in {"JSON", "VARCHAR"}:
-            raise ValueError("Provider Information source_attributes must use JSON or VARCHAR storage")
+            raise ValueError(
+                "Provider Information source_attributes must use JSON or VARCHAR storage"
+            )
 
         provider_rows = connection.execute(
             """
@@ -243,7 +252,9 @@ def load_staffing_benchmark_context(
             raw_attributes,
         ) = provider_rows[0]
         if provider_ccn != ccn or provider_dataset_id != PROVIDER_DATASET_ID:
-            raise ValueError("Provider Information source identity does not match the accepted dataset")
+            raise ValueError(
+                "Provider Information source identity does not match the accepted dataset"
+            )
         attributes = _decode_object(raw_attributes, label="Provider Information source_attributes")
 
         p1_columns_by_table = _table_columns(connection, "state_us_averages")
