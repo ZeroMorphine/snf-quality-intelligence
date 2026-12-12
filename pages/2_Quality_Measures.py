@@ -131,7 +131,9 @@ def main() -> None:
         selected_measure_code = primary_filters[1].selectbox(
             "Measure",
             measure_codes,
-            format_func=lambda code: f"{code} — {_measure_display_name(descriptions_by_code[code][0])}",
+            format_func=lambda code: (
+                f"{code} — {_measure_display_name(descriptions_by_code[code][0])}"
+            ),
             key=f"quality_measure_{family}",
         )
         measure_rows = [
