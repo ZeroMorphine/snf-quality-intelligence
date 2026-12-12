@@ -32,4 +32,4 @@
 
 ## Current phase gate
 
-**Phase 2 — historical feasibility is active.** TASK-0005 current-source discovery and TASK-0006 bounded historical archive inventory are complete. TASK-0007 must assess same-period revisions, measure-period overlap, resident-type consistency, footnotes/suppression, and CMS specification changes before any forecasting work. Source-registry owner review remains required before bulk ingestion. Do not implement bulk ingestion, storage, dashboards, or predictive models ahead of their task gates.
+**Phase 3 — data foundation is active.** TASK-0007's bounded historical feasibility assessment is complete. The owner approved only the four P0 CMS sources for TASK-0008 on 2026-12-11. Implement immutable acquisition and manifests for those sources only. Do not add P1/P2 sources, normalize records, build analytical storage, dashboards, or predictive models ahead of their task gates. Keep raw snapshots outside Git.
