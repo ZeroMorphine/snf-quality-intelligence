@@ -148,7 +148,7 @@ def test_valid_snapshot_reports_expected_shape_geographies_and_date(tmp_path: Pa
 
     report = validate(root)
 
-    assert report["status"] == "passed"
+    assert report["status"] == "passed", report["errors"]
     assert report["row_count"] == 54
     assert report["column_count"] == 51
     assert report["geography_row_count"] == 54
