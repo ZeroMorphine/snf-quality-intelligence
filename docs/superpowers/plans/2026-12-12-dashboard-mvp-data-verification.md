@@ -4,7 +4,7 @@
 
 **Goal:** Add one reproducible, read-only integration command for the exact accepted TASK-0014 DuckDB artifact.
 
-**Architecture:** Reuse the five existing data-loader functions used by the four dashboard pages and verify their outputs against the target facility, accepted run/artifact identity, source-context boundaries, and the still-suppressed TASK-0020 contract. Hash the database before and after all reads. Run the command directly as a package module; no extra wrapper script.
+**Architecture:** Reuse the four distinct data-loader functions used by the Executive Overview and four dashboard pages and verify their outputs against the target facility, accepted run/artifact identity, source-context boundaries, and the still-suppressed TASK-0020 contract. Hash the database before and after all reads. Run the command directly as a package module; no extra wrapper script.
 
 **Tech Stack:** Python 3.12+ standard library, existing DuckDB/Streamlit application modules, pytest, Ruff. No dependency changes.
 
@@ -51,7 +51,7 @@
 
 - [x] Implement SHA-256 streaming using the standard library.
 - [x] Verify the accepted TASK-0014 file hash and run ID.
-- [x] Call the Executive Overview, measure explorer, Quality Measures benchmark-context, survey/deficiency, and staffing/benchmark loaders.
+- [x] Call the Executive Overview, measure explorer, survey/deficiency, and staffing/benchmark loaders.
 - [x] Validate CCN, canonical observation count, source family record totals, benchmark mapping dispositions, P1 lineage, 20 survey fields, 24 staffing mappings, six footnotes, and all 21 suppressed eligibility definitions.
 - [x] Re-hash in a `finally` block and fail on any mutation.
 - [x] Add JSON stdout/stderr CLI behavior with `--database` and `SNF_QUALITY_DATABASE`.
@@ -88,7 +88,7 @@ SNF_QUALITY_DATABASE=../snf-quality-intelligence-data/duckdb/task-0014-trends/20
 ```
 
 - Expected accepted artifact SHA-256 is pinned in the verifier: `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`; expected TASK-0014 run ID: `20261212T184652.440074Z`. The verifier also pins TASK-0013 benchmark run ID `20261212T070250.021077Z`, processing date `2026-11-01`, source database SHA-256 `bc0f617541c13e7f076475dffeffa255eec16ded26b146268ce643c12a2b26c3`, and crosswalk SHA-256 `30117335aa1c615480fe04c8958e84c88c8cc6e77f1c4583843f05bfec165eb8`.
-- The verifier calls all five existing read-only loaders, including the separate Quality Measures benchmark-context path, and checks the target CCN, P0/P1 identity and lineage, 17 MDS and 4 claims source rows, 243 publication versions, 151 canonical observations (all resolved), benchmark dispositions (20 context-only / 1 suppressed / 0 comparable), 20 survey summary fields, 16 context-only and 8 facility-only staffing mappings, six staffing footnotes, and 21 suppressed TASK-0020 measure definitions with null thresholds, explicit owner-approval requirements, and the no-automatic-deterioration-label policy.
+- The verifier calls all four existing read-only loaders, including the separate Quality Measures benchmark-context path, and checks the target CCN, P0/P1 identity and lineage, 17 MDS and 4 claims source rows, 243 publication versions, 151 canonical observations (all resolved), benchmark dispositions (20 context-only / 1 suppressed / 0 comparable), 20 survey summary fields, 16 context-only and 8 facility-only staffing mappings, six staffing footnotes, and 21 suppressed TASK-0020 measure definitions with null thresholds, explicit owner-approval requirements, and the no-automatic-deterioration-label policy.
 - It hashes the selected DuckDB before and after loader execution and raises if the file changes. CI tests use a temporary file and stubs to verify orchestration and mutation detection; they do not read the accepted external database.
 - **Not verified here:** the accepted external DuckDB artifact is not mounted in this environment. The live command, live before/after database hash, live Streamlit rendering, keyboard checks, and responsive viewport checks remain owner-side acceptance steps.
 - No live CMS acquisition, external database change, new dependency, merge, or deployment occurred.

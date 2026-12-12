@@ -45,7 +45,7 @@ def _eligibility_config() -> dict:
     }
 
 
-def _loader_results() -> tuple[dict, dict, dict, dict, dict]:
+def _loader_results() -> tuple[dict, dict, dict, dict]:
     overview = {
         "provider": {"ccn": TARGET_CCN},
         "source_counts": {"mds": 17, "claims": 4},
@@ -75,22 +75,6 @@ def _loader_results() -> tuple[dict, dict, dict, dict, dict]:
             "source_database_sha256_after": TASK0013_SHA256,
         },
     }
-    benchmarks = {
-        "comparisons": (
-            [{"status": "context_only"} for _ in range(20)]
-            + [{"status": "suppressed"}]
-        ),
-        "status_counts": {"context_only": 20, "suppressed": 1, "comparable": 0},
-        "run_metadata": {
-            "run_id": TASK0013_RUN_ID,
-            "source_dataset_id": "xcdc-v8bm",
-            "target_ccn": TARGET_CCN,
-            "benchmark_processing_date": "2026-11-01",
-            "p0_table_invariance_verified": True,
-            "source_p0_database_sha256": TASK0013_SHA256,
-            "crosswalk_sha256": BENCHMARK_CROSSWALK_SHA256,
-        },
-    }
     survey = {
         "ccn": TARGET_CCN,
         "source_dataset_id": "4pq5-n9py",
@@ -107,14 +91,17 @@ def _loader_results() -> tuple[dict, dict, dict, dict, dict]:
             "source_dataset_id": "xcdc-v8bm",
             "target_ccn": TARGET_CCN,
             "p0_table_invariance_verified": True,
+            "run_id": TASK0013_RUN_ID,
+            "benchmark_processing_date": "2026-11-01",
             "source_p0_database_sha256": TASK0013_SHA256,
+            "source_task13_crosswalk_sha256": BENCHMARK_CROSSWALK_SHA256,
         },
     }
-    return overview, explorer, benchmarks, survey, staffing
+    return overview, explorer, survey, staffing
 
 
 def _install_loaders(monkeypatch, database_path: Path, *, mutate: bool = False) -> None:
-    overview, explorer, benchmarks, survey, staffing = _loader_results()
+    overview, explorer, survey, staffing = _loader_results()
 
     def load_overview(path: Path) -> dict:
         return overview
@@ -126,9 +113,6 @@ def _install_loaders(monkeypatch, database_path: Path, *, mutate: bool = False) 
 
     monkeypatch.setattr(verifier, "load_executive_overview", load_overview, raising=False)
     monkeypatch.setattr(verifier, "load_measure_explorer", load_explorer, raising=False)
-    monkeypatch.setattr(
-        verifier, "load_benchmark_context", lambda path: benchmarks, raising=False
-    )
     monkeypatch.setattr(
         verifier, "load_survey_deficiency_summary", lambda path: survey, raising=False
     )
@@ -198,7 +182,7 @@ def test_rejects_inconsistent_facility_or_trend_run_identity(
     tmp_path: Path, monkeypatch, mismatch: str
 ) -> None:
     database, _ = _prepare(tmp_path, monkeypatch)
-    overview, _, _, _, _ = _loader_results()
+    overview, _, _, _ = _loader_results()
     if mismatch == "provider":
         overview["provider"]["ccn"] = "000000"
     else:
@@ -273,73 +257,63 @@ def test_rejects_unresolved_canonical_trend_observations(
         verifier.verify_dashboard_mvp(database)
 
 
-def test_rejects_benchmark_context_with_unaccepted_source_lineage(
+def test_rejects_staffing_context_with_unaccepted_task13_source_lineage(
     tmp_path: Path, monkeypatch
 ) -> None:
     database, _ = _prepare(tmp_path, monkeypatch)
-    benchmarks = _loader_results()[2]
-    benchmarks["run_metadata"]["source_p0_database_sha256"] = "unexpected-hash"
-    monkeypatch.setattr(
-        verifier, "load_benchmark_context", lambda path: benchmarks, raising=False
-    )
+    staffing = _loader_results()[3]
+    staffing["run_metadata"]["source_p0_database_sha256"] = "unexpected-hash"
+    monkeypatch.setattr(verifier, "load_staffing_benchmark_context", lambda path: staffing)
 
-    with pytest.raises(ValueError, match="benchmark"):
+    with pytest.raises(ValueError, match="Staffing"):
         verifier.verify_dashboard_mvp(database)
 
 
-def test_rejects_benchmark_context_with_inconsistent_status_counts(
+def test_rejects_staffing_context_with_unaccepted_task13_run_id(
     tmp_path: Path, monkeypatch
 ) -> None:
     database, _ = _prepare(tmp_path, monkeypatch)
-    benchmarks = _loader_results()[2]
-    benchmarks["status_counts"]["context_only"] = 19
-    monkeypatch.setattr(
-        verifier, "load_benchmark_context", lambda path: benchmarks, raising=False
-    )
+    staffing = _loader_results()[3]
+    staffing["run_metadata"]["run_id"] = "unexpected-run"
+    monkeypatch.setattr(verifier, "load_staffing_benchmark_context", lambda path: staffing)
 
-    with pytest.raises(ValueError, match="benchmark"):
+    with pytest.raises(ValueError, match="Staffing"):
         verifier.verify_dashboard_mvp(database)
 
 
-def test_rejects_benchmark_context_with_unaccepted_processing_date(
+def test_rejects_staffing_context_with_unaccepted_processing_date(
     tmp_path: Path, monkeypatch
 ) -> None:
     database, _ = _prepare(tmp_path, monkeypatch)
-    benchmarks = _loader_results()[2]
-    benchmarks["run_metadata"]["benchmark_processing_date"] = "2025-01-01"
-    monkeypatch.setattr(
-        verifier, "load_benchmark_context", lambda path: benchmarks, raising=False
-    )
+    staffing = _loader_results()[3]
+    staffing["run_metadata"]["benchmark_processing_date"] = "2025-01-01"
+    monkeypatch.setattr(verifier, "load_staffing_benchmark_context", lambda path: staffing)
 
-    with pytest.raises(ValueError, match="benchmark"):
+    with pytest.raises(ValueError, match="Staffing"):
         verifier.verify_dashboard_mvp(database)
 
 
-def test_rejects_benchmark_context_with_incorrect_crosswalk_hash(
+def test_rejects_staffing_context_with_incorrect_task13_crosswalk_hash(
     tmp_path: Path, monkeypatch
 ) -> None:
     database, _ = _prepare(tmp_path, monkeypatch)
-    benchmarks = _loader_results()[2]
-    benchmarks["run_metadata"]["crosswalk_sha256"] = "0" * 64
-    monkeypatch.setattr(
-        verifier, "load_benchmark_context", lambda path: benchmarks, raising=False
-    )
+    staffing = _loader_results()[3]
+    staffing["run_metadata"]["source_task13_crosswalk_sha256"] = "0" * 64
+    monkeypatch.setattr(verifier, "load_staffing_benchmark_context", lambda path: staffing)
 
-    with pytest.raises(ValueError, match="benchmark"):
+    with pytest.raises(ValueError, match="Staffing"):
         verifier.verify_dashboard_mvp(database)
 
 
-def test_rejects_benchmark_context_with_row_disposition_count_mismatch(
+def test_rejects_staffing_mapping_count_mismatch(
     tmp_path: Path, monkeypatch
 ) -> None:
     database, _ = _prepare(tmp_path, monkeypatch)
-    benchmarks = _loader_results()[2]
-    benchmarks["comparisons"][0]["status"] = "suppressed"
-    monkeypatch.setattr(
-        verifier, "load_benchmark_context", lambda path: benchmarks, raising=False
-    )
+    staffing = _loader_results()[3]
+    staffing["entries"][0]["status"] = "facility_only"
+    monkeypatch.setattr(verifier, "load_staffing_benchmark_context", lambda path: staffing)
 
-    with pytest.raises(ValueError, match="benchmark"):
+    with pytest.raises(ValueError, match="Staffing"):
         verifier.verify_dashboard_mvp(database)
 
 

@@ -59,7 +59,7 @@ Tasks are maintained in [todo.md](todo.md).
 - TASK-0017: Quality Measures.
 - TASK-0018: Survey & Deficiency Intelligence.
 - TASK-0019: Staffing & Benchmark Analytics.
-- Dashboard MVP data-path verifier: read-only integration check across five dashboard loader functions, pinned TASK-0014/TASK-0013 artifact lineage, all 151 resolved observations, and TASK-0020 suppression guards. Live external-artifact and browser acceptance remain owner-side.
+- Dashboard MVP data-path verifier: read-only integration check across four distinct dashboard loader functions, pinned TASK-0014/TASK-0013 artifact lineage, all 151 resolved observations, and TASK-0020 suppression guards. Live external-artifact and browser acceptance remain owner-side.
 - **Checkpoint:** TASK-0015 technical implementation and live verification are complete. TASK-0016 through TASK-0019 are in reconciled draft PRs; live database/browser checks and owner acceptance remain separate. TASK-0020 is separately owner-authorized for definitions/eligibility only; no merge to `main` is implied.
 
 ### Phase 6 — Predictive decision support

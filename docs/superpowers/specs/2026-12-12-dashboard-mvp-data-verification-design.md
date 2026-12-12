@@ -6,13 +6,13 @@
 
 ## Intent
 
-Provide one reproducible command that verifies the exact accepted TASK-0014 DuckDB artifact through the five distinct data-loader functions used by the Streamlit entry point and four dashboard pages. The current unit tests cover each loader with synthetic DuckDB fixtures and each page with fixture-backed Streamlit AppTests; this command adds a single integration check against the pinned external artifact.
+Provide one reproducible command that verifies the exact accepted TASK-0014 DuckDB artifact through the four distinct data-loader functions used by the Streamlit entry point and four dashboard pages (Executive Overview and Facility Profile share one loader). The current unit tests cover each loader with synthetic DuckDB fixtures and each page with fixture-backed Streamlit AppTests; this command adds a single integration check against the pinned external artifact.
 
 ## Goals
 
 - Require the explicitly supplied `SNF_QUALITY_DATABASE` path (or an explicit CLI path).
 - Verify the file SHA-256 against the accepted TASK-0014 artifact before reading.
-- Exercise every data-loader path used by Executive Overview, Quality Measures (canonical observations and benchmark context), Survey & Deficiencies, and Staffing & Benchmarks.
+- Exercise the Executive Overview/Facility Profile loader, Quality Measures loader, Survey & Deficiencies loader, and Staffing & Benchmarks loader.
 - Check target CCN, TASK-0014 run identity/integrity and resolved observation counts, TASK-0013 benchmark run/source/crosswalk hashes, observed row counts, P1/P0 context boundaries, and fail-closed TASK-0020 suppression invariants.
 - Re-hash the file after all reads and fail if it changed.
 - Emit a concise JSON report to stdout and a non-zero exit code on failure.
@@ -43,7 +43,7 @@ The test suite uses a temporary file and stubbed loader return values to prove o
 - All source/database reads remain through existing `read_only=True` loader implementations.
 - Only public facility-level CMS data for CCN `525554` is in scope.
 - No PHI, credentials, private facility data, or operational records.
-- No forecast or meaningful-change threshold may be enabled.
+- No forecast or meaningful-change threshold may be enabled. TASK-0013 run ID, processing date, source database hash, and source crosswalk hash are validated from Staffing & Benchmarks run metadata; Executive Overview supplies the persisted benchmark disposition counts.
 - Full pytest and Ruff CI must pass.
 - The command must be run by the owner in the workspace that contains the accepted external DuckDB artifact. CI and synthetic fixtures do not replace that live-artifact run.
 - This command is not evidence of a successful browser, keyboard, or responsive-layout review.

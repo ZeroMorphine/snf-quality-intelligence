@@ -8,7 +8,7 @@
 
 ## Scope
 
-A read-only integration verifier exercises five distinct data-loader functions used by the Streamlit Executive Overview and the four pages: Facility Profile, Quality Measures, Survey & Deficiencies, and Staffing & Benchmarks using the explicitly selected TASK-0014 DuckDB artifact. It pins the accepted database SHA-256 and TASK-0014 run ID, validates source and crosswalk invariants, verifies that TASK-0020's 21 measure definitions remain suppressed with no numeric thresholds, and hashes the database before and after loader execution.
+A read-only integration verifier exercises the four distinct data-loader functions used by the Streamlit Executive Overview and four pages: Facility Profile shares the Executive Overview loader; Quality Measures, Survey & Deficiencies, and Staffing & Benchmarks each use their own loader. Verification uses the explicitly selected TASK-0014 DuckDB artifact. It pins the accepted database SHA-256 and TASK-0014 run ID, validates source and crosswalk invariants, verifies that TASK-0020's 21 measure definitions remain suppressed with no numeric thresholds, and hashes the database before and after loader execution.
 
 The command is exposed by the package module:
 
@@ -40,14 +40,14 @@ The current accepted values pinned into this integration check are:
 | P0 MDS / claims source rows | 17 / 4 |
 | TASK-0014 publication versions / canonical observations | 243 / 151 (all 151 resolved) |
 | Benchmark dispositions | 20 context-only / 1 suppressed / 0 comparable |
-| Quality Measures benchmark-context rows | 21 (20 context-only / 1 suppressed / 0 comparable) |
+
 | Survey summary fields | 20 |
 | Staffing mappings | 16 context-only / 8 facility-only |
 | Staffing footnotes | 6 |
 | TASK-0020 measure definitions | 21 |
 | Forecast-eligible measures / thresholds established | 0 / 0 |
 
-The verifier pins the TASK-0013 run ID, P1 processing date, and exact crosswalk hash shown above. It reuses all five page data loaders, including the separate Quality Measures benchmark-context loader; it does not issue duplicate SQL. Those loaders open DuckDB read-only and close their connections. The verifier itself does not download or modify data.
+The verifier pins the TASK-0013 run ID, P1 processing date, and exact source crosswalk hash exposed by the existing Staffing & Benchmarks loader. Executive Overview supplies the persisted Quality Measures benchmark disposition counts (20 context-only / 1 suppressed / 0 comparable), while the staffing loader independently validates P1 run provenance. The four distinct application loaders open DuckDB read-only and close their connections. The verifier itself does not download or modify data.
 
 ## Test-first evidence
 

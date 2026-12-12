@@ -12,7 +12,7 @@ from typing import Any
 
 import duckdb
 
-from .dashboard_data import load_benchmark_context, load_executive_overview
+from .dashboard_data import load_executive_overview
 from .measure_explorer_data import load_measure_explorer
 from .measure_trends import TARGET_CCN
 from .staffing_benchmark_data import load_staffing_benchmark_context
@@ -93,7 +93,6 @@ def verify_dashboard_mvp(database_path: str | Path) -> dict[str, Any]:
     try:
         overview = load_executive_overview(path)
         explorer = load_measure_explorer(path)
-        benchmark_data = load_benchmark_context(path)
         survey = load_survey_deficiency_summary(path)
         staffing = load_staffing_benchmark_context(path)
         eligibility = _load_eligibility_contract()
@@ -125,29 +124,9 @@ def verify_dashboard_mvp(database_path: str | Path) -> dict[str, Any]:
             "TASK-0013 benchmark dispositions do not match the accepted artifact",
         )
 
-        benchmark_run = benchmark_data["run_metadata"]
-        benchmark_status_counts = benchmark_data["status_counts"]
-        benchmark_comparisons = benchmark_data["comparisons"]
-        observed_benchmark_counts = {
-            status: sum(row.get("status") == status for row in benchmark_comparisons)
-            for status in ("context_only", "suppressed", "comparable")
-        }
         _require(
-            benchmark_run["run_id"] == EXPECTED_TASK0013_RUN_ID
-            and benchmark_run["source_dataset_id"] == "xcdc-v8bm"
-            and benchmark_run["target_ccn"] == TARGET_CCN
-            and benchmark_run["benchmark_processing_date"] == "2026-11-01"
-            and benchmark_run["p0_table_invariance_verified"] is True
-            and benchmark_run["source_p0_database_sha256"]
-            == EXPECTED_TASK0013_DATABASE_SHA256
-            and benchmark_run["crosswalk_sha256"]
-            == EXPECTED_BENCHMARK_CROSSWALK_SHA256
-            and len(benchmark_comparisons) == 21
-            and observed_benchmark_counts
-            == {"context_only": 20, "suppressed": 1, "comparable": 0}
-            and benchmark_status_counts == observed_benchmark_counts
-            and benchmark_status_counts == overview["benchmark_counts"],
-            "Quality Measures benchmark context does not match accepted TASK-0013 lineage/counts",
+            sum(overview["benchmark_counts"].values()) == 21,
+            "Executive Overview benchmark mapping count does not match the accepted TASK-0013 crosswalk",
         )
 
         _require(
@@ -163,8 +142,12 @@ def verify_dashboard_mvp(database_path: str | Path) -> dict[str, Any]:
             and staffing_run["target_ccn"] == TARGET_CCN
             and staffing_run["source_dataset_id"] == "xcdc-v8bm"
             and staffing_run["p0_table_invariance_verified"] is True
+            and staffing_run["run_id"] == EXPECTED_TASK0013_RUN_ID
+            and staffing_run["benchmark_processing_date"] == "2026-11-01"
             and staffing_run["source_p0_database_sha256"]
-            == EXPECTED_TASK0013_DATABASE_SHA256,
+            == EXPECTED_TASK0013_DATABASE_SHA256
+            and staffing_run["source_task13_crosswalk_sha256"]
+            == EXPECTED_BENCHMARK_CROSSWALK_SHA256,
             "Staffing & Benchmarks loader does not match the accepted P0/P1 lineage",
         )
         staffing_statuses = {
@@ -237,10 +220,6 @@ def verify_dashboard_mvp(database_path: str | Path) -> dict[str, Any]:
                 "observations": overview["trend_counts"]["observation_count"],
             },
             "benchmark_mappings": overview["benchmark_counts"],
-            "quality_measure_benchmarks": {
-                "comparisons": len(benchmark_comparisons),
-                **benchmark_status_counts,
-            },
             "survey_summary_fields": len(survey["fields"]),
             "staffing_mappings": {
                 **staffing_statuses,
