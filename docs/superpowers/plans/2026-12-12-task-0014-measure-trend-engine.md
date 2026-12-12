@@ -87,8 +87,9 @@ git commit -m "feat: expose CMS archive measure occurrences"
 - `resolve_measure_trend_observations(versions: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]`
 - Version records carry source family, CCN, measure code/description, resident type, observation grain/period, original Measure Period, quarter slot, raw score/footnote values, value state, archive vintage/hash, source file/row, processing date, and specification segment.
 - Canonical records carry the exact observation key, resolved value or null, resolution status, occurrence count, retained version references, applicable specification segment, claims-overlap diagnostics, and eligible MDS quarter arithmetic difference (as a Decimal-preserving string).
+- Per-measure references and versions are read from the existing `config/benchmark_crosswalk.json`; the new boundary config adds only the five dated MDS splits. Claims versions are retained without inferred date segmentation.
 
-- [ ] **Step 1: Write failing tests.** Cover:
+- [x] **Step 1: Write failing tests.** Cover:
   - Mapping `2025Q3-2026Q2` Q1–Q4 to 2025Q3, 2025Q4, 2026Q1, 2026Q2; reject malformed, reversed, and non-four-quarter periods.
   - Preserving `Four Quarter Average Score` as its own rolling-window observation without recomputing it.
   - Footnote 28 annual handling for measures 454/472: emit one `mds_annual_period` observation from the published four-quarter value, retain all Q1–Q4 footnotes, and emit neither quarter rows nor a duplicate `mds_four_quarter_window` row; blank quarter cells remain missing.
@@ -99,27 +100,36 @@ git commit -m "feat: expose CMS archive measure occurrences"
   - Specification-segment assignment at 2026-01-01 for MDS codes 401, 451, 479, 480 and the legacy/hybrid boundary for 481; reject quarter deltas across a boundary.
   - MDS quarter differences only for present, consecutive, no-footnote values in the same specification segment.
 
-- [ ] **Step 2: Run the tests and confirm they fail.**
+- [x] **Step 2: Run the tests and confirm they fail.**
 
 Run: `uv run pytest tests/unit/test_measure_trends.py -q`  
 Expected: failures for the absent module/API and behavior.
 
-- [ ] **Step 3: Add the minimal specification-boundary configuration.** Record only the five documented 2026-01-01 boundaries and their before/after technical specification references and rationale, sourced from `docs/CMS_MEASURE_COMPARABILITY.md` and `config/benchmark_crosswalk.json`. Do not add future unsupported observations.
+- [x] **Step 3: Add the minimal specification-boundary configuration.** Record only the five documented 2026-01-01 boundaries and their before/after technical specification references and rationale, sourced from `docs/CMS_MEASURE_COMPARABILITY.md` and `config/benchmark_crosswalk.json`. Do not add future unsupported observations.
 
-- [ ] **Step 4: Implement mapping and conservative resolution.** Parse MDS Measure Period as exactly four contiguous quarters; map Q1 oldest through Q4 newest. For non-annual MDS rows, emit four quarter-slot observations plus one separate `mds_four_quarter_window` value; for footnote 28 annual rows, emit exactly one `mds_annual_period` value from the published four-quarter field and retain the four quarter-footnote states without manufacturing Q slots or a duplicate window row. Parse claims start/end from exact period labels only. Resolve identical source occurrences; keep conflicts and in-archive duplicates unresolved. Annotate specification boundaries and claims overlap. Use `Decimal` for any eligible MDS arithmetic and serialize without float conversion; do not generate thresholds or interpretations.
+- [x] **Step 4: Implement mapping and conservative resolution.** Parse MDS Measure Period as exactly four contiguous quarters; map Q1 oldest through Q4 newest. For non-annual MDS rows, emit four quarter-slot observations plus one separate `mds_four_quarter_window` value; for footnote 28 annual rows, emit exactly one `mds_annual_period` value from the published four-quarter field and retain the four quarter-footnote states without manufacturing Q slots or a duplicate window row. Parse claims start/end from exact period labels only. Resolve identical source occurrences; keep conflicts and in-archive duplicates unresolved. Annotate specification boundaries and claims overlap. Use `Decimal` for any eligible MDS arithmetic and serialize without float conversion; do not generate thresholds or interpretations.
 
-- [ ] **Step 5: Run the focused trend tests.**
+- [x] **Step 5: Run the focused trend tests.**
 
 Run: `uv run pytest tests/unit/test_measure_trends.py -q`  
 Expected: all trend transformation tests pass.
 
-- [ ] **Step 6: Commit this slice.**
+- [x] **Step 6: Commit this slice.**
 
 ```bash
 git add -- config/measure_specification_boundaries.json src/snf_quality_intelligence/measure_trends.py tests/unit/test_measure_trends.py
 git diff --cached --check
 git commit -m "feat: normalize measure-specific historical observations"
 ```
+
+**Task 2 execution record — 2026-12-12**
+
+- RED: commit `c3ea1c0f6ab45f7183c5d044f530507c06041497`; [CI run 182](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49006643700) produced 21 expected failures for the absent trend module while all 162 existing tests passed.
+- GREEN: implemented exact four-quarter MDS mapping, separate rolling-window values, annual footnote-28 handling, exact claims date ranges, cross-publication resolution, same-publication duplicate ambiguity, claims overlap annotations, dated MDS specification segmentation, and guarded Decimal quarter differences.
+- Specification lineage is sourced from the existing benchmark crosswalk for both measure families. The new config contains only the five reviewed 2026-01-01 MDS boundaries; claims specification versions are preserved but not assigned unsupported date boundaries.
+- Additional review tests cover overlapping MDS windows inside one publication, footnote-only revisions, cross-publication conflict flags, and high-precision Decimal arithmetic.
+- Final verification: [CI run 195](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49007541219) passed **187 tests** and Ruff.
+- The connected GitHub environment exposed Actions verification, not a checked-out worktree or shell; a standalone focused-only pytest command and live external CMS archive execution were not available. The full CI suite includes all TASK-0014 normalization tests. No external archive or database was read or modified in Task 2.
 
 ### Task 3: Publish a separate trend-enriched DuckDB derivative
 
