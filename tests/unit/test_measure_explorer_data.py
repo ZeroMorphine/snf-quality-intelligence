@@ -4,10 +4,11 @@ import pytest
 ARCHIVE_HASH = "a" * 64
 
 
-def __load_measure_explorer(database):
+def _load_measure_explorer(database):
     from snf_quality_intelligence.measure_explorer_data import load_measure_explorer
 
-    return _load_measure_explorer(database)
+    return load_measure_explorer(database)
+
 
 OBSERVATION_COLUMNS = (
     "source_family", "ccn", "measure_code", "measure_description", "resident_type",
@@ -202,7 +203,7 @@ def test_loads_canonical_observations_and_parses_source_lineage(tmp_path) -> Non
 
 def test_rejects_missing_database(tmp_path) -> None:
     with pytest.raises(FileNotFoundError, match="DuckDB database"):
-        load_measure_explorer(tmp_path / "missing.duckdb")
+        _load_measure_explorer(tmp_path / "missing.duckdb")
 
 
 @pytest.mark.parametrize(
