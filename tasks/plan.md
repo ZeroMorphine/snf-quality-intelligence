@@ -41,11 +41,11 @@ Tasks are maintained in [todo.md](todo.md).
 - **Checkpoint:** historical feasibility evidence is documented. Owner approved the four P0 sources for TASK-0008 on 2026-12-11. Owner review of feasibility findings remains required before predictive development.
 
 ### Phase 3 — Data foundation
-- TASK-0008: Implement immutable acquisition and manifests for the four owner-approved P0 sources only. Preserve exact raw metadata/page responses, hashes, request URLs, release metadata, row counts, schema, CCN filter results, and validation warnings. Store snapshots outside Git. Live acquisition and snapshot review remain required for completion.
-- TASK-0009: Add schema validation and data-quality checks.
-- TASK-0010: Normalize records and preserve lineage.
-- TASK-0011: Build DuckDB analytical tables and join-integrity checks.
-- **Checkpoint:** reproducible ingestion, validation, and lineage evidence.
+- [x] TASK-0008: Implemented and live-verified immutable acquisition and manifests for the four owner-approved P0 sources only. Preserve exact raw metadata/page responses, hashes, request URLs, release metadata, row counts, schema, CCN filter results, processing dates, and validation warnings. Store snapshots outside Git. Evidence: [CMS_INGESTION.md](../docs/CMS_INGESTION.md).
+- [ ] TASK-0009: Validate immutable snapshots before normalization. The proposed plan is [CMS snapshot validation](../docs/superpowers/plans/2026-12-11-task-0009-cms-snapshot-validation.md); implementation requires owner approval.
+- [ ] TASK-0010: Normalize records and preserve lineage.
+- [ ] TASK-0011: Build DuckDB analytical tables and join-integrity checks.
+- **Checkpoint:** reproducible ingestion, independent validation, and lineage evidence.
 
 ### Phase 4 — Descriptive analytics
 - TASK-0012: Verify facility profile.

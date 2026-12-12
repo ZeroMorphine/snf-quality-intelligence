@@ -37,13 +37,32 @@ A run is published only after all four sources complete. If a source fails valid
 
 ## Acceptance and review
 
-TASK-0008 is not complete merely because the code and mocked tests pass. After running the command:
+TASK-0008 acceptance required:
 
-1. Preserve the terminal output showing the completed snapshot path.
-2. Verify the manifest has exactly four sources and the expected dataset IDs.
-3. Confirm each facility-level source has only CCN `525554`; confirm the interval source has no CCN filter.
-4. Confirm each page's recorded byte size and SHA-256 against the raw file.
-5. Compare retrieved row counts with CMS-reported totals when available; investigate every warning, duplicate count, or schema variation.
-6. Keep the snapshot outside Git. Do not upload raw source data to the repository.
+1. Exactly four approved source IDs in the manifest.
+2. Facility-level sources filtered to CCN `525554`; the interval reference source unfiltered.
+3. Page and metadata byte sizes and SHA-256 hashes verified against raw files.
+4. Acquired row counts reconciled to CMS-reported totals where available.
+5. Processing dates captured where supplied.
+6. Raw snapshots stored outside Git, with warnings and duplicates reviewed.
 
-Report access errors, pagination inconsistencies, missing totals, and zero-row results explicitly. Do not interpret zero rows as a zero quality score. After owner review of the acquisition manifest, proceed to TASK-0009 schema validation; do not silently normalize during TASK-0008.
+## Execution evidence — 2026-12-11 owner review
+
+<PRIVATE_DATE> is the local owner-review date; the Codespaces run timestamps below are UTC.
+
+- Branch: `phase-0/task-0008-immutable-ingestion`
+- Accepted code HEAD: `723ba184c3589604fe7902c76df05fc483187b5b`
+- Snapshot: `../snf-quality-intelligence-data/cms-p0/20261212T015737.505576Z` (outside the repository)
+- Source rows: MDS 17; claims 4; collection intervals 47; provider information 1 (69 total).
+- CCN matches: MDS 17/17; claims 4/4; provider 1/1; intervals correctly unfiltered.
+- Processing dates: MDS, claims, and provider `2026-11-01`; collection intervals `20261101`. The source formats are preserved as published.
+- All four source checks passed; metadata/page hashes and byte sizes passed; no duplicate rows or schema warnings were reported in the earlier snapshot review.
+- Focused tests: `PYTHONPATH=src uv run pytest tests/unit/test_cms_ingest.py -q` — 6 passed.
+- Full suite: `PYTHONPATH=src uv run pytest -q` — 26 passed.
+- Working tree: clean; raw snapshot not committed.
+
+The first live snapshot exposed a processing-date field-name mismatch in the manifest extractor. The source payload uses `processing_date`; the implementation was corrected and regression-tested before the accepted snapshot was acquired. The original snapshot was retained unchanged.
+
+**Disposition:** TASK-0008 acquisition, manifest, and integrity acceptance criteria are met. No P1/P2 source, normalization, analytical database, or predictive work was included. The PR remains draft and unmerged pending separate owner review.
+
+Next: TASK-0009 proposes independent schema and data-quality validation of immutable snapshots before any normalization. See [the validation plan](superpowers/plans/2026-12-11-task-0009-cms-snapshot-validation.md).

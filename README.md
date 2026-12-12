@@ -2,7 +2,7 @@
 
 A local-first analytics and research prototype for understanding skilled nursing facility (SNF) quality performance using public CMS data.
 
-**Initial target:** Bethel Home — Miravida Living, Oshkosh, Wisconsin (CCN \`525554\`). Facility identity and all source identifiers must be revalidated against current CMS source data before analytical use.
+**Initial target:** Bethel Home — Miravida Living, Oshkosh, Wisconsin (CCN `525554`). Facility identity and all source identifiers must be revalidated against current CMS source data before analytical use.
 
 ## Purpose
 
@@ -27,24 +27,24 @@ Python, uv, Streamlit, DuckDB, pandas, Plotly, Pandera, pytest, Ruff, and GitHub
 
 ## Project status
 
-**Phase 3 — data foundation.** TASK-0007's bounded historical comparability assessment is complete. The owner approved the four P0 CMS sources on 2026-12-11. TASK-0008 implements immutable source acquisition and manifests; live acquisition and owner review of the resulting snapshot remain pending. Raw CMS snapshots will be stored outside Git; none are committed. No predictive model has been trained and no forecast eligibility has been approved.
+**Phase 3 — data foundation.** TASK-0007's bounded historical comparability assessment is complete. TASK-0008's immutable acquisition for the four owner-approved P0 CMS sources is technically complete: the owner-run Codespaces acquisition retrieved 69 rows across four sources, facility filters matched, processing dates were captured, and manifest/file SHA-256 and byte-size checks passed. The full local test suite passed (26 tests). Raw CMS snapshots remain outside Git; none are committed. TASK-0009 schema and data-quality validation is in planning only and requires owner approval before implementation. No predictive model has been trained and no forecast eligibility has been approved.
 
-See [CMS live discovery](docs/CMS_LIVE_DISCOVERY.md), [historical archive inventory](docs/CMS_HISTORICAL_ARCHIVE_INVENTORY.md), [measure comparability](docs/CMS_MEASURE_COMPARABILITY.md), [source registry](docs/CMS_SOURCE_REGISTRY.md), [ingestion instructions](docs/CMS_INGESTION.md), and the [task checklist](tasks/todo.md).
+See [CMS live discovery](docs/CMS_LIVE_DISCOVERY.md), [historical archive inventory](docs/CMS_HISTORICAL_ARCHIVE_INVENTORY.md), [measure comparability](docs/CMS_MEASURE_COMPARABILITY.md), [source registry](docs/CMS_SOURCE_REGISTRY.md), [ingestion instructions and evidence](docs/CMS_INGESTION.md), and the [task checklist](tasks/todo.md).
 
-See [architecture](docs/architecture.md), [risk register](docs/risk_register.md), [CMS source registry](docs/CMS_SOURCE_REGISTRY.md), [GitHub reference catalog](docs/GITHUB_REFERENCE_CATALOG.md), and [plan](tasks/plan.md).
+See [architecture](docs/architecture.md), [risk register](docs/risk_register.md), [GitHub reference catalog](docs/GITHUB_REFERENCE_CATALOG.md), and [plan](tasks/plan.md).
 
 ## Local setup
 
 Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
-\`\`\`bash
+```bash
 uv sync --dev
 uv run pytest
 uv run ruff check .
-\`\`\`
+```
 
 The application entry point will be added in a later, separately verified phase. Until then, no Streamlit app is available to run.
 
 ## Governance
 
-Work proceeds in small, reviewable increments on feature branches. Do not merge to \`main\`, publish a release, or expand scope without owner review. See [AGENTS.md](AGENTS.md).
+Work proceeds in small, reviewable increments on feature branches. Do not merge to `main`, publish a release, or expand scope without owner review. See [AGENTS.md](AGENTS.md).

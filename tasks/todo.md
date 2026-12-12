@@ -25,9 +25,9 @@
 - [ ] Owner reviews feasibility findings before predictive development.
 
 ## Phase 3 — Data foundation
-- [ ] TASK-0008: Implement immutable acquisition and manifests for the four approved P0 sources; implementation and mocked tests added, live Codespaces acquisition and snapshot review pending. See [CMS_INGESTION.md](../docs/CMS_INGESTION.md).
-- [ ] TASK-0009: Schema validation and data-quality checks.
-- [ ] TASK-0010: Normalization and lineage.
+- [x] TASK-0008: Implement and live-verify immutable acquisition and manifests for the four owner-approved P0 sources. Four-source snapshot and integrity evidence: [CMS_INGESTION.md](../docs/CMS_INGESTION.md).
+- [ ] TASK-0009: Plan schema validation and data-quality checks; implementation awaits owner approval of [the validation plan](../docs/superpowers/plans/2026-12-11-task-0009-cms-snapshot-validation.md).
+- [ ] TASK-0010: Normalize records and preserve lineage.
 - [ ] TASK-0011: DuckDB analytical tables and join-integrity checks.
 
 ## Phase 4 — Descriptive analytics
