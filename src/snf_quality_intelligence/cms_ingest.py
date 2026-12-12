@@ -216,7 +216,7 @@ class CMSP0Acquirer:
             for record in records:
                 schema_fields.update(record)
                 schema_variants.add(tuple(sorted(record)))
-                processing_date = record.get("Processing Date")
+                processing_date = record.get("processing_date")
                 if processing_date not in (None, ""):
                     processing_dates.add(str(processing_date))
                 if facility_level:
