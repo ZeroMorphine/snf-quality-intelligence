@@ -134,38 +134,49 @@ git commit -m "feat: normalize measure-specific historical observations"
 ### Task 3: Publish a separate trend-enriched DuckDB derivative
 
 **Files:**
-- Modify: `src/snf_quality_intelligence/measure_trends.py`
-- Modify: `tests/unit/test_measure_trends.py`
+- Modify: `src/snf_quality_intelligence/measure_trend_database.py`
+- Modify: `tests/unit/test_measure_trend_database.py`
 
 **Interface:**
 - `build_measure_trend_database(base_database: str | Path, archives: Sequence[tuple[str, str | Path]], boundary_config: str | Path, output_run_dir: str | Path) -> Path`
-- `main(argv: Sequence[str] | None = None) -> int`, with `--base-database`, repeatable `--archive VINTAGE=ZIP`, `--boundary-config`, and `--output-dir`.
+- `main(argv: Sequence[str] | None = None) -> int`, with `--base-database`, repeatable `--archive VINTAGE=ZIP`, `--boundary-config`, and `--output-dir`. The executable entrypoint is `python -m snf_quality_intelligence.measure_trend_database`.
 - Default live base database: `../snf-quality-intelligence-data/duckdb/task-0013-benchmarks/20261212T070250.021077Z/snf_quality_benchmarks.duckdb`.
 - Default output root: `../snf-quality-intelligence-data/duckdb/task-0014-trends`.
 
-- [ ] **Step 1: Write failing builder integration tests.** Use a synthetic TASK-0013-like DuckDB containing all four P0 tables and three benchmark tables, plus synthetic CMS ZIPs. Assert the three trend tables, exact retained observation/version data, run metadata, source/output hashes, and unchanged schemas/logical rows for every pre-existing table. Cover missing archives/files, non-empty WAL, existing output directory, malformed source, failed trend resolution, and staging cleanup.
+- [x] **Step 1: Write failing builder integration tests.** Use a synthetic TASK-0013-like DuckDB containing all four P0 tables and three benchmark tables, plus synthetic CMS ZIPs. Assert the three trend tables, exact retained observation/version data, run metadata, source/output hashes, and unchanged schemas/logical rows for every pre-existing table. Cover missing archives/files, non-empty WAL, existing output directory, malformed source, failed trend resolution, and staging cleanup.
 
-- [ ] **Step 2: Run the integration tests and confirm they fail.**
+- [x] **Step 2: Run the integration tests and confirm they fail.**
 
-Run: `uv run pytest tests/unit/test_measure_trends.py -q`  
+Run: `uv run pytest tests/unit/test_measure_trend_database.py tests/unit/test_measure_trends.py -q`  
 Expected: failures for missing builder behavior.
 
-- [ ] **Step 3: Implement the staged-copy builder.** Copy the accepted TASK-0013 database; add only `measure_observation_versions`, `measure_trend_observations`, and `measure_trend_run_metadata`. Keep raw source score/footnote strings in version rows; store canonical scores and differences without float conversion. Use a run transaction and external staging directory.
+- [x] **Step 3: Implement the staged-copy builder.** Copy the accepted TASK-0013 database; add only `measure_observation_versions`, `measure_trend_observations`, and `measure_trend_run_metadata`. Keep raw source score/footnote strings in version rows; store canonical scores and differences without float conversion. Use a run transaction and external staging directory.
 
-- [ ] **Step 4: Verify immutability and atomic publication.** Fingerprint every table in the base database before/after (schema plus canonical logical rows), verify the source DB SHA-256 is unchanged, compare the copied pre-existing tables, write `run_manifest.json` and `validation.json`, then atomically publish. Refuse overwrite and remove staging artifacts on failure. All outputs must be outside the Git repository.
+- [x] **Step 4: Verify immutability and atomic publication.** Fingerprint every table in the base database before/after (schema plus canonical logical rows), verify the source DB SHA-256 is unchanged, compare the copied pre-existing tables, write `run_manifest.json` and `validation.json`, then atomically publish. Refuse overwrite and remove staging artifacts on failure. All outputs must be outside the Git repository.
 
-- [ ] **Step 5: Run focused integration tests.**
+- [x] **Step 5: Run focused integration tests.**
 
-Run: `uv run pytest tests/unit/test_measure_trends.py -q`  
+Run: `uv run pytest tests/unit/test_measure_trend_database.py tests/unit/test_measure_trends.py -q`  
 Expected: all trend unit and builder integration tests pass.
 
-- [ ] **Step 6: Commit this slice.**
+- [x] **Step 6: Commit this slice.**
 
 ```bash
 git add -- src/snf_quality_intelligence/measure_trends.py tests/unit/test_measure_trends.py
 git diff --cached --check
 git commit -m "feat: publish measure trend DuckDB derivative"
 ```
+
+**Task 3 execution record — 2026-12-12**
+
+- RED: [CI run 200](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49008094454) showed the seven new builder tests failing at the absent builder module while the prior 187 tests passed.
+- Builder implementation is isolated in `src/snf_quality_intelligence/measure_trend_database.py`; period logic remains in `measure_trends.py`. This keeps DuckDB publication orchestration separate from source-period semantics.
+- The builder requires the exact three inventoried vintages and distinct ZIP paths; it reuses the shared strict archive reader and fails closed for missing MDS/claims resources or unmapped measure/resident-type pairs.
+- Publication copies the accepted TASK-0013 database into an external same-filesystem staging directory, adds exactly the three approved tables, stores raw scores/footnotes as strings, stores JSON provenance, and uses a DuckDB transaction.
+- It fingerprints every pre-existing base table's schema and logical rows, verifies the copied and enriched database retain all seven TASK-0013 tables unchanged, verifies new-table row counts, checks the base database/WAL plus archive/config/crosswalk hashes immediately before publish, and atomically renames the completed run directory. Failure rolls back the DuckDB transaction and removes staging.
+- CLI coverage runs `python -m snf_quality_intelligence.measure_trend_database` with explicit archive arguments.
+- Final verification: [CI run 217](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49009246302) passed **198 tests** and Ruff.
+- Execution adaptation: the connected GitHub environment provides branch edits and Actions, not the Codespaces worktree or external data directory. The full CI run includes both focused test modules; the explicitly isolated pytest command was not run. No live CMS ZIP or TASK-0013 database was read, and no production/external DuckDB derivative was created. Task 4 remains the live evidence gate.
 
 ### Task 4: Live Codespaces verification and evidence
 
