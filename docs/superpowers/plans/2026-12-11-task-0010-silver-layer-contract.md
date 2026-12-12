@@ -205,7 +205,7 @@ Specification lifecycle:
 - Duplicate natural key within a source snapshot:
   - MDS/claims: CCN + measure code + resident type + exact measure period.
   - Provider: CCN.
-  - Intervals: measure code + exact collection start + exact collection end + exact measure date range; do not collapse multiple intervals.
+  - Intervals: preserve every row. Report exact duplicate interval tuples as warnings until CMS interval-row identity and duplicate semantics are independently established; do not deduplicate them.
 - Invalid date syntax, impossible dates, reversed interval, invalid MDS period, or malformed claims date-range period.
 - A source value cannot be parsed where the Silver contract requires a typed value and preserving the raw value would not make the target field safe. Prefer raw-preserving warning over unnecessary hard failure for optional fields.
 
