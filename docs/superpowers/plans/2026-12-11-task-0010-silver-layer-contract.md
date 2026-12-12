@@ -269,6 +269,17 @@ PYTHONPATH=src uv run python -m snf_quality_intelligence.cms_validation \
   --ccn 525554
 ```
 
+Then run the Silver transformation into the external data directory:
+
+```bash
+PYTHONPATH=src uv run python -m snf_quality_intelligence.cms_silver \
+  --snapshot ../snf-quality-intelligence-data/cms-p0/20261212T015737.505576Z \
+  --output-dir ../snf-quality-intelligence-data/silver \
+  --ccn 525554
+```
+
+The command refuses to overwrite an existing deterministic run directory. Use a separate output directory for a repeatability comparison. Each completed run contains four source JSONL files, `manifest.json`, and `validation.json`.
+
 Capture a sorted SHA-256 inventory of the complete Bronze snapshot before and after transformation and require no differences. Verify output hashes by rerunning the same transformation into a separate temporary destination and comparing the record JSONL files byte-for-byte. Keep generated Silver data and reports outside Git.
 
 ## 10. Acceptance criteria
