@@ -32,4 +32,4 @@
 
 ## Current phase gate
 
-**Phase 3 — data foundation is active.** TASK-0007's bounded historical feasibility assessment is complete. TASK-0008's immutable acquisition for the four owner-approved P0 sources is technically complete and documented; raw snapshots remain outside Git. TASK-0009 is in planning only. Do not implement validation, normalize records, build analytical storage, or expand sources until the owner approves the TASK-0009 plan. P1/P2 sources remain excluded.
+**Phase 3 — data foundation is active.** TASK-0007's bounded historical feasibility assessment and TASK-0008's immutable acquisition for the four owner-approved P0 sources are complete. TASK-0009 implementation is owner-authorized and code is present; Codespaces test, live-snapshot validation, and read-only hash verification remain pending. Do not normalize records, build analytical storage, or expand sources until TASK-0009 passes its gate and the owner separately approves the next task. P1/P2 sources remain excluded.

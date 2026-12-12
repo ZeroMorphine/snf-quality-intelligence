@@ -66,3 +66,24 @@ The first live snapshot exposed a processing-date field-name mismatch in the man
 **Disposition:** TASK-0008 acquisition, manifest, and integrity acceptance criteria are met. No P1/P2 source, normalization, analytical database, or predictive work was included. The PR remains draft and unmerged pending separate owner review.
 
 Next: TASK-0009 proposes independent schema and data-quality validation of immutable snapshots before any normalization. See [the validation plan](superpowers/plans/2026-12-11-task-0009-cms-snapshot-validation.md).
+
+
+## TASK-0009 — Offline snapshot validation (owner-authorized)
+
+The read-only validator is implemented in `src/snf_quality_intelligence/cms_validation.py`. It validates the four approved P0 sources, source-specific required fields, CCN filtering, periods and processing dates, nonblank numeric scores, duplicate natural keys, page offsets/counts, safe paths, metadata/page byte sizes, SHA-256 hashes, and manifest reconciliation. Additional fields are surfaced as warnings. The CLI performs no network requests and does not write to the snapshot.
+
+Run against the retained owner snapshot from the repository root:
+
+```bash
+PYTHONPATH=src uv run python -m snf_quality_intelligence.cms_validation --snapshot ../snf-quality-intelligence-data/cms-p0/20261212T015737.505576Z --ccn 525554
+```
+
+Run the validator tests and repository gates:
+
+```bash
+PYTHONPATH=src uv run pytest tests/unit/test_cms_validation.py -q
+PYTHONPATH=src uv run pytest -q
+uv run ruff check .
+```
+
+Save the validator report outside Git (for example, redirect stdout to a JSON file in the snapshot's parent directory). Before and after validation, compare the manifest and every page's SHA-256 to demonstrate that raw inputs were not modified. Do not mark TASK-0009 complete until the owner returns successful command output and hash evidence. TASK-0010 remains unauthorized.
