@@ -84,22 +84,29 @@ git commit -m "feat: acquire CMS State US Averages snapshot"
 **Interface:**
 - `validate_state_us_averages_snapshot(snapshot_dir: str | Path) -> dict[str, Any]`
 
-- [ ] **Step 1: Add failing validation tests.** Cover observed 54-row/51-column shape, unique nonblank headers, exact row widths, required geography/processing-date fields, exactly one `WI` and `NATION`, unique geography keys, valid consistent processing dates, metadata identity, duplicate headers/keys, missing WI/NATION, wrong shape, malformed CSV, blank/inconsistent dates, and hash/byte-size mismatch.
-- [ ] **Step 2: Run the focused tests and confirm the new assertions fail.**
+- [x] **Step 1: Add failing validation tests.** Cover observed 54-row/51-column shape, unique nonblank headers, exact row widths, required geography/processing-date fields, exactly one `WI` and `NATION`, unique geography keys, valid consistent processing dates, metadata identity, duplicate headers/keys, missing WI/NATION, wrong shape, malformed CSV, blank/inconsistent dates, and hash/byte-size mismatch.
+- [x] **Step 2: Run the focused tests and confirm the new assertions fail.**
 
 Run: `uv run pytest tests/unit/test_cms_state_us_averages.py -q`  
 Expected: FAIL for the new validation cases.
 
-- [ ] **Step 3: Implement read-only validation with `csv.DictReader`.** Preserve header spelling and cell strings. Validate hashes before parsing; reject schema/row drift against the approved baseline; keep blanks missing. Verify the dictionary PDF signature and record its captured URL/hash and the catalog-versus-rendered-version discrepancy.
-- [ ] **Step 4: Write `validation.json` beside the external snapshot.** Include status, row/column counts, ordered headers/header hash, geography keys, processing-date set, errors, and warnings. Do not rewrite raw CSV, metadata, or PDF.
-- [ ] **Step 5: Run the focused tests and require PASS.**
-- [ ] **Step 6: Commit this slice.**
+- [x] **Step 3: Implement read-only validation with `csv.DictReader`.** Preserve header spelling and cell strings. Validate hashes before parsing; reject schema/row drift against the approved baseline; keep blanks missing. Verify the dictionary PDF signature and record its captured URL/hash and the catalog-versus-rendered-version discrepancy.
+- [x] **Step 4: Write `validation.json` beside the external snapshot.** Include status, row/column counts, ordered headers/header hash, geography keys, processing-date set, errors, and warnings. Do not rewrite raw CSV, metadata, or PDF.
+- [x] **Step 5: Run the focused tests and require PASS.**
+- [x] **Step 6: Commit this slice.**
 
 ```bash
 git add src/snf_quality_intelligence/cms_state_us_averages.py tests/unit/test_cms_state_us_averages.py
 git diff --cached --check
 git commit -m "feat: validate CMS state benchmark snapshot"
 ```
+
+**Execution record (2026-12-12):**  
+- RED: commit `1a343be` produced 13 expected validation failures because the validator was not present; 99 existing tests passed.
+- GREEN: validator implementation is in `3b49545`; the initial valid-fixture test exposed a list/tuple header-contract comparison bug, fixed in `8ce6c3d`. Formatting/import corrections and preservation of the nine Task 1 acquisition tests followed in `e0701d9`, `71da40a`, and `ef8f569`.
+- Final verification: GitHub Actions run [48941487804](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/48941487804) reports **121 passed** and **Ruff all checks passed**. The repository-wide suite included the focused acquisition/validation module; it was not run as a separate isolated command.
+- Raw CSV, metadata, and PDF are read-only inputs. The validator writes `validation.json` and adds validation results to `manifest.json`; it does not alter the source-file bytes.
+- Live CMS acquisition and validation of the actual capture remain pending a Codespaces run.
 
 ### Task 3: Define the measure crosswalk and calculate only supported comparisons
 
