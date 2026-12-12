@@ -47,8 +47,8 @@ SOURCE_FIELDS = {
     "qmdc-9999": {
         "measure_code": "measure_code",
         "measure_description": "measure_description",
-        "data_collection_period_from_date": "collection_period_start",
-        "data_collection_period_through_date": "collection_period_end",
+        "data_collection_period_from_date": "collection_period_start_raw",
+        "data_collection_period_through_date": "collection_period_end_raw",
         "measure_date_range": "measure_date_range",
         "processing_date": "source_processing_date",
     },
@@ -137,6 +137,10 @@ def map_source_record(
         end_iso = _iso_interval_date(end, "data_collection_period_through_date")
         if start_iso > end_iso:
             raise ValueError("Collection period start is after end")
+        data["collection_period_start"] = start_iso
+        data["collection_period_end"] = end_iso
+        states["collection_period_start"] = "present"
+        states["collection_period_end"] = "present"
         data["ccn"] = None
         states["ccn"] = "not_applicable"
     else:
@@ -152,6 +156,7 @@ def map_source_record(
     record = {
         "silver_schema_version": SCHEMA_VERSION,
         "source_dataset_id": dataset_id,
+        "source_name": {"djen-97ju": "mds_quality_measures", "ijh5-nb2v": "medicare_claims_quality_measures", "qmdc-9999": "data_collection_intervals", "4pq5-n9py": "provider_information"}[dataset_id],
         "transformation_version": TRANSFORMATION_VERSION,
         **data,
         "value_states": states,
