@@ -213,7 +213,7 @@ def test_renders_available_filters_chart_summary_and_always_visible_table(monkey
     assert metrics["Retained but not plotted"] == "0"
     assert app.dataframe
     assert "2025Q1" in str(app.dataframe[0].value)
-    assert any("Select a point" in item.value for item in app.caption)
+    assert any("Select a chart point" in item.value for item in app.caption)
     table_text = [str(table.value) for table in app.dataframe]
     assert any(
         "Reporting period" in table and "Specification" in table
