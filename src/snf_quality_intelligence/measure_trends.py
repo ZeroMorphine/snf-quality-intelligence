@@ -730,13 +730,10 @@ def resolve_measure_trend_observations(
         )
         if duplicate:
             status = "duplicate_key_ambiguous"
-            signature = ()
         elif len(signatures) > 1:
             status = "cross_publication_conflict"
-            signature = ()
         else:
             status = "resolved"
-            signature = next(iter(signatures))
         observations.append(_canonical_base(group, status))
 
     _add_claims_overlaps(observations)
