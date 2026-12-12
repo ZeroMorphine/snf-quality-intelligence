@@ -240,6 +240,10 @@ def test_builds_external_trend_database_and_preserves_every_task0013_table(
         assert connection.execute(
             "SELECT COUNT(*) FROM measure_observation_versions"
         ).fetchone()[0] == 18
+        [source_archive_path] = connection.execute(
+            "SELECT source_archive_path FROM measure_observation_versions LIMIT 1"
+        ).fetchone()
+        assert Path(source_archive_path).is_absolute()
         assert connection.execute(
             "SELECT COUNT(*) FROM measure_trend_observations"
         ).fetchone()[0] == 6
@@ -279,6 +283,7 @@ def test_builds_external_trend_database_and_preserves_every_task0013_table(
     assert manifest["source_database_sha256_after"] == source_hash
     assert manifest["output_database_sha256"] == hashlib.sha256(result.read_bytes()).hexdigest()
     assert manifest["archive_count"] == 3
+    assert all(Path(item["archive_path"]).is_absolute() for item in manifest["archives"])
     assert manifest["counts"]["version_count"] == 18
     assert manifest["counts"]["observation_count"] == 6
     assert validation["status"] == "passed"
@@ -457,10 +462,7 @@ def test_builder_rolls_back_partial_trend_tables_and_removes_staging(
     assert hashlib.sha256(source.read_bytes()).hexdigest() == source_hash
 
 
-def test_cli_builds_trend_database_from_explicit_archives(
-    tmp_path: Path,
-    capsys: pytest.CaptureFixture[str],
-) -> None:
+def test_cli_builds_trend_database_from_explicit_archives(tmp_path: Path) -> None:
     source = tmp_path / "source.duckdb"
     create_task0013_database(source)
     archives = write_three_trend_archives(tmp_path / "archives")
