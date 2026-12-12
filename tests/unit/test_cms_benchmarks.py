@@ -143,7 +143,7 @@ def test_loads_mds_and_claims_crosswalk_entries(tmp_path: Path) -> None:
 def test_rejects_duplicate_p0_crosswalk_key(tmp_path: Path) -> None:
     path = write_crosswalk(tmp_path, [entry(), entry(p1_column=CLAIMS_COLUMN)])
 
-    with pytest.raises(ValueError, match="duplicate"):
+    with pytest.raises(ValueError, match="(?i)duplicate"):
         load_benchmark_crosswalk(path, HEADERS)
 
 
