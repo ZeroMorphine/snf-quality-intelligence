@@ -3,11 +3,11 @@
 **Date:** 2026-12-12  
 **Status:** Technical CI complete; live artifact and browser acceptance remain open  
 **Branch:** `phase-0/dashboard-mvp-data-verification`  
-**Verified implementation head:** `49d8d2f74a14fadfa869679bfc43e8f44ff671ef`
+**Verified implementation head:** `1277f8c607bdcf62cf13de52c2ddd7c0371ac709`
 
 ## Scope
 
-A read-only integration verifier exercises five distinct data-loader functions used by the Streamlit Executive Overview and the four pages: Facility Profile, Quality Measures, Survey & Deficiencies, and Staffing & Benchmarks using the explicitly selected TASK-0014 DuckDB artifact. It pins the accepted database SHA-256 and TASK-0014 run ID, validates source and crosswalk invariants, verifies that TASK-0020's 21 measure definitions remain suppressed with no numeric thresholds, and hashes the database before and after loader execution.
+A read-only integration verifier exercises all five data-loader functions used by the Streamlit Executive Overview and its four pages (Facility Profile, Quality Measures, Survey & Deficiencies, and Staffing & Benchmarks) against the explicitly selected TASK-0014 DuckDB artifact. It pins the accepted database SHA-256 and TASK-0014 run ID, validates source and crosswalk invariants, verifies that TASK-0020's 21 measure definitions remain suppressed with no numeric thresholds, and hashes the database before and after loader execution.
 
 The command is exposed by the package module:
 
@@ -21,7 +21,7 @@ It also accepts `--database` as an explicit path. Missing configuration, an unex
 
 ## CI verification
 
-GitHub Actions run [49039043044](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49039043044) completed successfully on the exact implementation head above.
+GitHub Actions run [49039359511](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49039043044) completed successfully on the exact implementation head above.
 
 - Python 3.12.16.
 - `uv sync --dev`: passed.
@@ -59,7 +59,7 @@ The verifier pins the TASK-0013 run ID, P1 processing date, and exact crosswalk 
 - Run [49036712028](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49036712028) showed the new contract tests failing because the verifier function was absent (7 new verifier tests failed while the previous 294 tests passed).
 - Run [49037488048](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49037488048) showed the CLI regression test failing because package-module execution returned exit code 0 without invoking the verifier.
 - Review tests were expanded for absent and weakened TASK-0020 safeguards. Run [49038062831](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038062831) reproduced five fail-open cases (missing forecast flag, non-final threshold status, missing threshold, disabled owner approval, and removed no-auto-label policy); the final verifier rejects each.
-- The function and module entry point were then implemented. The final code head passed all 316 tests and Ruff.
+- The function and module entry point were then implemented. The current implementation head `1277f8c607bdcf62cf13de52c2ddd7c0371ac709` passed all 316 tests and Ruff, including the added run-ID, crosswalk-hash, processing-date, row-disposition, malformed-configuration, and resolved-observation checks.
 - Run [49038330166](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038330166) reproduced two additional integration gaps: the benchmark-context source lineage and status-count checks were absent. The final verifier invokes and validates that loader; the final implementation CI passed all 316 tests and Ruff (run [49039043044](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49039043044)).
 
 ## Not verified in this execution
