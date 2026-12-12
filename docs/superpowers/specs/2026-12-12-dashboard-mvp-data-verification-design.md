@@ -12,7 +12,7 @@ Provide one reproducible command that verifies the exact accepted TASK-0014 Duck
 
 - Require the explicitly supplied `SNF_QUALITY_DATABASE` path (or an explicit CLI path).
 - Verify the file SHA-256 against the accepted TASK-0014 artifact before reading.
-- Exercise the Executive Overview, Quality Measures, Survey & Deficiencies, and Staffing & Benchmarks data loaders.
+- Exercise every data-loader path used by Executive Overview, Quality Measures (canonical observations and benchmark context), Survey & Deficiencies, and Staffing & Benchmarks.
 - Check target CCN, TASK-0014 run identity/integrity, observed row counts, P1/P0 context boundaries, and TASK-0020 suppression invariants.
 - Re-hash the file after all reads and fail if it changed.
 - Emit a concise JSON report to stdout and a non-zero exit code on failure.
@@ -26,7 +26,7 @@ Provide one reproducible command that verifies the exact accepted TASK-0014 Duck
 
 ## Approaches considered
 
-1. **One read-only integration command (selected).** Calls the existing four loader functions, validates the pinned artifact and shared invariants, and checks hash immutability. It reuses existing application code and dependencies.
+1. **One read-only integration command (selected).** Calls the five existing data-loader functions, including the separate Quality Measures benchmark-context loader, validates the pinned artifact and shared invariants, and checks hash immutability. It reuses existing application code and dependencies.
 2. **Another synthetic DuckDB test suite.** Useful for logic isolation, but it would repeat the tests already present and still would not validate the accepted external artifact.
 3. **Browser automation.** Could exercise rendered pages, but it requires a browser runtime and UI-specific dependencies; it is not necessary to close the current data-loader integration gap and is not available through the repository connector.
 
