@@ -189,8 +189,9 @@ def _database_table_state(connection: Any) -> dict[str, dict[str, Any]]:
     ).fetchall()
     state = {}
     for (table,) in tables:
+        pragma_name = table.replace("'", "''")
         table_info = connection.execute(
-            f"PRAGMA table_info({_quote_identifier(table)})"
+            f"PRAGMA table_info('{pragma_name}')"
         ).fetchall()
         rows = connection.execute(
             f"SELECT * FROM {_quote_identifier(table)}"
@@ -231,27 +232,21 @@ def _insert_rows(
         f"({', '.join(_quote_identifier(name) for name in names)}) "
         f"VALUES ({placeholders})"
     )
-    json_fields = json_fields or {}
+    json_source_fields = {
+        target_name: source_name
+        for source_name, target_name in (json_fields or {}).items()
+    }
     values = []
     for row in rows:
-        values.append(
-            tuple(
-                _json_text(row.get(source_field, [] if source_field == "overlapping_period_labels" else {}))
-                if source_field in json_fields
-                else row.get(source_field)
-                for name in names
-                for source_field in [
-                    next(
-                        (
-                            source_name
-                            for source_name, target_name in json_fields.items()
-                            if target_name == name
-                        ),
-                        name,
-                    )
-                ]
-            )
-        )
+        row_values = []
+        for name in names:
+            source_field = json_source_fields.get(name)
+            if source_field is None:
+                row_values.append(row.get(name))
+                continue
+            default = [] if source_field == "overlapping_period_labels" else {}
+            row_values.append(_json_text(row.get(source_field, default)))
+        values.append(tuple(row_values))
     connection.executemany(insert_sql, values)
 
 
