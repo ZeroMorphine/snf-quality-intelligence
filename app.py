@@ -255,6 +255,11 @@ def main() -> None:
             title="Quality Measures",
             icon=":material/monitoring:",
         ),
+        st.Page(
+            "pages/3_Survey_Deficiencies.py",
+            title="Survey & Deficiencies",
+            icon=":material/fact_check:",
+        ),
     ]
     selected_page = st.navigation(pages, position="top")
     st.set_page_config(
