@@ -204,14 +204,24 @@ After the branch is checked out cleanly in Codespaces, execute from the reposito
 ```bash
 set -euo pipefail
 
+test -z "$(git status --porcelain)" || {
+  echo "Stop: Codespaces worktree is not clean." >&2
+  exit 1
+}
+git fetch origin
+git switch phase-0/task-0014-trend-engine-design
+git pull --ff-only origin phase-0/task-0014-trend-engine-design
+test "$(git branch --show-current)" = "phase-0/task-0014-trend-engine-design"
+test -z "$(git status --porcelain)"
+
 BASE_DB="../snf-quality-intelligence-data/duckdb/task-0013-benchmarks/20261212T070250.021077Z/snf_quality_benchmarks.duckdb"
 ARCHIVE_DIR="../snf-quality-intelligence-data/cms-archives"
 
-printf '%s  %s\\n' \
+printf '%s  %s\n' \
   'bc0f617541c13e7f076475dffeffa255eec16ded26b146268ce643c12a2b26c3' "$BASE_DB" \
   | sha256sum --check -
 
-printf '%s  %s\\n' \
+printf '%s  %s\n' \
   '6f937b9daf74815b02e234d3e9043b09f975e9cfc633e3bbd3811af41c46b0ef' "$ARCHIVE_DIR/nursing-homes_2026-06-24.zip" \
   'cd828b01bb1958701a9c244d1473cb6ae9f55c825017ae01a67462c50f3b4935' "$ARCHIVE_DIR/nursing-homes_2026-08-26.zip" \
   'b456ceebba420790142cd833988bbf93e17b7610791a2ba3af6217b6d2b6df28' "$ARCHIVE_DIR/nursing-homes_2026-10-28.zip" \
