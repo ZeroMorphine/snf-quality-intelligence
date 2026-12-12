@@ -75,6 +75,7 @@ def test_mds_mapping_keeps_quarter_average_footnotes_and_period_separate() -> No
     assert result["published_measure_period"] == "2025Q3-2026Q2"
     assert result["period_start"] == "2025-07-01"
     assert result["period_end"] == "2026-06-30"
+    assert result["specification_resolution_status"] == "crosswalk_review_required"
     assert result["value_states"]["quarterly_scores.q1"] == "present"
     assert result["value_states"]["quarterly_scores.q2"] == "blank"
     assert result["value_states"]["quarterly_scores.q3"] == "unavailable"
