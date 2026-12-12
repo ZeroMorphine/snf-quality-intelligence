@@ -1,6 +1,6 @@
 # TASK-0017 — Interactive Quality Measures Explorer
 
-**Status:** Design proposal for owner review; design work only.
+**Status:** Owner-approved for implementation on 2026-12-12.
 **Repository:** `ZeroMorphine/snf-quality-intelligence`
 **Base:** TASK-0015 Executive Overview branch, `9372bde8ee37e1618ff1f0f72d0e641db1def743`
 **Target facility:** Bethel Home — Miravida Living, Oshkosh, Wisconsin (CCN `525554`)
