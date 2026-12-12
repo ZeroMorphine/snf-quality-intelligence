@@ -44,7 +44,9 @@ uv sync --dev
 uv run pytest
 uv run ruff check .
 export PYTHONPATH="$PWD/src"
-SNF_QUALITY_DATABASE=../snf-quality-intelligence-data/duckdb/task-0014-trends/<run-id>/snf_quality_trends.duckdb uv run streamlit run app.py
+export SNF_QUALITY_DATABASE=../snf-quality-intelligence-data/duckdb/task-0014-trends/20261212T184652.440074Z/snf_quality_trends.duckdb
+uv run streamlit run app.py
+uv run python -m snf_quality_intelligence.dashboard_mvp_verification
 ```
 
 The Executive Overview entry point is `app.py`. Set `SNF_QUALITY_DATABASE` to the accepted TASK-0014 external DuckDB file before launch; the app does not scan for or select a latest run. The verification command checks that same pinned database through all four dashboard loaders and exits non-zero when the artifact, lineage, predictive safeguards, or post-read hash does not match. Because this repository keeps `package = false` and uses a `src/` layout, export `PYTHONPATH="$PWD/src"` in the shell before launching Streamlit or running the verifier.
