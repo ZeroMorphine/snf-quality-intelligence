@@ -4,7 +4,7 @@
 
 **Goal:** Add one reproducible, read-only integration command for the exact accepted TASK-0014 DuckDB artifact.
 
-**Architecture:** Reuse the four existing dashboard data loaders and verify their outputs against the target facility, accepted run/artifact identity, source-context boundaries, and the still-suppressed TASK-0020 contract. Hash the database before and after all reads.
+**Architecture:** Reuse the four existing dashboard data loaders and verify their outputs against the target facility, accepted run/artifact identity, source-context boundaries, and the still-suppressed TASK-0020 contract. Hash the database before and after all reads. Run the command directly as a package module; no extra wrapper script.
 
 **Tech Stack:** Python 3.12+ standard library, existing DuckDB/Streamlit application modules, pytest, Ruff. No dependency changes.
 
@@ -35,25 +35,27 @@
 
 **Files:**
 - Create: \`tests/unit/test_dashboard_mvp_verification.py\`
-- Create later: \`scripts/verify_dashboard_mvp.py\`
+- Create: \`src/snf_quality_intelligence/dashboard_mvp_verification.py\`
 
 **Interface:**
 - \`verify_dashboard_mvp(database_path: str | Path) -> dict[str, Any]\`
 
-- [ ] Write tests for a valid read-only run, wrong artifact hash, incorrect provider/run identity, any forecast enabled, a non-null threshold, and database mutation during a loader call.
-- [ ] Run the focused test module in GitHub Actions and confirm the expected RED failure because the verifier module/function does not yet exist.
+- [x] Write tests for a valid read-only run, wrong artifact hash, incorrect provider/run identity, any forecast enabled, a non-null threshold, and database mutation during a loader call.
+- [x] Add CLI coverage for invoking the package module without a configured database path.
+- [x] Run the focused/full CI test workflow and confirm RED for the missing verifier function and then for the missing module \`__main__\` behavior.
 
 ### Task 2: Minimal verifier and CLI
 
 **Files:**
-- Create: \`scripts/verify_dashboard_mvp.py\`
+- Modify: \`src/snf_quality_intelligence/dashboard_mvp_verification.py\`
 
-- [ ] Implement SHA-256 streaming using the standard library.
-- [ ] Verify the accepted TASK-0014 file hash and run ID.
-- [ ] Call the existing Executive Overview, measure explorer, survey/deficiency, and staffing/benchmark loaders.
-- [ ] Validate CCN, canonical observation count, source family record totals, benchmark mapping dispositions, P1 lineage, 20 survey fields, 24 staffing mappings, six footnotes, and all 21 suppressed eligibility definitions.
-- [ ] Re-hash in a \`finally\` block and fail on any mutation.
-- [ ] Add JSON stdout/stderr CLI behavior with \`--database\` and \`SNF_QUALITY_DATABASE\`.
+- [x] Implement SHA-256 streaming using the standard library.
+- [x] Verify the accepted TASK-0014 file hash and run ID.
+- [x] Call the existing Executive Overview, measure explorer, survey/deficiency, and staffing/benchmark loaders.
+- [x] Validate CCN, canonical observation count, source family record totals, benchmark mapping dispositions, P1 lineage, 20 survey fields, 24 staffing mappings, six footnotes, and all 21 suppressed eligibility definitions.
+- [x] Re-hash in a \`finally\` block and fail on any mutation.
+- [x] Add JSON stdout/stderr CLI behavior with \`--database\` and \`SNF_QUALITY_DATABASE\`.
+- [x] Expose the CLI through \`python -m snf_quality_intelligence.dashboard_mvp_verification\`; no extra \`scripts/\` package or wrapper.
 
 ### Task 3: Verification and evidence
 
@@ -61,9 +63,37 @@
 - Modify: this plan.
 - Create: \`docs/superpowers/evidence/2026-12-12-dashboard-mvp-data-verification.md\`.
 
-- [ ] Run focused tests, full pytest, Ruff, and \`git diff --check\` in CI.
-- [ ] Verify the exact pushed head and full CI job result before recording success.
-- [ ] Record the live external-artifact command as **not run by this implementation** unless the accepted database is actually accessible. The owner must run the command in Codespaces/local workspace containing the file.
-- [ ] Keep browser, keyboard, viewport, and visual checks open; this is a data-loader integration check only.
-- [ ] Keep the draft PR unmerged and do not deploy.
+- [x] Run full pytest and Ruff in GitHub Actions on the exact final implementation head.
+- [x] Verify the exact pushed head and full CI job result before recording success.
+- [ ] Run the command against the accepted external TASK-0014 artifact in the owner’s Codespaces/local workspace and confirm the live database hash remains unchanged.
+- [ ] Complete live Streamlit browser, keyboard, and responsive viewport checks (320px, 768px, 1024px, 1440px).
+- [x] Record that synthetic CI and AppTests do not substitute for the owner’s live artifact/browser checks.
+- [x] Keep the draft PR unmerged and do not deploy.
+
+---
+
+## Verification record — 2026-12-12
+
+- Implementation branch: \`phase-0/dashboard-mvp-data-verification\`.
+- Final implementation head at CI verification: \`15982033c691ebd092308e0e497b1332d36b6f57\`.
+- GitHub Actions run [49037554665](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49037554665) passed on that exact head:
+  - Python 3.12.16; \`uv sync --dev\`: passed.
+  - \`uv run pytest\`: **302 passed**.
+  - \`uv run ruff check .\`: **All checks passed**.
+- No dependency, \`pyproject.toml\`, or \`uv.lock\` change.
+- TDD RED evidence: GitHub Actions run [49036712028](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49036712028) showed the new verifier contract tests failing because the verifier function was absent; run [49037488048](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49037488048) showed the package-module CLI test failing because module execution returned 0 without the CLI guard. The implementation then passed all 302 tests.
+- The CLI is invoked from the repository root with \`PYTHONPATH="$PWD/src"\`, for example:
+
+\`\`\`bash
+export PYTHONPATH="$PWD/src"
+SNF_QUALITY_DATABASE=../snf-quality-intelligence-data/duckdb/task-0014-trends/20261212T184652.440074Z/snf_quality_trends.duckdb \\
+  uv run python -m snf_quality_intelligence.dashboard_mvp_verification
+\`\`\`
+
+- Expected accepted artifact SHA-256 is pinned in the verifier: \`903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead\`; expected TASK-0014 run ID: \`20261212T184652.440074Z\`.
+- The verifier calls the existing four read-only loaders and checks the target CCN, P0/P1 identity and lineage, 17 MDS and 4 claims source rows, 243 publication versions, 151 canonical observations, benchmark dispositions (20 context-only / 1 suppressed / 0 comparable), 20 survey summary fields, 16 context-only and 8 facility-only staffing mappings, six staffing footnotes, and 21 suppressed TASK-0020 measure definitions with null thresholds.
+- It hashes the selected DuckDB before and after loader execution and raises if the file changes. CI tests use a temporary file and stubs to verify orchestration and mutation detection; they do not read the accepted external database.
+- **Not verified here:** the accepted external DuckDB artifact is not mounted in this environment. The live command, live before/after database hash, live Streamlit rendering, keyboard checks, and responsive viewport checks remain owner-side acceptance steps.
+- No live CMS acquisition, external database change, new dependency, merge, or deployment occurred.
+- Owner acceptance remains separate from technical CI completion.
 
