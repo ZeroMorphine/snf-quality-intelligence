@@ -406,7 +406,7 @@ def build_measure_trend_database(
         )
     )
     try:
-        database_path = staging / "snf_quality_benchmarks_trends.duckdb"
+        database_path = staging / "snf_quality_trends.duckdb"
         shutil.copy2(source, database_path)
         if _sha256_file(database_path) != source_hash_before:
             raise RuntimeError(
