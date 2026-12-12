@@ -33,6 +33,7 @@
 - [ ] TASK-0017: Quality Measures.
 - [ ] TASK-0018: Survey & Deficiency Intelligence — technically implemented on `phase-0/task-0018-survey-deficiency-summary`; read-only P0 Provider Information cycle summary only (not citation-level); 260 tests and Ruff pass. Draft PR review and owner acceptance remain separate.
 - [ ] TASK-0019: Staffing & Benchmark Analytics — technically implemented on `phase-0/task-0019-staffing-benchmark-analytics`; 16 context-only mappings, seven U.S.-only P1 fields, eight facility-only fields, and six source footnotes. 287 tests and Ruff pass. Draft PR review, live external database verification, and owner acceptance remain separate.
+- [x] Dashboard MVP data-path verifier — implemented on `phase-0/dashboard-mvp-verifier`; read-only check across all five data-loader functions, accepted TASK-0014 identity/hash, source lineage, and TASK-0020 suppression safeguards. 316 tests and Ruff pass; live external artifact and UI acceptance remain open.
 
 ## Phase 6 — Predictive decision support
 - [ ] TASK-0020: Measure-specific deterioration definitions and eligibility — authorized 2026-12-12; implementation submitted on `phase-0/task-0020-deterioration-eligibility` for owner review. All 21 current definitions are suppressed and numeric thresholds remain unset.
