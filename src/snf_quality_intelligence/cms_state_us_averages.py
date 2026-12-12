@@ -73,6 +73,11 @@ def _request_bytes(
     return content
 
 
+def _distribution_data(item: Mapping[str, Any]) -> Mapping[str, Any]:
+    data = item.get("data", item)
+    return data if isinstance(data, Mapping) else {}
+
+
 def resolve_csv_distribution(
     metadata: Mapping[str, Any],
 ) -> tuple[str, str]:
@@ -90,7 +95,9 @@ def resolve_csv_distribution(
         item
         for item in distributions
         if isinstance(item, Mapping)
-        and str(item.get("mediaType", "")).split(";", 1)[0].strip().lower()
+        and str(_distribution_data(item).get("mediaType", "")).split(";", 1)[0]
+        .strip()
+        .lower()
         == "text/csv"
     ]
     if not candidates:
@@ -100,7 +107,7 @@ def resolve_csv_distribution(
             "CMS metadata does not resolve exactly one current CSV distribution"
         )
 
-    distribution = candidates[0]
+    distribution = _distribution_data(candidates[0])
     download_url = distribution.get("downloadURL")
     media_type = str(distribution.get("mediaType", "")).strip()
     if not isinstance(download_url, str) or not download_url.strip():
@@ -164,7 +171,8 @@ def acquire_state_us_averages(
         selected_distribution = next(
             item
             for item in metadata["distribution"]
-            if isinstance(item, Mapping) and item.get("downloadURL") == resource_url
+            if isinstance(item, Mapping)
+            and _distribution_data(item).get("downloadURL") == resource_url
         )
         csv_bytes = _request_bytes(
             resource_url,
@@ -214,7 +222,7 @@ def acquire_state_us_averages(
             },
             "distribution": {
                 "media_type": resource_media_type,
-                "title": selected_distribution.get("title"),
+                "title": selected_distribution.get("title") or _distribution_data(selected_distribution).get("title"),
             },
             "files": {
                 "metadata.json": _manifest_file_entry(
