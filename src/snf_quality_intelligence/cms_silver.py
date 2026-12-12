@@ -101,8 +101,12 @@ def _set_path(target: dict[str, Any], path: str, value: Any) -> None:
     current[parts[-1]] = value
 
 
-def value_state(present: bool, value: object) -> str:
-    """Return a source-presence state without interpreting footnote semantics."""
+def value_state(
+    present: bool, value: object, *, documented_state: str | None = None
+) -> str:
+    """Return a source-presence state, honoring only an explicit documented status."""
+    if documented_state in {"suppressed", "unavailable", "not_applicable"}:
+        return documented_state
     if not present:
         return "missing_field"
     if value is None:
@@ -233,6 +237,7 @@ def transform_snapshot(
 
     stage = Path(tempfile.mkdtemp(prefix=f".{run_id}.", dir=output_base))
     outputs: list[dict[str, Any]] = []
+    transformation_warnings: list[dict[str, Any]] = []
     try:
         for source in manifest["sources"]:
             dataset_id = source["dataset_id"]
@@ -252,9 +257,28 @@ def transform_snapshot(
                         "bronze_page_offset": page["offset"],
                         "bronze_record_index": index,
                     }
-                    source_records.append(
-                        map_source_record(dataset_id, row, lineage)
-                    )
+                    source_records.append(map_source_record(dataset_id, row, lineage))
+                    if dataset_id == "djen-97ju":
+                        footnote_fields = [
+                            "footnote_for_q" + str(q) + "_measure_score"
+                            for q in range(1, 5)
+                        ] + ["footnote_for_four_quarter_average_score"]
+                    elif dataset_id == "ijh5-nb2v":
+                        footnote_fields = ["footnote_for_score"]
+                    else:
+                        footnote_fields = []
+                    for field in footnote_fields:
+                        footnote = row.get(field)
+                        if footnote not in (None, "", "28"):
+                            transformation_warnings.append({
+                                "source_id": dataset_id,
+                                "page_file": page["file"],
+                                "page_offset": page["offset"],
+                                "record_index": index,
+                                "field": field,
+                                "code": "unclassified_footnote",
+                                "message": "CMS footnote retained without semantic interpretation",
+                            })
 
             source_records.sort(
                 key=lambda record: _canonical_bytes(
@@ -289,6 +313,7 @@ def transform_snapshot(
             "bronze_snapshot_id": snapshot.name,
             "bronze_manifest_sha256": bronze_manifest_sha,
             "bronze_validation": validation,
+            "transformation_warnings": transformation_warnings,
             "source_count": len(outputs),
             "outputs": outputs,
         }
