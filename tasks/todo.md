@@ -19,8 +19,8 @@
 ## Phase 3 — Data foundation
 - [x] TASK-0008: Immutable acquisition and manifests for four owner-approved P0 sources.
 - [x] TASK-0009: Offline schema and data-quality validation; Codespaces verification, lint, full tests, zero-error snapshot validation, and raw-file hash immutability evidence accepted.
-- [ ] TASK-0010: Normalize records and preserve lineage.
-- [ ] TASK-0011: DuckDB analytical tables and join-integrity checks.
+- [x] TASK-0010: Silver implementation, retained-snapshot verification, and owner acceptance complete; 22 focused tests, 65 full-suite tests, Ruff, and diff check passed. See [acceptance record](../docs/superpowers/plans/2026-12-11-task-0010-silver-layer-contract.md).
+- [ ] TASK-0011: Owner-authorized — implement DuckDB analytical store and join-integrity checks. See [implementation plan](../docs/superpowers/plans/2026-12-11-task-0011-duckdb-analytical-store.md).
 
 ## Phase 4 — Descriptive analytics
 - [ ] TASK-0012: Verify facility profile.
