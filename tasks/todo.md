@@ -18,7 +18,7 @@
 
 ## Phase 3 — Data foundation
 - [x] TASK-0008: Immutable acquisition and manifests for four owner-approved P0 sources.
-- [ ] TASK-0009: Offline schema and data-quality validation. Implementation authorized; owner-run verification pending.
+- [x] TASK-0009: Offline schema and data-quality validation; Codespaces verification, lint, full tests, zero-error snapshot validation, and raw-file hash immutability evidence accepted.
 - [ ] TASK-0010: Normalize records and preserve lineage.
 - [ ] TASK-0011: DuckDB analytical tables and join-integrity checks.
 
