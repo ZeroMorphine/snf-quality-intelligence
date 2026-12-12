@@ -27,9 +27,9 @@ Python, uv, Streamlit, DuckDB, pandas, Plotly, Pandera, pytest, Ruff, and GitHub
 
 ## Project status
 
-**Phase 2 — historical feasibility.** TASK-0005 current CMS API discovery is complete. TASK-0006 is complete within a bounded three-vintage sample: Bethel's MDS and claims rows were verified in the June 24, August 26, and October 28, 2026 archives. TASK-0007 is assessing same-period revisions, measure-period semantics, and specification comparability. No raw CMS files have been committed, no bulk ingestion has occurred, and no predictive model has been trained.
+**Phase 2 — historical feasibility.** TASK-0005 current CMS API discovery and TASK-0006 bounded three-vintage archive inventory are complete. TASK-0007's bounded comparability assessment is complete: exact-period revision evidence, collection intervals, 21 measure-code mappings, specification boundaries, and per-measure descriptive dispositions are documented. The sample does not establish continuous archive coverage or forecast eligibility. No raw CMS files have been committed, no bulk ingestion has occurred, and no predictive model has been trained.
 
-The three archive samples establish target-facility presence and reporting-period progression; they do not prove continuous archive coverage or forecast eligibility. TASK-0007 now includes a standard-library comparator for exact reporting-key changes, missingness/footnotes, and CMS collection intervals; execution against the local ZIPs and the specification review remain outstanding. See [CMS live discovery](docs/CMS_LIVE_DISCOVERY.md), [historical archive inventory](docs/CMS_HISTORICAL_ARCHIVE_INVENTORY.md), [measure comparability](docs/CMS_MEASURE_COMPARABILITY.md), and the [task checklist](tasks/todo.md).
+TASK-0008 (immutable ingestion) remains blocked pending owner review and approval of the four P0 sources in the [CMS source registry](docs/CMS_SOURCE_REGISTRY.md). See [CMS live discovery](docs/CMS_LIVE_DISCOVERY.md), [historical archive inventory](docs/CMS_HISTORICAL_ARCHIVE_INVENTORY.md), [measure comparability](docs/CMS_MEASURE_COMPARABILITY.md), and the [task checklist](tasks/todo.md).
 
 See [architecture](docs/architecture.md), [risk register](docs/risk_register.md), [CMS source registry](docs/CMS_SOURCE_REGISTRY.md), [GitHub reference catalog](docs/GITHUB_REFERENCE_CATALOG.md), and [plan](tasks/plan.md).
 

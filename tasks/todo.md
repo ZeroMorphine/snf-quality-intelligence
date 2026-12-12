@@ -21,11 +21,11 @@
 
 ## Phase 2 — Historical feasibility
 - [x] TASK-0006: Bounded CMS archive inventory and Bethel target-row verification across 2026-06-24, 2026-08-26, and 2026-10-28 vintages. See [CMS_HISTORICAL_ARCHIVE_INVENTORY.md](../docs/CMS_HISTORICAL_ARCHIVE_INVENTORY.md).
-- [ ] TASK-0007: Compare same-period records and assess per-measure reporting-period/specification comparability (in progress; three-vintage comparator run and aggregate evidence review complete; specification mapping and per-measure disposition remain). See [CMS_MEASURE_COMPARABILITY.md](../docs/CMS_MEASURE_COMPARABILITY.md).
+- [x] TASK-0007: Complete bounded three-vintage same-period, interval, specification, and per-measure descriptive comparability assessment. See [CMS_MEASURE_COMPARABILITY.md](../docs/CMS_MEASURE_COMPARABILITY.md). Forecast eligibility remains unassessed and requires TASK-0020 plus owner review.
 - [ ] Owner reviews feasibility findings before predictive development.
 
 ## Phase 3 — Data foundation
-- [ ] TASK-0008: Immutable ingestion and manifests.
+- [ ] TASK-0008: Immutable ingestion and manifests (blocked pending owner review/approval of the four P0 sources in the CMS source registry).
 - [ ] TASK-0009: Schema validation and data-quality checks.
 - [ ] TASK-0010: Normalization and lineage.
 - [ ] TASK-0011: DuckDB analytical tables and join-integrity checks.

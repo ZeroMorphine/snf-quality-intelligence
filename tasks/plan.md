@@ -29,16 +29,16 @@ Tasks are maintained in [todo.md](todo.md).
 
 ### Phase 2 — Historical feasibility
 - [x] TASK-0006: Inventory available CMS historical archives and publication vintages. Completed within the bounded three-vintage scope; see [CMS_HISTORICAL_ARCHIVE_INVENTORY.md](../docs/CMS_HISTORICAL_ARCHIVE_INVENTORY.md).
-- TASK-0007: Assess measure-level comparability. Keep MDS and claims as separate measure families. Use the archive samples to:
+- [x] TASK-0007: Completed bounded measure-level comparability assessment. Keep MDS and claims as separate measure families. Use the archive samples to:
   1. Validate row-key uniqueness and count distinct `(Measure Code, Resident type, Measure Period)` keys per source and measure.
   2. Compare score and footnote fields only for exact matching keys across archive vintages; distinguish score revisions from processing-date changes.
   3. Report per-measure period coverage, code/description continuity, missing values, footnote states, and duplicate keys.
   4. Interpret MDS Q1–Q4 values as quarter-level fields within the four-quarter `Measure Period`; do not count the four-quarter average or repeated archive snapshots as independent observations.
   5. Interpret claims adjusted/observed/expected scores against their source date-range period; do not convert overlapping claims windows into quarterly observations.
-  6. Check the measure-code crosswalk and applicable technical specifications, including MDS QM User's Manual v19.0 effective 2027-01-01 and its NHQI removal/respecification changes.
-  7. Use the Data Collection Intervals table to validate collection-window semantics; preserve footnotes and unavailable values.
-  8. Classify evidence as comparable, conditionally comparable, or insufficient for descriptive longitudinal analysis. Do not decide deterioration direction, thresholds, or forecast eligibility; those belong to TASK-0020 after owner review.
-- **Checkpoint:** owner reviews the source registry and historical feasibility findings before bulk ingestion or predictive development.
+  6. Map every observed MDS and claims PDC code to its applicable technical specification, effective date, and material lifecycle/version boundary.
+  7. Review CMS Data Collection Interval date ranges while keeping them distinct from published Measure Periods and claims reporting periods.
+  8. Classify per-measure descriptive evidence, including annual-only, retired, series-break, and insufficient-temporal-evidence states. Do not decide deterioration direction, thresholds, or forecast eligibility; those belong to TASK-0020 after owner review.
+- **Checkpoint:** historical feasibility evidence is documented. Owner reviews the source registry before TASK-0008 bulk acquisition and reviews feasibility findings before predictive development.
 
 ### Phase 3 — Data foundation
 - TASK-0008: Implement immutable ingestion and manifests.
