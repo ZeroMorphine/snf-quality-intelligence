@@ -45,6 +45,7 @@
 **Interfaces:**
 - `acquire_state_us_averages(output_dir: str | Path, *, opener: Callable[..., Any] = urlopen, clock: Callable[[], datetime] = _utc_now) -> Path`
 - `resolve_csv_distribution(metadata: Mapping[str, Any]) -> tuple[str, str]`, returning the exact selected resource URL and media type.
+- `main(argv: Sequence[str] | None = None) -> int`, with `--output-dir` for the external capture root.
 - Consume the live metadata endpoint for `xcdc-v8bm`, the metadata/catalog-selected CSV URL, and the exact official data-dictionary PDF URL verified from the CMS catalog/project registry.
 
 - [ ] **Step 1: Write failing tests.** Cover matching metadata identifier, current CSV resource resolution, exact raw-byte retention, retrieval timestamp, manifest hashes/byte sizes, wrong dataset ID, no CSV distribution, ambiguous current CSV resources, HTTP/encoding failure, repeated run ID, and existing output directory.
