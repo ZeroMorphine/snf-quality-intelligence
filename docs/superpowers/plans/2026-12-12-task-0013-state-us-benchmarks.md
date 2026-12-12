@@ -74,6 +74,7 @@ git commit -m "feat: acquire CMS State US Averages snapshot"
 - GREEN: commits `66b450d` and `5533875` implement the adapter and final provenance/lint correction.
 - Verification: GitHub Actions run [48940804549](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/48940804549) completed successfully; full suite **108 passed**, Ruff **all checks passed**. The full suite included the new acquisition test file; it was not separately invoked as an isolated command.
 - Live CMS capture remains a later Codespaces execution step; the unit tests use exact-byte fixtures and do not claim live acquisition.
+- Live metadata integration correction (2026-12-12): Codespaces confirmed the current CMS metadata wraps DCAT distribution fields under `distribution[].data`. Regression commit `ab2c913` failed as expected (**1 failed, 121 passed**). Adapter correction `cc579d8` reads nested distribution data while retaining flat-metadata compatibility; Ruff formatting follow-up `51f3728` completed CI run [48942259733](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/48942259733): **122 passed**, Ruff **all checks passed**. Live CMS acquisition and snapshot validation remain pending; CI used fixtures only.
 
 ### Task 2: Validate the benchmark snapshot without changing source bytes
 
