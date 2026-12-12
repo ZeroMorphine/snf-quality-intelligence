@@ -75,13 +75,13 @@
 ## Verification record — 2026-12-12
 
 - Implementation branch: `phase-0/dashboard-mvp-data-verification`.
-- Final implementation head at CI verification: `15982033c691ebd092308e0e497b1332d36b6f57`.
-- GitHub Actions run [49037554665](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49037554665) passed on that exact head:
+- Final implementation head at CI verification: `ebfa1483d27360588b1b581cc2341f6d31fd973a`.
+- GitHub Actions run [49038141913](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49037554665) passed on that exact head:
   - Python 3.12.16; `uv sync --dev`: passed.
-  - `uv run pytest`: **302 passed**.
+  - `uv run pytest`: **307 passed**.
   - `uv run ruff check .`: **All checks passed**.
 - No dependency, `pyproject.toml`, or `uv.lock` change.
-- TDD RED evidence: GitHub Actions run [49036712028](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49036712028) showed the new verifier contract tests failing because the verifier function was absent; run [49037488048](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49037488048) showed the package-module CLI test failing because module execution returned 0 without the CLI guard. The implementation then passed all 302 tests.
+- TDD RED evidence: GitHub Actions run [49036712028](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49036712028) showed the new verifier contract tests failing because the verifier function was absent; run [49037488048](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49037488048) showed the package-module CLI test failing because module execution returned 0 without the CLI guard. Review then added five fail-closed cases for missing or weakened TASK-0020 flags; run [49038062831](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038062831) confirmed the verifier incorrectly accepted them before the guard was tightened. The final implementation passed all 307 tests.
 - The CLI is invoked from the repository root with `PYTHONPATH="$PWD/src"`, for example:
 
 ```bash
