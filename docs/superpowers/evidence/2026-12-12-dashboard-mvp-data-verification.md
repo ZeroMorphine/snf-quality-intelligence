@@ -60,7 +60,7 @@ The verifier pins the TASK-0013 run ID, P1 processing date, and exact crosswalk 
 - Run [49037488048](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49037488048) showed the CLI regression test failing because package-module execution returned exit code 0 without invoking the verifier.
 - Review tests were expanded for absent and weakened TASK-0020 safeguards. Run [49038062831](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038062831) reproduced five fail-open cases (missing forecast flag, non-final threshold status, missing threshold, disabled owner approval, and removed no-auto-label policy); the final verifier rejects each.
 - The function and module entry point were then implemented. The final code head passed all 316 tests and Ruff.
-- Run [49038330166](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038330166) reproduced two additional integration gaps: the benchmark-context source lineage and status-count checks were absent. The final verifier invokes and validates that loader; the subsequent CI passed all 309 tests and Ruff.
+- Run [49038330166](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038330166) reproduced two additional integration gaps: the benchmark-context source lineage and status-count checks were absent. The final verifier invokes and validates that loader; the final implementation CI passed all 316 tests and Ruff (run [49039043044](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49039043044)).
 
 ## Not verified in this execution
 
