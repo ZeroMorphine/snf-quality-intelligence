@@ -357,8 +357,8 @@ def prepare_chart_data(
                     "showSymbol": True,
                     "selectedMode": "single",
                     "encode": {
-                        "x": "period",
-                        "y": "score",
+                        "x": "Reporting period",
+                        "y": "Score",
                         "tooltip": TOOLTIP_FIELDS,
                     },
                 }
@@ -396,8 +396,8 @@ def prepare_chart_data(
             "symbolSize": 10,
             "selectedMode": "single",
             "encode": {
-                "x": "period",
-                "y": "score",
+                "x": "Reporting period",
+                "y": "Score",
                 "tooltip": TOOLTIP_FIELDS,
             },
         }
