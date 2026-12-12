@@ -17,8 +17,8 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from snf_quality_intelligence.cms_discovery import (
-    CMSAPIError,
     P0_DATASETS,
+    CMSAPIError,
     extract_records,
 )
 
