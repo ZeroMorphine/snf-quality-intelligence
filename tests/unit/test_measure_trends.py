@@ -243,6 +243,8 @@ def test_footnote_28_creates_one_annual_observation_without_quarter_rows(
     measure_code: str,
 ) -> None:
     overrides = {"Measure Code": measure_code}
+    if measure_code == "472":
+        overrides["Resident type"] = "Short Stay"
     overrides.update({field: "" for field in MDS_QUARTER_SCORE_FIELDS})
     overrides.update({field: "28" for field in MDS_QUARTER_FOOTNOTE_FIELDS})
     overrides["Four Quarter Average Score"] = "6.250"
