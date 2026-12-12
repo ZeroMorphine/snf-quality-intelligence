@@ -55,15 +55,16 @@ def main() -> None:
     limitations = data["limitations"]
     run = data["run_metadata"]
 
-    st.title(_display(provider["name"]))
-    st.caption(
-        f"{_display(provider['city'])}, {_display(provider['state'])} "
-        f"{_display(provider['postal_code'])} · CCN {provider['ccn']}"
-    )
-    st.caption(
-        f"{_display(provider['address'])} · "
-        f"{_display(provider['certified_bed_count'])} certified beds"
-    )
+    with st.container(border=True):
+        st.title(_display(provider["name"]))
+        st.caption(
+            f"{_display(provider['city'])}, {_display(provider['state'])} "
+            f"{_display(provider['postal_code'])} · CCN {provider['ccn']}"
+        )
+        st.caption(
+            f"{_display(provider['address'])} · "
+            f"{_display(provider['certified_bed_count'])} certified beds"
+        )
 
     rating_columns = st.columns(4)
     for column, label, key in zip(
