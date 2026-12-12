@@ -10,6 +10,8 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-12-task-0017-quality-measures-design.md`
 
+**Current implementation status — 2026-12-12:** Tasks 1–3 are implemented on `phase-0/task-0017-quality-measures-reconciled`. Latest GitHub Actions run [49025290662](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49025290662) passed all 234 tests and Ruff on commit `e4da25367f48eccb826c4b310816dd7a828fa2c9`. The owner-confirmed `uv lock --check` result remains applicable; `uv.lock` was not changed by the UX refinements. Live Codespaces/browser verification, keyboard and responsive checks, and post-session database hash confirmation are still open. No owner acceptance or merge is implied.
+
 ## Global Constraints
 
 - Use only the explicitly configured accepted TASK-0014 DuckDB derivative and target CCN `525554`.
@@ -82,7 +84,7 @@
 - [ ] **Step 1: Write AppTest coverage.** Test missing database configuration, actionable data errors, rendered filters based only on available values, source/grain isolation, appropriate line/scatter selection, footnote/overlap warnings, empty data state, accessible chart description, and detail/table availability without a selection.
 - [ ] **Step 2: Run the new AppTest and confirm RED** because the page does not exist.
 - [ ] **Step 3: Implement compact filters.** Keep source family and measure as the primary selectors; place resident type and valid grain in a compact refinement row. Use stable, human-readable labels with code/description visible. Default to MDS with a deterministic, disclosed available selection; never rank or imply importance. Stack controls on narrow screens.
-- [ ] **Step 4: Implement the chart.** Use `st.echarts_chart` with `theme="streamlit"`, `on_select="rerun"`, and a stable key. Add point selection and an inside zoom; show a slider only when the selected series is long enough to benefit. Use readable axes, tooltips, and `alt` descriptions. No JavaScript callbacks or custom components.
+- [ ] **Step 4: Implement the chart.** Use `st.echarts_chart` with `theme="streamlit"`, `on_select="rerun"`, and a stable key. Enable single-point selection. Show a zoom slider only when the selected history has more than 12 categories; do not capture the mouse wheel for inside zoom, which can interfere with normal page scrolling. Use readable axes, human-readable tooltip dimensions, and `alt` descriptions. No JavaScript callbacks or custom components.
 - [ ] **Step 5: Implement grain-specific display.** MDS quarters use a line with one series per specification segment and explicit null gaps. Four-quarter MDS, annual MDS, and claims use unconnected scatter points with exact period labels. Never combine families or grains.
 - [ ] **Step 6: Implement selected-point details and the always-visible filtered table.** Configure `selectedMode="single"`. Maintain a series-index-to-plotted-row mapping because ECharts selection indices are series-local; validate each selected index against the current filtered series before showing details, and reset/ignore stale selections after filter changes. The table includes exact period, raw reported score, footnote, value/resolution state, specification segment, overlap details, and source lineage.
 - [ ] **Step 7: Keep the primary experience calm.** Show essential caveats adjacent to the chart; put detailed provenance and technical notes in an expander. Avoid multiple competing charts, excessive controls, or a toolbar full of optional features.
@@ -110,7 +112,7 @@
 - The page is useful before the reviewer touches any chart control.
 - The selected measure and reporting grain are always visible.
 - Controls are compact, labeled, and context-aware; invalid filter combinations cannot be selected.
-- The chart is the visual focus, with a short explanation of what it can and cannot show.
+- The chart is the visual focus, with a short explanation of what it can and cannot show; zoom controls appear only when the history warrants them.
 - Hover and point selection reveal detail; the always-visible table remains the authoritative accessible view.
 - Zoom controls appear only when there is enough history to justify them.
 - No chart animation, color, connected line, or interaction implies improvement, deterioration, risk, or prediction.
