@@ -747,7 +747,7 @@ def test_builds_external_trend_database_and_preserves_every_task0013_table(
         output,
     )
 
-    assert result == output / "snf_quality_benchmarks.duckdb"
+    assert result == output / "snf_quality_trends.duckdb"
     assert result.is_file()
     assert hashlib.sha256(source.read_bytes()).hexdigest() == source_hash
     after = database_table_state(result)
@@ -788,7 +788,7 @@ def test_builds_external_trend_database_and_preserves_every_task0013_table(
             FROM measure_trend_run_metadata
             """
         ).fetchone()
-        assert run_metadata == (CCN, 3, 18, 6, True)
+        assert run_metadata == (CCN, "passed", 3, 18, 6, True)
     finally:
         connection.close()
 
@@ -801,7 +801,23 @@ def test_builds_external_trend_database_and_preserves_every_task0013_table(
     assert manifest["counts"]["version_count"] == 18
     assert manifest["counts"]["observation_count"] == 6
     assert validation["status"] == "passed"
+    assert validation["record_key_validation"] == "passed"
     assert validation["source_tables_unchanged"] is True
+    assert set(validation["source_presence"]) == set(ARCHIVE_VINTAGES)
+    assert all(
+        source["present"]
+        for vintage in validation["source_presence"].values()
+        for source in vintage.values()
+    )
+    assert validation["temporal_mapping"]["observation_grain_counts"]["mds_quarter"] == 4
+    assert validation["specification_boundaries"]["mds_boundary_status_counts"][
+        "crosses_boundary"
+    ] == 3
+    assert validation["claims_overlaps"]["observations_with_overlaps"] == 0
+    assert all(
+        item["datasets"]["mds"]["processing_dates"] == [item["vintage"]]
+        for item in manifest["archives"]
+    )
     assert validation["added_tables"] == list(TREND_TABLES)
     assert not result.is_relative_to(ROOT)
 
