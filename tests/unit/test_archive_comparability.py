@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
 import zipfile
 from pathlib import Path
@@ -113,6 +114,7 @@ def write_archive(
     claims_rows: list[dict[str, str]] | None = None,
     intervals: list[dict[str, str]] | None = None,
     mds_headers: list[str] | None = None,
+    claims_headers: list[str] | None = None,
 ) -> Path:
     with zipfile.ZipFile(path, "w") as archive:
         if mds_rows is not None:
@@ -123,7 +125,7 @@ def write_archive(
         if claims_rows is not None:
             archive.writestr(
                 "NH_QualityMsr_Claims_test.csv",
-                csv_bytes(CLAIMS_HEADERS, claims_rows),
+                csv_bytes(claims_headers or CLAIMS_HEADERS, claims_rows),
             )
         if intervals is not None:
             archive.writestr(
@@ -455,3 +457,169 @@ def test_absent_data_collection_intervals_are_reported_as_absent(
 
     assert intervals["present"] is False
     assert intervals["matched_rows"] == []
+
+
+
+def _read_archive_measure_rows(*args: object, **kwargs: object) -> dict:
+    from snf_quality_intelligence.archive_comparability import (
+        read_archive_measure_rows,
+    )
+
+    return read_archive_measure_rows(*args, **kwargs)
+
+
+def test_strict_reader_preserves_all_target_occurrences_and_archive_lineage(
+    tmp_path: Path,
+) -> None:
+    august = write_archive(
+        tmp_path / "august.zip",
+        mds_rows=[mds_row(**{"Processing Date": "2026-08-01"})],
+        claims_rows=[claims_row(**{"Processing Date": "2026-08-01"})],
+    )
+    june_rows = [
+        mds_row(),
+        mds_row(**{"Q1 Measure Score": "99.0"}),
+        mds_row(**{"Measure Code": "404"}),
+        mds_row(**{"CMS Certification Number (CCN)": "111111"}),
+    ]
+    june = write_archive(
+        tmp_path / "june.zip",
+        mds_rows=june_rows,
+        claims_rows=[claims_row()],
+    )
+
+    result = _read_archive_measure_rows(
+        [("2026-08-26", august), ("2026-06-24", june)],
+        ccn=CCN,
+    )
+
+    assert result["target_ccn"] == CCN
+    assert [item["vintage"] for item in result["archives"]] == [
+        "2026-06-24",
+        "2026-08-26",
+    ]
+    june_result = result["archives"][0]
+    assert june_result["sha256"] == hashlib.sha256(june.read_bytes()).hexdigest()
+    mds = june_result["datasets"]["mds"]
+    assert mds["filename"] == "NH_QualityMsr_MDS_test.csv"
+    assert mds["row_count"] == 3
+    assert [item["source_row_number"] for item in mds["rows"]] == [2, 3, 4]
+    assert [item["duplicate_key_status"] for item in mds["rows"]] == [
+        "duplicate_key_ambiguous",
+        "duplicate_key_ambiguous",
+        "unique",
+    ]
+    assert mds["rows"][0]["natural_key"] == {
+        "Measure Code": "401",
+        "Resident type": "Long Stay",
+        "Measure Period": "2024Q3-2025Q2",
+    }
+    assert mds["rows"][0]["row"]["Q1 Measure Score"] == "10.0"
+    assert mds["rows"][1]["row"]["Q1 Measure Score"] == "99.0"
+    assert mds["rows"][2]["row"]["Measure Code"] == "404"
+    claims = june_result["datasets"]["claims"]
+    assert claims["filename"] == "NH_QualityMsr_Claims_test.csv"
+    assert claims["row_count"] == 1
+    assert claims["rows"][0]["duplicate_key_status"] == "unique"
+    assert claims["rows"][0]["row"]["Adjusted Score"] == "0.10"
+
+
+@pytest.mark.parametrize("ccn", ["25554", "1234567", "12A456"])
+def test_strict_reader_rejects_invalid_ccn(tmp_path: Path, ccn: str) -> None:
+    archive = write_archive(
+        tmp_path / "sample.zip",
+        mds_rows=[mds_row()],
+        claims_rows=[claims_row()],
+    )
+
+    with pytest.raises(ValueError, match="six-character"):
+        _read_archive_measure_rows([("2026-06-24", archive)], ccn=ccn)
+
+
+def test_strict_reader_rejects_duplicate_vintage_labels(tmp_path: Path) -> None:
+    archive = write_archive(
+        tmp_path / "sample.zip",
+        mds_rows=[mds_row()],
+        claims_rows=[claims_row()],
+    )
+
+    with pytest.raises(ValueError, match="vintage labels must be unique"):
+        _read_archive_measure_rows(
+            [("2026-06-24", archive), ("2026-06-24", archive)],
+            ccn=CCN,
+        )
+
+
+@pytest.mark.parametrize("missing_dataset", ["mds", "claims"])
+def test_strict_reader_rejects_missing_measure_csv(
+    tmp_path: Path,
+    missing_dataset: str,
+) -> None:
+    archive = write_archive(
+        tmp_path / "sample.zip",
+        mds_rows=None if missing_dataset == "mds" else [mds_row()],
+        claims_rows=None if missing_dataset == "claims" else [claims_row()],
+    )
+
+    with pytest.raises(ArchiveComparisonError, match=f"missing required {missing_dataset.upper()}"):
+        _read_archive_measure_rows([("2026-08-26", archive)], ccn=CCN)
+
+
+@pytest.mark.parametrize("dataset", ["mds", "claims"])
+def test_strict_reader_rejects_ambiguous_measure_csvs(
+    tmp_path: Path,
+    dataset: str,
+) -> None:
+    archive = write_archive(
+        tmp_path / "sample.zip",
+        mds_rows=[mds_row()],
+        claims_rows=[claims_row()],
+    )
+    with zipfile.ZipFile(archive, "a") as zipped:
+        if dataset == "mds":
+            zipped.writestr(
+                "duplicate/qualitymsr_mds_second.csv",
+                csv_bytes(MDS_HEADERS, [mds_row()]),
+            )
+        else:
+            zipped.writestr(
+                "duplicate/qualitymsr_claims_second.csv",
+                csv_bytes(CLAIMS_HEADERS, [claims_row()]),
+            )
+
+    with pytest.raises(ArchiveComparisonError, match="multiple .* quality-measure CSVs"):
+        _read_archive_measure_rows([("2026-08-26", archive)], ccn=CCN)
+
+
+@pytest.mark.parametrize(
+    ("dataset", "missing_field"),
+    [
+        ("mds", "Resident type"),
+        ("claims", "Adjusted Score"),
+    ],
+)
+def test_strict_reader_rejects_malformed_required_fields(
+    tmp_path: Path,
+    dataset: str,
+    missing_field: str,
+) -> None:
+    mds_headers = [field for field in MDS_HEADERS if field != missing_field]
+    claims_headers = [field for field in CLAIMS_HEADERS if field != missing_field]
+    archive = write_archive(
+        tmp_path / "sample.zip",
+        mds_rows=[mds_row()],
+        claims_rows=[claims_row()],
+        mds_headers=mds_headers if dataset == "mds" else None,
+        claims_headers=claims_headers if dataset == "claims" else None,
+    )
+
+    with pytest.raises(ArchiveComparisonError, match=missing_field):
+        _read_archive_measure_rows([("2026-08-26", archive)], ccn=CCN)
+
+
+def test_strict_reader_rejects_missing_archive_file(tmp_path: Path) -> None:
+    with pytest.raises(ArchiveComparisonError, match="Archive file does not exist"):
+        _read_archive_measure_rows(
+            [("2026-08-26", tmp_path / "missing.zip")],
+            ccn=CCN,
+        )
