@@ -246,7 +246,7 @@ def test_rejects_unresolved_canonical_trend_observations(
     tmp_path: Path, monkeypatch
 ) -> None:
     database, _ = _prepare(tmp_path, monkeypatch)
-    overview, _, _, _, _ = _loader_results()
+    overview, _, _, _ = _loader_results()
     overview["trend_counts"]["resolution_status_counts"] = {
         "resolved": 150,
         "unresolved": 1,
