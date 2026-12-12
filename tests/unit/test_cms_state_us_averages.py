@@ -6,7 +6,6 @@ import importlib.util
 import json
 import pytest
 from datetime import UTC, datetime
-from io import BytesIO
 from pathlib import Path
 from urllib.error import URLError
 
