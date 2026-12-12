@@ -1,9 +1,9 @@
 # TASK-0018 — Survey & Deficiency Summary Evidence
 
-**Date:** 2026-12-12  
-**Repository:** `ZeroMorphine/snf-quality-intelligence`  
-**Branch:** `phase-0/task-0018-survey-deficiency-summary`  
-**Base:** `phase-0/dashboard-experience-refinement`  
+**Date:** 2026-12-12
+**Repository:** `ZeroMorphine/snf-quality-intelligence`
+**Branch:** `phase-0/task-0018-survey-deficiency-summary`
+**Base:** `phase-0/dashboard-experience-refinement`
 **Implementation/code head verified by CI:** `02857dbf2913c80561d95676febd4eb834082d44`
 
 ## Result
