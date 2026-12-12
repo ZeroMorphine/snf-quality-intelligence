@@ -43,7 +43,7 @@ def _eligibility_config() -> dict:
     }
 
 
-def _loader_results() -> tuple[dict, dict, dict, dict]:
+def _loader_results() -> tuple[dict, dict, dict, dict, dict]:
     overview = {
         "provider": {"ccn": TARGET_CCN},
         "source_counts": {"mds": 17, "claims": 4},
@@ -73,6 +73,21 @@ def _loader_results() -> tuple[dict, dict, dict, dict]:
             "source_database_sha256_after": TASK0013_SHA256,
         },
     }
+    benchmarks = {
+        "comparisons": (
+            [{"status": "context_only"} for _ in range(20)]
+            + [{"status": "suppressed"}]
+        ),
+        "status_counts": {"context_only": 20, "suppressed": 1, "comparable": 0},
+        "run_metadata": {
+            "source_dataset_id": "xcdc-v8bm",
+            "target_ccn": TARGET_CCN,
+            "benchmark_processing_date": "2026-11-01",
+            "p0_table_invariance_verified": True,
+            "source_p0_database_sha256": TASK0013_SHA256,
+            "crosswalk_sha256": "c" * 64,
+        },
+    }
     survey = {
         "ccn": TARGET_CCN,
         "source_dataset_id": "4pq5-n9py",
@@ -92,11 +107,11 @@ def _loader_results() -> tuple[dict, dict, dict, dict]:
             "source_p0_database_sha256": TASK0013_SHA256,
         },
     }
-    return overview, explorer, survey, staffing
+    return overview, explorer, benchmarks, survey, staffing
 
 
 def _install_loaders(monkeypatch, database_path: Path, *, mutate: bool = False) -> None:
-    overview, explorer, survey, staffing = _loader_results()
+    overview, explorer, benchmarks, survey, staffing = _loader_results()
 
     def load_overview(path: Path) -> dict:
         return overview
@@ -108,6 +123,9 @@ def _install_loaders(monkeypatch, database_path: Path, *, mutate: bool = False) 
 
     monkeypatch.setattr(verifier, "load_executive_overview", load_overview, raising=False)
     monkeypatch.setattr(verifier, "load_measure_explorer", load_explorer, raising=False)
+    monkeypatch.setattr(
+        verifier, "load_benchmark_context", lambda path: benchmarks, raising=False
+    )
     monkeypatch.setattr(
         verifier, "load_survey_deficiency_summary", lambda path: survey, raising=False
     )
@@ -177,7 +195,7 @@ def test_rejects_inconsistent_facility_or_trend_run_identity(
     tmp_path: Path, monkeypatch, mismatch: str
 ) -> None:
     database, _ = _prepare(tmp_path, monkeypatch)
-    overview, _, _, _ = _loader_results()
+    overview, _, _, _, _ = _loader_results()
     if mismatch == "provider":
         overview["provider"]["ccn"] = "000000"
     else:
