@@ -1,9 +1,9 @@
 # Dashboard Experience Refinement — Evidence
 
-**Date:** 2026-12-12  
-**Repository:** `ZeroMorphine/snf-quality-intelligence`  
-**Branch:** `phase-0/dashboard-experience-refinement`  
-**Base:** `phase-0/task-0017-quality-measures` at `b3dd2afc3c87c51808b7122284b1bbf0315fa2d4`  
+**Date:** 2026-12-12
+**Repository:** `ZeroMorphine/snf-quality-intelligence`
+**Branch:** `phase-0/dashboard-experience-refinement`
+**Base:** `phase-0/task-0017-quality-measures` at `b3dd2afc3c87c51808b7122284b1bbf0315fa2d4`
 **Implementation head verified by CI:** `1aff0f7c6f5b7194e699642f06377f516b9e6677`
 
 ## Result
@@ -34,7 +34,7 @@ The UI does not calculate, infer, rank, color-code, or imply better/worse perfor
 - `tests/unit/test_dashboard_app.py`, `tests/unit/test_dashboard_profile.py`, `tests/unit/test_quality_measures_app.py`: revised page tests and coverage for context-only, suppressed, missing mapping, comparable-only stored deltas, and empty/error states.
 - `docs/superpowers/specs/2026-12-12-dashboard-experience-refinement-design.md` and `docs/superpowers/plans/2026-12-12-dashboard-experience-refinement.md`: design, scope, constraints, and implementation plan.
 
-No new dependency, frontend framework, database schema, ETL, cache, data source, source file, or benchmark run was added.
+No new dependency, frontend framework, database schema, ETL, cache, raw CMS source snapshot, or benchmark run was added.
 
 ## Automated verification
 

@@ -105,7 +105,8 @@
 - [x] The top navigation has explicit page labels; no "app" nav entry.
 - [x] Overview keeps every source fact, caveat, and provenance field.
 - [x] Profile keeps ratings independent and source-backed.
-- [x] Quality Measures filters are readable and selected measure remains traceable to its CMS description.
+- [x] Quality Measure option labels are shortened and the selected measure remains traceable to its full CMS description.
+- [ ] Live-browser confirmation of filter widths, table density, keyboard operation, and responsive layouts.
 - [x] Context-only values show only the three source values, exact periods/dates, and rationale; no delta.
 - [x] Suppressed records expose no numeric values.
 - [x] Evidence review is descriptive and human-directed.
