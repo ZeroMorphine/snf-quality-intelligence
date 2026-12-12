@@ -389,6 +389,8 @@ def build_measure_trend_database(
     crosswalk_path = repository_root / "config" / "benchmark_crosswalk.json"
     crosswalk_hash = _sha256_file(crosswalk_path)
     archive_data = read_archive_measure_rows(archives, ccn=TARGET_CCN)
+    for archive in archive_data["archives"]:
+        archive["archive"] = str(Path(archive["archive"]).expanduser().resolve())
     boundaries = load_specification_boundaries(boundary_path)
     versions = build_measure_observation_versions(archive_data, boundaries)
     observations = resolve_measure_trend_observations(versions)
