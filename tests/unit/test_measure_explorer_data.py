@@ -1,5 +1,4 @@
 import hashlib
-import json
 from pathlib import Path
 
 import duckdb
@@ -39,11 +38,11 @@ def _row(**overrides) -> dict:
         "resolution_status": "resolved",
         "value_state": "present",
         "occurrence_count": 3,
-        "version_ids_json": json.dumps(["version-a", "version-b"]),
-        "source_vintages_json": json.dumps(["2026-06-24", "2026-08-26"]),
-        "archive_hashes_json": json.dumps(["a" * 64]),
-        "source_files_json": json.dumps(["mds.csv"]),
-        "source_row_numbers_json": json.dumps([{"vintage": "2026-06-24", "row_number": 2}]),
+        "version_ids_json": '["version-a", "version-b"]',
+        "source_vintages_json": '["2026-06-24", "2026-08-26"]',
+        "archive_hashes_json": '["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]',
+        "source_files_json": '["mds.csv"]',
+        "source_row_numbers_json": '[{"vintage": "2026-06-24", "row_number": 2}]',
         "within_publication_duplicate": False,
         "has_cross_publication_conflict": False,
         "quarter_value_state": "present",
@@ -55,12 +54,6 @@ def _row(**overrides) -> dict:
         "overlapping_period_labels_json": "[]",
     }
     row.update(overrides)
-    for field in (
-        "version_ids_json", "source_vintages_json", "archive_hashes_json",
-        "source_files_json", "source_row_numbers_json", "overlapping_period_labels_json",
-    ):
-        if isinstance(row[field], (list, dict)):
-            row[field] = json.dumps(row[field])
     return row
 
 
@@ -153,7 +146,7 @@ def _build_database(
             canonical_adjusted_score="3.4",
             canonical_observed_score="4.1",
             canonical_expected_score="4.5",
-            overlapping_period_labels_json=json.dumps(["20250401-20260331"]),
+            overlapping_period_labels_json='["20250401-20260331"]',
         ),
         _row(ccn="999999"),
     ]
