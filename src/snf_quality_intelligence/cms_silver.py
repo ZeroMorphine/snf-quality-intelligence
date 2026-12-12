@@ -162,7 +162,7 @@ def map_source_record(
 
     if dataset_id == "djen-97ju":
         period = row.get("measure_period")
-        match = re.fullmatch(r"(\\d{4})Q([1-4])-(\\d{4})Q([1-4])", period or "")
+        match = re.fullmatch(r"(\d{4})Q([1-4])-(\d{4})Q([1-4])", period or "")
         if not match:
             raise ValueError(f"Invalid MDS measure_period: {period!r}")
         start_year, start_quarter, end_year, end_quarter = map(int, match.groups())
@@ -188,7 +188,7 @@ def map_source_record(
                 states[state_key] = "unavailable"
     elif dataset_id == "ijh5-nb2v":
         period = row.get("measure_period")
-        if not isinstance(period, str) or not re.fullmatch(r"\\d{8}-\\d{8}", period):
+        if not isinstance(period, str) or not re.fullmatch(r"\d{8}-\d{8}", period):
             raise ValueError(f"Invalid claims measure_period: {period!r}")
         start = datetime.strptime(period[:8], "%Y%m%d").date()
         end = datetime.strptime(period[9:], "%Y%m%d").date()
