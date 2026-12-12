@@ -107,7 +107,8 @@ def verify_dashboard_mvp(database_path: str | Path) -> dict[str, Any]:
         _require(
             len(explorer["observations"])
             == overview["trend_counts"]["observation_count"]
-            == 151,
+            == 151
+            and overview["trend_counts"]["resolution_status_counts"] == {"resolved": 151},
             "Quality Measures canonical observation count does not match the accepted artifact",
         )
         _require(
