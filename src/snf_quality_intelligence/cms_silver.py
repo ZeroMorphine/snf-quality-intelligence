@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import argparse
+import calendar
 import hashlib
+import re
 import json
 import os
 import shutil
@@ -159,6 +161,21 @@ def map_source_record(
         states[silver_field] = value_state(present, value)
 
     if dataset_id == "djen-97ju":
+        period = row.get("measure_period")
+        match = re.fullmatch(r"(\\d{4})Q([1-4])-(\\d{4})Q([1-4])", period or "")
+        if not match:
+            raise ValueError(f"Invalid MDS measure_period: {period!r}")
+        start_year, start_quarter, end_year, end_quarter = map(int, match.groups())
+        if (start_year, start_quarter) > (end_year, end_quarter):
+            raise ValueError(f"Reversed MDS measure_period: {period!r}")
+        start_month = (start_quarter - 1) * 3 + 1
+        end_month = end_quarter * 3
+        data["period_start"] = datetime(start_year, start_month, 1).date().isoformat()
+        data["period_end"] = datetime(
+            end_year, end_month, calendar.monthrange(end_year, end_month)[1]
+        ).date().isoformat()
+        states["period_start"] = "present"
+        states["period_end"] = "present"
         for quarter in range(1, 5):
             score_field = f"q{quarter}_measure_score"
             footnote_field = f"footnote_for_q{quarter}_measure_score"
@@ -169,6 +186,18 @@ def map_source_record(
                 and str(row.get(footnote_field, "")) == "28"
             ):
                 states[state_key] = "unavailable"
+    elif dataset_id == "ijh5-nb2v":
+        period = row.get("measure_period")
+        if not isinstance(period, str) or not re.fullmatch(r"\\d{8}-\\d{8}", period):
+            raise ValueError(f"Invalid claims measure_period: {period!r}")
+        start = datetime.strptime(period[:8], "%Y%m%d").date()
+        end = datetime.strptime(period[9:], "%Y%m%d").date()
+        if start > end:
+            raise ValueError(f"Reversed claims measure_period: {period!r}")
+        data["period_start"] = start.isoformat()
+        data["period_end"] = end.isoformat()
+        states["period_start"] = "present"
+        states["period_end"] = "present"
     elif dataset_id == "qmdc-9999":
         start = row.get("data_collection_period_from_date")
         end = row.get("data_collection_period_through_date")
