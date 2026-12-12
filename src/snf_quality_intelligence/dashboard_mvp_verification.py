@@ -162,11 +162,26 @@ def verify_dashboard_mvp(database_path: str | Path) -> dict[str, Any]:
             and len({measure.get("measure_code") for measure in measures}) == 21,
             "TASK-0020 eligibility configuration identity or measure set is invalid",
         )
+        threshold_policy = eligibility.get("threshold_policy")
         _require(
-            eligibility.get("threshold_policy", {}).get("numeric_thresholds_set") == 0
+            isinstance(threshold_policy, dict)
+            and threshold_policy.get("numeric_thresholds_set") == 0
+            and threshold_policy.get(
+                "no_automatic_deterioration_label_until_threshold_approved"
+            )
+            is True
             and forecast_eligible == 0
-            and thresholds_established == 0,
-            "TASK-0020 forecast or numeric-threshold safeguards were promoted",
+            and thresholds_established == 0
+            and all(
+                measure.get("forecast_eligible") is False
+                and isinstance(measure.get("threshold"), dict)
+                and measure["threshold"].get("value") is None
+                and measure["threshold"].get("status") == "not_established"
+                and measure["threshold"].get("requires_owner_approval") is True
+                and measure["threshold"].get("requires_measure_specific_evidence") is True
+                for measure in measures
+            ),
+            "TASK-0020 forecast or threshold safeguards were promoted or became incomplete",
         )
 
         return {
