@@ -1,7 +1,7 @@
 # TASK-0004 — CMS Source Registry
 
 **Registry date:** 2026-12-09  
-**Status:** source contracts documented; owner review required before ingestion.  
+**Status:** owner-approved for TASK-0008 acquisition of P0 sources only (2026-12-11).  
 **Target:** Bethel Home — Miravida Living, CCN \`525554\`.
 
 ## Outcome
@@ -9,6 +9,10 @@
 The machine-readable source inventory is maintained in [\`config/source_registry.yaml\`](../config/source_registry.yaml). It records selected CMS dataset identifiers, stable catalog/API URL patterns, observed publication metadata, row grain, visible field contracts, and ingestion lineage requirements.
 
 The project also maintains a separate [GitHub Reference Repository Catalog](GITHUB_REFERENCE_CATALOG.md). External repositories are references only unless explicitly reviewed and promoted. \`snf-acuity-tools\` remains independent.
+
+## Owner approval
+
+On 2026-12-11, the repository owner approved TASK-0008 acquisition of the four P0 sources listed below: MDS Quality Measures (`djen-97ju`), Medicare Claims Quality Measures (`ijh5-nb2v`), Nursing Home Data Collection Intervals (`qmdc-9999`), and Provider Information (`4pq5-n9py`). Approval is limited to immutable raw snapshots and acquisition manifests. P1 and P2 sources are not approved. The approval does not authorize normalization, forecasting, or changes to downstream eligibility rules.
 
 ## Source selection
 
@@ -74,7 +78,7 @@ A new publication is a new snapshot; never overwrite the prior raw artifact.
 
 - No bulk source data downloaded or ingested into the project.
 - No full archive-catalog census or proof of continuous P0 file availability.
-- No score/footnote comparison for same-period archived records.
+- TASK-0004 did not perform same-period score/footnote comparison; TASK-0007 subsequently completed the bounded three-vintage comparison documented in [CMS_MEASURE_COMPARABILITY.md](CMS_MEASURE_COMPARABILITY.md).
 - No forecast eligibility or predictive model approved.
 - No new runtime dependencies or ingestion code added by TASK-0004.
 
