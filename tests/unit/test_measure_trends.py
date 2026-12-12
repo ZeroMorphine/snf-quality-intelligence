@@ -474,3 +474,71 @@ def test_quarter_differences_require_present_consecutive_unfootnoted_values() ->
     assert trend["2025Q4"].get("score_change_from_prior_quarter") is None
     assert trend["2026Q1"].get("score_change_from_prior_quarter") is None
     assert trend["2026Q2"]["score_change_from_prior_quarter"] == "0.125"
+
+
+
+def test_overlapping_mds_windows_in_same_publication_do_not_duplicate_quarters() -> None:
+    source = archive_data(
+        mds_rows=[
+            mds_row(**{"Measure Period": "2024Q3-2025Q2"}),
+            mds_row(**{"Measure Period": "2025Q1-2025Q4"}),
+        ],
+    )
+
+    canonical = resolve(build_versions(source))
+    shared_quarter = next(
+        item for item in canonical
+        if item["observation_grain"] == "mds_quarter"
+        and item["observation_period_label"] == "2025Q1"
+    )
+
+    assert shared_quarter["resolution_status"] == "duplicate_key_ambiguous"
+    assert shared_quarter["canonical_score"] is None
+    assert shared_quarter["occurrence_count"] == 2
+
+
+def test_footnote_only_revision_is_a_publication_conflict() -> None:
+    original = mds_row()
+    revised = mds_row(**{"Footnote for Q1 Measure Score": "1"})
+    source = archive_data(mds_rows=[original], vintage="2026-06-24")
+    second = archive_data(
+        mds_rows=[revised],
+        vintage="2026-08-26",
+        archive_hash="b" * 64,
+    )
+    source["archives"].extend(second["archives"])
+
+    q1 = next(
+        item for item in resolve(build_versions(source))
+        if item["observation_grain"] == "mds_quarter"
+        and item["observation_period_label"] == "2025Q3"
+    )
+
+    assert q1["resolution_status"] == "cross_publication_conflict"
+    assert q1["canonical_score"] is None
+
+
+def test_quarter_difference_uses_decimal_precision_without_float_rounding() -> None:
+    source = archive_data(
+        mds_rows=[
+            mds_row(
+                **{
+                    "Q1 Measure Score": "1.0000000000000000001",
+                    "Q2 Measure Score": "1.0000000000000000003",
+                    "Q3 Measure Score": "",
+                    "Q4 Measure Score": "",
+                }
+            )
+        ],
+        claims_rows=[],
+    )
+
+    trend = {
+        row["observation_period_label"]: row
+        for row in resolve(build_versions(source))
+        if row["observation_grain"] == "mds_quarter"
+    }
+
+    assert trend["2025Q4"]["score_change_from_prior_quarter"] == (
+        "2E-19"
+    )
