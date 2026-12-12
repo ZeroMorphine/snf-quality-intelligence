@@ -194,4 +194,14 @@ In particular:
 - No measure deterioration direction, meaningful-change threshold, forecast eligibility, model, prediction, causal conclusion, compliance determination, or aggregate facility risk score is produced.
 - Additional CMS data sources, facility acquisition, dashboard work, and predictive development remain outside TASK-0014 approval.
 
-**Technical completion conclusion:** the selected live run passed the approved source, temporal, lineage, conflict, invariance, test, and lint gates. TASK-0014 is technically complete on this feature branch. **Owner acceptance remains pending** and is not implied by this report.
+**Technical completion conclusion:** the selected live run passed the approved source, temporal, lineage, conflict, invariance, test, and lint gates. TASK-0014 is technically complete on this feature branch.
+
+## 11. Owner acceptance
+
+- **Status:** Owner-accepted on 2026-12-12.
+- **Approver:** Repository owner (`ZeroMorphine`).
+- **Authority:** Repository-owner decision authority established in `AGENTS.md`.
+- **Approval record:** The repository owner explicitly approved TASK-0014 in this conversation on 2026-12-12. No separate approval timestamp was captured.
+- **Scope accepted:** The TASK-0014 design and implementation, the corrected live build and validation documented in this report, and the resulting evidence.
+- **Effect:** TASK-0014 is closed as owner-accepted.
+- **Not authorized by this acceptance:** Merging the feature branch to `main`; beginning TASK-0015 or TASK-0020; adding CMS sources; or broadening the approved descriptive-only scope. Each requires separate explicit owner authorization.

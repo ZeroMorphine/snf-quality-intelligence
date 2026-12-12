@@ -23,7 +23,7 @@
 - Blank, missing, unavailable, duplicate, and conflicting values are never converted to zero or arbitrarily resolved.
 - No deterioration labels, thresholds, forecast, causal/compliance inference, aggregate risk score, UI, or new source.
 - Keep raw ZIPs, generated databases, and run artifacts outside Git. Do not modify Bronze, Silver, TASK-0011, or TASK-0013 source artifacts.
-- Owner acceptance is a separate final gate; do not merge to `main` or start TASK-0015/TASK-0020.
+- Owner acceptance was recorded on 2026-12-12; it closes TASK-0014 only. Do not merge to `main` or start TASK-0015/TASK-0020 without separate authorization.
 
 ## Review Focus
 
@@ -217,13 +217,13 @@ Period coverage recorded in the evidence report: MDS `2024Q3-2025Q2`, `2025Q1-20
 - [x] **Step 2: Run the live builder.** Corrected live builder published the selected external derivative with the hashes and validation counts above.
 - [x] **Step 3: Run repository verification.** Codespaces focused tests: **62 passed in 1.90s**; full suite: **200 passed in 4.78s**; Ruff: **All checks passed**; `git diff --check`: passed with no output.
 - [x] **Step 4: Write the evidence report.** Created `docs/superpowers/evidence/2026-12-12-task-0014-measure-trends.md`; raw ZIPs and generated DuckDB/run artifacts remain outside Git.
-- [x] **Step 5: Review and commit the evidence report and plan status.** Final self-review completed (no subagent tool available). README, task registers, and AGENTS current gate are synchronized to distinguish technical completion from owner acceptance.
+- [x] **Step 5: Review and commit the evidence report and plan status.** Final self-review completed (no subagent tool available). README, task registers, and AGENTS current gate were synchronized after the owner accepted TASK-0014 on 2026-12-12.
 
-**Final review:** self-review (no subagent tool). The review confirmed adherence to the approved descriptive-only scope, bounded sources, preserved provenance, conservative conflict handling, source immutability, corrected annual footnote reporting, tests, and lint. A fresh independent reviewer was not available; owner review remains the acceptance authority.
+**Final review:** self-review (no subagent tool). The review confirmed adherence to the approved descriptive-only scope, bounded sources, preserved provenance, conservative conflict handling, source immutability, corrected annual footnote reporting, tests, and lint. A fresh independent reviewer was not available; the repository owner reviewed the reported evidence and accepted TASK-0014 on 2026-12-12 (see the evidence report's Owner Acceptance section).
 
 ## Completion Gate
 
-TASK-0014 is technically complete only when all selected archive inputs pass hash/source-contract validation, quarter/period mapping and version resolution pass, every original TASK-0013 table remains unchanged in the derivative, the live external database is published with hashes and evidence, and focused/full tests, Ruff, and diff check pass. Owner acceptance remains a separate gate. TASK-0015 and TASK-0020 must not begin from an unaccepted TASK-0014 result.
+TASK-0014 is technically complete only when all selected archive inputs pass hash/source-contract validation, quarter/period mapping and version resolution pass, every original TASK-0013 table remains unchanged in the derivative, the live external database is published with hashes and evidence, and focused/full tests, Ruff, and diff check pass. Owner acceptance was recorded on 2026-12-12 in the evidence report. That acceptance closes TASK-0014 only; TASK-0015 and TASK-0020 must not begin without separate owner authorization.
 
 ## Explicit Owner Boundary
 
