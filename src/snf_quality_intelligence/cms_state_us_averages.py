@@ -390,7 +390,7 @@ def validate_state_us_averages_snapshot(snapshot_dir: str | Path) -> dict[str, A
             errors.append(f"CSV contains duplicate header(s): {duplicates}")
         if column_count != EXPECTED_COLUMN_COUNT:
             errors.append(f"CSV column count is {column_count}; expected {EXPECTED_COLUMN_COUNT}")
-        if tuple(headers) != EXPECTED_HEADERS:
+        if headers != EXPECTED_HEADERS:
             errors.append("CSV header names/order differ from the approved source contract")
         if row_count != EXPECTED_ROW_COUNT:
             errors.append(f"CSV row count is {row_count}; expected {EXPECTED_ROW_COUNT}")
