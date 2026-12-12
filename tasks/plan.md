@@ -42,7 +42,7 @@ Tasks are maintained in [todo.md](todo.md).
 
 ### Phase 3 — Data foundation
 - [x] TASK-0008: Implemented and live-verified immutable acquisition and manifests for the four owner-approved P0 sources only. Preserve exact raw metadata/page responses, hashes, request URLs, release metadata, row counts, schema, CCN filter results, processing dates, and validation warnings. Store snapshots outside Git. Evidence: [CMS_INGESTION.md](../docs/CMS_INGESTION.md).
-- [ ] TASK-0009: Validate immutable snapshots before normalization. Owner authorized implementation on 2026-12-12. Validator and fixture tests are committed; Codespaces verification and evidence review remain open. See [CMS snapshot validation](../docs/superpowers/plans/2026-12-11-task-0009-cms-snapshot-validation.md).
+- [x] TASK-0009: Completed offline validation of the four owner-approved P0 snapshots before normalization. Owner-authorized implementation and Codespaces verification passed; 17 focused tests, 43 full-suite tests, Ruff, zero-error snapshot validation, and before/after SHA-256 immutability comparison are recorded. Additional CMS fields remain visible warnings. See [CMS snapshot validation](../docs/superpowers/plans/2026-12-11-task-0009-cms-snapshot-validation.md) and [CMS ingestion evidence](../docs/CMS_INGESTION.md).
 - [ ] TASK-0010: Normalize records and preserve lineage.
 - [ ] TASK-0011: Build DuckDB analytical tables and join-integrity checks.
 - **Checkpoint:** reproducible ingestion, independent validation, and lineage evidence.
