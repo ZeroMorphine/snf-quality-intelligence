@@ -99,7 +99,7 @@ def test_screening_floors_require_chronological_holdouts(config: dict) -> None:
     assert rules["mds_quarterly"]["minimum_training_periods"] == 8
     assert rules["mds_quarterly"]["minimum_chronological_holdout_periods"] == 4
     assert rules["mds_quarterly"]["requires_consecutive_calendar_quarters"] is True
-    assert "mds_four_quarter_window" in rules["mds_quarterly"]["exclude"]
+    assert "mds_four_quarter_window records" in rules["mds_quarterly"]["exclude"]
 
     assert rules["annual_mds"]["minimum_distinct_periods"] == 8
     assert rules["annual_mds"]["minimum_training_periods"] == 5
