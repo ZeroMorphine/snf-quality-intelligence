@@ -58,6 +58,12 @@ Plotly would introduce a separate package for standard 2D charts that Streamlit 
 
 The page inherits TASK-0016's shared theme and navigation. The user explores one source family and one measure at a time to avoid mixing incompatible values or scales.
 
+Owner-directed readability refinements:
+
+- Display measure labels without the `long-stay` or `short-stay` qualifier. The resident-type selector remains the explicit qualifier, and the unmodified CMS description stays in the source record and chart tooltip for traceability.
+- Across the Executive Overview and Facility Profile, render each independent CMS rating as `Star: {value}`; missing values use `Star: Not available`. Do not combine ratings into a composite.
+- Continue using TASK-0016's shared light theme and native Streamlit components. A Figma-specific implementation is not a dependency or a gate for this screen.
+
 Proposed control sequence:
 
 1. **Source family:** MDS or Medicare claims.

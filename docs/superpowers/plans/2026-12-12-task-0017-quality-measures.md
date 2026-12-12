@@ -10,6 +10,8 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-12-task-0017-quality-measures-design.md`
 
+**Current implementation status — 2026-12-12:** Tasks 1–3 are implemented on `phase-0/task-0017-quality-measures`. Latest GitHub Actions run [49025290662](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49025290662) passed all 234 tests and Ruff on commit `e4da25367f48eccb826c4b310816dd7a828fa2c9`. The owner-confirmed `uv lock --check` result remains applicable; `uv.lock` was not changed by the UX refinements. Live Codespaces/browser verification, keyboard and responsive checks, and post-session database hash confirmation are still open. No owner acceptance or merge is implied.
+
 ## Global Constraints
 
 - Use only the explicitly configured accepted TASK-0014 DuckDB derivative and target CCN `525554`.
