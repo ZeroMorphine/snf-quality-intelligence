@@ -144,7 +144,18 @@ def map_source_record(
         _set_path(data, silver_field, value)
         states[silver_field] = value_state(present, value)
 
-    if dataset_id == "qmdc-9999":
+    if dataset_id == "djen-97ju":
+        for quarter in range(1, 5):
+            score_field = f"q{quarter}_measure_score"
+            footnote_field = f"footnote_for_q{quarter}_measure_score"
+            state_key = f"quarterly_scores.q{quarter}"
+            if (
+                value_state(score_field in row, row.get(score_field))
+                in ("blank", "explicit_null", "missing_field")
+                and str(row.get(footnote_field, "")) == "28"
+            ):
+                states[state_key] = "unavailable"
+    elif dataset_id == "qmdc-9999":
         start = row.get("data_collection_period_from_date")
         end = row.get("data_collection_period_through_date")
         start_iso = _iso_interval_date(start, "data_collection_period_from_date")
