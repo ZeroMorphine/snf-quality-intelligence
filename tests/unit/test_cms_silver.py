@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from test_cms_validation import build_snapshot
+from test_cms_validation import DATA, build_snapshot
 
 import pytest
 
@@ -201,9 +201,7 @@ def test_transform_rejects_invalid_bronze_without_publishing(tmp_path: Path) -> 
 def test_unknown_footnote_is_retained_as_a_warning(tmp_path: Path) -> None:
     rows = {
         dataset_id: [item["row"].copy()]
-        for dataset_id, item in __import__(
-            "test_cms_validation"
-        ).DATA.items()
+        for dataset_id, item in DATA.items()
     }
     rows["djen-97ju"][0]["footnote_for_q1_measure_score"] = "99"
     snapshot = build_snapshot(tmp_path / "bronze" / "snapshot", rows)
