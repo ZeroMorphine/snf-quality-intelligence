@@ -4,7 +4,6 @@ import argparse
 import hashlib
 import json
 import re
-import sys
 from collections import Counter
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
@@ -280,10 +279,20 @@ def validate_snapshot(
             try:
                 raw = metadata_path.read_bytes()
             except OSError as exc:
-                _error(errors, f"Cannot read metadata file: {exc}", file=str(metadata_path), **context)
+                _error(
+    errors,
+    f"Cannot read metadata file: {exc}",
+    file=str(metadata_path),
+    **context,
+)
             if raw is not None:
                 if len(raw) != source.get("metadata_byte_size"):
-                    _error(errors, "Metadata byte_size mismatch", file=str(metadata_path), **context)
+                    _error(
+    errors,
+    "Metadata byte_size mismatch",
+    file=str(metadata_path),
+    **context,
+)
                 if _sha256(raw) != source.get("metadata_sha256"):
                     _error(errors, "Metadata SHA-256 mismatch", file=str(metadata_path), **context)
                 try:
@@ -313,7 +322,11 @@ def validate_snapshot(
                 continue
             page_context = {**context, "page": page_index}
             if page.get("offset") != expected_offset:
-                _error(errors, f"Unexpected page offset; expected {expected_offset}", **page_context)
+                _error(
+    errors,
+    f"Unexpected page offset; expected {expected_offset}",
+    **page_context,
+)
             page_path = _safe_file(snapshot, page.get("file"))
             if page_path is None:
                 _error(errors, "Unsafe or missing page file path", **page_context)
