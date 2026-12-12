@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
+import subprocess
+import sys
 
 import pytest
 
@@ -201,3 +204,25 @@ def test_fails_when_database_changes_during_loader_reads(
 
     with pytest.raises(RuntimeError, match="changed during read-only verification"):
         verifier.verify_dashboard_mvp(database)
+
+
+def test_cli_entrypoint_emits_json_error_without_database_path() -> None:
+    repository_root = Path(__file__).resolve().parents[2]
+    environment = os.environ.copy()
+    environment.pop("SNF_QUALITY_DATABASE", None)
+    environment["PYTHONPATH"] = str(repository_root / "src")
+
+    result = subprocess.run(
+        [sys.executable, str(repository_root / "scripts" / "verify_dashboard_mvp.py")],
+        cwd=repository_root,
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode == 2
+    assert json.loads(result.stderr) == {
+        "status": "failed",
+        "error": "Set SNF_QUALITY_DATABASE or pass --database.",
+    }
