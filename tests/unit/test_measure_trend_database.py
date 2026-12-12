@@ -4,6 +4,9 @@ import csv
 import hashlib
 import io
 import json
+import os
+import subprocess
+import sys
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -458,8 +461,6 @@ def test_cli_builds_trend_database_from_explicit_archives(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    from snf_quality_intelligence.measure_trend_database import main
-
     source = tmp_path / "source.duckdb"
     create_task0013_database(source)
     archives = write_three_trend_archives(tmp_path / "archives")
@@ -475,8 +476,17 @@ def test_cli_builds_trend_database_from_explicit_archives(
     for vintage, archive in archives:
         args.extend(["--archive", f"{vintage}={archive}"])
 
-    assert main(args) == 0
-    result = json.loads(capsys.readouterr().out)
+    completed = subprocess.run(
+        [sys.executable, "-m", "snf_quality_intelligence.measure_trend_database", *args],
+        cwd=ROOT,
+        env={**os.environ, "PYTHONPATH": str(ROOT / "src")},
+        capture_output=True,
+        check=False,
+        text=True,
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    result = json.loads(completed.stdout)
     assert result["status"] == "success"
     assert Path(result["database_path"]).is_file()
     assert result["source_tables_unchanged"] is True
