@@ -1,0 +1,199 @@
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from scripts import verify_dashboard_mvp as verifier
+
+TARGET_CCN = "525554"
+TASK0014_RUN_ID = "20261212T184652.440074Z"
+TASK0014_SHA256 = "a" * 64
+TASK0013_SHA256 = "b" * 64
+
+
+def _eligibility_config() -> dict:
+    return {
+        "schema_version": "1.0",
+        "task_id": "TASK-0020",
+        "target_ccn": TARGET_CCN,
+        "status": "draft_owner_review",
+        "threshold_policy": {"numeric_thresholds_set": 0},
+        "measures": [
+            {
+                "measure_code": f"{index:03d}",
+                "forecast_eligible": False,
+                "threshold": {"value": None, "status": "not_established"},
+            }
+            for index in range(21)
+        ],
+    }
+
+
+def _loader_results() -> tuple[dict, dict, dict, dict]:
+    overview = {
+        "provider": {"ccn": TARGET_CCN},
+        "source_counts": {"mds": 17, "claims": 4},
+        "trend_counts": {
+            "version_count": 243,
+            "observation_count": 151,
+            "resolution_status_counts": {"resolved": 151},
+        },
+        "benchmark_counts": {"context_only": 20, "suppressed": 1, "comparable": 0},
+        "run_metadata": {
+            "run_id": TASK0014_RUN_ID,
+            "target_ccn": TARGET_CCN,
+            "validation_status": "passed",
+            "source_tables_unchanged": True,
+            "source_database_sha256_before": TASK0013_SHA256,
+            "source_database_sha256_after": TASK0013_SHA256,
+        },
+    }
+    explorer = {
+        "observations": [{} for _ in range(151)],
+        "run_metadata": {
+            "run_id": TASK0014_RUN_ID,
+            "target_ccn": TARGET_CCN,
+            "validation_status": "passed",
+            "source_tables_unchanged": True,
+            "source_database_sha256_before": TASK0013_SHA256,
+            "source_database_sha256_after": TASK0013_SHA256,
+        },
+    }
+    survey = {
+        "ccn": TARGET_CCN,
+        "source_dataset_id": "4pq5-n9py",
+        "fields": {f"field_{index}": {} for index in range(20)},
+    }
+    staffing = {
+        "ccn": TARGET_CCN,
+        "entries": (
+            [{"status": "context_only"} for _ in range(16)]
+            + [{"status": "facility_only"} for _ in range(8)]
+        ),
+        "footnotes": [{} for _ in range(6)],
+        "run_metadata": {
+            "source_dataset_id": "xcdc-v8bm",
+            "target_ccn": TARGET_CCN,
+            "p0_table_invariance_verified": True,
+            "source_p0_database_sha256": TASK0013_SHA256,
+        },
+    }
+    return overview, explorer, survey, staffing
+
+
+def _install_loaders(monkeypatch, database_path: Path, *, mutate: bool = False) -> None:
+    overview, explorer, survey, staffing = _loader_results()
+
+    def load_overview(path: Path) -> dict:
+        return overview
+
+    def load_explorer(path: Path) -> dict:
+        if mutate:
+            path.write_bytes(b"mutated")
+        return explorer
+
+    monkeypatch.setattr(verifier, "load_executive_overview", load_overview)
+    monkeypatch.setattr(verifier, "load_measure_explorer", load_explorer)
+    monkeypatch.setattr(verifier, "load_survey_deficiency_summary", lambda path: survey)
+    monkeypatch.setattr(verifier, "load_staffing_benchmark_context", lambda path: staffing)
+
+
+def _prepare(
+    tmp_path: Path, monkeypatch, *, mutate: bool = False
+) -> tuple[Path, str]:
+    database = tmp_path / "accepted.duckdb"
+    database.write_bytes(b"accepted")
+    digest = hashlib.sha256(database.read_bytes()).hexdigest()
+    config_path = tmp_path / "eligibility.json"
+    config_path.write_text(json.dumps(_eligibility_config()), encoding="utf-8")
+    monkeypatch.setattr(verifier, "ELIGIBILITY_CONFIG_PATH", config_path)
+    monkeypatch.setattr(verifier, "EXPECTED_TASK0014_DATABASE_SHA256", digest)
+    _install_loaders(monkeypatch, database, mutate=mutate)
+    return database, digest
+
+
+def test_verifies_all_dashboard_loaders_and_returns_pinned_summary(
+    tmp_path: Path, monkeypatch
+) -> None:
+    database, digest = _prepare(tmp_path, monkeypatch)
+
+    report = verifier.verify_dashboard_mvp(database)
+
+    assert report["status"] == "passed"
+    assert report["target_ccn"] == TARGET_CCN
+    assert report["task0014_run_id"] == TASK0014_RUN_ID
+    assert report["database_sha256"] == digest
+    assert report["source_records"] == {"mds": 17, "claims": 4}
+    assert report["trend_history"] == {"versions": 243, "observations": 151}
+    assert report["benchmark_mappings"] == {
+        "context_only": 20,
+        "suppressed": 1,
+        "comparable": 0,
+    }
+    assert report["survey_summary_fields"] == 20
+    assert report["staffing_mappings"] == {
+        "context_only": 16,
+        "facility_only": 8,
+        "footnotes": 6,
+    }
+    assert report["predictive_safeguards"] == {
+        "measures": 21,
+        "forecast_eligible": 0,
+        "numeric_thresholds_established": 0,
+    }
+    assert hashlib.sha256(database.read_bytes()).hexdigest() == digest
+
+
+def test_rejects_a_database_that_does_not_match_the_accepted_hash(
+    tmp_path: Path, monkeypatch
+) -> None:
+    database, _ = _prepare(tmp_path, monkeypatch)
+    monkeypatch.setattr(verifier, "EXPECTED_TASK0014_DATABASE_SHA256", "f" * 64)
+
+    with pytest.raises(ValueError, match="does not match the accepted TASK-0014"):
+        verifier.verify_dashboard_mvp(database)
+
+
+@pytest.mark.parametrize("mismatch", ["provider", "run"])
+def test_rejects_inconsistent_facility_or_trend_run_identity(
+    tmp_path: Path, monkeypatch, mismatch: str
+) -> None:
+    database, _ = _prepare(tmp_path, monkeypatch)
+    overview, _, _, _ = _loader_results()
+    if mismatch == "provider":
+        overview["provider"]["ccn"] = "000000"
+    else:
+        overview["run_metadata"]["run_id"] = "unexpected-run"
+    monkeypatch.setattr(verifier, "load_executive_overview", lambda path: overview)
+
+    with pytest.raises(ValueError, match="CCN|run ID"):
+        verifier.verify_dashboard_mvp(database)
+
+
+@pytest.mark.parametrize("mutation", ["enabled", "threshold"])
+def test_rejects_forecast_or_threshold_promotion(
+    tmp_path: Path, monkeypatch, mutation: str
+) -> None:
+    database, _ = _prepare(tmp_path, monkeypatch)
+    config_path = verifier.ELIGIBILITY_CONFIG_PATH
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    if mutation == "enabled":
+        config["measures"][0]["forecast_eligible"] = True
+    else:
+        config["measures"][0]["threshold"]["value"] = 1.0
+    config_path.write_text(json.dumps(config), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="forecast|threshold"):
+        verifier.verify_dashboard_mvp(database)
+
+
+def test_fails_when_database_changes_during_loader_reads(
+    tmp_path: Path, monkeypatch
+) -> None:
+    database, _ = _prepare(tmp_path, monkeypatch, mutate=True)
+
+    with pytest.raises(RuntimeError, match="changed during read-only verification"):
+        verifier.verify_dashboard_mvp(database)
