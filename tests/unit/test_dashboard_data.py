@@ -4,7 +4,10 @@ from pathlib import Path
 import duckdb
 import pytest
 
-from snf_quality_intelligence.dashboard_data import load_executive_overview
+from snf_quality_intelligence.dashboard_data import (
+    load_benchmark_context,
+    load_executive_overview,
+)
 
 
 def _build_database(
@@ -60,11 +63,108 @@ def _build_database(
         "SELECT '525554', '521', '2026-10-01' FROM range(4)"
     )
 
-    connection.execute("CREATE TABLE benchmark_comparisons (status VARCHAR)")
-    connection.execute(
-        "INSERT INTO benchmark_comparisons VALUES " + ", ".join(
-            ["('context_only')"] * 20 + ["('suppressed')"]
+    benchmark_columns = """
+        source_family VARCHAR,
+        p1_column VARCHAR,
+        measure_code VARCHAR,
+        resident_type VARCHAR,
+        published_measure_period VARCHAR,
+        unit VARCHAR,
+        difference_unit VARCHAR,
+        specification_reference VARCHAR,
+        specification_version VARCHAR,
+        temporal_basis VARCHAR,
+        status VARCHAR,
+        rationale VARCHAR,
+        benchmark_processing_date VARCHAR,
+        p0_processing_date VARCHAR,
+        facility_value VARCHAR,
+        wi_benchmark_value VARCHAR,
+        nation_benchmark_value VARCHAR,
+        delta_wi VARCHAR,
+        delta_nation VARCHAR,
+        suppression_reason VARCHAR
+    """
+    connection.execute(f"CREATE TABLE benchmark_comparisons ({benchmark_columns})")
+    benchmark_rows = []
+    mds_measures = [
+        ("401", "Long Stay"), ("404", "Long Stay"), ("406", "Long Stay"),
+        ("407", "Long Stay"), ("408", "Long Stay"), ("409", "Long Stay"),
+        ("410", "Long Stay"), ("415", "Long Stay"), ("430", "Short Stay"),
+        ("434", "Short Stay"), ("451", "Long Stay"), ("452", "Long Stay"),
+        ("454", "Long Stay"), ("472", "Short Stay"), ("479", "Long Stay"),
+        ("480", "Long Stay"),
+    ]
+    claims_measures = [
+        ("521", "Short Stay"), ("522", "Short Stay"),
+        ("551", "Long Stay"), ("552", "Long Stay"),
+    ]
+    for family, measures, period in (
+        ("mds", mds_measures, "2025Q3-2026Q2"),
+        ("claims", claims_measures, "20250401-20260331"),
+    ):
+        for measure_code, resident_type in measures:
+            unit = (
+                "rate_per_1000_long_stay_resident_days"
+                if measure_code in {"551", "552"}
+                else "percentage"
+            )
+            benchmark_rows.append(
+                (
+                    family, f"CMS measure {measure_code}", measure_code, resident_type,
+                    period, unit, "percentage_points", f"spec-{measure_code}",
+                    "V18", "benchmark reporting period not established", "context_only",
+                    "Processing date is not a matched reporting period.",
+                    "2026-11-01", "2026-10-01", "10.5", "8.4", "9.1",
+                    None, None, None,
+                )
+            )
+    benchmark_rows.append(
+        (
+            "mds", "CMS antipsychotic measure", "481", "Long Stay",
+            "2025Q3-2026Q2", "percentage", "percentage_points", "N031.04",
+            "legacy-to-hybrid", "Specification transition", "suppressed",
+            "The measure period crosses a definition transition.",
+            "2026-11-01", "2026-10-01", None, None, None, None, None,
+            "Measure period crosses the legacy-to-hybrid transition.",
         )
+    )
+    connection.executemany(
+        "INSERT INTO benchmark_comparisons VALUES (" + ", ".join(["?"] * 20) + ")",
+        benchmark_rows,
+    )
+    connection.execute(
+        """
+        CREATE TABLE benchmark_run_metadata (
+            run_id VARCHAR,
+            created_at_utc VARCHAR,
+            source_dataset_id VARCHAR,
+            target_ccn VARCHAR,
+            snapshot_retrieved_at_utc VARCHAR,
+            benchmark_processing_date VARCHAR,
+            source_p0_database_path VARCHAR,
+            source_p0_database_sha256 VARCHAR,
+            crosswalk_path VARCHAR,
+            crosswalk_sha256 VARCHAR,
+            p1_row_count BIGINT,
+            comparison_count BIGINT,
+            comparable_count BIGINT,
+            context_only_count BIGINT,
+            suppressed_count BIGINT,
+            p0_table_invariance_verified BOOLEAN
+        )
+        """
+    )
+    connection.execute(
+        """
+        INSERT INTO benchmark_run_metadata VALUES (
+            'benchmark-run-001', '2026-12-12T07:02:50Z', 'xcdc-v8bm',
+            '525554', '2026-12-12T06:36:09Z', '2026-11-01',
+            '/external/p0.duckdb', 'a' || repeat('a', 63),
+            'config/benchmark_crosswalk.json', 'b' || repeat('b', 63),
+            54, 21, 0, 20, 1, true
+        )
+        """
     )
 
     connection.execute(
@@ -255,6 +355,95 @@ def test_database_file_is_unchanged_by_overview_load(tmp_path: Path) -> None:
     before = hashlib.sha256(database.read_bytes()).hexdigest()
 
     load_executive_overview(database)
+
+    after = hashlib.sha256(database.read_bytes()).hexdigest()
+    assert after == before
+
+
+def test_loads_benchmark_context_with_separate_source_values_and_dates(tmp_path: Path) -> None:
+    database = _build_database(tmp_path / "benchmark-context.duckdb")
+
+    result = load_benchmark_context(database)
+
+    assert result["status_counts"] == {
+        "context_only": 20,
+        "suppressed": 1,
+        "comparable": 0,
+    }
+    context = next(
+        row for row in result["comparisons"]
+        if row["source_family"] == "mds" and row["measure_code"] == "401"
+    )
+    assert context["facility_value"] == "10.5"
+    assert context["wi_benchmark_value"] == "8.4"
+    assert context["nation_benchmark_value"] == "9.1"
+    assert context["published_measure_period"] == "2025Q3-2026Q2"
+    assert context["p0_processing_date"] == "2026-10-01"
+    assert context["benchmark_processing_date"] == "2026-11-01"
+    assert context["delta_wi"] is None
+    assert context["delta_nation"] is None
+
+    suppressed = next(
+        row for row in result["comparisons"] if row["measure_code"] == "481"
+    )
+    assert suppressed["status"] == "suppressed"
+    assert all(
+        suppressed[field] is None
+        for field in (
+            "facility_value", "wi_benchmark_value", "nation_benchmark_value",
+            "delta_wi", "delta_nation",
+        )
+    )
+    assert "legacy-to-hybrid" in suppressed["suppression_reason"]
+    assert result["run_metadata"]["source_dataset_id"] == "xcdc-v8bm"
+    assert result["run_metadata"]["p0_table_invariance_verified"] is True
+
+
+def test_context_only_benchmark_data_loader_rejects_any_delta(tmp_path: Path) -> None:
+    database = _build_database(tmp_path / "invalid-context.delta.duckdb")
+    connection = duckdb.connect(str(database))
+    connection.execute(
+        "UPDATE benchmark_comparisons SET delta_wi = '1.2' "
+        "WHERE status = 'context_only' AND measure_code = '401'"
+    )
+    connection.close()
+
+    with pytest.raises(ValueError, match="context_only.*delta|delta.*context_only"):
+        load_benchmark_context(database)
+
+
+def test_benchmark_data_loader_rejects_numeric_values_on_suppressed_rows(
+    tmp_path: Path,
+) -> None:
+    database = _build_database(tmp_path / "invalid-context.suppressed.duckdb")
+    connection = duckdb.connect(str(database))
+    connection.execute(
+        "UPDATE benchmark_comparisons SET wi_benchmark_value = '7.2' "
+        "WHERE status = 'suppressed'"
+    )
+    connection.close()
+
+    with pytest.raises(ValueError, match="suppressed.*numeric|numeric.*suppressed"):
+        load_benchmark_context(database)
+
+
+def test_benchmark_data_loader_reconciles_run_metadata_counts(tmp_path: Path) -> None:
+    database = _build_database(tmp_path / "invalid-context.counts.duckdb")
+    connection = duckdb.connect(str(database))
+    connection.execute(
+        "UPDATE benchmark_run_metadata SET context_only_count = 19"
+    )
+    connection.close()
+
+    with pytest.raises(ValueError, match="benchmark.*count|count.*benchmark"):
+        load_benchmark_context(database)
+
+
+def test_benchmark_context_loader_preserves_database_hash(tmp_path: Path) -> None:
+    database = _build_database(tmp_path / "benchmark-read-only.duckdb")
+    before = hashlib.sha256(database.read_bytes()).hexdigest()
+
+    load_benchmark_context(database)
 
     after = hashlib.sha256(database.read_bytes()).hexdigest()
     assert after == before
