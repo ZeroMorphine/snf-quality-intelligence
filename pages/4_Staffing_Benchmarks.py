@@ -116,7 +116,7 @@ def main() -> None:
         "Facility, Wisconsin, and U.S. values are shown as separate source context. "
         "The CMS State US Averages file supplies a processing date, not a matched "
         "staffing reporting period. These values are not an aligned comparison: "
-        "no deltas or rankings are calculated."
+        "no deltas and no rankings are calculated."
     )
 
     for group_key, title in GROUPS:
