@@ -385,16 +385,19 @@ def build_measure_trend_database(
             + ", ".join(sorted(existing_trend_tables))
         )
 
+    boundary_hash = _sha256_file(boundary_path)
+    crosswalk_path = repository_root / "config" / "benchmark_crosswalk.json"
+    crosswalk_hash = _sha256_file(crosswalk_path)
     archive_data = read_archive_measure_rows(archives, ccn=TARGET_CCN)
     boundaries = load_specification_boundaries(boundary_path)
     versions = build_measure_observation_versions(archive_data, boundaries)
     observations = resolve_measure_trend_observations(versions)
     counts = _count_results(versions, observations)
     archive_manifest = _archive_manifest(archive_data)
-
-    boundary_hash = _sha256_file(boundary_path)
-    crosswalk_path = repository_root / "config" / "benchmark_crosswalk.json"
-    crosswalk_hash = _sha256_file(crosswalk_path)
+    if _sha256_file(boundary_path) != boundary_hash:
+        raise RuntimeError("Specification boundary config changed during trend processing")
+    if _sha256_file(crosswalk_path) != crosswalk_hash:
+        raise RuntimeError("Measure crosswalk changed during trend processing")
     run_id = target.name
     created_at = datetime.now(UTC).isoformat()
 
@@ -498,6 +501,18 @@ def build_measure_trend_database(
             raise RuntimeError(
                 "TASK-0013 base database changed during trend enrichment"
             )
+        if wal_path.exists() and wal_path.stat().st_size:
+            raise RuntimeError("TASK-0013 base database acquired a non-empty DuckDB WAL")
+        for archive in archive_manifest:
+            archive_path = Path(archive["archive_path"]).expanduser().resolve()
+            if _sha256_file(archive_path) != archive["archive_sha256"]:
+                raise RuntimeError(
+                    f"CMS archive changed during trend enrichment: {archive_path}"
+                )
+        if _sha256_file(boundary_path) != boundary_hash:
+            raise RuntimeError("Specification boundary config changed before publication")
+        if _sha256_file(crosswalk_path) != crosswalk_hash:
+            raise RuntimeError("Measure crosswalk changed before publication")
 
         output_hash = _sha256_file(database_path)
         run_manifest = {
