@@ -23,12 +23,20 @@ def _eligibility_config() -> dict:
         "task_id": "TASK-0020",
         "target_ccn": TARGET_CCN,
         "status": "draft_owner_review",
-        "threshold_policy": {\n            "numeric_thresholds_set": 0,\n            "no_automatic_deterioration_label_until_threshold_approved": True,\n        },
+        "threshold_policy": {
+            "numeric_thresholds_set": 0,
+            "no_automatic_deterioration_label_until_threshold_approved": True,
+        },
         "measures": [
             {
                 "measure_code": f"{index:03d}",
                 "forecast_eligible": False,
-                "threshold": {\n                    "value": None,\n                    "status": "not_established",\n                    "requires_owner_approval": True,\n                    "requires_measure_specific_evidence": True,\n                },
+                "threshold": {
+                    "value": None,
+                    "status": "not_established",
+                    "requires_owner_approval": True,
+                    "requires_measure_specific_evidence": True,
+                },
             }
             for index in range(21)
         ],
@@ -180,7 +188,18 @@ def test_rejects_inconsistent_facility_or_trend_run_identity(
         verifier.verify_dashboard_mvp(database)
 
 
-@pytest.mark.parametrize(\n    "mutation",\n    [\n        "enabled",\n        "missing_forecast_flag",\n        "threshold",\n        "threshold_status",\n        "missing_threshold",\n        "missing_owner_approval",\n        "policy",\n    ],\n)
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "enabled",
+        "missing_forecast_flag",
+        "threshold",
+        "threshold_status",
+        "missing_threshold",
+        "missing_owner_approval",
+        "policy",
+    ],
+)
 def test_rejects_forecast_or_threshold_promotion(
     tmp_path: Path, monkeypatch, mutation: str
 ) -> None:
@@ -189,8 +208,20 @@ def test_rejects_forecast_or_threshold_promotion(
     config = json.loads(config_path.read_text(encoding="utf-8"))
     if mutation == "enabled":
         config["measures"][0]["forecast_eligible"] = True
-    else:
+    elif mutation == "missing_forecast_flag":
+        config["measures"][0].pop("forecast_eligible")
+    elif mutation == "threshold":
         config["measures"][0]["threshold"]["value"] = 1.0
+    elif mutation == "threshold_status":
+        config["measures"][0]["threshold"]["status"] = "established"
+    elif mutation == "missing_threshold":
+        config["measures"][0].pop("threshold")
+    elif mutation == "missing_owner_approval":
+        config["measures"][0]["threshold"]["requires_owner_approval"] = False
+    else:
+        config["threshold_policy"][
+            "no_automatic_deterioration_label_until_threshold_approved"
+        ] = False
     config_path.write_text(json.dumps(config), encoding="utf-8")
 
     with pytest.raises(ValueError, match="forecast|threshold"):
