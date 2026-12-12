@@ -119,6 +119,7 @@ OBSERVATION_COLUMNS = (
 RUN_METADATA_COLUMNS = (
     ("run_id", "VARCHAR"),
     ("created_at_utc", "VARCHAR"),
+    ("validation_status", "VARCHAR"),
     ("target_ccn", "VARCHAR"),
     ("source_database_path", "VARCHAR"),
     ("source_database_sha256_before", "VARCHAR"),
@@ -280,6 +281,13 @@ def _archive_manifest(archive_data: Mapping[str, Any]) -> list[dict[str, Any]]:
                     family: {
                         "filename": datasets[family]["filename"],
                         "target_ccn_row_count": datasets[family]["row_count"],
+                        "processing_dates": sorted(
+                            {
+                                item["row"]["Processing Date"]
+                                for item in datasets[family]["rows"]
+                                if item["row"]["Processing Date"]
+                            }
+                        ),
                     }
                     for family in ("mds", "claims")
                 },
@@ -433,6 +441,7 @@ def build_measure_trend_database(
                 metadata = {
                     "run_id": run_id,
                     "created_at_utc": created_at,
+                    "validation_status": "passed",
                     "target_ccn": TARGET_CCN,
                     "source_database_path": str(source),
                     "source_database_sha256_before": source_hash_before,
@@ -509,12 +518,79 @@ def build_measure_trend_database(
             "archive_count": len(archive_manifest),
             "counts": counts,
             "added_tables": list(ADDED_TABLES),
+            "added_table_schemas": {
+                name: [
+                    {"column": column, "type": column_type}
+                    for column, column_type in definitions
+                ]
+                for name, definitions in (
+                    (ADDED_TABLES[0], VERSION_COLUMNS),
+                    (ADDED_TABLES[1], OBSERVATION_COLUMNS),
+                    (ADDED_TABLES[2], RUN_METADATA_COLUMNS),
+                )
+            },
             "output_database": database_path.name,
             "output_database_sha256": output_hash,
         }
+        source_presence = {
+            archive["vintage"]: {
+                family: {
+                    "present": archive["datasets"][family]["present"],
+                    "filename": archive["datasets"][family]["filename"],
+                    "target_ccn_row_count": archive["datasets"][family]["row_count"],
+                }
+                for family in ("mds", "claims")
+            }
+            for archive in archive_data["archives"]
+        }
+        value_state_counts = Counter(item["value_state"] for item in versions)
+        specification_boundary_counts = Counter(
+            item["specification_boundary_status"]
+            for item in versions
+            if item["source_family"] == "mds"
+        )
+        footnoted_version_count = sum(bool(item["raw_footnote"]) for item in versions)
+        claims_with_overlaps = [
+            item
+            for item in observations
+            if item["source_family"] == "claims"
+            and item.get("overlapping_period_labels")
+        ]
         validation = {
             "status": "passed",
             "target_ccn": TARGET_CCN,
+            "source_presence": source_presence,
+            "record_key_validation": "passed",
+            "temporal_mapping": {
+                "version_counts_by_grain": dict(
+                    sorted(Counter(item["observation_grain"] for item in versions).items())
+                ),
+                "observation_grain_counts": counts["observation_grain_counts"],
+                "claims_periods_preserved_without_quarterization": True,
+            },
+            "deduplication": {
+                "resolution_status_counts": counts["resolution_status_counts"],
+                "duplicate_ambiguous_count": counts["duplicate_ambiguous_count"],
+                "cross_publication_conflict_count": counts[
+                    "cross_publication_conflict_count"
+                ],
+            },
+            "missingness": {
+                "value_state_counts": dict(sorted(value_state_counts.items())),
+                "footnoted_version_count": footnoted_version_count,
+            },
+            "specification_boundaries": {
+                "mds_boundary_status_counts": dict(
+                    sorted(specification_boundary_counts.items())
+                )
+            },
+            "claims_overlaps": {
+                "observations_with_overlaps": len(claims_with_overlaps),
+                "overlap_references": sum(
+                    len(item["overlapping_period_labels"])
+                    for item in claims_with_overlaps
+                ),
+            },
             "source_tables_unchanged": True,
             "source_database_hash_unchanged": True,
             "added_tables": list(ADDED_TABLES),
@@ -529,6 +605,8 @@ def build_measure_trend_database(
                 "cross_publication_conflicts": counts[
                     "cross_publication_conflict_count"
                 ],
+                "blank_or_missing_values": value_state_counts.get("blank/missing", 0),
+                "footnoted_versions": footnoted_version_count,
             },
         }
         (staging / "run_manifest.json").write_text(
