@@ -32,7 +32,7 @@
 - [ ] TASK-0016: Facility Profile.
 - [ ] TASK-0017: Quality Measures.
 - [ ] TASK-0018: Survey & Deficiency Intelligence — technically implemented on `phase-0/task-0018-survey-deficiency-summary`; read-only P0 Provider Information cycle summary only (not citation-level); 260 tests and Ruff pass. Draft PR review and owner acceptance remain separate.
-- [ ] TASK-0019: Staffing & Benchmark Analytics.
+- [ ] TASK-0019: Staffing & Benchmark Analytics — technically implemented on `phase-0/task-0019-staffing-benchmark-analytics`; 16 context-only mappings, seven U.S.-only P1 fields, eight facility-only fields, and six source footnotes. 287 tests and Ruff pass. Draft PR review, live external database verification, and owner acceptance remain separate.
 
 ## Phase 6 — Predictive decision support
 - [ ] TASK-0020: Measure-specific deterioration definitions and eligibility.

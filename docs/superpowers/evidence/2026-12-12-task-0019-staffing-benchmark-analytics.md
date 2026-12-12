@@ -1,0 +1,84 @@
+# TASK-0019 — Staffing & Benchmark Analytics Evidence
+
+**Date:** 2026-12-12
+**Repository:** `ZeroMorphine/snf-quality-intelligence`
+**Branch:** `phase-0/task-0019-staffing-benchmark-analytics`
+**Base:** `phase-0/task-0018-survey-deficiency-summary` at `019e58a8ec720361f389992c024356fbc8b64058`
+**Code/test head verified by CI:** `1db6de2854d4e7c74b2c6625b0f530819dacfb6e`
+
+## Result
+
+Added a staffing and benchmark-context page for Bethel Home — Miravida Living (CCN `525554`). It uses the existing accepted Provider Information and State US Averages tables only.
+
+The page shows:
+- CMS staffing rating with Facility, Wisconsin, and U.S. values.
+- Reported staffing hours, including weekday/weekend measures.
+- Total nursing turnover, RN turnover, and administrator-leaver values.
+- Case-mix and adjusted provider-only values.
+- Retained provider footnotes and source-processing dates.
+
+All values are displayed as separate source context, not as a direct facility-versus-state/national comparison.
+
+## Source and crosswalk
+
+Runtime input is the explicit accepted TASK-0014 DuckDB path supplied through `SNF_QUALITY_DATABASE`.
+
+- P0 source table: `provider_information`, dataset `4pq5-n9py`.
+- P1 source table: `state_us_averages`, dataset `xcdc-v8bm`.
+- Run metadata: `benchmark_run_metadata`.
+- Facility scope: CCN `525554`.
+- The new `config/staffing_benchmark_crosswalk.json` is separate from and does not alter the TASK-0013 quality-measure crosswalk.
+
+Crosswalk coverage:
+- **16 context-only mappings** join the provider field to a P1 source column. These are displayed only as separate source values.
+- **7 U.S.-only fields**: reported RN hours, total nurse hours, weekend total nurse hours, nursing case-mix index, case-mix RN hours, case-mix total nurse hours, and case-mix weekend total nurse hours. For these, the loader does not select the WI P1 cell and returns no Wisconsin value. The page renders a separate two-geography table with no Wisconsin column.
+- **9 fields** have both state and national P1 source values and are displayed separately.
+- **8 facility-only fields** (case-mix index ratio, case-mix nurse aide/LPN staffing, and five adjusted staffing measures) have no crosswalked P1 counterpart.
+- **6 footnote annotations** are shown separately.
+
+CMS's Nursing Home Data Dictionary (Table 3, State and US Averages file variables) explicitly marks the seven fields listed above as U.S. values calculated quarterly and used in adjusted staffing. Other staffing columns in Table 3 have state and national values. The [CMS Provider Information catalog](https://data.cms.gov/provider-data/dataset/4pq5-n9py) documents a single provider row with the underlying staffing/turnover fields; the [State US Averages catalog](https://data.cms.gov/provider-data/dataset/xcdc-v8bm) documents the state/national source.
+The [November 2026 CMS Nursing Home Data Dictionary](https://data.cms.gov/provider-data/sites/default/files/data_dictionaries/nursing_home/NH_Data_Dictionary.pdf) is the field-geography reference used for this mapping.
+
+The two source processing dates are shown independently. The P1 processing date is not a measure reporting period; the sources do not establish temporal equivalence. No facility-minus-WI or facility-minus-U.S. deltas, peer ranks, traffic lights, composite staffing score, adequacy assessment, or operational action are produced.
+
+## Files changed
+
+- `config/staffing_benchmark_crosswalk.json`: separate staffing-specific field and geography contract.
+- `src/snf_quality_intelligence/staffing_benchmark_data.py`: strict read-only P0/P1 loader, unique-row and run-metadata validation, allowed-geography-only selection, source-state preservation, and staffing crosswalk hash.
+- `pages/4_Staffing_Benchmarks.py`: staffing rating, reported hours, turnover, case-mix, facility-only values and footnotes; distinct WI/NATION and NATION-only tables.
+- `app.py`: native navigation entry for Staffing & Benchmarks; Executive Overview remains the default route.
+- `tests/unit/test_staffing_benchmark_crosswalk.py`: 16/8 mapping counts and geography-policy rules.
+- `tests/unit/test_staffing_benchmark_data.py`: source identity/schema, exact-one-row, metadata consistency, U.S.-only no-WI selection, facility-only values, missing/blank/null/zero distinctions, and read-only hash invariance.
+- `tests/unit/test_staffing_benchmarks_app.py`: displayed context, U.S.-only table shape, source dates, footnotes, and error states.
+- `docs/superpowers/specs/2026-12-12-task-0019-staffing-benchmark-analytics-design.md` and `docs/superpowers/plans/2026-12-12-task-0019-staffing-benchmark-analytics.md`.
+
+No new CMS source acquisition, raw file, data transformation, database, table, schema, dependency, cache, or source registry entry was added.
+
+## Automated verification
+
+GitHub Actions run [49032249493](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49032249493) completed successfully on code/test head `1db6de2854d4e7c74b2c6625b0f530819dacfb6e`:
+
+- `uv sync --dev`: succeeded.
+- `uv run pytest`: **287 passed**.
+- `uv run ruff check .`: **All checks passed**.
+- Workflow Python: 3.12.16.
+
+No dependency files changed; `uv lock --check` was not rerun.
+
+A local `git diff --check` was not run because implementation used the GitHub repository connector rather than a local Git worktree. Touched Python files were scanned for lines longer than 100 characters; none remain.
+
+## Data integrity and limitations
+
+- New loader connections use DuckDB `read_only=True` and close in `finally`.
+- Synthetic DuckDB tests verify the loader does not modify the fixture database hash.
+- The accepted external TASK-0014 database was not mounted in this execution. Actual Bethel staffing values and a live before/after database hash were not re-measured.
+- Live Codespaces rendering, external DB values, keyboard navigation, and responsive layout checks remain unverified.
+- The page does not calculate staffing adequacy, comparison deltas, scores, rankings, compliance judgments, forecasts, or operational recommendations.
+- No PHI or resident-level data was used.
+
+## Governance
+
+- Intended draft PR base: `phase-0/task-0018-survey-deficiency-summary`.
+- TASK-0018 PR #6 and UX PR #5 remain separate and unmerged.
+- TASK-0019 is technically implemented with passing CI. Owner acceptance remains a separate step.
+- No merge, deployment, `main` branch change, or accepted data artifact change occurred.
