@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "target_ccn": "525554",
+  "source_document": "docs/CMS_MEASURE_COMPARABILITY.md",
+  "boundaries": [
+    {
+      "measure_code": "401",
+      "effective_date": "2026-01-01",
+      "before": {"reference": "N028.03", "version": "V16"},
+      "after": {"reference": "N028.04", "version": "V18"},
+      "reason": "The project crosswalk maps the measure from N028.03 in V16 to N028.04 in V18; preserve the documented specification change."
+    },
+    {
+      "measure_code": "451",
+      "effective_date": "2026-01-01",
+      "before": {"reference": "N035.04", "version": "V16"},
+      "after": {"reference": "N035.06", "version": "V18"},
+      "reason": "The V18 specification follows Section G removal and records the MDS v1.20.1 sex-item risk-adjustment transition."
+    },
+    {
+      "measure_code": "479",
+      "effective_date": "2026-01-01",
+      "before": {"reference": "N045.01", "version": "V16"},
+      "after": {"reference": "N045.02", "version": "V18"},
+      "reason": "The project crosswalk documents a pressure-ulcer specification change; retain the V16-to-V18 boundary."
+    },
+    {
+      "measure_code": "480",
+      "effective_date": "2026-01-01",
+      "before": {"reference": "N046.01", "version": "V16"},
+      "after": {"reference": "N046.02", "version": "V18"},
+      "reason": "The project crosswalk documents a bowel/bladder specification change; retain the V16-to-V18 boundary."
+    },
+    {
+      "measure_code": "481",
+      "effective_date": "2026-01-01",
+      "before": {"reference": "N031.04", "version": "Legacy"},
+      "after": {"reference": "N047.01", "version": "Hybrid"},
+      "reason": "The hybrid antipsychotic measure effective 2026-01-01 incorporates Medicare/Medicaid claims and encounter data in addition to MDS; the legacy and hybrid series must remain separate."
+    }
+  ]
+}
