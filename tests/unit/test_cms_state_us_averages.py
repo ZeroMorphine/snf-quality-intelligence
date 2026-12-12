@@ -79,6 +79,46 @@ def test_resolves_the_exact_csv_distribution_from_metadata() -> None:
     assert module.resolve_csv_distribution(_metadata()) == (CSV_URL, "text/csv")
 
 
+def test_acquires_cms_wrapped_distribution_data(tmp_path: Path) -> None:
+    module = _module()
+    metadata = _metadata()
+    metadata["distribution"] = [
+        {
+            "identifier": "cc38022c-436d-5025-8823-1ebc49b7eb8c",
+            "data": {
+                "@type": "dcat:Distribution",
+                "mediaType": "text/csv",
+                "downloadURL": CSV_URL,
+                "describedBy": DICTIONARY_URL,
+                "describedByType": "application/pdf",
+            },
+        }
+    ]
+    metadata_bytes = json.dumps(metadata, separators=(",", ":")).encode()
+    csv_bytes = b"State or Nation,Quality Measure,Processing Date\\nWI,3.1,2026-10-01\\n"
+    pdf_bytes = b"%PDF-1.7\\nfixture dictionary bytes\\n"
+    responses = [metadata_bytes, csv_bytes, pdf_bytes]
+    requested_urls: list[str] = []
+
+    def opener(request, timeout):
+        assert timeout > 0
+        requested_urls.append(request.full_url)
+        return FakeResponse(responses.pop(0))
+
+    output = module.acquire_state_us_averages(
+        tmp_path / "external",
+        opener=opener,
+        clock=lambda: RETRIEVED_AT,
+    )
+
+    manifest = json.loads((output / "manifest.json").read_text())
+    assert requested_urls == [module.METADATA_URL, CSV_URL, DICTIONARY_URL]
+    assert (output / "metadata.json").read_bytes() == metadata_bytes
+    assert (output / "state_us_averages.csv").read_bytes() == csv_bytes
+    assert manifest["resource_url"] == CSV_URL
+    assert manifest["distribution"]["media_type"] == "text/csv"
+
+
 def test_rejects_metadata_for_another_dataset() -> None:
     module = _module()
     metadata = _metadata()
