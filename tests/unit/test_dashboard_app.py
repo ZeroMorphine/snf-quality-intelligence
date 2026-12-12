@@ -109,4 +109,5 @@ def test_renders_executive_overview_from_read_only_data_contract(monkeypatch) ->
     visible_warnings = [item.value for item in app.warning]
     assert any("overlapping" in warning.lower() for warning in visible_warnings)
     assert any("footnote 28" in warning.lower() for warning in visible_warnings)
-    assert any("not independent" in item.value.lower() for item in app.caption)
+    assert any("independent reporting observations" in item.value.lower() for item in app.caption)
+    assert any("not independent" in warning.lower() for warning in visible_warnings)

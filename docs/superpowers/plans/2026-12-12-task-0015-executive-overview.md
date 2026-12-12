@@ -6,7 +6,7 @@
 
 **Architecture:** A small `dashboard_data.py` module validates and queries the approved DuckDB file through a read-only connection. Root `app.py` renders the returned summary with native Streamlit metrics, tables, charts, and provenance details; it does not contain SQL or mutate data.
 
-**Tech Stack:** Python 3.12+, existing DuckDB, Streamlit, pytest, Ruff, uv. No Plotly or pandas dependency added directly.
+**Tech Stack:** Python 3.12+, existing DuckDB, Streamlit >=1.50, pytest, Ruff, uv. No Plotly or pandas dependency added directly.
 
 **Spec:** `docs/superpowers/specs/2026-12-12-task-0015-executive-overview-design.md`
 

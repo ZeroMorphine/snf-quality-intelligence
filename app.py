@@ -119,7 +119,7 @@ def main() -> None:
         }
     }
     st.bar_chart(grain_chart)
-    st.dataframe(grain_rows, hide_index=True, use_container_width=True)
+    st.dataframe(grain_rows, hide_index=True, width="stretch")
     st.caption(
         "Publication versions preserve source lineage; they are not counted as "
         "independent reporting observations."
@@ -196,7 +196,7 @@ def main() -> None:
             "Processing date": _display(data["source_processing_dates"]["claims"]),
         },
     ]
-    st.dataframe(processing_rows, hide_index=True, use_container_width=True)
+    st.dataframe(processing_rows, hide_index=True, width="stretch")
 
     with st.expander("Data provenance and validation"):
         st.write(f"Trend run: {run['run_id']}")
