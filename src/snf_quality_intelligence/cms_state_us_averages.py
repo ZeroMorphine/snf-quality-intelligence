@@ -1,14 +1,16 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
+import io
 import json
 import os
 import shutil
 import sys
 import tempfile
 from collections.abc import Callable, Mapping, Sequence
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -237,6 +239,238 @@ def acquire_state_us_averages(
         shutil.rmtree(staging, ignore_errors=True)
         raise
 
+
+
+EXPECTED_ROW_COUNT = 54
+EXPECTED_COLUMN_COUNT = 51
+EXPECTED_HEADERS = [
+    "State or Nation",
+    "Overall Rating",
+    "Health Inspection Rating",
+    "QM Rating",
+    "Staffing Rating",
+    "Cycle 1 Total Number of Health Deficiencies",
+    "Cycle 1 Total Number of Fire Safety Deficiencies",
+    "Cycle 2 Total Number of Health Deficiencies",
+    "Cycle 2 Total Number of Fire Safety Deficiencies",
+    "Cycle 3 Total Number of Health Deficiencies",
+    "Cycle 3 Total Number of Fire Safety Deficiencies",
+    "Average Number of Residents per Day",
+    "Reported Nurse Aide Staffing Hours per Resident per Day",
+    "Reported LPN Staffing Hours per Resident per Day",
+    "Reported RN Staffing Hours per Resident per Day",
+    "Reported Licensed Staffing Hours per Resident per Day",
+    "Reported Total Nurse Staffing Hours per Resident per Day",
+    "Total number of nurse staff hours per resident per day on the weekend",
+    "Registered Nurse hours per resident per day on the weekend",
+    "Reported Physical Therapist Staffing Hours per Resident Per Day",
+    "Total nursing staff turnover",
+    "Registered Nurse turnover",
+    "Number of administrators who have left the nursing home",
+    "Nursing Case-Mix Index",
+    "Case-Mix RN Staffing Hours per Resident per Day",
+    "Case-Mix Total Nurse Staffing Hours per Resident per Day",
+    "Case-Mix Weekend Total Nurse Staffing Hours per Resident per Day",
+    "Number of Fines",
+    "Fine Amount in Dollars",
+    "Percentage of long stay residents whose need for help with daily activities has increased",
+    "Percentage of long stay residents who lose too much weight",
+    "Percentage of long stay residents with a catheter inserted and left in their bladder",
+    "Percentage of long stay residents with a urinary tract infection",
+    "Percentage of long stay residents who have depressive symptoms",
+    "Percentage of long stay residents who were physically restrained",
+    "Percentage of long stay residents experiencing one or more falls with major injury",
+    "Percentage of long stay residents assessed and appropriately given the pneumococcal vaccine",
+    "Percentage of long stay residents who received an antipsychotic medication",
+    "Percentage of short stay residents assessed and appropriately given the pneumococcal vaccine",
+    "Percentage of short stay residents who newly received an antipsychotic medication",
+    "Percentage of long stay residents whose ability to walk independently worsened",
+    "Percentage of long stay residents who received an antianxiety or hypnotic medication",
+    "Percentage of long stay residents assessed and appropriately given the seasonal influenza vaccine",
+    "Percentage of short stay residents who were assessed and appropriately given the seasonal influenza vaccine",
+    "Percentage of long stay residents with pressure ulcers",
+    "Percentage of long stay residents with new or worsened bowel or bladder incontinence",
+    "Percentage of short stay residents who were rehospitalized after a nursing home admission",
+    "Percentage of short stay residents who had an outpatient emergency department visit",
+    "Number of hospitalizations per 1000 long-stay resident days",
+    "Number of outpatient emergency department visits per 1000 long-stay resident days",
+    "Processing Date"
+]
+STATE_CODES = frozenset("""
+AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC AS GU MP PR VI
+""".split())
+
+
+def _capture_manifest(root: Path, errors: list[str]) -> dict[str, Any] | None:
+    try:
+        manifest = json.loads((root / "manifest.json").read_bytes())
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        errors.append(f"Unable to read capture manifest: {exc}")
+        return None
+    if not isinstance(manifest, dict):
+        errors.append("Capture manifest must be a JSON object")
+        return None
+    if manifest.get("dataset_id") != DATASET_ID:
+        errors.append(f"Capture manifest dataset_id must be {DATASET_ID}")
+    return manifest
+
+
+def _verify_capture_file(
+    root: Path, manifest: Mapping[str, Any], filename: str, errors: list[str]
+) -> bytes | None:
+    files = manifest.get("files")
+    if not isinstance(files, Mapping):
+        errors.append("Capture manifest files entry must be an object")
+        return None
+    entry = files.get(filename)
+    if not isinstance(entry, Mapping):
+        errors.append(f"Capture manifest is missing file entry for {filename}")
+        return None
+    try:
+        raw = (root / filename).read_bytes()
+    except OSError as exc:
+        errors.append(f"Unable to read {filename}: {exc}")
+        return None
+    if type(entry.get("byte_size")) is not int or len(raw) != entry.get("byte_size"):
+        errors.append(f"Byte size mismatch for {filename}")
+    expected_hash = entry.get("sha256")
+    if not isinstance(expected_hash, str) or _sha256(raw) != expected_hash:
+        errors.append(f"SHA-256 mismatch for {filename}")
+    return raw
+
+
+def validate_state_us_averages_snapshot(snapshot_dir: str | Path) -> dict[str, Any]:
+    """Validate a CMS source capture without rewriting its raw source files."""
+    root = Path(snapshot_dir).expanduser().resolve()
+    errors: list[str] = []
+    manifest = _capture_manifest(root, errors) if root.is_dir() else None
+    if not root.is_dir():
+        errors.append(f"Snapshot directory does not exist: {root}")
+
+    metadata_bytes = _verify_capture_file(root, manifest, "metadata.json", errors) if manifest else None
+    csv_bytes = _verify_capture_file(root, manifest, "state_us_averages.csv", errors) if manifest else None
+    pdf_bytes = _verify_capture_file(root, manifest, "nursing_home_data_dictionary.pdf", errors) if manifest else None
+
+    metadata: dict[str, Any] = {}
+    if metadata_bytes is not None:
+        try:
+            decoded = json.loads(metadata_bytes.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            errors.append(f"CMS metadata is not valid UTF-8 JSON: {exc}")
+        else:
+            if not isinstance(decoded, dict):
+                errors.append("CMS metadata must be a JSON object")
+            else:
+                metadata = decoded
+                if metadata.get("identifier") != DATASET_ID:
+                    errors.append(f"CMS metadata identifier must be {DATASET_ID}")
+
+    if pdf_bytes is not None and not pdf_bytes.startswith(b"%PDF-"):
+        errors.append("Data dictionary file does not have a PDF signature")
+
+    row_count = None
+    column_count = None
+    headers: list[str] = []
+    geography_keys: list[str] = []
+    processing_dates: list[str] = []
+    header_hash = None
+    if csv_bytes is not None:
+        try:
+            reader = csv.reader(io.StringIO(csv_bytes.decode("utf-8-sig"), newline=""), strict=True)
+            headers = next(reader)
+            rows = list(reader)
+        except (UnicodeDecodeError, csv.Error, StopIteration) as exc:
+            errors.append(f"Unable to parse benchmark CSV: {exc}")
+            rows = []
+        row_count = len(rows)
+        column_count = len(headers)
+        header_hash = _sha256(json.dumps(headers, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+        duplicates = sorted({name for name in headers if headers.count(name) > 1})
+        if duplicates:
+            errors.append(f"CSV contains duplicate header(s): {duplicates}")
+        if column_count != EXPECTED_COLUMN_COUNT:
+            errors.append(f"CSV column count is {column_count}; expected {EXPECTED_COLUMN_COUNT}")
+        if tuple(headers) != EXPECTED_HEADERS:
+            errors.append("CSV header names/order differ from the approved source contract")
+        if row_count != EXPECTED_ROW_COUNT:
+            errors.append(f"CSV row count is {row_count}; expected {EXPECTED_ROW_COUNT}")
+
+        for row_number, row in enumerate(rows, start=2):
+            if len(row) != column_count:
+                errors.append(f"CSV row {row_number} column count is {len(row)}; expected {column_count}")
+                continue
+            geography = row[0].strip()
+            if not geography:
+                errors.append(f"CSV row {row_number} has a blank geography key")
+            elif geography != "NATION" and geography not in STATE_CODES:
+                errors.append(f"CSV row {row_number} has an unrecognized geography key {geography!r}")
+            else:
+                geography_keys.append(geography)
+            processing_date = row[-1].strip()
+            if not processing_date:
+                errors.append(f"CSV row {row_number} has a blank processing date")
+            else:
+                try:
+                    date.fromisoformat(processing_date)
+                except ValueError:
+                    errors.append(f"CSV row {row_number} has an invalid processing date {processing_date!r}")
+                else:
+                    processing_dates.append(processing_date)
+
+        seen: set[str] = set()
+        duplicates_geo: set[str] = set()
+        for key in geography_keys:
+            if key in seen:
+                duplicates_geo.add(key)
+            seen.add(key)
+        if duplicates_geo:
+            errors.append(f"CSV contains duplicate geography key(s): {sorted(duplicates_geo)}")
+        if geography_keys.count("WI") != 1:
+            errors.append("CSV must contain exactly one WI geography row")
+        if geography_keys.count("NATION") != 1:
+            errors.append("CSV must contain exactly one NATION geography row")
+        if len(set(processing_dates)) > 1:
+            errors.append(f"CSV contains inconsistent processing dates: {sorted(set(processing_dates))}")
+
+    report = {
+        "status": "failed" if errors else "passed",
+        "dataset_id": DATASET_ID,
+        "dataset_title": metadata.get("title") or "State US Averages",
+        "row_count": row_count,
+        "column_count": column_count,
+        "geography_row_count": len(geography_keys),
+        "geography_keys": sorted(set(geography_keys)),
+        "processing_dates": sorted(set(processing_dates)),
+        "ordered_headers": headers,
+        "header_sha256": header_hash,
+        "source_release": {
+            field: metadata.get(field)
+            for field in ("released", "modified", "issued", "plannedUpdate")
+            if metadata.get(field) is not None
+        },
+        "errors": errors,
+        "warnings": [],
+    }
+
+    if root.is_dir():
+        (root / "validation.json").write_text(
+            json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+            encoding="utf-8",
+        )
+        if manifest is not None:
+            manifest["validation"] = {
+                key: report[key]
+                for key in (
+                    "status", "row_count", "column_count", "geography_row_count",
+                    "geography_keys", "processing_dates", "ordered_headers",
+                    "header_sha256", "errors", "warnings",
+                )
+            }
+            (root / "manifest.json").write_text(
+                json.dumps(manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
+    return report
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
