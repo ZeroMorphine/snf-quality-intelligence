@@ -935,3 +935,71 @@ def test_builder_requires_exact_three_inventoried_vintages(tmp_path: Path) -> No
             BOUNDARY_CONFIG,
             tmp_path / "external-output" / "run-incomplete-vintages",
         )
+
+
+def test_builder_rolls_back_partial_trend_tables_and_removes_staging(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import snf_quality_intelligence.measure_trend_database as trend_database
+
+    source = tmp_path / "source.duckdb"
+    create_task0013_database(source)
+    source_hash = hashlib.sha256(source.read_bytes()).hexdigest()
+    archives = write_three_trend_archives(tmp_path / "archives")
+    output = tmp_path / "external-output" / "run-rollback"
+    create_table = trend_database._create_table
+
+    def fail_on_observations(
+        connection: Any,
+        table: str,
+        columns: Any,
+        rows: Any,
+        json_fields: Any = None,
+    ) -> None:
+        if table == "measure_trend_observations":
+            raise RuntimeError("synthetic publication failure")
+        create_table(connection, table, columns, rows, json_fields)
+
+    monkeypatch.setattr(trend_database, "_create_table", fail_on_observations)
+
+    with pytest.raises(RuntimeError, match="synthetic publication failure"):
+        trend_database.build_measure_trend_database(
+            source,
+            archives,
+            BOUNDARY_CONFIG,
+            output,
+        )
+
+    assert not output.exists()
+    assert list(output.parent.glob(".*.staging-*")) == []
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == source_hash
+
+
+def test_cli_builds_trend_database_from_explicit_archives(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from snf_quality_intelligence.measure_trend_database import main
+
+    source = tmp_path / "source.duckdb"
+    create_task0013_database(source)
+    archives = write_three_trend_archives(tmp_path / "archives")
+    output_root = tmp_path / "cli-runs"
+    args = [
+        "--base-database",
+        str(source),
+        "--boundary-config",
+        str(BOUNDARY_CONFIG),
+        "--output-dir",
+        str(output_root),
+    ]
+    for vintage, archive in archives:
+        args.extend(["--archive", f"{vintage}={archive}"])
+
+    assert main(args) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["status"] == "success"
+    assert Path(result["database_path"]).is_file()
+    assert result["source_tables_unchanged"] is True
+    assert result["counts"]["version_count"] == 18
