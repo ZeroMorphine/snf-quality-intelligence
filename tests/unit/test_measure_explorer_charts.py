@@ -45,8 +45,8 @@ def test_quarter_series_breaks_for_missing_periods_and_specification_segments() 
     assert len(chart["series"]) == 2
     first_segment = chart["datasets"][0]["source"]
     second_segment = chart["datasets"][1]["source"]
-    assert [row["score"] for row in first_segment] == [10.5, None, 15.5, None]
-    assert [row["score"] for row in second_segment] == [None, None, None, 16.0]
+    assert [row["Score"] for row in first_segment] == [10.5, None, 15.5, None]
+    assert [row["Score"] for row in second_segment] == [None, None, None, 16.0]
     assert first_segment[0]["footnote"] == "12"
     assert chart["series_rows"][0][0]["canonical_footnote"] == "12"
     assert chart["series_rows"][0][1] is None
@@ -67,7 +67,7 @@ def test_excludes_invalid_or_unresolved_values_but_keeps_them_out_of_plotted_row
 
     assert chart["plotted_count"] == 1
     assert chart["excluded_count"] == 4
-    assert [row["score"] for row in chart["datasets"][0]["source"]] == [
+    assert [row["Score"] for row in chart["datasets"][0]["source"]] == [
         10.5, None, None, None, None
     ]
 
@@ -96,7 +96,7 @@ def test_claims_and_annual_observations_use_unconnected_points() -> None:
 
     assert chart["series"][0]["type"] == "scatter"
     assert [
-        (row["period"], row["score"])
+        (row["period"], row["Score"])
         for row in chart["datasets"][0]["source"]
     ] == [
         ("20250101-20251231", 3.4),
