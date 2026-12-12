@@ -549,7 +549,7 @@ def test_builder_rejects_duplicate_archive_paths_for_distinct_vintages(
     archives = write_three_trend_archives(tmp_path / "archives")
     archives[-1] = (archives[-1][0], archives[0][1])
 
-    with pytest.raises(ValueError, match="archive ZIP paths must be unique"):
+    with pytest.raises(ValueError, match="(?i)archive ZIP paths must be unique"):
         build_measure_trend_database(
             source,
             archives,
