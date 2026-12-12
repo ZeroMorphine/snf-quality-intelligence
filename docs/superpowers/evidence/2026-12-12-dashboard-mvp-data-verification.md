@@ -7,7 +7,7 @@
 
 ## Scope
 
-A read-only integration verifier now exercises five distinct data-loader functions used by the Streamlit Executive Overview and the four pages: Facility Profile, Quality Measures, Survey & Deficiencies, and Staffing & Benchmarks using the explicitly selected TASK-0014 DuckDB artifact. It pins the accepted database SHA-256 and TASK-0014 run ID, validates source and crosswalk invariants, verifies that TASK-0020's 21 measure definitions remain suppressed with no numeric thresholds, and hashes the database before and after loader execution.
+A read-only integration verifier exercises five distinct data-loader functions used by the Streamlit Executive Overview and the four pages: Facility Profile, Quality Measures, Survey & Deficiencies, and Staffing & Benchmarks using the explicitly selected TASK-0014 DuckDB artifact. It pins the accepted database SHA-256 and TASK-0014 run ID, validates source and crosswalk invariants, verifies that TASK-0020's 21 measure definitions remain suppressed with no numeric thresholds, and hashes the database before and after loader execution.
 
 The command is exposed by the package module:
 
@@ -38,7 +38,10 @@ The current accepted values pinned into this integration check are:
 | Target facility CCN | `525554` |
 | TASK-0014 run ID | `20261212T184652.440074Z` |
 | TASK-0014 database SHA-256 | `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead` |
-| TASK-0013 source database SHA-256 | `bc0f617541c13e7f076475dffeffa255eec16ded26b146268ce64312a2b26c3` |
+| TASK-0013 source database SHA-256 | `bc0f617541c13e7f076475dffeffa255eec16ded26b146268ce643c12a2b26c3` |
+| TASK-0013 benchmark run ID | `20261212T070250.021077Z` |
+| TASK-0013 P1 processing date | `2026-11-01` |
+| TASK-0013 crosswalk SHA-256 | `30117335aa1c615480fe04c8958e84c88c8cc6e77f1c4583843f05bfec165eb8` |
 | P0 MDS / claims source rows | 17 / 4 |
 | TASK-0014 publication versions / canonical observations | 243 / 151 (all 151 resolved) |
 | Benchmark dispositions | 20 context-only / 1 suppressed / 0 comparable |
