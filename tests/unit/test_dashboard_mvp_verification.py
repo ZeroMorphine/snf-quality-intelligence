@@ -95,10 +95,10 @@ def _install_loaders(monkeypatch, database_path: Path, *, mutate: bool = False) 
             path.write_bytes(b"mutated")
         return explorer
 
-    monkeypatch.setattr(verifier, "load_executive_overview", load_overview)
-    monkeypatch.setattr(verifier, "load_measure_explorer", load_explorer)
-    monkeypatch.setattr(verifier, "load_survey_deficiency_summary", lambda path: survey)
-    monkeypatch.setattr(verifier, "load_staffing_benchmark_context", lambda path: staffing)
+    monkeypatch.setattr(verifier, "load_executive_overview", load_overview, raising=False)
+    monkeypatch.setattr(verifier, "load_measure_explorer", load_explorer, raising=False)
+    monkeypatch.setattr(verifier, "load_survey_deficiency_summary", lambda path: survey, raising=False)
+    monkeypatch.setattr(verifier, "load_staffing_benchmark_context", lambda path: staffing, raising=False)
 
 
 def _prepare(
@@ -109,8 +109,8 @@ def _prepare(
     digest = hashlib.sha256(database.read_bytes()).hexdigest()
     config_path = tmp_path / "eligibility.json"
     config_path.write_text(json.dumps(_eligibility_config()), encoding="utf-8")
-    monkeypatch.setattr(verifier, "ELIGIBILITY_CONFIG_PATH", config_path)
-    monkeypatch.setattr(verifier, "EXPECTED_TASK0014_DATABASE_SHA256", digest)
+    monkeypatch.setattr(verifier, "ELIGIBILITY_CONFIG_PATH", config_path, raising=False)
+    monkeypatch.setattr(verifier, "EXPECTED_TASK0014_DATABASE_SHA256", digest, raising=False)
     _install_loaders(monkeypatch, database, mutate=mutate)
     return database, digest
 
