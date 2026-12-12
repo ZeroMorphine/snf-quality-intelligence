@@ -1,0 +1,354 @@
+{
+  "version": 1,
+  "source_contract": {
+    "provider_dataset_id": "4pq5-n9py",
+    "benchmark_dataset_id": "xcdc-v8bm",
+    "target_ccn": "525554",
+    "p0_table": "provider_information",
+    "p1_table": "state_us_averages",
+    "run_metadata_table": "benchmark_run_metadata"
+  },
+  "interpretation": {
+    "comparison_status": "context_only",
+    "differences_allowed": false,
+    "rankings_allowed": false,
+    "temporal_alignment": "not_established",
+    "processing_date_note": "P0 provider and P1 benchmark processing dates are separate source dates. State US Averages has no benchmark measure-period field.",
+    "us_only_geography_note": "For NATION_ONLY entries, do not query, return, or render a WI value."
+  },
+  "entries": [
+    {
+      "key": "staffing_rating",
+      "label": "CMS staffing star rating",
+      "group": "rating",
+      "p0_field": "staffing_rating",
+      "p0_storage": "provider_column",
+      "p1_column": "Staffing Rating",
+      "geography_policy": "WI_AND_NATION",
+      "status": "context_only",
+      "unit": "CMS star rating (1–5)",
+      "rationale": "Separate provider, Wisconsin, and U.S. values from the published source."
+    },
+    {
+      "key": "nurse_aide_hours",
+      "label": "Nurse aide staffing hours",
+      "group": "reported_hours",
+      "p0_field": "reported_nurse_aide_staffing_hours_per_resident_per_day",
+      "p0_storage": "source_attributes",
+      "p1_column": "Reported Nurse Aide Staffing Hours per Resident per Day",
+      "geography_policy": "WI_AND_NATION",
+      "status": "context_only",
+      "unit": "Hours per resident per day",
+      "rationale": "Source context only; no aligned reporting-period delta is established."
+    },
+    {
+      "key": "lpn_hours",
+      "label": "LPN staffing hours",
+      "group": "reported_hours",
+      "p0_field": "reported_lpn_staffing_hours_per_resident_per_day",
+      "p0_storage": "source_attributes",
+      "p1_column": "Reported LPN Staffing Hours per Resident per Day",
+      "geography_policy": "WI_AND_NATION",
+      "status": "context_only",
+      "unit": "Hours per resident per day",
+      "rationale": "Source context only; no aligned reporting-period delta is established."
+    },
+    {
+      "key": "rn_hours",
+      "label": "RN staffing hours",
+      "group": "reported_hours",
+      "p0_field": "reported_rn_staffing_hours_per_resident_per_day",
+      "p0_storage": "source_attributes",
+      "p1_column": "Reported RN Staffing Hours per Resident per Day",
+      "geography_policy": "NATION_ONLY",
+      "status": "context_only",
+      "unit": "Hours per resident per day",
+      "rationale": "CMS identifies this State US Averages field as a U.S. value calculated quarterly; no Wisconsin value is published.",
+      "cms_dictionary_note": "U.S. value calculated quarterly and used in calculation of adjusted staffing."
+    },
+    {
+      "key": "licensed_hours",
+      "label": "Licensed staffing hours (RN + LPN)",
+      "group": "reported_hours",
+      "p0_field": "reported_licensed_staffing_hours_per_resident_per_day",
+      "p0_storage": "source_attributes",
+      "p1_column": "Reported Licensed Staffing Hours per Resident per Day",
+      "geography_policy": "WI_AND_NATION",
+      "status": "context_only",
+      "unit": "Hours per resident per day",
+      "rationale": "Source context only; no aligned reporting-period delta is established."
+    },
+    {
+      "key": "total_nurse_hours",
+      "label": "Total nurse staffing hours",
+      "group": "reported_hours",
+      "p0_field": "reported_total_nurse_staffing_hours_per_resident_per_day",
+      "p0_storage": "source_attributes",
+      "p1_column": "Reported Total Nurse Staffing Hours per Resident per Day",
+      "geography_policy": "NATION_ONLY",
+      "status": "context_only",
+      "unit": "Hours per resident per day",
+      "rationale": "CMS identifies this State US Averages field as a U.S. value calculated quarterly; no Wisconsin value is published.",
+      "cms_dictionary_note": "U.S. value calculated quarterly and used in calculation of adjusted staffing."
+    },
+    {
+      "key": "weekend_total_nurse_hours",
+      "label": "Weekend total nurse staffing hours",
+      "group": "reported_hours",
+      "p0_field": "total_number_of_nurse_staff_hours_per_resident_per_day_on_the_weekend",
+      "p0_storage": "source_attributes",
+      "p1_column": "Total number of nurse staff hours per resident per day on the weekend",
+      "geography_policy": "NATION_ONLY",
+      "status": "context_only",
+      "unit": "Hours per resident per day",
+      "rationale": "CMS identifies this State US Averages field as a U.S. value calculated quarterly; no Wisconsin value is published.",
+      "cms_dictionary_note": "U.S. value calculated quarterly and used in calculation of adjusted staffing."
+    },
+    {
+      "key": "weekend_rn_hours",
+      "label": "Weekend RN staffing hours",
+      "group": "reported_hours",
+      "p0_field": "registered_nurse_hours_per_resident_per_day_on_the_weekend",
+      "p0_storage": "source_attributes",
+      "p1_column": "Registered Nurse hours per resident per day on the weekend",
+      "geography_policy": "WI_AND_NATION",
+      "status": "context_only",
+      "unit": "Hours per resident per day",
+      "rationale": "Source context only; no aligned reporting-period delta is established."
+    },
+    {
+      "key": "physical_therapist_hours",
+      "label": "Physical therapist staffing hours",
+      "group": "reported_hours",
+      "p0_field": "reported_physical_therapist_staffing_hours_per_resident_per_day",
+      "p0_storage": "source_attributes",
+      "p1_column": "Reported Physical Therapist Staffing Hours per Resident Per Day",
+      "geography_policy": "WI_AND_NATION",
+      "status": "context_only",
+      "unit": "Hours per resident per day",
+      "rationale": "Source context only; no aligned reporting-period delta is established."
+    },
+    {
+      "key": "total_nurse_turnover",
+      "label": "Total nursing staff turnover",
+      "group": "turnover",
+      "p0_field": "total_nursing_staff_turnover",
+      "p0_storage": "source_attributes",
+      "p1_column": "Total nursing staff turnover",
+      "geography_policy": "WI_AND_NATION",
+      "status": "context_only",
+      "unit": "CMS-reported numeric turnover value",
+      "rationale": "Source context only; no aligned reporting-period delta is established."
+    },
+    {
+      "key": "rn_turnover",
+      "label": "Registered Nurse turnover",
+      "group": "turnover",
+      "p0_field": "registered_nurse_turnover",
+      "p0_storage": "source_attributes",
+      "p1_column": "Registered Nurse turnover",
+      "geography_policy": "WI_AND_NATION",
+      "status": "context_only",
+      "unit": "CMS-reported numeric turnover value",
+      "rationale": "Source context only; no aligned reporting-period delta is established."
+    },
+    {
+      "key": "administrator_leavers",
+      "label": "Administrators who have left the nursing home",
+      "group": "turnover",
+      "p0_field": "number_of_administrators_who_have_left_the_nursing_home",
+      "p0_storage": "source_attributes",
+      "p1_column": "Number of administrators who have left the nursing home",
+      "geography_policy": "WI_AND_NATION",
+      "status": "context_only",
+      "unit": "CMS-reported count",
+      "rationale": "Source context only; no aligned reporting-period delta is established."
+    },
+    {
+      "key": "nursing_case_mix_index",
+      "label": "Nursing case-mix index",
+      "group": "case_mix",
+      "p0_field": "nursing_case_mix_index",
+      "p0_storage": "source_attributes",
+      "p1_column": "Nursing Case-Mix Index",
+      "geography_policy": "NATION_ONLY",
+      "status": "context_only",
+      "unit": "CMS-reported case-mix index",
+      "rationale": "CMS identifies this State US Averages field as a U.S. value calculated quarterly; no Wisconsin value is published.",
+      "cms_dictionary_note": "U.S. value calculated quarterly and used in calculation of adjusted staffing."
+    },
+    {
+      "key": "case_mix_rn_hours",
+      "label": "Case-mix RN staffing hours",
+      "group": "case_mix",
+      "p0_field": "case_mix_rn_staffing_hours_per_resident_per_day",
+      "p0_storage": "source_attributes",
+      "p1_column": "Case-Mix RN Staffing Hours per Resident per Day",
+      "geography_policy": "NATION_ONLY",
+      "status": "context_only",
+      "unit": "Hours per resident per day",
+      "rationale": "CMS identifies this State US Averages field as a U.S. value calculated quarterly; no Wisconsin value is published.",
+      "cms_dictionary_note": "U.S. value calculated quarterly and used in calculation of adjusted staffing."
+    },
+    {
+      "key": "case_mix_total_nurse_hours",
+      "label": "Case-mix total nurse staffing hours",
+      "group": "case_mix",
+      "p0_field": "case_mix_total_nurse_staffing_hours_per_resident_per_day",
+      "p0_storage": "source_attributes",
+      "p1_column": "Case-Mix Total Nurse Staffing Hours per Resident per Day",
+      "geography_policy": "NATION_ONLY",
+      "status": "context_only",
+      "unit": "Hours per resident per day",
+      "rationale": "CMS identifies this State US Averages field as a U.S. value calculated quarterly; no Wisconsin value is published.",
+      "cms_dictionary_note": "U.S. value calculated quarterly and used in calculation of adjusted staffing."
+    },
+    {
+      "key": "case_mix_weekend_total_nurse_hours",
+      "label": "Case-mix weekend total nurse staffing hours",
+      "group": "case_mix",
+      "p0_field": "case_mix_weekend_total_nurse_staffing_hours_per_resident_per_day",
+      "p0_storage": "source_attributes",
+      "p1_column": "Case-Mix Weekend Total Nurse Staffing Hours per Resident per Day",
+      "geography_policy": "NATION_ONLY",
+      "status": "context_only",
+      "unit": "Hours per resident per day",
+      "rationale": "CMS identifies this State US Averages field as a U.S. value calculated quarterly; no Wisconsin value is published.",
+      "cms_dictionary_note": "U.S. value calculated quarterly and used in calculation of adjusted staffing."
+    },
+    {
+      "key": "nursing_case_mix_index_ratio",
+      "label": "Nursing case-mix index ratio",
+      "group": "facility_only",
+      "p0_field": "nursing_case_mix_index_ratio",
+      "p0_storage": "source_attributes",
+      "p1_column": null,
+      "geography_policy": "FACILITY_ONLY",
+      "status": "facility_only",
+      "unit": "CMS-reported ratio",
+      "rationale": "Retained provider-level field; no corresponding P1 State US Averages column is crosswalked for this display."
+    },
+    {
+      "key": "case_mix_nurse_aide_staffing_hours_per_resident_per_day",
+      "label": "Case-mix nurse aide staffing hours",
+      "group": "facility_only",
+      "p0_field": "case_mix_nurse_aide_staffing_hours_per_resident_per_day",
+      "p0_storage": "source_attributes",
+      "p1_column": null,
+      "geography_policy": "FACILITY_ONLY",
+      "status": "facility_only",
+      "unit": "Hours per resident per day",
+      "rationale": "Retained provider-level field; no corresponding P1 State US Averages column is crosswalked for this display."
+    },
+    {
+      "key": "case_mix_lpn_staffing_hours_per_resident_per_day",
+      "label": "Case-mix LPN staffing hours",
+      "group": "facility_only",
+      "p0_field": "case_mix_lpn_staffing_hours_per_resident_per_day",
+      "p0_storage": "source_attributes",
+      "p1_column": null,
+      "geography_policy": "FACILITY_ONLY",
+      "status": "facility_only",
+      "unit": "Hours per resident per day",
+      "rationale": "Retained provider-level field; no corresponding P1 State US Averages column is crosswalked for this display."
+    },
+    {
+      "key": "adjusted_nurse_aide_staffing_hours_per_resident_per_day",
+      "label": "Adjusted nurse aide staffing hours",
+      "group": "facility_only",
+      "p0_field": "adjusted_nurse_aide_staffing_hours_per_resident_per_day",
+      "p0_storage": "source_attributes",
+      "p1_column": null,
+      "geography_policy": "FACILITY_ONLY",
+      "status": "facility_only",
+      "unit": "Hours per resident per day",
+      "rationale": "Retained provider-level field; no corresponding P1 State US Averages column is crosswalked for this display."
+    },
+    {
+      "key": "adjusted_lpn_staffing_hours_per_resident_per_day",
+      "label": "Adjusted LPN staffing hours",
+      "group": "facility_only",
+      "p0_field": "adjusted_lpn_staffing_hours_per_resident_per_day",
+      "p0_storage": "source_attributes",
+      "p1_column": null,
+      "geography_policy": "FACILITY_ONLY",
+      "status": "facility_only",
+      "unit": "Hours per resident per day",
+      "rationale": "Retained provider-level field; no corresponding P1 State US Averages column is crosswalked for this display."
+    },
+    {
+      "key": "adjusted_rn_staffing_hours_per_resident_per_day",
+      "label": "Adjusted RN staffing hours",
+      "group": "facility_only",
+      "p0_field": "adjusted_rn_staffing_hours_per_resident_per_day",
+      "p0_storage": "source_attributes",
+      "p1_column": null,
+      "geography_policy": "FACILITY_ONLY",
+      "status": "facility_only",
+      "unit": "Hours per resident per day",
+      "rationale": "Retained provider-level field; no corresponding P1 State US Averages column is crosswalked for this display."
+    },
+    {
+      "key": "adjusted_total_nurse_staffing_hours_per_resident_per_day",
+      "label": "Adjusted total nurse staffing hours",
+      "group": "facility_only",
+      "p0_field": "adjusted_total_nurse_staffing_hours_per_resident_per_day",
+      "p0_storage": "source_attributes",
+      "p1_column": null,
+      "geography_policy": "FACILITY_ONLY",
+      "status": "facility_only",
+      "unit": "Hours per resident per day",
+      "rationale": "Retained provider-level field; no corresponding P1 State US Averages column is crosswalked for this display."
+    },
+    {
+      "key": "adjusted_weekend_total_nurse_staffing_hours_per_resident_per_day",
+      "label": "Adjusted weekend total nurse staffing hours",
+      "group": "facility_only",
+      "p0_field": "adjusted_weekend_total_nurse_staffing_hours_per_resident_per_day",
+      "p0_storage": "source_attributes",
+      "p1_column": null,
+      "geography_policy": "FACILITY_ONLY",
+      "status": "facility_only",
+      "unit": "Hours per resident per day",
+      "rationale": "Retained provider-level field; no corresponding P1 State US Averages column is crosswalked for this display."
+    }
+  ],
+  "footnotes": [
+    {
+      "key": "staffing_rating_footnote",
+      "label": "Staffing rating footnote",
+      "p0_field": "staffing_rating_footnote",
+      "p0_storage": "source_attributes"
+    },
+    {
+      "key": "reported_staffing_footnote",
+      "label": "Reported staffing footnote",
+      "p0_field": "reported_staffing_footnote",
+      "p0_storage": "source_attributes"
+    },
+    {
+      "key": "physical_therapist_staffing_footnote",
+      "label": "Physical therapist staffing footnote",
+      "p0_field": "physical_therapist_staffing_footnote",
+      "p0_storage": "source_attributes"
+    },
+    {
+      "key": "total_nursing_staff_turnover_footnote",
+      "label": "Total nursing staff turnover footnote",
+      "p0_field": "total_nursing_staff_turnover_footnote",
+      "p0_storage": "source_attributes"
+    },
+    {
+      "key": "registered_nurse_turnover_footnote",
+      "label": "Registered Nurse turnover footnote",
+      "p0_field": "registered_nurse_turnover_footnote",
+      "p0_storage": "source_attributes"
+    },
+    {
+      "key": "administrator_turnover_footnote",
+      "label": "Administrator turnover footnote",
+      "p0_field": "administrator_turnover_footnote",
+      "p0_storage": "source_attributes"
+    }
+  ]
+}
