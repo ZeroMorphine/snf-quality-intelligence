@@ -308,7 +308,7 @@ def transform_snapshot(
         (stage / "validation.json").write_bytes(
             json.dumps(
                 validation, ensure_ascii=False, sort_keys=True, indent=2
-            ).encode("utf-8") + b"\\n"
+            ).encode("utf-8") + b"\n"
         )
         run_manifest = {
             "silver_run_id": run_id,
