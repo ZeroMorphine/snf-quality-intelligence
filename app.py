@@ -260,6 +260,11 @@ def main() -> None:
             title="Survey & Deficiencies",
             icon=":material/fact_check:",
         ),
+        st.Page(
+            "pages/4_Staffing_Benchmarks.py",
+            title="Staffing & Benchmarks",
+            icon=":material/groups:",
+        ),
     ]
     selected_page = st.navigation(pages, position="top")
     st.set_page_config(
