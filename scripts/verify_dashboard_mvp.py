@@ -1,7 +1,7 @@
 """Command-line entry point for dashboard MVP data verification."""
 
-from snf_quality_intelligence.dashboard_mvp_verification import main
+from snf_quality_intelligence import dashboard_mvp_verification
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(dashboard_mvp_verification.main())
