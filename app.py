@@ -33,6 +33,7 @@ def main() -> None:
             "TASK-0014 snf_quality_trends.duckdb file."
         )
         st.code(
+            "export PYTHONPATH=\"$PWD/src\"\n"
             "SNF_QUALITY_DATABASE=../snf-quality-intelligence-data/duckdb/"
             "task-0014-trends/<run-id>/snf_quality_trends.duckdb "
             "uv run streamlit run app.py",
