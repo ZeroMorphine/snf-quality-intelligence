@@ -100,10 +100,11 @@
 ## Verification record — 2026-12-12
 
 - Implementation branch: `phase-0/task-0019-staffing-benchmark-reconciled`.
-- Verified code/test head: `1db6de2854d4e7c74b2c6625b0f530819dacfb6e`.
-- GitHub Actions run [49032249493](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49032249493) completed successfully on that exact head:
+- Reconciled base: `phase-0/task-0018-survey-deficiency-reconciled` at `8213e61eaec1ded8a2f642e9e5c1356ad81bf6b4`.
+- Reconciled code/test head: `d067f6946e716783f22839de06808c2c9965c51c`.
+- GitHub Actions run [49040585459](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49040585459) completed successfully on the reconciled code head:
   - `uv sync --dev`: passed.
-  - `uv run pytest`: **287 passed**.
+  - `uv run pytest`: **278 passed in 12.19 seconds**.
   - `uv run ruff check .`: **All checks passed**.
 - CI used Python 3.12.16. No test, lint, or CI threshold was relaxed.
 - No dependency, lockfile, schema, database, raw source, source registry, or acquisition contract changed. `pyproject.toml` and `uv.lock` are unchanged; `uv lock --check` was not rerun.

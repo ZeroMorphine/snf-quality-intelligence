@@ -4,13 +4,14 @@
 **Repository:** `ZeroMorphine/snf-quality-intelligence`
 **Branch:** `phase-0/task-0019-staffing-benchmark-reconciled`
 **Base:** `phase-0/task-0018-survey-deficiency-reconciled` at `8213e61eaec1ded8a2f642e9e5c1356ad81bf6b4`
-**Reconciled base:** `8213e61eaec1ded8a2f642e9e5c1356ad81bf6b4`
+**Reconciled base:** `phase-0/task-0018-survey-deficiency-reconciled` at `8213e61eaec1ded8a2f642e9e5c1356ad81bf6b4`
+**Code/test head:** `d067f6946e716783f22839de06808c2c9965c51c`
 
 ## Result
 
 Added a staffing and benchmark-context page for Bethel Home — Miravida Living (CCN `525554`). It uses the existing accepted Provider Information and State US Averages tables only.
 
-The page is discovered by Streamlit's built-in pages/ multipage behavior (root root app.py is unchanged). It shows:
+The page is discovered by Streamlit's built-in `pages/` multipage discovery (`app.py` is unchanged). It shows:
 - CMS staffing rating with Facility, Wisconsin, and U.S. values.
 - Reported staffing hours, including weekday/weekend measures.
 - Total nursing turnover, RN turnover, and administrator-leaver values.
@@ -55,7 +56,14 @@ No new CMS source acquisition, raw file, data transformation, database, table, s
 
 ## Automated verification
 
-A fresh CI run is required on the reconciled branch. The prior stacked implementation passed 287 tests and Ruff; the clean branch must be verified independently. No dependency files change in TASK-0019.
+GitHub Actions [run 49040585459](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49040585459) passed on reconciled code head `d067f6946e716783f22839de06808c2c9965c51c`:
+
+- Python 3.12.16
+- `uv sync --dev`: passed
+- `uv run pytest`: **278 passed in 12.19 seconds**
+- `uv run ruff check .`: **All checks passed**
+
+No dependency files changed; `uv lock --check` was not rerun.
 
 A local `git diff --check` was not run because implementation used the GitHub repository connector rather than a local Git worktree. Touched Python files were scanned for lines longer than 100 characters; none remain.
 
@@ -70,7 +78,7 @@ A local `git diff --check` was not run because implementation used the GitHub re
 
 ## Governance
 
-- This reconciled branch targets `phase-0/task-0018-survey-deficiency-reconciled`; the original PR #7 remains unchanged and draft.
+- This reconciled branch targets `phase-0/task-0018-survey-deficiency-reconciled`; a separate draft PR is intended. Original PR #7 remains unchanged and draft.
 - TASK-0018 PR #6 and UX PR #5 remain separate and unmerged.
 - TASK-0019 is technically implemented with passing CI. Owner acceptance remains a separate step.
 - No merge, deployment, `main` branch change, or accepted data artifact change occurred.

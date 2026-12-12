@@ -32,7 +32,7 @@
 - [ ] TASK-0016: Facility Profile — technically implemented on `phase-0/task-0016-facility-profile` (draft PR #3); live database/browser verification and owner acceptance remain separate.
 - [ ] TASK-0017: Quality Measures — technically implemented on `phase-0/task-0017-quality-measures-reconciled` (draft PR #10); 234 CI tests and Ruff pass; live accepted-database/browser checks and owner acceptance remain open.
 - [ ] TASK-0018: Survey & Deficiency Intelligence — technically implemented on `phase-0/task-0018-survey-deficiency-reconciled` (draft PR #11); read-only P0 Provider Information cycle summary only (not citation-level); 251 CI tests and Ruff pass. Live database/browser verification and owner acceptance remain separate.
-- [ ] TASK-0019: Staffing & Benchmark Analytics — technically implemented on `phase-0/task-0019-staffing-benchmark-analytics`; 16 context-only mappings, seven U.S.-only P1 fields, eight facility-only fields, and six source footnotes. 287 tests and Ruff pass. Draft PR review, live external database verification, and owner acceptance remain separate.
+- [ ] TASK-0019: Staffing & Benchmark Analytics — technically implemented on `phase-0/task-0019-staffing-benchmark-reconciled`; 16 context-only mappings, seven U.S.-only P1 fields, eight facility-only fields, and six source footnotes. 278 CI tests and Ruff pass. Draft PR review, live external database verification, and owner acceptance remain separate.
 
 ## Phase 6 — Predictive decision support
 - [ ] TASK-0020: Measure-specific deterioration definitions and eligibility.
