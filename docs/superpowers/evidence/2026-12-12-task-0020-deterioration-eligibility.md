@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-12  
 **Branch:** `phase-0/task-0020-deterioration-eligibility-reconciled`  
-**Status:** Existing TASK-0020 definitions and contract tests are transplanted to the reconciled dashboard branch for owner review. The original stacked implementation passed CI; a fresh run on this clean branch is required before PR submission.
+**Status:** Reconciled TASK-0020 definitions/eligibility proposal submitted for owner review. GitHub Actions [49041056803](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49041056803) passed 285 tests and Ruff on head `1a80f5afceab90dcf7a81a9bcc01d9579f1dba98`.
 
 ## Authorization and scope
 
@@ -53,7 +53,7 @@ No runtime forecast or dashboard code was added. No CMS data was downloaded. No 
 
 ## Verification status
 
-The original stacked TASK-0020 code/test branch had a successful CI run [49035419355](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49035419355) with 294 tests and Ruff. The reconciled branch is based on the clean TASK-0019 analytics chain; its full CI result will be recorded after rerunning on that exact head.
+The clean reconciled branch is based on `phase-0/task-0019-staffing-benchmark-reconciled` at `b38a85bc7eaed8002e50dbe3213e33ae51c4e77d`. GitHub Actions run [49041056803](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49041056803) completed successfully on code/test head `1a80f5afceab90dcf7a81a9bcc01d9579f1dba98`: `uv run pytest` reported **285 passed in 10.73s**, and `uv run ruff check .` reported **All checks passed**.
 
 The connected GitHub environment did not provide an owner Codespace shell or the external TASK-0014 database path; therefore this evidence does not claim a local full-suite run, per-measure live database count, external database before/after hash check, Streamlit browser check, or model validation.
 

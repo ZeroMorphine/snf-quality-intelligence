@@ -40,4 +40,4 @@ These are conservative project screening floors, not CMS thresholds or guarantee
 
 ## Completion gate
 
-TASK-0020 is limited to the configuration and contract tests. The reconciled branch is based on `phase-0/task-0019-staffing-benchmark-reconciled`; its CI result and draft PR are tracked in the evidence report. Forecasts remain blocked until separately authorized TASK-0021 and later work.
+TASK-0020 is limited to the configuration and contract tests. The reconciled branch is based on `phase-0/task-0019-staffing-benchmark-reconciled` at `b38a85bc7eaed8002e50dbe3213e33ae51c4e77d`. GitHub Actions [49041056803](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49041056803) passed **285 tests and Ruff** on code/test head `1a80f5afceab90dcf7a81a9bcc01d9579f1dba98`. The draft PR is available for owner review. Forecasts remain blocked until separately authorized TASK-0021 and later work.
