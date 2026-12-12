@@ -141,4 +141,5 @@ def test_owner_authorization_does_not_expand_into_modeling(config: dict) -> None
     assert authorization["approved_scope"].endswith("only.")
     assert "TASK-0021 baseline forecasts" in authorization["exclusions"]
     assert config["status"] == "draft_owner_review"
-    assert config["bounded_evidence_disposition"]["forecast_ready_measure_count_from_this_evidence"] == 0
+    evidence = config["bounded_evidence_disposition"]
+    assert evidence["forecast_ready_measure_count_from_this_evidence"] == 0
