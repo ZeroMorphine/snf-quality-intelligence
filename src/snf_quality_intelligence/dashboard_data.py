@@ -546,7 +546,9 @@ def load_benchmark_context(
                     raise ValueError(f"suppressed benchmark row is missing its reason: {key}")
             else:
                 if any(row[field] is None for field in value_fields + delta_fields):
-                    raise ValueError(f"comparable benchmark row is missing an approved value: {key}")
+                    raise ValueError(
+                        f"comparable benchmark row is missing an approved value: {key}"
+                    )
                 for field in value_fields + delta_fields:
                     _validated_decimal(row[field], label=f"{key} {field}")
 
