@@ -48,10 +48,10 @@ Tasks are maintained in [todo.md](todo.md).
 - **Checkpoint:** TASK-0010 is owner-accepted. TASK-0011 proceeds on its dedicated feature branch; predictive development and P1/P2 expansion remain gated.
 
 ### Phase 4 — Descriptive analytics
-- TASK-0012: Verify facility profile.
-- TASK-0013: Build Wisconsin and U.S. benchmark calculations.
-- TASK-0014: Build measure-specific descriptive trend engine.
-- **Checkpoint:** analytical outputs independently tested and source-linked.
+- [x] TASK-0012: Facility-profile verification owner-accepted 2026-12-12; evidence commit `8b53339` is local and must be pushed/integrated before remote checklist closure.
+- [x] TASK-0013: Owner-accepted 2026-12-12. Live CMS State US Averages (`xcdc-v8bm`) capture, 21-field crosswalk, benchmark-enriched DuckDB copy, and evidence verification complete (20 context-only, one suppressed, zero comparable). [Evidence](../docs/superpowers/evidence/2026-12-12-task-0013-state-us-benchmarks.md) · [Approved design](../docs/superpowers/specs/2026-12-12-task-0013-state-us-benchmarks-design.md) · [Implementation plan](../docs/superpowers/plans/2026-12-12-task-0013-state-us-benchmarks.md).
+- [x] TASK-0014: Technical implementation and live validation complete 2026-12-12 on its dedicated feature branch. The corrected three-vintage CMS history derivative, 243 source versions, 151 resolved observations, immutable 8-table base, 62 focused/200 full passing tests, Ruff, and diff check are recorded. **Owner acceptance remains pending; no TASK-0015 or TASK-0020 work is authorized by technical completion alone.** [Evidence](../docs/superpowers/evidence/2026-12-12-task-0014-measure-trends.md) · [Approved design](../docs/superpowers/specs/2026-12-12-task-0014-measure-trend-engine-design.md) · [Implementation plan](../docs/superpowers/plans/2026-12-12-task-0014-measure-trend-engine.md).
+- **Checkpoint:** descriptive outputs remain source-linked and separately validated. Owner acceptance is required before advancing to downstream dashboard or predictive tasks.
 
 ### Phase 5 — Dashboard
 - TASK-0015: Executive Overview.

@@ -173,7 +173,7 @@ git commit -m "feat: publish measure trend DuckDB derivative"
 - Builder implementation is isolated in `src/snf_quality_intelligence/measure_trend_database.py`; period logic remains in `measure_trends.py`. This keeps DuckDB publication orchestration separate from source-period semantics.
 - The builder requires the exact three inventoried vintages and distinct ZIP paths; it reuses the shared strict archive reader and fails closed for missing MDS/claims resources or unmapped measure/resident-type pairs.
 - Publication copies the accepted TASK-0013 database into an external same-filesystem staging directory, adds exactly the three approved tables, stores raw scores/footnotes as strings, stores JSON provenance, and uses a DuckDB transaction.
-- It fingerprints every pre-existing base table's schema and logical rows, verifies the copied and enriched database retain all seven TASK-0013 tables unchanged, verifies new-table row counts, checks the base database/WAL plus archive/config/crosswalk hashes immediately before publish, and atomically renames the completed run directory. Failure rolls back the DuckDB transaction and removes staging.
+- It fingerprints every pre-existing base table's schema and logical rows, verifies the copied and enriched database retain all eight pre-existing tables unchanged (the seven required TASK-0013 analytical/benchmark tables plus `analytical_run_metadata`), verifies new-table row counts, checks the base database/WAL plus archive/config/crosswalk hashes immediately before publish, and atomically renames the completed run directory. Failure rolls back the DuckDB transaction and removes staging.
 - CLI coverage runs `python -m snf_quality_intelligence.measure_trend_database` with explicit archive arguments.
 - Final verification: [CI run 217](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49009246302) passed **198 tests** and Ruff.
 - Final hardening added unique archive-path enforcement, persisted-row-count assertions, and a final pre-publication re-hash of the base DB, ZIPs, boundary config, and crosswalk. The latest [CI run 223](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49009408319) passed **199 tests** and Ruff.
@@ -190,67 +190,36 @@ git commit -m "feat: publish measure trend DuckDB derivative"
 - Three inventoried CMS ZIPs under `/workspaces/snf-quality-intelligence-data/cms-archives/`; verify the expected SHA-256 values from `docs/CMS_HISTORICAL_ARCHIVE_INVENTORY.md` before using.
 - External output root `/workspaces/snf-quality-intelligence-data/duckdb/task-0014-trends/`.
 
-**Current execution status — 2026-12-12:** Steps 1–5 are not yet executed. The connected GitHub environment cannot access the Codespaces external data directory or its shell. Do not create the evidence report until the actual Codespaces run returns its input/output hashes and validation results.
+**Live execution record — 2026-12-12**
 
-The expected input hashes, sourced from the owner-accepted TASK-0013 evidence and the historical archive inventory, are:
+The bounded live Codespaces run and repository verification are complete. The evidence report is `docs/superpowers/evidence/2026-12-12-task-0014-measure-trends.md`.
 
-- TASK-0013 benchmark database: `bc0f617541c13e7f076475dffeffa255eec16ded26b146268ce643c12a2b26c3`
-- 2026-06-24 CMS ZIP: `6f937b9daf74815b02e234d3e9043b09f975e9cfc633e3bbd3811af41c46b0ef`
-- 2026-08-26 CMS ZIP: `cd828b01bb1958701a9c244d1473cb6ae9f55c825017ae01a67462c50f3b4935`
-- 2026-10-28 CMS ZIP: `b456ceebba420790142cd833988bbf93e17b7610791a2ba3af6217b6d2b6df28`
+Selected corrected run:
 
-After the branch is checked out cleanly in Codespaces, execute from the repository root:
+- Run ID: `20261212T184652.440074Z`
+- External run directory: `/workspaces/snf-quality-intelligence-data/duckdb/task-0014-trends/20261212T184652.440074Z/`
+- Output database SHA-256: `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`
+- Source TASK-0013 database SHA-256 before/after: `bc0f617541c13e7f076475dffeffa255eec16ded26b146268ce643c12a2b26c3`
+- Boundary config SHA-256: `fa2150f2e740252127bb6e49745ecdc7292d90f13b045b62c7d196959394a594`
+- Benchmark crosswalk SHA-256: `30117335aa1c615480fe04c8958e84c88c8cc6e77f1c4583843f05bfec165eb8`
+- Archive hashes: all three matched the expected values above and in the historical archive inventory.
+- All three vintages contained the required MDS and claims CSVs: 17 MDS rows and 4 claims rows per vintage.
+- Version/observation totals: 243 source versions and 151 canonical observations; all 151 resolved.
+- Conflicts: 0 cross-publication conflicts and 0 ambiguous duplicate observations.
+- Corrected footnote validation: 6 footnoted versions, 24 quarter-footnote cells (all code 28), 6 annual-quarter-unavailable versions.
+- MDS specification statuses: 50 before, 15 after, 10 crossing, and 156 without a documented boundary.
+- Claims: 12 observations with overlaps and 24 overlap references; all claims windows remain exact and are not treated as independent.
+- Source database hash unchanged; all 8 pre-existing tables preserved; database table count 8 before and 11 after adding exactly the 3 approved trend tables.
 
-```bash
-set -euo pipefail
+Period coverage recorded in the evidence report: MDS `2024Q3-2025Q2`, `2025Q1-2025Q4`, `2025Q2-2026Q1`, and `2025Q3-2026Q2` across their inventoried vintages; claims `20241001-20250930`, `20250101-20251231`, and `20250401-20260331`.
 
-test -z "$(git status --porcelain)" || {
-  echo "Stop: Codespaces worktree is not clean." >&2
-  exit 1
-}
-git fetch origin
-git switch phase-0/task-0014-trend-engine-design
-git pull --ff-only origin phase-0/task-0014-trend-engine-design
-test "$(git branch --show-current)" = "phase-0/task-0014-trend-engine-design"
-test -z "$(git status --porcelain)"
+- [x] **Step 1: Verify the branch, clean worktree, base database, all three archive hashes, and boundary/crosswalk hashes.** All expected base/ZIP hashes matched; printed config/crosswalk hashes are recorded in the selected manifest and evidence.
+- [x] **Step 2: Run the live builder.** Corrected live builder published the selected external derivative with the hashes and validation counts above.
+- [x] **Step 3: Run repository verification.** Codespaces focused tests: **62 passed in 1.90s**; full suite: **200 passed in 4.78s**; Ruff: **All checks passed**; `git diff --check`: passed with no output.
+- [x] **Step 4: Write the evidence report.** Created `docs/superpowers/evidence/2026-12-12-task-0014-measure-trends.md`; raw ZIPs and generated DuckDB/run artifacts remain outside Git.
+- [x] **Step 5: Review and commit the evidence report and plan status.** Final self-review completed (no subagent tool available). README, task registers, and AGENTS current gate are synchronized to distinguish technical completion from owner acceptance.
 
-BASE_DB="../snf-quality-intelligence-data/duckdb/task-0013-benchmarks/20261212T070250.021077Z/snf_quality_benchmarks.duckdb"
-ARCHIVE_DIR="../snf-quality-intelligence-data/cms-archives"
-
-printf '%s  %s\n' \
-  'bc0f617541c13e7f076475dffeffa255eec16ded26b146268ce643c12a2b26c3' "$BASE_DB" \
-  | sha256sum --check -
-
-printf '%s  %s\n' \
-  '6f937b9daf74815b02e234d3e9043b09f975e9cfc633e3bbd3811af41c46b0ef' "$ARCHIVE_DIR/nursing-homes_2026-06-24.zip" \
-  'cd828b01bb1958701a9c244d1473cb6ae9f55c825017ae01a67462c50f3b4935' "$ARCHIVE_DIR/nursing-homes_2026-08-26.zip" \
-  'b456ceebba420790142cd833988bbf93e17b7610791a2ba3af6217b6d2b6df28' "$ARCHIVE_DIR/nursing-homes_2026-10-28.zip" \
-  | sha256sum --check -
-
-sha256sum config/measure_specification_boundaries.json config/benchmark_crosswalk.json
-PYTHONPATH=src uv run python -m snf_quality_intelligence.measure_trend_database
-```
-
-Record the actual config/crosswalk hashes and CLI JSON output in the evidence report. A mismatch must stop the run; do not fetch substitute archives.
-
-- [ ] **Step 1: Verify the branch, clean worktree, base database, all three archive hashes, and boundary-config hash.** Stop on any mismatch; do not fetch replacement vintages or expand source scope without owner review.
-
-- [ ] **Step 2: Run the live builder.** Record CLI success, output path, validation counts, conflicts, unresolved duplicates, specification segments, claims overlaps, base database SHA-256 before/after, and output database SHA-256.
-
-- [ ] **Step 3: Run repository verification.**
-
-```bash
-PYTHONPATH=src uv run pytest tests/unit/test_archive_comparability.py tests/unit/test_measure_trends.py tests/unit/test_measure_trend_database.py -q
-uv run pytest -q
-uv run ruff check .
-git diff --check
-```
-
-Expected: focused and full tests pass, Ruff passes, and diff check is clean.
-
-- [ ] **Step 4: Write an evidence report.** Include exact input archive/base DB hashes, periods, source row counts, observation/version counts by family and grain, blank/footnote/duplicate/conflict counts, specification boundary diagnostics, overlapping claims windows, output table counts, P0/TASK-0013 table invariance, output hash, and exact verification outputs. State that this is descriptive history only and does not establish deterioration or forecast eligibility.
-
-- [ ] **Step 5: Review and commit only the evidence report and plan status.** Keep all raw ZIPs and generated DuckDB/run files outside Git.
+**Final review:** self-review (no subagent tool). The review confirmed adherence to the approved descriptive-only scope, bounded sources, preserved provenance, conservative conflict handling, source immutability, corrected annual footnote reporting, tests, and lint. A fresh independent reviewer was not available; owner review remains the acceptance authority.
 
 ## Completion Gate
 
