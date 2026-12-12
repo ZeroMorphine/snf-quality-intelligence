@@ -267,7 +267,14 @@ def transform_snapshot(
                         "bronze_page_offset": page["offset"],
                         "bronze_record_index": index,
                     }
-                    source_records.append(map_source_record(dataset_id, row, lineage))
+                    try:
+                        mapped = map_source_record(dataset_id, row, lineage)
+                    except (TypeError, ValueError) as exc:
+                        raise ValueError(
+                            f"Mapping failed for {dataset_id}, page {page['file']}, "
+                            f"record {index}: {exc}"
+                        ) from exc
+                    source_records.append(mapped)
                     if dataset_id == "djen-97ju":
                         footnote_fields = [
                             "footnote_for_q" + str(q) + "_measure_score"
