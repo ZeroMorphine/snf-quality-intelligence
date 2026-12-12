@@ -27,9 +27,9 @@ Python, uv, Streamlit, DuckDB, pandas, Plotly, Pandera, pytest, Ruff, and GitHub
 
 ## Project status
 
-**Phase 2 — historical feasibility.** TASK-0005 current CMS API discovery and TASK-0006 bounded three-vintage archive inventory are complete. TASK-0007's bounded comparability assessment is complete: exact-period revision evidence, collection intervals, 21 measure-code mappings, specification boundaries, and per-measure descriptive dispositions are documented. The sample does not establish continuous archive coverage or forecast eligibility. No raw CMS files have been committed, no bulk ingestion has occurred, and no predictive model has been trained.
+**Phase 3 — data foundation.** TASK-0007's bounded historical comparability assessment is complete. The owner approved the four P0 CMS sources on 2026-12-11. TASK-0008 implements immutable source acquisition and manifests; live acquisition and owner review of the resulting snapshot remain pending. Raw CMS snapshots are stored outside Git. No predictive model has been trained and no forecast eligibility has been approved.
 
-TASK-0008 (immutable ingestion) remains blocked pending owner review and approval of the four P0 sources in the [CMS source registry](docs/CMS_SOURCE_REGISTRY.md). See [CMS live discovery](docs/CMS_LIVE_DISCOVERY.md), [historical archive inventory](docs/CMS_HISTORICAL_ARCHIVE_INVENTORY.md), [measure comparability](docs/CMS_MEASURE_COMPARABILITY.md), and the [task checklist](tasks/todo.md).
+See [CMS live discovery](docs/CMS_LIVE_DISCOVERY.md), [historical archive inventory](docs/CMS_HISTORICAL_ARCHIVE_INVENTORY.md), [measure comparability](docs/CMS_MEASURE_COMPARABILITY.md), [source registry](docs/CMS_SOURCE_REGISTRY.md), [ingestion instructions](docs/CMS_INGESTION.md), and the [task checklist](tasks/todo.md).
 
 See [architecture](docs/architecture.md), [risk register](docs/risk_register.md), [CMS source registry](docs/CMS_SOURCE_REGISTRY.md), [GitHub reference catalog](docs/GITHUB_REFERENCE_CATALOG.md), and [plan](tasks/plan.md).
 
