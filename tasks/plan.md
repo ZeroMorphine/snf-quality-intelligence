@@ -59,15 +59,15 @@ Tasks are maintained in [todo.md](todo.md).
 - TASK-0017: Quality Measures.
 - TASK-0018: Survey & Deficiency Intelligence.
 - TASK-0019: Staffing & Benchmark Analytics.
-- **Checkpoint:** TASK-0015 technical implementation and live verification are complete. Remaining dashboard pages and predictive tasks require separate owner authorization; no merge to `main` is implied.
+- **Checkpoint:** TASK-0015 technical implementation and live verification are complete. TASK-0016 through TASK-0019 are in reconciled draft PRs; live database/browser checks and owner acceptance remain separate. TASK-0020 is separately owner-authorized for definitions/eligibility only; no merge to `main` is implied.
 
 ### Phase 6 — Predictive decision support
-- TASK-0020: Define measure-level deterioration direction, thresholds, and eligibility.
+- TASK-0020: Define measure-level deterioration direction, metric grain, threshold policy, screening floors, and suppression; authorized 2026-12-12 on `phase-0/task-0020-deterioration-eligibility-reconciled`. The reconciled proposal keeps all 21 measures suppressed and thresholds unset; CI passed 285 tests and Ruff ([run 49041056803](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49041056803)). Owner review remains open. See [design](../docs/superpowers/specs/2026-12-12-task-0020-deterioration-eligibility-design.md), [plan](../docs/superpowers/plans/2026-12-12-task-0020-deterioration-eligibility.md), and [evidence](../docs/superpowers/evidence/2026-12-12-task-0020-deterioration-eligibility.md).
 - TASK-0021: Implement simple baseline forecasts.
 - TASK-0022: Test candidate models only where sufficient history exists.
 - TASK-0023: Evaluate calibration and feature explanations.
 - TASK-0024: Implement measure-specific status and suppression logic.
-- **Checkpoint:** per-measure chronological evaluation and model documentation reviewed by owner.
+- **Checkpoint:** TASK-0020 definitions do not authorize forecasting. TASK-0021 baseline forecasts, TASK-0022 candidate models, TASK-0023 calibration, and TASK-0024 decision-support implementation each require separate explicit owner authorization. No measure may be promoted solely by passing a screening floor.
 
 ### Phase 7 — Portfolio release
 - TASK-0025: Reproducibility and regression tests.
