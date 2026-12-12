@@ -38,14 +38,14 @@ Tasks are maintained in [todo.md](todo.md).
   6. Map every observed MDS and claims PDC code to its applicable technical specification, effective date, and material lifecycle/version boundary.
   7. Review CMS Data Collection Interval date ranges while keeping them distinct from published Measure Periods and claims reporting periods.
   8. Classify per-measure descriptive evidence, including annual-only, retired, series-break, and insufficient-temporal-evidence states. Do not decide deterioration direction, thresholds, or forecast eligibility; those belong to TASK-0020 after owner review.
-- **Checkpoint:** historical feasibility evidence is documented. Owner reviews the source registry before TASK-0008 bulk acquisition and reviews feasibility findings before predictive development.
+- **Checkpoint:** historical feasibility evidence is documented. Owner approved the four P0 sources for TASK-0008 on 2026-12-11. Owner review of feasibility findings remains required before predictive development.
 
 ### Phase 3 — Data foundation
-- TASK-0008: Implement immutable ingestion and manifests.
-- TASK-0009: Add schema validation and data-quality checks.
-- TASK-0010: Normalize records and preserve lineage.
-- TASK-0011: Build DuckDB analytical tables and join-integrity checks.
-- **Checkpoint:** reproducible ingestion, validation, and lineage evidence.
+- [x] TASK-0008: Implemented and live-verified immutable acquisition and manifests for the four owner-approved P0 sources only. Preserve exact raw metadata/page responses, hashes, request URLs, release metadata, row counts, schema, CCN filter results, processing dates, and validation warnings. Store snapshots outside Git. Evidence: [CMS_INGESTION.md](../docs/CMS_INGESTION.md).
+- [x] TASK-0009: Completed offline validation of the four owner-approved P0 snapshots before normalization. Owner-authorized implementation and Codespaces verification passed; 17 focused tests, 43 full-suite tests, Ruff, zero-error snapshot validation, and before/after SHA-256 immutability comparison are recorded. Additional CMS fields remain visible warnings. See [CMS snapshot validation](../docs/superpowers/plans/2026-12-11-task-0009-cms-snapshot-validation.md) and [CMS ingestion evidence](../docs/CMS_INGESTION.md).
+- [ ] TASK-0010: Normalize records and preserve lineage.
+- [ ] TASK-0011: Build DuckDB analytical tables and join-integrity checks.
+- **Checkpoint:** reproducible ingestion, independent validation, and lineage evidence.
 
 ### Phase 4 — Descriptive analytics
 - TASK-0012: Verify facility profile.
@@ -79,6 +79,6 @@ See [risk_register.md](../docs/risk_register.md). Highest risks are source/schem
 
 ## Open decisions
 - Confirm whether repository visibility should remain public (currently public).
-- Owner reviews the source registry before any bulk ingestion.
+- Owner-approved P0 acquisition only; no P1/P2 source expansion without separate approval.
 - Approve forecast eligibility rules only after historical feasibility results are available.
 - No prediction threshold or model promotion is pre-approved.
