@@ -73,6 +73,8 @@ def test_mds_mapping_keeps_quarter_average_footnotes_and_period_separate() -> No
     assert result["four_quarter_average_score"] == "1.5"
     assert result["quarterly_footnotes"]["q1"] == "28"
     assert result["published_measure_period"] == "2025Q3-2026Q2"
+    assert result["period_start"] == "2025-07-01"
+    assert result["period_end"] == "2026-06-30"
     assert result["value_states"]["quarterly_scores.q1"] == "present"
     assert result["value_states"]["quarterly_scores.q2"] == "blank"
     assert result["value_states"]["quarterly_scores.q3"] == "unavailable"
@@ -102,6 +104,8 @@ def test_claims_mapping_preserves_adjusted_observed_expected_and_exact_period() 
     assert result["observed_score"] == "2"
     assert result["expected_score"] == "3"
     assert result["published_measure_period"] == "20250401-20260331"
+    assert result["period_start"] == "2025-04-01"
+    assert result["period_end"] == "2026-03-31"
     assert result["source_processing_date"] == "2026-11-01"
 
 
