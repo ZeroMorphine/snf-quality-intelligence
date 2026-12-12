@@ -586,7 +586,20 @@ def build_measure_trend_database(
             for item in versions
             if item["source_family"] == "mds"
         )
-        footnoted_version_count = sum(bool(item["raw_footnote"]) for item in versions)
+        footnoted_version_count = sum(
+            bool(item["raw_footnote"])
+            or any(item["raw_quarter_footnotes"].values())
+            for item in versions
+        )
+        quarter_footnote_cell_count = sum(
+            bool(value)
+            for item in versions
+            for value in item["raw_quarter_footnotes"].values()
+        )
+        annual_quarter_unavailable_version_count = sum(
+            item.get("quarter_value_state") == "annual-quarter-unavailable"
+            for item in versions
+        )
         claims_with_overlaps = [
             item
             for item in observations
@@ -615,6 +628,10 @@ def build_measure_trend_database(
             "missingness": {
                 "value_state_counts": dict(sorted(value_state_counts.items())),
                 "footnoted_version_count": footnoted_version_count,
+                "quarter_footnote_cell_count": quarter_footnote_cell_count,
+                "annual_quarter_unavailable_version_count": (
+                    annual_quarter_unavailable_version_count
+                ),
             },
             "specification_boundaries": {
                 "mds_boundary_status_counts": dict(
