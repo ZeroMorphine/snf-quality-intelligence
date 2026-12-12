@@ -4,7 +4,7 @@
 **Repository:** `ZeroMorphine/snf-quality-intelligence`  
 **Branch:** `phase-0/task-0013-benchmark-design`  
 **Target facility:** Bethel Home — Miravida Living, CCN `525554`  
-**Status:** Technical verification complete; owner acceptance remains a separate gate.
+**Status:** Technical verification complete; owner-accepted on 2026-12-12.
 
 ## 1. Scope and outcome
 
@@ -147,5 +147,5 @@ The test suite includes synthetic integration tests for exact source-file hash v
 Tasks 1–5 have been executed, the live external database has been built, source integrity and P0 invariance have been verified, and the evidence is recorded here.
 
 **Technical completion:** verified for TASK-0013.  
-**Owner acceptance:** pending explicit owner review.  
-**Next task:** TASK-0014 remains gated until TASK-0013 is accepted.
+**Owner acceptance:** accepted by the repository owner on 2026-12-12.  
+**Next task:** TASK-0014's prerequisite gate is satisfied, but it remains unstarted. This acceptance does not authorize a merge to `main`, additional P1/P2 sources, changes to P0 contracts, predictive work, or dashboard implementation.
