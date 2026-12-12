@@ -155,16 +155,30 @@ git commit -m "feat: define CMS benchmark comparability crosswalk"
 - `build_benchmark_database(source_database: str | Path, snapshot_dir: str | Path, crosswalk_path: str | Path, output_run_dir: str | Path) -> Path`
 - `main(argv: Sequence[str] | None = None) -> int`, with `--source-database`, `--snapshot`, `--crosswalk`, and `--output-dir` arguments.
 
-- [ ] **Step 1: Add failing integration tests.** Use a synthetic TASK-0011 DuckDB fixture. Assert new `state_us_averages`, `benchmark_comparisons`, and `benchmark_run_metadata` tables; preservation of all source headers/values as text; provenance hashes; and unchanged schemas/logical rows in all four P0 tables. Test invalid/missing source DB, failed snapshot validation, existing output directory, comparison failure, and staging cleanup.
-- [ ] **Step 2: Run the focused tests and confirm the new assertions fail.**
+- [x] **Step 1: Add failing integration tests.** Use a synthetic TASK-0011 DuckDB fixture. Assert new `state_us_averages`, `benchmark_comparisons`, and `benchmark_run_metadata` tables; preservation of all source headers/values as text; provenance hashes; and unchanged schemas/logical rows in all four P0 tables. Test invalid/missing source DB, failed snapshot validation, existing output directory, comparison failure, and staging cleanup.
+- [x] **Step 2: Run the focused tests and confirm the new assertions fail.**
 
 Run: `uv run pytest tests/unit/test_cms_benchmarks.py -q`  
-Expected: FAIL for new builder behavior.
+Expected: FAIL for new builder behavior. CI run [48944327384](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/48944327384) confirmed the expected RED import failure because `build_benchmark_database` was not yet implemented.
 
-- [ ] **Step 3: Implement the minimal staged-copy builder.** Hash the original P0 DB, copy it to a unique external staging directory, add the three benchmark tables to the copy, insert all 54 source rows preserving original columns/text values, write provenance and measure-level comparison results, and create an external run manifest/validation report. Keep the source DB and raw capture read-only. Expose the CLI arguments listed above.
-- [ ] **Step 4: Verify P0 invariance and atomic publication.** Compare P0 table schemas and canonical logical rows before/after extension; verify the original database SHA-256 is unchanged. Publish only after all checks pass; refuse overwrite; remove staging artifacts on failure. Record source DB, CSV, metadata, dictionary, and crosswalk hashes.
-- [ ] **Step 5: Run the focused tests and require PASS.**
-- [ ] **Step 6: Commit this slice.**
+- [x] **Step 3: Implement the minimal staged-copy builder.** Hash the original P0 DB, copy it to a unique external staging directory, add the three benchmark tables to the copy, insert all 54 source rows preserving original columns/text values, write provenance and measure-level comparison results, and create an external run manifest/validation report. Keep the source DB and raw capture read-only. Expose the CLI arguments listed above.
+- [x] **Step 4: Verify P0 invariance and atomic publication.** Compare P0 table schemas and canonical logical rows before/after extension; verify the original database SHA-256 is unchanged. Publish only after all checks pass; refuse overwrite; remove staging artifacts on failure. Record source DB, CSV, metadata, dictionary, and crosswalk hashes.
+- [x] **Step 5: Run the focused tests and require PASS.** The benchmark integration tests are included in the repository-wide CI run; no isolated local focused run is claimed.
+- [x] **Step 6: Commit this slice.**
+
+```bash
+git add src/snf_quality_intelligence/cms_benchmarks.py tests/unit/test_cms_benchmarks.py
+git diff --cached --check
+git commit -m "feat: publish benchmark-enriched DuckDB copy"
+```
+
+**Execution record (2026-12-12):**  
+- RED: integration tests commit `c158d46` failed at collection with the expected missing `build_benchmark_database` API.
+- GREEN: builder commit `17b8631`, staging cleanup correction `4a58af7`, and assertion normalization `a6a72e6`.
+- Builder creates a new external copy and adds three benchmark tables; original four P0 source tables are verified by schema and canonical logical-row fingerprints before/after enrichment. The source database SHA-256 is checked before and after; P1 file hashes and crosswalk provenance are verified against the immutable snapshot.
+- Test fixture verifies all 54 rows and 51 headers are preserved in `state_us_averages` as VARCHAR, blank source cells remain SQL NULL, context-only values are retained without deltas, the output DB hash is recorded, existing run directories are not overwritten, and all staging files are cleaned on failure.
+- Final CI: run [48944567775](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/48944567775) completed successfully with **150 passed** and **Ruff all checks passed**.
+- Tests use a synthetic four-table P0 database and synthetic validated snapshot. The live TASK-0011 database and live snapshot have not yet been used to build an output database; that is Task 5.
 
 ```bash
 git add src/snf_quality_intelligence/cms_benchmarks.py tests/unit/test_cms_benchmarks.py
