@@ -217,6 +217,14 @@ def map_source_record(
             row.get("cms_certification_number_ccn"),
         )
 
+    if dataset_id in {"djen-97ju", "ijh5-nb2v"}:
+        data["specification_resolution_status"] = "crosswalk_review_required"
+        data["specification_crosswalk_reference"] = (
+            "docs/CMS_MEASURE_COMPARABILITY.md"
+        )
+        states["specification_resolution_status"] = "present"
+        states["specification_crosswalk_reference"] = "present"
+
     mapped_fields = set(mapping)
     source_attributes = {
         key: value for key, value in row.items() if key not in mapped_fields
