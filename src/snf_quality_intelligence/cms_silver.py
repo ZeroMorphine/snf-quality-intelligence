@@ -1,9 +1,17 @@
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
-from datetime import datetime
+import os
+import shutil
+import tempfile
+from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
+
+from snf_quality_intelligence.cms_discovery import extract_records
+from snf_quality_intelligence.cms_validation import validate_snapshot
 
 SCHEMA_VERSION = "1.0"
 TRANSFORMATION_VERSION = "1.0"
@@ -165,3 +173,139 @@ def map_source_record(
         "source_record_sha256": hashlib.sha256(_canonical_bytes(row)).hexdigest(),
     }
     return record
+
+
+
+def _sha256(raw: bytes) -> str:
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _jsonl_bytes(records: list[dict[str, Any]]) -> bytes:
+    return b"".join(_canonical_bytes(record) + b"\\n" for record in records)
+
+
+def transform_snapshot(
+    snapshot_dir: str | Path,
+    output_dir: str | Path,
+    *,
+    expected_ccn: str = "525554",
+) -> Path:
+    """Validate and transform a Bronze snapshot without modifying its contents."""
+    snapshot = Path(snapshot_dir).expanduser().resolve()
+    output_base = Path(output_dir).expanduser().resolve()
+    repository_root = Path(__file__).resolve().parents[2]
+    if output_base == repository_root or output_base.is_relative_to(repository_root):
+        raise ValueError("Silver outputs must be stored outside the Git repository")
+    if output_base == snapshot or output_base.is_relative_to(snapshot):
+        raise ValueError("Silver output directory must not be inside the Bronze snapshot")
+
+    validation = validate_snapshot(snapshot, expected_ccn=expected_ccn)
+    if validation["status"] == "failed":
+        raise ValueError("Bronze snapshot validation failed; see validation report")
+
+    manifest_raw = (snapshot / "manifest.json").read_bytes()
+    bronze_manifest_sha = _sha256(manifest_raw)
+    manifest = json.loads(manifest_raw)
+    run_id = _sha256(
+        f"{bronze_manifest_sha}:{TRANSFORMATION_VERSION}".encode()
+    )[:20]
+    output_base.mkdir(parents=True, exist_ok=True)
+    final_dir = output_base / run_id
+    if final_dir.exists():
+        raise FileExistsError(f"Silver run already exists; refusing overwrite: {final_dir}")
+
+    stage = Path(tempfile.mkdtemp(prefix=f".{run_id}.", dir=output_base))
+    outputs: list[dict[str, Any]] = []
+    try:
+        for source in manifest["sources"]:
+            dataset_id = source["dataset_id"]
+            source_records: list[dict[str, Any]] = []
+            metadata_path = snapshot / source["metadata_file"]
+            metadata_sha = source["metadata_sha256"]
+            for page in source["pages"]:
+                page_path = snapshot / page["file"]
+                page_raw = page_path.read_bytes()
+                rows = extract_records(json.loads(page_raw))
+                for index, row in enumerate(rows):
+                    lineage = {
+                        "bronze_snapshot_id": snapshot.name,
+                        "bronze_manifest_sha256": bronze_manifest_sha,
+                        "bronze_metadata_sha256": metadata_sha,
+                        "bronze_page_file": page["file"],
+                        "bronze_page_sha256": page["sha256"],
+                        "bronze_page_offset": page["offset"],
+                        "bronze_record_index": index,
+                    }
+                    source_records.append(
+                        map_source_record(dataset_id, row, lineage)
+                    )
+
+            source_records.sort(
+                key=lambda record: _canonical_bytes(
+                    [
+                        record.get("ccn"),
+                        record.get("measure_code"),
+                        record.get("resident_type"),
+                        record.get("published_measure_period"),
+                        record.get("collection_period_start"),
+                        record.get("collection_period_end"),
+                    ]
+                )
+            )
+            filename = f"{source['source_name']}.jsonl"
+            raw_output = _jsonl_bytes(source_records)
+            (stage / filename).write_bytes(raw_output)
+            outputs.append(
+                {
+                    "dataset_id": dataset_id,
+                    "file": filename,
+                    "row_count": len(source_records),
+                    "byte_size": len(raw_output),
+                    "sha256": _sha256(raw_output),
+                }
+            )
+
+        run_manifest = {
+            "silver_run_id": run_id,
+            "silver_schema_version": SCHEMA_VERSION,
+            "transformation_version": TRANSFORMATION_VERSION,
+            "transformed_at_utc": datetime.now(UTC).isoformat(),
+            "bronze_snapshot_id": snapshot.name,
+            "bronze_manifest_sha256": bronze_manifest_sha,
+            "bronze_validation": validation,
+            "source_count": len(outputs),
+            "outputs": outputs,
+        }
+        (stage / "manifest.json").write_bytes(
+            json.dumps(
+                run_manifest, ensure_ascii=False, sort_keys=True, indent=2
+            ).encode("utf-8") + b"\\n"
+        )
+        os.rename(stage, final_dir)
+    except Exception:
+        shutil.rmtree(stage, ignore_errors=True)
+        raise
+    return final_dir
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Validate and transform an immutable CMS P0 snapshot to Silver."
+    )
+    parser.add_argument("--snapshot", required=True)
+    parser.add_argument("--output-dir", default="../snf-quality-intelligence-data/silver")
+    parser.add_argument("--ccn", default="525554")
+    args = parser.parse_args(argv)
+    try:
+        result = transform_snapshot(
+            args.snapshot, args.output_dir, expected_ccn=args.ccn
+        )
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        print(json.dumps({"status": "error", "error": str(exc)}))
+        return 1
+    print(json.dumps({"status": "success", "silver_run_dir": str(result)}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
