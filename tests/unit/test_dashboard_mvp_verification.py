@@ -258,6 +258,21 @@ def test_rejects_forecast_or_threshold_promotion(
         verifier.verify_dashboard_mvp(database)
 
 
+def test_rejects_unresolved_canonical_trend_observations(
+    tmp_path: Path, monkeypatch
+) -> None:
+    database, _ = _prepare(tmp_path, monkeypatch)
+    overview, _, _, _, _ = _loader_results()
+    overview["trend_counts"]["resolution_status_counts"] = {
+        "resolved": 150,
+        "unresolved": 1,
+    }
+    monkeypatch.setattr(verifier, "load_executive_overview", lambda path: overview)
+
+    with pytest.raises(ValueError, match="canonical observation count"):
+        verifier.verify_dashboard_mvp(database)
+
+
 def test_rejects_benchmark_context_with_unaccepted_source_lineage(
     tmp_path: Path, monkeypatch
 ) -> None:
