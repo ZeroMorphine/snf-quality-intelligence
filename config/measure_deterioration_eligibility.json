@@ -1,0 +1,884 @@
+{
+  "schema_version": "1.0",
+  "task_id": "TASK-0020",
+  "as_of_date": "2026-12-12",
+  "target_ccn": "525554",
+  "source_basis": [
+    "docs/CMS_MEASURE_COMPARABILITY.md",
+    "docs/CMS_HISTORICAL_ARCHIVE_INVENTORY.md",
+    "config/measure_specification_boundaries.json",
+    "Accepted TASK-0014 canonical trend observations and run metadata"
+  ],
+  "decision_authority": "repository_owner",
+  "owner_authorization": {
+    "status": "approved",
+    "approved_on": "2026-12-12",
+    "approved_scope": "Review TASK-0007 findings and begin TASK-0020 measure-specific deterioration definitions and eligibility only.",
+    "exclusions": [
+      "TASK-0021 baseline forecasts",
+      "TASK-0022 candidate models",
+      "TASK-0023 calibration",
+      "TASK-0024 decision-support implementation",
+      "new CMS source acquisition",
+      "database mutation",
+      "merge to main",
+      "deployment"
+    ]
+  },
+  "status": "draft_owner_review",
+  "task_scope": "Measure-level direction, metric grain, threshold policy, screening eligibility, and suppression definitions. No model training, forecasts, UI, or new data acquisition.",
+  "observation_identity": [
+    "source_family",
+    "ccn",
+    "measure_code",
+    "resident_population",
+    "observation_grain",
+    "period_start",
+    "period_end",
+    "specification_segment"
+  ],
+  "threshold_policy": {
+    "numeric_thresholds_set": 0,
+    "policy": "All numeric meaningful-change thresholds remain unset. Determine them only with measure-specific history, source precision, denominator/variance characteristics, risk-adjustment and specification context. A numeric change threshold requires explicit owner approval.",
+    "no_automatic_deterioration_label_until_threshold_approved": true
+  },
+  "minimum_history_rules": {
+    "mds_quarterly": {
+      "minimum_distinct_periods": 12,
+      "minimum_training_periods": 8,
+      "minimum_chronological_holdout_periods": 4,
+      "requires_consecutive_calendar_quarters": true,
+      "count_only": "Resolved numeric mds_quarter observations within a single compatible specification/calibration segment.",
+      "exclude": [
+        "publication-vintage duplicates",
+        "unresolved/conflicted observations",
+        "mds_four_quarter_window records",
+        "inferred quarterly values for footnote-28 annual measures"
+      ],
+      "screening_floor_only": true,
+      "rationale": "Conservative TASK-0020 screening floor; not a CMS standard and not proof of model suitability."
+    },
+    "annual_mds": {
+      "minimum_distinct_periods": 8,
+      "minimum_training_periods": 5,
+      "minimum_chronological_holdout_periods": 3,
+      "requires_same_annual_or_seasonal_definition": true,
+      "count_only": "Resolved numeric mds_annual_period observations from distinct annual/seasonal reporting periods in one compatible specification segment.",
+      "exclude": [
+        "repeated publication snapshots of the same annual period",
+        "inferred quarterly values",
+        "unmatched or semantically changed seasons"
+      ],
+      "screening_floor_only": true,
+      "rationale": "Conservative TASK-0020 screening floor for an annual process; not a CMS standard and not proof of model suitability."
+    },
+    "claims_nonoverlapping": {
+      "minimum_distinct_periods": 5,
+      "minimum_training_periods": 3,
+      "minimum_chronological_holdout_periods": 2,
+      "requires_full_12_month_periods": true,
+      "requires_non_overlapping_reporting_windows": true,
+      "count_only": "Resolved numeric claims_reporting_period observations using canonical_adjusted_score, within a compatible claims specification/reference-year segment.",
+      "exclude": [
+        "overlapping rolling windows",
+        "publication-vintage duplicates",
+        "observed/expected scores treated as separate forecast targets",
+        "windows with unresolved specification boundaries"
+      ],
+      "screening_floor_only": true,
+      "rationale": "Conservative TASK-0020 screening floor; three sampled windows overlap and do not demonstrate five independent periods."
+    }
+  },
+  "bounded_evidence_disposition": {
+    "archive_vintages": [
+      "2026-06-24",
+      "2026-08-26",
+      "2026-10-28"
+    ],
+    "target_rows_per_vintage": {
+      "mds": 17,
+      "claims": 4
+    },
+    "exact_repeated_mds_reporting_period": "2024Q3-2025Q2",
+    "repeated_mds_codes": [
+      "454",
+      "472"
+    ],
+    "repeated_record_interpretation": "One unchanged publication-revision comparison for each annual measure; not a second independent annual observation.",
+    "claims_reporting_periods": [
+      "20241001-20250930",
+      "20250101-20251231",
+      "20250401-20260331"
+    ],
+    "claims_period_interpretation": "Three overlapping, non-identical 12-month windows; no exact repeated claim period and no non-overlapping sequence established by this bounded sample.",
+    "forecast_ready_measure_count_from_this_evidence": 0,
+    "caveat": "Do not infer per-measure continuous quarterly coverage from the overall archive date span or code-set presence."
+  },
+  "measures": [
+    {
+      "measure_code": "401",
+      "source_family": "mds",
+      "display_name": "Long-stay residents whose need for help with daily activities has increased",
+      "resident_population": "long_stay",
+      "metric_unit": "percentage",
+      "deterioration_direction": "increase_is_deterioration",
+      "direction_basis": "measure_construct_interpretation",
+      "direction_is_cms_alert_rule": false,
+      "observation_grain": "mds_quarter",
+      "forecast_target_field": "canonical_score",
+      "context_only_fields": [
+        "canonical_footnote",
+        "specification_reference",
+        "specification_version",
+        "specification_segment"
+      ],
+      "minimum_history_rule": "mds_quarterly",
+      "forecast_eligible": false,
+      "eligibility_status": "suppressed_insufficient_history",
+      "threshold": {
+        "value": null,
+        "unit": "percentage_points",
+        "status": "not_established",
+        "rationale": "TASK-0007 does not establish a defensible numeric change threshold. Do not substitute an arbitrary point or percentage change.",
+        "requires_measure_specific_evidence": true,
+        "requires_owner_approval": true
+      },
+      "specification_policy": "Retain source_family, measure_code, resident population, observation grain, reporting period, and specification segment in the observation identity. Do not combine specification segments without documented validation.",
+      "notes": "V16-to-V18 specification change; keep specification segments separate.",
+      "specification_boundaries": [
+        {
+          "effective_date": "2026-01-01",
+          "before": "N028.03 / V16",
+          "after": "N028.04 / V18",
+          "policy": "separate_specification_segments"
+        }
+      ]
+    },
+    {
+      "measure_code": "404",
+      "source_family": "mds",
+      "display_name": "Long-stay residents who lose too much weight",
+      "resident_population": "long_stay",
+      "metric_unit": "percentage",
+      "deterioration_direction": "increase_is_deterioration",
+      "direction_basis": "measure_construct_interpretation",
+      "direction_is_cms_alert_rule": false,
+      "observation_grain": "mds_quarter",
+      "forecast_target_field": "canonical_score",
+      "context_only_fields": [
+        "canonical_footnote",
+        "specification_reference",
+        "specification_version",
+        "specification_segment"
+      ],
+      "minimum_history_rule": "mds_quarterly",
+      "forecast_eligible": false,
+      "eligibility_status": "suppressed_insufficient_history",
+      "threshold": {
+        "value": null,
+        "unit": "percentage_points",
+        "status": "not_established",
+        "rationale": "TASK-0007 does not establish a defensible numeric change threshold. Do not substitute an arbitrary point or percentage change.",
+        "requires_measure_specific_evidence": true,
+        "requires_owner_approval": true
+      },
+      "specification_policy": "Retain source_family, measure_code, resident population, observation grain, reporting period, and specification segment in the observation identity. Do not combine specification segments without documented validation.",
+      "notes": "Do not infer an alert threshold from the measure definition."
+    },
+    {
+      "measure_code": "406",
+      "source_family": "mds",
+      "display_name": "Long-stay residents with a catheter inserted and left in their bladder",
+      "resident_population": "long_stay",
+      "metric_unit": "percentage",
+      "deterioration_direction": "increase_is_deterioration",
+      "direction_basis": "measure_construct_interpretation",
+      "direction_is_cms_alert_rule": false,
+      "observation_grain": "mds_quarter",
+      "forecast_target_field": "canonical_score",
+      "context_only_fields": [
+        "canonical_footnote",
+        "specification_reference",
+        "specification_version",
+        "specification_segment"
+      ],
+      "minimum_history_rule": "mds_quarterly",
+      "forecast_eligible": false,
+      "eligibility_status": "suppressed_insufficient_history",
+      "threshold": {
+        "value": null,
+        "unit": "percentage_points",
+        "status": "not_established",
+        "rationale": "TASK-0007 does not establish a defensible numeric change threshold. Do not substitute an arbitrary point or percentage change.",
+        "requires_measure_specific_evidence": true,
+        "requires_owner_approval": true
+      },
+      "specification_policy": "Retain source_family, measure_code, resident population, observation grain, reporting period, and specification segment in the observation identity. Do not combine specification segments without documented validation.",
+      "notes": "Preserve the measure's specification and reporting-period lineage."
+    },
+    {
+      "measure_code": "407",
+      "source_family": "mds",
+      "display_name": "Long-stay residents with a urinary tract infection",
+      "resident_population": "long_stay",
+      "metric_unit": "percentage",
+      "deterioration_direction": "increase_is_deterioration",
+      "direction_basis": "measure_construct_interpretation",
+      "direction_is_cms_alert_rule": false,
+      "observation_grain": "mds_quarter",
+      "forecast_target_field": "canonical_score",
+      "context_only_fields": [
+        "canonical_footnote",
+        "specification_reference",
+        "specification_version",
+        "specification_segment"
+      ],
+      "minimum_history_rule": "mds_quarterly",
+      "forecast_eligible": false,
+      "eligibility_status": "suppressed_insufficient_history",
+      "threshold": {
+        "value": null,
+        "unit": "percentage_points",
+        "status": "not_established",
+        "rationale": "TASK-0007 does not establish a defensible numeric change threshold. Do not substitute an arbitrary point or percentage change.",
+        "requires_measure_specific_evidence": true,
+        "requires_owner_approval": true
+      },
+      "specification_policy": "Retain source_family, measure_code, resident population, observation grain, reporting period, and specification segment in the observation identity. Do not combine specification segments without documented validation.",
+      "notes": "Preserve the measure's specification and reporting-period lineage."
+    },
+    {
+      "measure_code": "408",
+      "source_family": "mds",
+      "display_name": "Long-stay residents who have depressive symptoms",
+      "resident_population": "long_stay",
+      "metric_unit": "percentage",
+      "deterioration_direction": "increase_is_deterioration",
+      "direction_basis": "measure_construct_interpretation",
+      "direction_is_cms_alert_rule": false,
+      "observation_grain": "mds_quarter",
+      "forecast_target_field": "canonical_score",
+      "context_only_fields": [
+        "canonical_footnote",
+        "specification_reference",
+        "specification_version",
+        "specification_segment"
+      ],
+      "minimum_history_rule": "mds_quarterly",
+      "forecast_eligible": false,
+      "eligibility_status": "suppressed_insufficient_history",
+      "threshold": {
+        "value": null,
+        "unit": "percentage_points",
+        "status": "not_established",
+        "rationale": "TASK-0007 does not establish a defensible numeric change threshold. Do not substitute an arbitrary point or percentage change.",
+        "requires_measure_specific_evidence": true,
+        "requires_owner_approval": true
+      },
+      "specification_policy": "Retain source_family, measure_code, resident population, observation grain, reporting period, and specification segment in the observation identity. Do not combine specification segments without documented validation.",
+      "notes": "Preserve the measure's specification and reporting-period lineage."
+    },
+    {
+      "measure_code": "409",
+      "source_family": "mds",
+      "display_name": "Long-stay residents who were physically restrained",
+      "resident_population": "long_stay",
+      "metric_unit": "percentage",
+      "deterioration_direction": "increase_is_deterioration",
+      "direction_basis": "measure_construct_interpretation",
+      "direction_is_cms_alert_rule": false,
+      "observation_grain": "mds_quarter",
+      "forecast_target_field": "canonical_score",
+      "context_only_fields": [
+        "canonical_footnote",
+        "specification_reference",
+        "specification_version",
+        "specification_segment"
+      ],
+      "minimum_history_rule": "mds_quarterly",
+      "forecast_eligible": false,
+      "eligibility_status": "suppressed_insufficient_history_retirement_pending",
+      "threshold": {
+        "value": null,
+        "unit": "percentage_points",
+        "status": "not_established",
+        "rationale": "TASK-0007 does not establish a defensible numeric change threshold. Do not substitute an arbitrary point or percentage change.",
+        "requires_measure_specific_evidence": true,
+        "requires_owner_approval": true
+      },
+      "specification_policy": "Retain source_family, measure_code, resident population, observation grain, reporting period, and specification segment in the observation identity. Do not combine specification segments without documented validation.",
+      "notes": "NHQI removal effective 2027-01-01; historical-only after that boundary.",
+      "lifecycle_events": [
+        {
+          "event": "removed_from_nhqi",
+          "effective_date": "2027-01-01",
+          "policy": "historical_only_after_effective_date"
+        }
+      ]
+    },
+    {
+      "measure_code": "410",
+      "source_family": "mds",
+      "display_name": "Long-stay residents experiencing one or more falls with major injury",
+      "resident_population": "long_stay",
+      "metric_unit": "percentage",
+      "deterioration_direction": "increase_is_deterioration",
+      "direction_basis": "measure_construct_interpretation",
+      "direction_is_cms_alert_rule": false,
+      "observation_grain": "mds_quarter",
+      "forecast_target_field": "canonical_score",
+      "context_only_fields": [
+        "canonical_footnote",
+        "specification_reference",
+        "specification_version",
+        "specification_segment"
+      ],
+      "minimum_history_rule": "mds_quarterly",
+      "forecast_eligible": false,
+      "eligibility_status": "suppressed_series_break_and_history",
+      "threshold": {
+        "value": null,
+        "unit": "percentage_points",
+        "status": "not_established",
+        "rationale": "TASK-0007 does not establish a defensible numeric change threshold. Do not substitute an arbitrary point or percentage change.",
+        "requires_measure_specific_evidence": true,
+        "requires_owner_approval": true
+      },
+      "specification_policy": "Retain source_family, measure_code, resident population, observation grain, reporting period, and specification segment in the observation identity. Do not combine specification segments without documented validation.",
+      "notes": "Legacy MDS-only N013.02 and hybrid N048.01 are separate series; hybrid effective 2027-01-01, public reporting begins October 2027.",
+      "series_breaks": [
+        {
+          "effective_date": "2027-01-01",
+          "before": "N013.02 legacy MDS-only",
+          "after": "N048.01 hybrid",
+          "hybrid_public_reporting_begins": "2027-10",
+          "policy": "never_stitch_or_backcast"
+        }
+      ]
+    },
+    {
+      "measure_code": "415",
+      "source_family": "mds",
+      "display_name": "Long-stay residents assessed and appropriately given the pneumococcal vaccine",
+      "resident_population": "long_stay",
+      "metric_unit": "percentage",
+      "deterioration_direction": "decrease_is_deterioration",
+      "direction_basis": "measure_construct_interpretation",
+      "direction_is_cms_alert_rule": false,
+      "observation_grain": "mds_quarter",
+      "forecast_target_field": "canonical_score",
+      "context_only_fields": [
+        "canonical_footnote",
+        "specification_reference",
+        "specification_version",
+        "specification_segment"
+      ],
+      "minimum_history_rule": "mds_quarterly",
+      "forecast_eligible": false,
+      "eligibility_status": "suppressed_insufficient_history",
+      "threshold": {
+        "value": null,
+        "unit": "percentage_points",
+        "status": "not_established",
+        "rationale": "TASK-0007 does not establish a defensible numeric change threshold. Do not substitute an arbitrary point or percentage change.",
+        "requires_measure_specific_evidence": true,
+        "requires_owner_approval": true
+      },
+      "specification_policy": "Retain source_family, measure_code, resident population, observation grain, reporting period, and specification segment in the observation identity. Do not combine specification segments without documented validation.",
+      "notes": "This is the main assessed-and-appropriately-given measure, not the distinct component measure."
+    },
+    {
+      "measure_code": "430",
+      "source_family": "mds",
+      "display_name": "Short-stay residents assessed and appropriately given the pneumococcal vaccine",
+      "resident_population": "short_stay",
+      "metric_unit": "percentage",
+      "deterioration_direction": "decrease_is_deterioration",
+      "direction_basis": "measure_construct_interpretation",
+      "direction_is_cms_alert_rule": false,
+      "observation_grain": "mds_quarter",
+      "forecast_target_field": "canonical_score",
+      "context_only_fields": [
+        "canonical_footnote",
+        "specification_reference",
+        "specification_version",
+        "specification_segment"
+      ],
+      "minimum_history_rule": "mds_quarterly",
+      "forecast_eligible": false,
+      "eligibility_status": "suppressed_insufficient_history",
+      "threshold": {
+        "value": null,
+        "unit": "percentage_points",
+        "status": "not_established",
+        "rationale": "TASK-0007 does not establish a defensible numeric change threshold. Do not substitute an arbitrary point or percentage change.",
+        "requires_measure_specific_evidence": true,
+        "requires_owner_approval": true
+      },
+      "specification_policy": "Retain source_family, measure_code, resident population, observation grain, reporting period, and specification segment in the observation identity. Do not combine specification segments without documented validation.",
+      "notes": "This is the main assessed-and-appropriately-given measure, not the distinct component measure."
+    },
+    {
+      "measure_code": "434",
+      "source_family": "mds",
+      "display_name": "Short-stay residents who newly received an antipsychotic medication",
+      "resident_population": "short_stay",
+      "metric_unit": "percentage",
+      "deterioration_direction": "increase_is_deterioration",
+      "direction_basis": "measure_construct_interpretation",
+      "direction_is_cms_alert_rule": false,
+      "observation_grain": "mds_quarter",
+      "forecast_target_field": "canonical_score",
+      "context_only_fields": [
+        "canonical_footnote",
+        "specification_reference",
+        "specification_version",
+        "specification_segment"
+      ],
+      "minimum_history_rule": "mds_quarterly",
+      "forecast_eligible": false,
+      "eligibility_status": "suppressed_insufficient_history",
+      "threshold": {
+        "value": null,
+        "unit": "percentage_points",
+        "status": "not_established",
+        "rationale": "TASK-0007 does not establish a defensible numeric change threshold. Do not substitute an arbitrary point or percentage change.",
+        "requires_measure_specific_evidence": true,
+        "requires_owner_approval": true
+      },
+      "specification_policy": "Retain source_family, measure_code, resident population, observation grain, reporting period, and specification segment in the observation identity. Do not combine specification segments without documented validation.",
+      "notes": "Preserve short-stay population definition and source specification."
+    },
+    {
+      "measure_code": "451",
+      "source_family": "mds",
+      "display_name": "Long-stay residents whose ability to walk independently worsened",
+      "resident_population": "long_stay",
+      "metric_unit": "percentage",
+      "deterioration_direction": "increase_is_deterioration",
+      "direction_basis": "measure_construct_interpretation",
+      "direction_is_cms_alert_rule": false,
+      "observation_grain": "mds_quarter",
+      "forecast_target_field": "canonical_score",
+      "context_only_fields": [
+        "canonical_footnote",
+        "specification_reference",
+        "specification_version",
+        "specification_segment"
+      ],
+      "minimum_history_rule": "mds_quarterly",
+      "forecast_eligible": false,
+      "eligibility_status": "suppressed_insufficient_history_with_specification_boundaries",
+      "threshold": {
+        "value": null,
+        "unit": "percentage_points",
+        "status": "not_established",
+        "rationale": "TASK-0007 does not establish a defensible numeric change threshold. Do not substitute an arbitrary point or percentage change.",
+        "requires_measure_specific_evidence": true,
+        "requires_owner_approval": true
+      },
+      "specification_policy": "Retain source_family, measure_code, resident population, observation grain, reporting period, and specification segment in the observation identity. Do not combine specification segments without documented validation.",
+      "notes": "V16-to-V18 definition/risk-adjustment transition; V19 risk-adjustment recalibration effective 2027-01-01. Never join specification segments without validation.",
+      "specification_boundaries": [
+        {
+          "effective_date": "2026-01-01",
+          "before": "N035.04 / V16",
+          "after": "N035.06 / V18",
+          "policy": "separate_specification_segments"
+        },
+        {
+          "effective_date": "2027-01-01",
+          "change": "V19 risk-adjustment recalibration",
+          "policy": "separate_calibration_segment"
+        }
+      ]
+    },
+    {
+      "measure_code": "452",
+      "source_family": "mds",
+      "display_name": "Long-stay residents receiving antianxiety or hypnotic medication",
+      "resident_population": "long_stay",
+      "metric_unit": "percentage",
+      "deterioration_direction": "increase_is_deterioration",
+      "direction_basis": "measure_construct_interpretation",
+      "direction_is_cms_alert_rule": false,
+      "observation_grain": "mds_quarter",
+      "forecast_target_field": "canonical_score",
+      "context_only_fields": [
+        "canonical_footnote",
+        "specification_reference",
+        "specification_version",
+        "specification_segment"
+      ],
+      "minimum_history_rule": "mds_quarterly",
+      "forecast_eligible": false,
+      "eligibility_status": "suppressed_insufficient_history",
+      "threshold": {
+        "value": null,
+        "unit": "percentage_points",
+        "status": "not_established",
+        "rationale": "TASK-0007 does not establish a defensible numeric change threshold. Do not substitute an arbitrary point or percentage change.",
+        "requires_measure_specific_evidence": true,
+        "requires_owner_approval": true
+      },
+      "specification_policy": "Retain source_family, measure_code, resident population, observation grain, reporting period, and specification segment in the observation identity. Do not combine specification segments without documented validation.",
+      "notes": "Medication-use construct; direction does not establish appropriateness for an individual resident."
+    },
+    {
+      "measure_code": "454",
+      "source_family": "mds",
+      "display_name": "Long-stay residents assessed and appropriately given the seasonal influenza vaccine",
+      "resident_population": "long_stay",
+      "metric_unit": "percentage",
+      "deterioration_direction": "decrease_is_deterioration",
+      "direction_basis": "measure_construct_interpretation",
+      "direction_is_cms_alert_rule": false,
+      "observation_grain": "mds_annual_period",
+      "forecast_target_field": "canonical_score",
+      "context_only_fields": [
+        "canonical_footnote",
+        "specification_reference",
+        "specification_version",
+        "specification_segment"
+      ],
+      "minimum_history_rule": "annual_mds",
+      "forecast_eligible": false,
+      "eligibility_status": "suppressed_annual_history",
+      "threshold": {
+        "value": null,
+        "unit": "percentage_points",
+        "status": "not_established",
+        "rationale": "TASK-0007 does not establish a defensible numeric change threshold. Do not substitute an arbitrary point or percentage change.",
+        "requires_measure_specific_evidence": true,
+        "requires_owner_approval": true
+      },
+      "specification_policy": "Retain source_family, measure_code, resident population, observation grain, reporting period, and specification segment in the observation identity. Do not combine specification segments without documented validation.",
+      "notes": "Annual-only measure; footnote 28 means quarterly values are unavailable. One repeated annual period is a revision check, not a trend."
+    },
+    {
+      "measure_code": "472",
+      "source_family": "mds",
+      "display_name": "Short-stay residents assessed and appropriately given the seasonal influenza vaccine",
+      "resident_population": "short_stay",
+      "metric_unit": "percentage",
+      "deterioration_direction": "decrease_is_deterioration",
+      "direction_basis": "measure_construct_interpretation",
+      "direction_is_cms_alert_rule": false,
+      "observation_grain": "mds_annual_period",
+      "forecast_target_field": "canonical_score",
+      "context_only_fields": [
+        "canonical_footnote",
+        "specification_reference",
+        "specification_version",
+        "specification_segment"
+      ],
+      "minimum_history_rule": "annual_mds",
+      "forecast_eligible": false,
+      "eligibility_status": "suppressed_annual_history_retirement_pending",
+      "threshold": {
+        "value": null,
+        "unit": "percentage_points",
+        "status": "not_established",
+        "rationale": "TASK-0007 does not establish a defensible numeric change threshold. Do not substitute an arbitrary point or percentage change.",
+        "requires_measure_specific_evidence": true,
+        "requires_owner_approval": true
+      },
+      "specification_policy": "Retain source_family, measure_code, resident population, observation grain, reporting period, and specification segment in the observation identity. Do not combine specification segments without documented validation.",
+      "notes": "Annual-only measure; footnote 28 means quarterly values are unavailable. NHQI removal effective 2027-01-01.",
+      "lifecycle_events": [
+        {
+          "event": "removed_from_nhqi",
+          "effective_date": "2027-01-01",
+          "policy": "historical_only_after_effective_date"
+        }
+      ]
+    },
+    {
+      "measure_code": "479",
+      "source_family": "mds",
+      "display_name": "Long-stay residents with pressure ulcers",
+      "resident_population": "long_stay",
+      "metric_unit": "percentage",
+      "deterioration_direction": "increase_is_deterioration",
+      "direction_basis": "measure_construct_interpretation",
+      "direction_is_cms_alert_rule": false,
+      "observation_grain": "mds_quarter",
+      "forecast_target_field": "canonical_score",
+      "context_only_fields": [
+        "canonical_footnote",
+        "specification_reference",
+        "specification_version",
+        "specification_segment"
+      ],
+      "minimum_history_rule": "mds_quarterly",
+      "forecast_eligible": false,
+      "eligibility_status": "suppressed_insufficient_history_with_specification_boundaries",
+      "threshold": {
+        "value": null,
+        "unit": "percentage_points",
+        "status": "not_established",
+        "rationale": "TASK-0007 does not establish a defensible numeric change threshold. Do not substitute an arbitrary point or percentage change.",
+        "requires_measure_specific_evidence": true,
+        "requires_owner_approval": true
+      },
+      "specification_policy": "Retain source_family, measure_code, resident population, observation grain, reporting period, and specification segment in the observation identity. Do not combine specification segments without documented validation.",
+      "notes": "V16-to-V18 specification transition; V19 risk-adjustment recalibration effective 2027-01-01. Keep segments separate.",
+      "specification_boundaries": [
+        {
+          "effective_date": "2026-01-01",
+          "before": "N045.01 / V16",
+          "after": "N045.02 / V18",
+          "policy": "separate_specification_segments"
+        },
+        {
+          "effective_date": "2027-01-01",
+          "change": "V19 risk-adjustment recalibration",
+          "policy": "separate_calibration_segment"
+        }
+      ]
+    },
+    {
+      "measure_code": "480",
+      "source_family": "mds",
+      "display_name": "Long-stay residents with new or worsened bowel or bladder incontinence",
+      "resident_population": "long_stay",
+      "metric_unit": "percentage",
+      "deterioration_direction": "increase_is_deterioration",
+      "direction_basis": "measure_construct_interpretation",
+      "direction_is_cms_alert_rule": false,
+      "observation_grain": "mds_quarter",
+      "forecast_target_field": "canonical_score",
+      "context_only_fields": [
+        "canonical_footnote",
+        "specification_reference",
+        "specification_version",
+        "specification_segment"
+      ],
+      "minimum_history_rule": "mds_quarterly",
+      "forecast_eligible": false,
+      "eligibility_status": "suppressed_insufficient_history_with_specification_boundaries",
+      "threshold": {
+        "value": null,
+        "unit": "percentage_points",
+        "status": "not_established",
+        "rationale": "TASK-0007 does not establish a defensible numeric change threshold. Do not substitute an arbitrary point or percentage change.",
+        "requires_measure_specific_evidence": true,
+        "requires_owner_approval": true
+      },
+      "specification_policy": "Retain source_family, measure_code, resident population, observation grain, reporting period, and specification segment in the observation identity. Do not combine specification segments without documented validation.",
+      "notes": "V16-to-V18 specification transition; V19 risk-adjustment recalibration effective 2027-01-01. Keep segments separate.",
+      "specification_boundaries": [
+        {
+          "effective_date": "2026-01-01",
+          "before": "N046.01 / V16",
+          "after": "N046.02 / V18",
+          "policy": "separate_specification_segments"
+        },
+        {
+          "effective_date": "2027-01-01",
+          "change": "V19 risk-adjustment recalibration",
+          "policy": "separate_calibration_segment"
+        }
+      ]
+    },
+    {
+      "measure_code": "481",
+      "source_family": "mds",
+      "display_name": "Long-stay residents receiving antipsychotic medication",
+      "resident_population": "long_stay",
+      "metric_unit": "percentage",
+      "deterioration_direction": "increase_is_deterioration",
+      "direction_basis": "measure_construct_interpretation",
+      "direction_is_cms_alert_rule": false,
+      "observation_grain": "mds_quarter",
+      "forecast_target_field": "canonical_score",
+      "context_only_fields": [
+        "canonical_footnote",
+        "specification_reference",
+        "specification_version",
+        "specification_segment"
+      ],
+      "minimum_history_rule": "mds_quarterly",
+      "forecast_eligible": false,
+      "eligibility_status": "suppressed_series_break_and_history",
+      "threshold": {
+        "value": null,
+        "unit": "percentage_points",
+        "status": "not_established",
+        "rationale": "TASK-0007 does not establish a defensible numeric change threshold. Do not substitute an arbitrary point or percentage change.",
+        "requires_measure_specific_evidence": true,
+        "requires_owner_approval": true
+      },
+      "specification_policy": "Retain source_family, measure_code, resident population, observation grain, reporting period, and specification segment in the observation identity. Do not combine specification segments without documented validation.",
+      "notes": "Legacy MDS-only N031.04 and hybrid N047.01 are separate series; hybrid effective 2026-01-01. Do not stitch or backcast.",
+      "series_breaks": [
+        {
+          "effective_date": "2026-01-01",
+          "before": "N031.04 legacy MDS-only",
+          "after": "N047.01 hybrid",
+          "policy": "never_stitch_or_backcast"
+        }
+      ]
+    },
+    {
+      "measure_code": "521",
+      "source_family": "claims",
+      "display_name": "Short-stay residents who were rehospitalized after nursing home admission",
+      "resident_population": "short_stay",
+      "metric_unit": "percentage",
+      "deterioration_direction": "increase_is_deterioration",
+      "direction_basis": "measure_construct_interpretation",
+      "direction_is_cms_alert_rule": false,
+      "observation_grain": "claims_reporting_period",
+      "forecast_target_field": "canonical_adjusted_score",
+      "context_only_fields": [
+        "canonical_observed_score",
+        "canonical_expected_score"
+      ],
+      "minimum_history_rule": "claims_nonoverlapping",
+      "forecast_eligible": false,
+      "eligibility_status": "suppressed_nonoverlapping_history",
+      "threshold": {
+        "value": null,
+        "unit": "percentage_points",
+        "status": "not_established",
+        "rationale": "TASK-0007 does not establish a defensible numeric change threshold. Do not substitute an arbitrary point or percentage change.",
+        "requires_measure_specific_evidence": true,
+        "requires_owner_approval": true
+      },
+      "specification_policy": "Retain source_family, measure_code, resident population, observation grain, reporting period, and specification segment in the observation identity. Do not combine specification segments without documented validation.",
+      "notes": "2024 vs June 2025 claims technical-specification/reference-year changes; exact effective boundary mapping remains unresolved.",
+      "claims_specification": {
+        "comparison_vintages": [
+          "2024 technical specifications",
+          "June 2025 technical specifications"
+        ],
+        "reference_year_and_coefficient_changes_documented": true,
+        "effective_boundary_date": null,
+        "effective_boundary_status": "requires_source_specific_date_mapping",
+        "section_gg_change_applies": false,
+        "policy": "Do not combine across unresolved specification/reference-year boundaries."
+      }
+    },
+    {
+      "measure_code": "522",
+      "source_family": "claims",
+      "display_name": "Short-stay residents who had an outpatient emergency department visit",
+      "resident_population": "short_stay",
+      "metric_unit": "percentage",
+      "deterioration_direction": "increase_is_deterioration",
+      "direction_basis": "measure_construct_interpretation",
+      "direction_is_cms_alert_rule": false,
+      "observation_grain": "claims_reporting_period",
+      "forecast_target_field": "canonical_adjusted_score",
+      "context_only_fields": [
+        "canonical_observed_score",
+        "canonical_expected_score"
+      ],
+      "minimum_history_rule": "claims_nonoverlapping",
+      "forecast_eligible": false,
+      "eligibility_status": "suppressed_nonoverlapping_history",
+      "threshold": {
+        "value": null,
+        "unit": "percentage_points",
+        "status": "not_established",
+        "rationale": "TASK-0007 does not establish a defensible numeric change threshold. Do not substitute an arbitrary point or percentage change.",
+        "requires_measure_specific_evidence": true,
+        "requires_owner_approval": true
+      },
+      "specification_policy": "Retain source_family, measure_code, resident population, observation grain, reporting period, and specification segment in the observation identity. Do not combine specification segments without documented validation.",
+      "notes": "Claims specification/reference-year changes; Section GG transition also applies to this ED measure. Exact effective boundary mapping remains unresolved.",
+      "claims_specification": {
+        "comparison_vintages": [
+          "2024 technical specifications",
+          "June 2025 technical specifications"
+        ],
+        "reference_year_and_coefficient_changes_documented": true,
+        "effective_boundary_date": null,
+        "effective_boundary_status": "requires_source_specific_date_mapping",
+        "section_gg_change_applies": true,
+        "policy": "Do not combine across unresolved specification/reference-year boundaries."
+      }
+    },
+    {
+      "measure_code": "551",
+      "source_family": "claims",
+      "display_name": "Long-stay hospitalizations per 1,000 long-stay resident days",
+      "resident_population": "long_stay",
+      "metric_unit": "events_per_1000_long_stay_resident_days",
+      "deterioration_direction": "increase_is_deterioration",
+      "direction_basis": "measure_construct_interpretation",
+      "direction_is_cms_alert_rule": false,
+      "observation_grain": "claims_reporting_period",
+      "forecast_target_field": "canonical_adjusted_score",
+      "context_only_fields": [
+        "canonical_observed_score",
+        "canonical_expected_score"
+      ],
+      "minimum_history_rule": "claims_nonoverlapping",
+      "forecast_eligible": false,
+      "eligibility_status": "suppressed_nonoverlapping_history",
+      "threshold": {
+        "value": null,
+        "unit": "events_per_1000_long_stay_resident_days",
+        "status": "not_established",
+        "rationale": "TASK-0007 does not establish a defensible numeric change threshold. Do not substitute an arbitrary point or percentage change.",
+        "requires_measure_specific_evidence": true,
+        "requires_owner_approval": true
+      },
+      "specification_policy": "Retain source_family, measure_code, resident population, observation grain, reporting period, and specification segment in the observation identity. Do not combine specification segments without documented validation.",
+      "notes": "2024 vs June 2025 claims technical-specification/reference-year changes; exact effective boundary mapping remains unresolved.",
+      "claims_specification": {
+        "comparison_vintages": [
+          "2024 technical specifications",
+          "June 2025 technical specifications"
+        ],
+        "reference_year_and_coefficient_changes_documented": true,
+        "effective_boundary_date": null,
+        "effective_boundary_status": "requires_source_specific_date_mapping",
+        "section_gg_change_applies": false,
+        "policy": "Do not combine across unresolved specification/reference-year boundaries."
+      }
+    },
+    {
+      "measure_code": "552",
+      "source_family": "claims",
+      "display_name": "Long-stay outpatient emergency department visits per 1,000 long-stay resident days",
+      "resident_population": "long_stay",
+      "metric_unit": "events_per_1000_long_stay_resident_days",
+      "deterioration_direction": "increase_is_deterioration",
+      "direction_basis": "measure_construct_interpretation",
+      "direction_is_cms_alert_rule": false,
+      "observation_grain": "claims_reporting_period",
+      "forecast_target_field": "canonical_adjusted_score",
+      "context_only_fields": [
+        "canonical_observed_score",
+        "canonical_expected_score"
+      ],
+      "minimum_history_rule": "claims_nonoverlapping",
+      "forecast_eligible": false,
+      "eligibility_status": "suppressed_nonoverlapping_history",
+      "threshold": {
+        "value": null,
+        "unit": "events_per_1000_long_stay_resident_days",
+        "status": "not_established",
+        "rationale": "TASK-0007 does not establish a defensible numeric change threshold. Do not substitute an arbitrary point or percentage change.",
+        "requires_measure_specific_evidence": true,
+        "requires_owner_approval": true
+      },
+      "specification_policy": "Retain source_family, measure_code, resident population, observation grain, reporting period, and specification segment in the observation identity. Do not combine specification segments without documented validation.",
+      "notes": "Claims specification/reference-year changes; Section GG transition also applies to this ED measure. Exact effective boundary mapping remains unresolved.",
+      "claims_specification": {
+        "comparison_vintages": [
+          "2024 technical specifications",
+          "June 2025 technical specifications"
+        ],
+        "reference_year_and_coefficient_changes_documented": true,
+        "effective_boundary_date": null,
+        "effective_boundary_status": "requires_source_specific_date_mapping",
+        "section_gg_change_applies": true,
+        "policy": "Do not combine across unresolved specification/reference-year boundaries."
+      }
+    }
+  ]
+}

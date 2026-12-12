@@ -38,7 +38,7 @@ Tasks are maintained in [todo.md](todo.md).
   6. Map every observed MDS and claims PDC code to its applicable technical specification, effective date, and material lifecycle/version boundary.
   7. Review CMS Data Collection Interval date ranges while keeping them distinct from published Measure Periods and claims reporting periods.
   8. Classify per-measure descriptive evidence, including annual-only, retired, series-break, and insufficient-temporal-evidence states. Do not decide deterioration direction, thresholds, or forecast eligibility; those belong to TASK-0020 after owner review.
-- **Checkpoint:** historical feasibility evidence is documented. Owner approved the four P0 sources for TASK-0008 on 2026-12-11. Owner review of feasibility findings remains required before predictive development.
+- **Checkpoint:** historical feasibility evidence is documented. Owner approved the four P0 sources for TASK-0008 on 2026-12-11. Owner reviewed TASK-0007 findings and authorized TASK-0020 only on 2026-12-12. This does not authorize TASK-0021 or later predictive implementation.
 
 ### Phase 3 — Data foundation
 - [x] TASK-0008: Implemented and live-verified immutable acquisition and manifests for the four owner-approved P0 sources only. Preserve exact raw metadata/page responses, hashes, request URLs, release metadata, row counts, schema, CCN filter results, processing dates, and validation warnings. Store snapshots outside Git. Evidence: [CMS_INGESTION.md](../docs/CMS_INGESTION.md).
@@ -62,12 +62,12 @@ Tasks are maintained in [todo.md](todo.md).
 - **Checkpoint:** TASK-0015 technical implementation and live verification are complete. Remaining dashboard pages and predictive tasks require separate owner authorization; no merge to `main` is implied.
 
 ### Phase 6 — Predictive decision support
-- TASK-0020: Define measure-level deterioration direction, thresholds, and eligibility.
-- TASK-0021: Implement simple baseline forecasts.
+- TASK-0020: Define measure-level deterioration direction, thresholds, screening floors, and suppression; authorized 2026-12-12 and submitted for owner review. See [design](../docs/superpowers/specs/2026-12-12-task-0020-deterioration-eligibility-design.md), [plan](../docs/superpowers/plans/2026-12-12-task-0020-deterioration-eligibility.md), and [evidence](../docs/superpowers/evidence/2026-12-12-task-0020-deterioration-eligibility.md).
+- TASK-0021: Implement simple baseline forecasts only after separate owner authorization.
 - TASK-0022: Test candidate models only where sufficient history exists.
 - TASK-0023: Evaluate calibration and feature explanations.
 - TASK-0024: Implement measure-specific status and suppression logic.
-- **Checkpoint:** per-measure chronological evaluation and model documentation reviewed by owner.
+- **Checkpoint:** TASK-0020 defines direction and screening rules but keeps all measures suppressed and numeric thresholds unset. TASK-0021 onward require separate explicit owner authorization; any future forecast requires per-measure chronological evaluation and model documentation reviewed by owner.
 
 ### Phase 7 — Portfolio release
 - TASK-0025: Reproducibility and regression tests.
