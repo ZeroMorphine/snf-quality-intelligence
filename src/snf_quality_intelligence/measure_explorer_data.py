@@ -72,6 +72,10 @@ SUPPORTED_FAMILY_GRAINS = {
     ("claims", "claims_reporting_period"),
 }
 TOOLTIP_FIELDS = [
+    "Measure code",
+    "Measure description",
+    "Source family",
+    "Resident type",
     "Reporting period",
     "Score",
     "Footnote",
@@ -247,6 +251,10 @@ def _numeric_score(row: dict[str, Any], *, source_family: str) -> float | None:
 
 def _chart_record(row: dict[str, Any], score: float | None) -> dict[str, Any]:
     return {
+        "Measure code": row["measure_code"],
+        "Measure description": row["measure_description"],
+        "Source family": row["source_family"],
+        "Resident type": row["resident_type"],
         "Reporting period": row["observation_period_label"],
         "Score": score,
         "Footnote": row.get("canonical_footnote") or "",
@@ -311,6 +319,11 @@ def prepare_chart_data(
         )
         for series_index, segment in enumerate(segments):
             by_period = {}
+            segment_rows = [
+                row for row, _ in eligible
+                if (row.get("specification_segment") or "Not recorded") == segment
+            ]
+            identity = segment_rows[0]
             for row, score in eligible:
                 row_segment = row.get("specification_segment") or "Not recorded"
                 if row_segment == segment:
@@ -329,6 +342,10 @@ def prepare_chart_data(
                 if match is None:
                     source.append(
                         {
+                            "Measure code": identity["measure_code"],
+                            "Measure description": identity["measure_description"],
+                            "Source family": identity["source_family"],
+                            "Resident type": identity["resident_type"],
                             "Reporting period": label,
                             "Score": None,
                             "Footnote": "",
