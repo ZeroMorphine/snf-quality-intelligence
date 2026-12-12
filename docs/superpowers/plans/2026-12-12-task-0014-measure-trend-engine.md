@@ -84,7 +84,7 @@ git commit -m "feat: expose CMS archive measure occurrences"
 - [ ] **Step 1: Write failing tests.** Cover:
   - Mapping `2025Q3-2026Q2` Q1–Q4 to 2025Q3, 2025Q4, 2026Q1, 2026Q2; reject malformed, reversed, and non-four-quarter periods.
   - Preserving `Four Quarter Average Score` as its own rolling-window observation without recomputing it.
-  - Footnote 28 annual handling for measures 454/472; no artificial quarter rows; retain quarter footnotes and blank cells.
+  - Footnote 28 annual handling for measures 454/472: emit one `mds_annual_period` observation from the published four-quarter value, retain all Q1–Q4 footnotes, and emit neither quarter rows nor a duplicate `mds_four_quarter_window` row; blank quarter cells remain missing.
   - Blank versus numeric zero; raw footnotes; duplicate natural keys within one archive.
   - Identical repeated quarter values across archives collapsing to one canonical value with all provenance retained.
   - Different repeated values or footnotes producing an unresolved conflict with no selected canonical score.
@@ -99,7 +99,7 @@ Expected: failures for the absent module/API and behavior.
 
 - [ ] **Step 3: Add the minimal specification-boundary configuration.** Record only the five documented 2026-01-01 boundaries and their before/after technical specification references and rationale, sourced from `docs/CMS_MEASURE_COMPARABILITY.md` and `config/benchmark_crosswalk.json`. Do not add future unsupported observations.
 
-- [ ] **Step 4: Implement mapping and conservative resolution.** Parse MDS Measure Period as exactly four contiguous quarters; map Q1 oldest through Q4 newest; preserve 4-quarter averages separately. For annual footnote 28 rows emit annual-period observations, not Q slots. Parse claims start/end from exact period labels only. Resolve identical source occurrences; keep conflicts and in-archive duplicates unresolved. Annotate specification boundaries and claims overlap. Use `Decimal` for any eligible MDS arithmetic and serialize without float conversion; do not generate thresholds or interpretations.
+- [ ] **Step 4: Implement mapping and conservative resolution.** Parse MDS Measure Period as exactly four contiguous quarters; map Q1 oldest through Q4 newest. For non-annual MDS rows, emit four quarter-slot observations plus one separate `mds_four_quarter_window` value; for footnote 28 annual rows, emit exactly one `mds_annual_period` value from the published four-quarter field and retain the four quarter-footnote states without manufacturing Q slots or a duplicate window row. Parse claims start/end from exact period labels only. Resolve identical source occurrences; keep conflicts and in-archive duplicates unresolved. Annotate specification boundaries and claims overlap. Use `Decimal` for any eligible MDS arithmetic and serialize without float conversion; do not generate thresholds or interpretations.
 
 - [ ] **Step 5: Run the focused trend tests.**
 
