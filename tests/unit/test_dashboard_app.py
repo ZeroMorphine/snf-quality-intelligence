@@ -91,28 +91,29 @@ def test_renders_executive_overview_from_read_only_data_contract(monkeypatch) ->
     app = AppTest.from_file(APP_PATH).run()
 
     assert not app.exception
-    assert app.title[0].value == "Bethel Home — Miravida Living"
+    assert app.title[0].value == "Executive Overview"
     metric_labels = {metric.label for metric in app.metric}
     assert {
-        "Overall CMS rating",
-        "Health inspection rating",
-        "Quality measure rating",
-        "Staffing rating",
-        "MDS source records",
-        "Medicare claims source records",
+        "Overall CMS",
+        "Health inspection",
+        "Quality measures",
+        "Staffing",
+        "MDS records",
+        "Claims records",
         "Publication versions",
         "Canonical observations",
         "Context-only mappings",
         "Suppressed mappings",
-        "Comparable mappings",
+        "Directly comparable",
     } <= metric_labels
     metric_values = {metric.label: metric.value for metric in app.metric}
-    assert metric_values["Overall CMS rating"] == "Star: 4"
-    assert metric_values["Health inspection rating"] == "Star: 3"
-    assert metric_values["Quality measure rating"] == "Star: 5"
-    assert metric_values["Staffing rating"] == "Star: Not available"
+    assert metric_values["Overall CMS"] == "Star: 4"
+    assert metric_values["Health inspection"] == "Star: 3"
+    assert metric_values["Quality measures"] == "Star: 5"
+    assert metric_values["Staffing"] == "Star: Not available"
     visible_warnings = [item.value for item in app.warning]
     assert any("overlapping" in warning.lower() for warning in visible_warnings)
     assert any("footnote 28" in warning.lower() for warning in visible_warnings)
     assert any("independent reporting observations" in item.value.lower() for item in app.caption)
     assert any("not independent" in warning.lower() for warning in visible_warnings)
+    assert any("Wisconsin and U.S. benchmark availability" in item.value for item in app.subheader)

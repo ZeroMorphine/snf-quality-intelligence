@@ -64,13 +64,13 @@ def test_renders_verified_identity_ratings_and_source_dates(monkeypatch) -> None
     assert "Oshkosh" in visible_text
     metric_values = {metric.label: metric.value for metric in app.metric}
     assert metric_values["Certified beds"] == "100"
-    assert metric_values["CMS Certification Number"] == "525554"
-    assert metric_values["Overall CMS rating"] == "Star: 4"
-    assert metric_values["Health inspection rating"] == "Star: 3"
-    assert metric_values["Quality measure rating"] == "Star: 5"
-    assert metric_values["Staffing rating"] == "Star: Not available"
+    assert metric_values["CMS certification number"] == "525554"
+    assert metric_values["Overall CMS"] == "Star: 4"
+    assert metric_values["Health inspection"] == "Star: 3"
+    assert metric_values["Quality measures"] == "Star: 5"
+    assert metric_values["Staffing"] == "Star: Not available"
     assert metric_values["MDS source records"] == "17"
-    assert metric_values["Medicare claims source records"] == "4"
+    assert metric_values["Medicare claims records"] == "4"
     assert app.dataframe
     assert "2026-11-01" in str(app.dataframe[0].value)
 

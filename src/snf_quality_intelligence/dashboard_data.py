@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
@@ -66,6 +67,42 @@ GRAINS = (
 )
 
 BENCHMARK_STATUSES = ("context_only", "suppressed", "comparable")
+BENCHMARK_DATASET_ID = "xcdc-v8bm"
+BENCHMARK_CONTEXT_COLUMNS = (
+    "source_family",
+    "p1_column",
+    "measure_code",
+    "resident_type",
+    "published_measure_period",
+    "unit",
+    "difference_unit",
+    "specification_reference",
+    "specification_version",
+    "temporal_basis",
+    "status",
+    "rationale",
+    "benchmark_processing_date",
+    "p0_processing_date",
+    "facility_value",
+    "wi_benchmark_value",
+    "nation_benchmark_value",
+    "delta_wi",
+    "delta_nation",
+    "suppression_reason",
+)
+BENCHMARK_RUN_COLUMNS = (
+    "run_id",
+    "source_dataset_id",
+    "target_ccn",
+    "benchmark_processing_date",
+    "comparison_count",
+    "comparable_count",
+    "context_only_count",
+    "suppressed_count",
+    "p0_table_invariance_verified",
+    "source_p0_database_sha256",
+    "crosswalk_sha256",
+)
 
 
 def _validate_schema(connection: duckdb.DuckDBPyConnection) -> None:
@@ -346,6 +383,204 @@ def load_executive_overview(
             },
             "source_processing_dates": source_processing_dates,
             "run_metadata": run_metadata,
+        }
+    finally:
+        connection.close()
+
+
+def _validated_decimal(value: Any, *, label: str) -> Decimal:
+    if value is None or not str(value).strip():
+        raise ValueError(f"{label} is missing")
+    try:
+        parsed = Decimal(str(value))
+    except InvalidOperation as exc:
+        raise ValueError(f"{label} is not a valid decimal") from exc
+    if not parsed.is_finite():
+        raise ValueError(f"{label} must be finite")
+    return parsed
+
+
+def load_benchmark_context(
+    database_path: str | Path,
+    *,
+    ccn: str = TARGET_CCN,
+) -> dict[str, Any]:
+    """Load the accepted TASK-0013 values and dispositions without recalculation."""
+    path = Path(database_path).expanduser().resolve()
+    if not path.is_file():
+        raise FileNotFoundError(f"DuckDB database does not exist: {path}")
+    if not isinstance(ccn, str) or not ccn.strip():
+        raise ValueError("CCN must be a non-empty string")
+
+    connection = duckdb.connect(str(path), read_only=True)
+    try:
+        _validate_schema(connection)
+
+        benchmark_columns = {
+            row[1]
+            for row in connection.execute(
+                "PRAGMA table_info('benchmark_comparisons')"
+            ).fetchall()
+        }
+        missing_columns = set(BENCHMARK_CONTEXT_COLUMNS) - benchmark_columns
+        if missing_columns:
+            raise ValueError(
+                "Benchmark comparison table is missing columns: "
+                + ", ".join(sorted(missing_columns))
+            )
+
+        run_columns = {
+            row[1]
+            for row in connection.execute(
+                "PRAGMA table_info('benchmark_run_metadata')"
+            ).fetchall()
+        }
+        missing_run_columns = set(BENCHMARK_RUN_COLUMNS) - run_columns
+        if missing_run_columns:
+            raise ValueError(
+                "Benchmark run metadata is missing columns: "
+                + ", ".join(sorted(missing_run_columns))
+            )
+
+        metadata_rows = connection.execute(
+            """
+            SELECT
+                run_id,
+                source_dataset_id,
+                target_ccn,
+                benchmark_processing_date,
+                comparison_count,
+                comparable_count,
+                context_only_count,
+                suppressed_count,
+                p0_table_invariance_verified,
+                source_p0_database_sha256,
+                crosswalk_sha256
+            FROM benchmark_run_metadata
+            WHERE target_ccn = ?
+            """,
+            [ccn],
+        ).fetchall()
+        if len(metadata_rows) != 1:
+            raise ValueError(
+                f"Expected one TASK-0013 benchmark run for CCN {ccn}; "
+                f"found {len(metadata_rows)}"
+            )
+
+        metadata_row = metadata_rows[0]
+        (
+            run_id,
+            source_dataset_id,
+            target_ccn,
+            benchmark_processing_date,
+            comparison_count,
+            comparable_count,
+            context_only_count,
+            suppressed_count,
+            p0_table_invariance_verified,
+            source_p0_database_sha256,
+            crosswalk_sha256,
+        ) = metadata_row
+        if (
+            source_dataset_id != BENCHMARK_DATASET_ID
+            or target_ccn != ccn
+            or p0_table_invariance_verified is not True
+            or not source_p0_database_sha256
+            or not crosswalk_sha256
+            or not benchmark_processing_date
+        ):
+            raise ValueError("TASK-0013 benchmark run metadata failed validation")
+
+        selection = ", ".join(f'"{column}"' for column in BENCHMARK_CONTEXT_COLUMNS)
+        raw_rows = connection.execute(
+            f"""
+            SELECT {selection}
+            FROM benchmark_comparisons
+            ORDER BY source_family, measure_code, resident_type
+            """
+        ).fetchall()
+
+        comparisons: list[dict[str, Any]] = []
+        status_counts = dict.fromkeys(BENCHMARK_STATUSES, 0)
+        seen_keys: set[tuple[str, str, str]] = set()
+        for values in raw_rows:
+            row = dict(zip(BENCHMARK_CONTEXT_COLUMNS, values, strict=True))
+            family = row["source_family"]
+            status = row["status"]
+            if family not in {"mds", "claims"}:
+                raise ValueError(f"Unsupported benchmark source family: {family}")
+            if status not in BENCHMARK_STATUSES:
+                raise ValueError(f"Unsupported benchmark status: {status}")
+
+            key = (family, row["measure_code"], row["resident_type"])
+            if key in seen_keys:
+                raise ValueError(f"Duplicate benchmark measure key: {key}")
+            seen_keys.add(key)
+
+            if (
+                not row["p1_column"]
+                or not row["published_measure_period"]
+                or not row["unit"]
+                or not row["rationale"]
+                or not row["benchmark_processing_date"]
+            ):
+                raise ValueError(f"Benchmark context row has incomplete provenance: {key}")
+
+            value_fields = (
+                "facility_value",
+                "wi_benchmark_value",
+                "nation_benchmark_value",
+            )
+            delta_fields = ("delta_wi", "delta_nation")
+            if status == "context_only":
+                if any(row[field] is None or not str(row[field]).strip() for field in value_fields):
+                    raise ValueError(f"context_only benchmark row has missing source values: {key}")
+                if any(row[field] is not None for field in delta_fields):
+                    raise ValueError(f"context_only benchmark row cannot contain a delta: {key}")
+                for field in value_fields:
+                    _validated_decimal(row[field], label=f"{key} {field}")
+            elif status == "suppressed":
+                if any(row[field] is not None for field in value_fields + delta_fields):
+                    raise ValueError(f"suppressed benchmark row contains numeric values: {key}")
+                if not row["suppression_reason"]:
+                    raise ValueError(f"suppressed benchmark row is missing its reason: {key}")
+            else:
+                if any(row[field] is None for field in value_fields + delta_fields):
+                    raise ValueError(
+                        f"comparable benchmark row is missing an approved value: {key}"
+                    )
+                for field in value_fields + delta_fields:
+                    _validated_decimal(row[field], label=f"{key} {field}")
+
+            if row["benchmark_processing_date"] != benchmark_processing_date:
+                raise ValueError(f"Benchmark processing date differs from run metadata: {key}")
+            status_counts[status] += 1
+            comparisons.append(row)
+
+        expected_counts = {
+            "comparable": comparable_count,
+            "context_only": context_only_count,
+            "suppressed": suppressed_count,
+        }
+        if comparison_count != len(comparisons) or status_counts != expected_counts:
+            raise ValueError(
+                "Benchmark run counts do not match benchmark comparison rows: "
+                f"metadata={expected_counts}, rows={status_counts}, "
+                f"comparison_count={comparison_count}, rows={len(comparisons)}"
+            )
+
+        return {
+            "comparisons": comparisons,
+            "status_counts": status_counts,
+            "run_metadata": {
+                "run_id": run_id,
+                "source_dataset_id": source_dataset_id,
+                "target_ccn": target_ccn,
+                "benchmark_processing_date": benchmark_processing_date,
+                "source_p0_database_sha256": source_p0_database_sha256,
+                "crosswalk_sha256": crosswalk_sha256,
+                "p0_table_invariance_verified": p0_table_invariance_verified,
+            },
         }
     finally:
         connection.close()

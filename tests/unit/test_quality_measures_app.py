@@ -5,6 +5,7 @@ from types import ModuleType
 import pytest
 from streamlit.testing.v1 import AppTest
 
+import snf_quality_intelligence.dashboard_data as dashboard_data
 from snf_quality_intelligence.measure_explorer_data import prepare_chart_data
 
 PAGE_PATH = (
@@ -102,19 +103,85 @@ def _data() -> dict:
     }
 
 
+def _benchmark_context(
+    *,
+    status: str = "context_only",
+    comparisons: list[dict] | None = None,
+) -> dict:
+    if comparisons is None and status != "none":
+        comparisons = [
+            {
+                "source_family": "mds",
+                "p1_column": "Percentage of long stay residents with measure 401",
+                "measure_code": "401",
+                "resident_type": "Long Stay",
+                "published_measure_period": "2025Q3-2026Q2",
+                "unit": "percentage",
+                "difference_unit": "percentage_points",
+                "specification_reference": "N035.06",
+                "specification_version": "V18",
+                "temporal_basis": "CMS benchmark period/specification not disclosed.",
+                "status": status,
+                "rationale": "The CMS benchmark processing date is not a matched measure period.",
+                "benchmark_processing_date": "2026-11-01",
+                "p0_processing_date": "2026-10-01",
+                "facility_value": "10.5" if status in {"context_only", "comparable"} else None,
+                "wi_benchmark_value": "8.4" if status in {"context_only", "comparable"} else None,
+                "nation_benchmark_value": (
+                    "9.1" if status in {"context_only", "comparable"} else None
+                ),
+                "delta_wi": "2.1" if status == "comparable" else None,
+                "delta_nation": "1.4" if status == "comparable" else None,
+                "suppression_reason": (
+                    "Measure period crosses a specification transition."
+                    if status == "suppressed" else None
+                ),
+            }
+        ]
+    return {
+        "comparisons": comparisons or [],
+        "status_counts": {
+            "context_only": 1 if status == "context_only" else 0,
+            "suppressed": 1 if status == "suppressed" else 0,
+            "comparable": 1 if status == "comparable" else 0,
+        },
+        "run_metadata": {
+            "run_id": "benchmark-run-001",
+            "source_dataset_id": "xcdc-v8bm",
+            "target_ccn": "525554",
+            "benchmark_processing_date": "2026-11-01",
+            "source_p0_database_sha256": "a" * 64,
+            "crosswalk_sha256": "b" * 64,
+            "p0_table_invariance_verified": True,
+        },
+    }
+
+
 def _install_loader(
     monkeypatch,
     *,
     measure_description: str = "Long-stay measure example",
+    benchmark_status: str = "context_only",
+    benchmark_comparisons: list[dict] | None = None,
 ) -> None:
     data = _data()
     for row in data["observations"]:
         if row["measure_code"] == "401":
             row["measure_description"] = measure_description
-    module = ModuleType("snf_quality_intelligence.measure_explorer_data")
-    module.load_measure_explorer = lambda path: data
-    module.prepare_chart_data = prepare_chart_data
-    monkeypatch.setitem(sys.modules, "snf_quality_intelligence.measure_explorer_data", module)
+    explorer_module = ModuleType("snf_quality_intelligence.measure_explorer_data")
+    explorer_module.load_measure_explorer = lambda path: data
+    explorer_module.prepare_chart_data = prepare_chart_data
+    monkeypatch.setitem(
+        sys.modules, "snf_quality_intelligence.measure_explorer_data", explorer_module
+    )
+
+    monkeypatch.setattr(
+        dashboard_data,
+        "load_benchmark_context",
+        lambda path: _benchmark_context(
+            status=benchmark_status, comparisons=benchmark_comparisons
+        ),
+    )
 
 
 def test_shows_actionable_message_without_database_configuration(monkeypatch) -> None:
@@ -135,20 +202,42 @@ def test_renders_available_filters_chart_summary_and_always_visible_table(monkey
     assert not app.exception
     assert app.title[0].value == "Quality Measures"
     assert {item.label for item in app.selectbox} == {
-        "Source family",
-        "Measure",
-        "Resident type",
+        "Source",
+        "Quality measure",
+        "Resident population",
         "Reporting grain",
     }
     assert app.selectbox[0].value == "mds"
     assert app.selectbox[3].value == "mds_quarter"
     metrics = {item.label: item.value for item in app.metric}
-    assert metrics["Canonical observations"] == "2"
+    assert metrics["Source observations"] == "2"
     assert metrics["Resolved numeric points"] == "2"
     assert metrics["Retained but not plotted"] == "0"
     assert app.dataframe
     assert "2025Q1" in str(app.dataframe[0].value)
-    assert any("Select a point" in item.value for item in app.caption)
+    assert any("Select a chart point" in item.value for item in app.caption)
+    table_text = [str(table.value) for table in app.dataframe]
+    assert any(
+        "Reporting period" in table and "Specification" in table
+        and "Source files" not in table
+        for table in table_text
+    )
+    visible_text = " ".join(
+        [item.value for item in app.caption]
+        + [item.value for item in app.subheader]
+        + [item.value for item in app.info]
+        + [f"{item.label} {item.value}" for item in app.metric]
+    )
+    assert "Wisconsin" in visible_text
+    assert "U.S." in visible_text
+    assert "10.5%" in visible_text
+    assert "8.4%" in visible_text
+    assert "9.1%" in visible_text
+    assert "2025Q3-2026Q2" in visible_text
+    assert "2026-11-01" in visible_text
+    assert "not a direct comparison" in visible_text.lower()
+    assert "no delta" in visible_text.lower()
+    assert any("Evidence review" in item.value for item in app.subheader)
 
 
 @pytest.mark.parametrize(
@@ -216,3 +305,77 @@ def test_shows_empty_state_when_facility_has_no_canonical_observations(monkeypat
 
     assert not app.exception
     assert any("No canonical observations" in item.value for item in app.info)
+
+
+
+def test_suppressed_benchmark_context_never_displays_numeric_values(monkeypatch) -> None:
+    monkeypatch.setenv("SNF_QUALITY_DATABASE", "/tmp/accepted-trends.duckdb")
+    _install_loader(monkeypatch, benchmark_status="suppressed")
+
+    app = AppTest.from_file(PAGE_PATH).run()
+
+    assert not app.exception
+    visible_text = " ".join(
+        [item.value for item in app.caption]
+        + [item.value for item in app.markdown]
+        + [item.value for item in app.info]
+        + [item.value for item in app.warning]
+    ).lower()
+    assert "suppressed" in visible_text
+    assert "measure period crosses a specification transition" in visible_text
+    assert "8.4" not in visible_text
+    assert "9.1" not in visible_text
+
+
+def test_measure_without_approved_benchmark_mapping_shows_no_mapping_state(
+    monkeypatch,
+) -> None:
+    monkeypatch.setenv("SNF_QUALITY_DATABASE", "/tmp/accepted-trends.duckdb")
+    mismatched_population = _benchmark_context()["comparisons"][0]
+    mismatched_population["resident_type"] = "Short Stay"
+    _install_loader(
+        monkeypatch,
+        benchmark_status="none",
+        benchmark_comparisons=[mismatched_population],
+    )
+
+    app = AppTest.from_file(PAGE_PATH).run()
+
+    assert not app.exception
+    assert any("No approved Wisconsin or U.S. context mapping" in item.value for item in app.info)
+
+
+def test_claims_page_shows_separate_source_context_and_overlap_evidence(monkeypatch) -> None:
+    monkeypatch.setenv("SNF_QUALITY_DATABASE", "/tmp/accepted-trends.duckdb")
+    _install_loader(monkeypatch)
+
+    app = AppTest.from_file(PAGE_PATH).run()
+    app.selectbox[0].set_value("claims")
+    app.run()
+
+    assert not app.exception
+    assert any("overlap" in item.value.lower() for item in app.warning)
+    evidence_copy = " ".join(
+        [item.value for item in app.subheader]
+        + [item.value for item in app.caption]
+        + [item.value for item in app.info]
+    ).lower()
+    assert "reporting period" in evidence_copy
+    assert "evidence review" in evidence_copy
+
+
+
+def test_comparable_benchmark_mapping_displays_approved_stored_deltas(monkeypatch) -> None:
+    monkeypatch.setenv("SNF_QUALITY_DATABASE", "/tmp/accepted-trends.duckdb")
+    _install_loader(monkeypatch, benchmark_status="comparable")
+
+    app = AppTest.from_file(PAGE_PATH).run()
+
+    assert not app.exception
+    visible_text = " ".join(
+        [item.value for item in app.caption]
+        + [item.value for item in app.markdown]
+        + [item.value for item in app.info]
+    )
+    assert "Facility minus Wisconsin: 2.1 percentage points" in visible_text
+    assert "Facility minus U.S.: 1.4 percentage points" in visible_text

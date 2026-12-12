@@ -18,26 +18,16 @@ def _display(value: Any) -> str:
 
 
 def _rating(value: Any) -> str:
-    rendered = _display(value)
-    return f"Star: {rendered}"
+    return f"Star: {_display(value)}"
 
 
 def main() -> None:
-    st.set_page_config(page_title="Facility Profile", layout="wide")
-
     database_path = os.environ.get("SNF_QUALITY_DATABASE", "").strip()
     if not database_path:
         st.title("Facility Profile")
         st.error(
-            "Set SNF_QUALITY_DATABASE to the path of the accepted "
-            "TASK-0014 snf_quality_trends.duckdb file."
-        )
-        st.code(
-            "export PYTHONPATH=\"$PWD/src\"\n"
-            "SNF_QUALITY_DATABASE=../snf-quality-intelligence-data/duckdb/"
-            "task-0014-trends/<run-id>/snf_quality_trends.duckdb "
-            "uv run streamlit run app.py",
-            language="bash",
+            "Set SNF_QUALITY_DATABASE to the accepted TASK-0014 "
+            "snf_quality_trends.duckdb file."
         )
         return
 
@@ -56,40 +46,44 @@ def main() -> None:
 
     with st.container(border=True):
         st.subheader(_display(provider["name"]))
-        st.write(
+        st.caption(
             f"{_display(provider['address'])}, "
             f"{_display(provider['city'])}, {_display(provider['state'])} "
             f"{_display(provider['postal_code'])}"
         )
-        identity_columns = st.columns(2)
-        identity_columns[0].metric("Certified beds", _display(provider["certified_bed_count"]))
-        identity_columns[1].metric("CMS Certification Number", _display(provider["ccn"]))
+        identity_columns = st.columns(2, gap="large")
+        identity_columns[0].metric(
+            "Certified beds", _display(provider["certified_bed_count"])
+        )
+        identity_columns[1].metric("CMS certification number", provider["ccn"])
 
+    st.divider()
     st.subheader("CMS star ratings")
-    st.caption("Official rating fields are displayed separately; no combined score is calculated.")
-    rating_columns = st.columns(4)
+    st.caption("Each rating is displayed independently from its published CMS field.")
+    rating_columns = st.columns(4, gap="large")
     for column, label, key in zip(
         rating_columns,
         (
-            "Overall CMS rating",
-            "Health inspection rating",
-            "Quality measure rating",
-            "Staffing rating",
+            "Overall CMS",
+            "Health inspection",
+            "Quality measures",
+            "Staffing",
         ),
         ("overall", "health_inspection", "quality_measures", "staffing"),
         strict=True,
     ):
         column.metric(label, _rating(ratings[key]))
 
+    st.divider()
     st.subheader("Public data coverage")
-    coverage_columns = st.columns(2)
-    coverage_columns[0].metric("MDS source records", f"{data['source_counts']['mds']:,}")
+    coverage_columns = st.columns(2, gap="large")
+    coverage_columns[0].metric(
+        "MDS source records", f"{data['source_counts']['mds']:,}"
+    )
     coverage_columns[1].metric(
-        "Medicare claims source records",
-        f"{data['source_counts']['claims']:,}",
+        "Medicare claims records", f"{data['source_counts']['claims']:,}"
     )
 
-    st.subheader("Source processing dates")
     processing_rows = [
         {
             "CMS source": "Provider Information",
@@ -104,17 +98,20 @@ def main() -> None:
             "Processing date": _display(data["source_processing_dates"]["claims"]),
         },
     ]
-    st.dataframe(processing_rows, hide_index=True, width="stretch")
-    st.caption(
-        "Processing dates describe the selected source records. They are not live facility "
-        "operational data or a guarantee that CMS has published a newer release."
-    )
+    with st.container(border=True):
+        st.subheader("Source processing dates")
+        st.dataframe(processing_rows, hide_index=True, width="stretch")
+        st.caption(
+            "Processing dates describe the selected CMS source records. They are not "
+            "live facility operating data or a guarantee of publication freshness."
+        )
 
     with st.expander("About this profile"):
         st.write(
-            "This profile uses verified public facility-level CMS fields from the selected "
-            "read-only TASK-0014 database. Provider characteristics not confirmed in the "
-            "active source mapping are intentionally omitted."
+            "This profile uses verified public facility-level CMS fields from the "
+            "selected read-only TASK-0014 database. Provider characteristics not "
+            "confirmed in the active source mapping are intentionally omitted. CMS "
+            "ratings are not combined into a facility score."
         )
 
 
