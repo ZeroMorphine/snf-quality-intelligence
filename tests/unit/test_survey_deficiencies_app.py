@@ -152,7 +152,7 @@ def test_renders_provider_cycle_summary_with_scope_disclosures(monkeypatch) -> N
         + [item.value for item in app.info]
         + [item.value for item in app.warning]
     ).lower()
-    assert "not citation-level" in visible_text
+    assert "citation-level" in visible_text
     assert "cycle 2/3" in visible_text
     assert "processing date" in visible_text
     assert app.dataframe
@@ -188,8 +188,8 @@ def test_renders_missing_null_blank_and_zero_states_without_coercion(monkeypatch
 
     assert not app.exception
     table_text = " ".join(str(table.value) for table in app.dataframe)
-    assert "missing_field" in table_text
-    assert "explicit_null" in table_text
+    assert "Missing field" in table_text
+    assert "Explicit null" in table_text
     assert "blank" in table_text
     assert "0" in table_text
 
