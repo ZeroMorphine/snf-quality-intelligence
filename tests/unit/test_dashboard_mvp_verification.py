@@ -219,6 +219,9 @@ def test_rejects_inconsistent_facility_or_trend_run_identity(
         "missing_threshold",
         "missing_owner_approval",
         "policy",
+        "invalid_measure_list",
+        "invalid_measure_item",
+        "invalid_threshold_shape",
     ],
 )
 def test_rejects_forecast_or_threshold_promotion(
@@ -239,10 +242,16 @@ def test_rejects_forecast_or_threshold_promotion(
         config["measures"][0].pop("threshold")
     elif mutation == "missing_owner_approval":
         config["measures"][0]["threshold"]["requires_owner_approval"] = False
-    else:
+    elif mutation == "policy":
         config["threshold_policy"][
             "no_automatic_deterioration_label_until_threshold_approved"
         ] = False
+    elif mutation == "invalid_measure_list":
+        config["measures"] = "not-a-list"
+    elif mutation == "invalid_measure_item":
+        config["measures"][0] = None
+    else:
+        config["measures"][0]["threshold"] = "not-an-object"
     config_path.write_text(json.dumps(config), encoding="utf-8")
 
     with pytest.raises(ValueError, match="forecast|threshold"):
@@ -269,6 +278,20 @@ def test_rejects_benchmark_context_with_inconsistent_status_counts(
     database, _ = _prepare(tmp_path, monkeypatch)
     benchmarks = _loader_results()[2]
     benchmarks["status_counts"]["context_only"] = 19
+    monkeypatch.setattr(
+        verifier, "load_benchmark_context", lambda path: benchmarks, raising=False
+    )
+
+    with pytest.raises(ValueError, match="benchmark"):
+        verifier.verify_dashboard_mvp(database)
+
+
+def test_rejects_benchmark_context_with_unaccepted_processing_date(
+    tmp_path: Path, monkeypatch
+) -> None:
+    database, _ = _prepare(tmp_path, monkeypatch)
+    benchmarks = _loader_results()[2]
+    benchmarks["run_metadata"]["benchmark_processing_date"] = "2025-01-01"
     monkeypatch.setattr(
         verifier, "load_benchmark_context", lambda path: benchmarks, raising=False
     )
