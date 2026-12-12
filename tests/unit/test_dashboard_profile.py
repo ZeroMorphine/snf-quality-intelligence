@@ -71,7 +71,8 @@ def test_renders_verified_identity_ratings_and_source_dates(monkeypatch) -> None
     assert metric_values["Staffing rating"] == "Not available"
     assert metric_values["MDS source records"] == "17"
     assert metric_values["Medicare claims source records"] == "4"
-    assert any("2026-11-01" in item.value for item in app.dataframe)
+    assert app.dataframe
+    assert "2026-11-01" in str(app.dataframe[0].value)
 
 
 def test_shows_clear_error_for_unavailable_data(monkeypatch) -> None:
