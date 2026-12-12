@@ -27,7 +27,7 @@ Python, uv, Streamlit, DuckDB, pandas, Plotly, Pandera, pytest, Ruff, and GitHub
 
 ## Project status
 
-**Phase 3 — data foundation.** TASK-0007's bounded historical comparability assessment is complete. The owner approved the four P0 CMS sources on 2026-12-11. TASK-0008 implements immutable source acquisition and manifests; live acquisition and owner review of the resulting snapshot remain pending. Raw CMS snapshots are stored outside Git. No predictive model has been trained and no forecast eligibility has been approved.
+**Phase 3 — data foundation.** TASK-0007's bounded historical comparability assessment is complete. The owner approved the four P0 CMS sources on 2026-12-11. TASK-0008 implements immutable source acquisition and manifests; live acquisition and owner review of the resulting snapshot remain pending. Raw CMS snapshots will be stored outside Git; none are committed. No predictive model has been trained and no forecast eligibility has been approved.
 
 See [CMS live discovery](docs/CMS_LIVE_DISCOVERY.md), [historical archive inventory](docs/CMS_HISTORICAL_ARCHIVE_INVENTORY.md), [measure comparability](docs/CMS_MEASURE_COMPARABILITY.md), [source registry](docs/CMS_SOURCE_REGISTRY.md), [ingestion instructions](docs/CMS_INGESTION.md), and the [task checklist](tasks/todo.md).
 
