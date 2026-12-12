@@ -110,28 +110,29 @@ def main() -> None:
         )
         family_rows = [row for row in observations if row["source_family"] == family]
 
-        measures = sorted(
-            {
-                (row["measure_code"], row["measure_description"])
-                for row in family_rows
-            },
-            key=lambda value: (value[0], value[1]),
-        )
-        selected_measure = filter_columns[1].selectbox(
+        measure_codes = sorted({row["measure_code"] for row in family_rows})
+        descriptions_by_code = {
+            code: sorted(
+                {row["measure_description"] for row in family_rows if row["measure_code"] == code}
+            )
+            for code in measure_codes
+        }
+        selected_measure_code = filter_columns[1].selectbox(
             "Measure",
-            measures,
-            format_func=lambda value: f"{value[0]} — {value[1]}",
+            measure_codes,
+            format_func=lambda code: f"{code} — {descriptions_by_code[code][0]}",
             key=f"quality_measure_{family}",
         )
         measure_rows = [
-            row for row in family_rows if row["measure_code"] == selected_measure[0]
+            row for row in family_rows if row["measure_code"] == selected_measure_code
         ]
+        measure_description = descriptions_by_code[selected_measure_code][0]
 
         resident_types = sorted({row["resident_type"] for row in measure_rows})
         resident_type = filter_columns[2].selectbox(
             "Resident type",
             resident_types,
-            key=f"quality_resident_{family}_{selected_measure[0]}",
+            key=f"quality_resident_{family}_{selected_measure_code}",
         )
         resident_rows = [
             row for row in measure_rows if row["resident_type"] == resident_type
@@ -142,7 +143,7 @@ def main() -> None:
             "Reporting grain",
             grains,
             format_func=lambda value: GRAIN_LABELS.get(value, value),
-            key=f"quality_grain_{family}_{selected_measure[0]}_{resident_type}",
+            key=f"quality_grain_{family}_{selected_measure_code}_{resident_type}",
         )
 
     selected_rows = [
@@ -188,7 +189,7 @@ def main() -> None:
         )
 
     st.divider()
-    st.subheader(selected_measure[1])
+    st.subheader(measure_description)
     st.caption(
         f"{FAMILY_LABELS[family]} · {GRAIN_LABELS[grain]} · "
         f"Resident type: {resident_type}"
@@ -222,10 +223,10 @@ def main() -> None:
             theme="streamlit",
             renderer="svg",
             height=430,
-            key=f"quality_chart_{family}_{selected_measure[0]}_{resident_type}_{grain}",
+            key=f"quality_chart_{family}_{selected_measure_code}_{resident_type}_{grain}",
             on_select="rerun",
             alt=(
-                f"{selected_measure[1]} for {FAMILY_LABELS[family]} and resident type "
+                f"{measure_description} for {FAMILY_LABELS[family]} and resident type "
                 f"{resident_type}, shown as {GRAIN_LABELS[grain]}. Footnotes, reporting "
                 "periods, status, and source lineage are available in the tooltip and table."
             ),
