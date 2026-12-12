@@ -213,7 +213,7 @@ def test_cli_entrypoint_emits_json_error_without_database_path() -> None:
     environment["PYTHONPATH"] = str(repository_root / "src")
 
     result = subprocess.run(
-        [sys.executable, str(repository_root / "scripts" / "verify_dashboard_mvp.py")],
+        [sys.executable, "-m", "snf_quality_intelligence.dashboard_mvp_verification"],
         cwd=repository_root,
         env=environment,
         capture_output=True,
