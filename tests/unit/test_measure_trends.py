@@ -354,6 +354,7 @@ def test_conflicting_publication_score_or_footnote_has_no_canonical_value() -> N
     assert q1["value_state"] == "cross-publication-conflict"
     assert q1["canonical_score"] is None
     assert q1["occurrence_count"] == 2
+    assert q1["has_cross_publication_conflict"]
 
 
 def test_duplicate_natural_keys_within_one_archive_remain_ambiguous() -> None:
@@ -373,6 +374,7 @@ def test_duplicate_natural_keys_within_one_archive_remain_ambiguous() -> None:
     assert q1["value_state"] == "duplicate-key-ambiguous"
     assert q1["canonical_score"] is None
     assert q1["occurrence_count"] == 2
+    assert not q1["has_cross_publication_conflict"]
 
 
 def test_claims_keep_exact_date_ranges_and_report_overlapping_windows() -> None:
