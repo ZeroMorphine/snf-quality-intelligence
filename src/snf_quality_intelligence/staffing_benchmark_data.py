@@ -231,8 +231,8 @@ def load_staffing_benchmark_context(
         ).fetchall()
         if len(provider_rows) != 1:
             raise ValueError(
-                f"Expected exactly one Provider Information row for CCN {ccn}; "
-                f"found {len(provider_rows)}"
+                f"Expected exactly one Provider Information row (exactly one provider) "
+                f"for CCN {ccn}; found {len(provider_rows)}"
             )
         (
             provider_ccn,
@@ -283,7 +283,8 @@ def load_staffing_benchmark_context(
         ).fetchall()
         if len(run_rows) != 1:
             raise ValueError(
-                f"Expected exactly one benchmark run for CCN {ccn}; found {len(run_rows)}"
+                f"Expected exactly one benchmark metadata row for CCN {ccn}; "
+                f"found {len(run_rows)}"
             )
         (
             run_id,
@@ -295,7 +296,9 @@ def load_staffing_benchmark_context(
             source_crosswalk_sha256,
         ) = run_rows[0]
         if source_dataset_id != BENCHMARK_DATASET_ID or target_ccn != ccn:
-            raise ValueError("Benchmark metadata source dataset or target CCN is invalid")
+            raise ValueError(
+                "Benchmark dataset identity or target CCN is invalid in benchmark metadata"
+            )
         if p0_table_invariance_verified is not True or not source_p0_database_sha256:
             raise ValueError("Benchmark metadata does not verify P0 table invariance")
         if not source_crosswalk_sha256 or not benchmark_processing_date:
