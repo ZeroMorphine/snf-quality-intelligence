@@ -93,12 +93,33 @@ def write_trend_archive(
     include_mds: bool = True,
     include_claims: bool = True,
     claims_code: str = "521",
+    include_annual_footnote_28: bool = False,
 ) -> Path:
-    mds = mds_row(**{"Processing Date": vintage})
+    mds_rows = [mds_row(**{"Processing Date": vintage})]
+    if include_annual_footnote_28:
+        mds_rows.append(
+            mds_row(
+                **{
+                    "Measure Code": "454",
+                    "Measure Description": "Annual seasonal measure",
+                    "Q1 Measure Score": "",
+                    "Footnote for Q1 Measure Score": "28",
+                    "Q2 Measure Score": "",
+                    "Footnote for Q2 Measure Score": "28",
+                    "Q3 Measure Score": "",
+                    "Footnote for Q3 Measure Score": "28",
+                    "Q4 Measure Score": "",
+                    "Footnote for Q4 Measure Score": "28",
+                    "Four Quarter Average Score": "6.250",
+                    "Footnote for Four Quarter Average Score": "",
+                    "Processing Date": vintage,
+                }
+            )
+        )
     claims = claims_row(**{"Processing Date": vintage, "Measure Code": claims_code})
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         if include_mds:
-            archive.writestr("NH_QualityMsr_MDS_test.csv", _csv_content([mds]))
+            archive.writestr("NH_QualityMsr_MDS_test.csv", _csv_content(mds_rows))
         if include_claims:
             archive.writestr("NH_QualityMsr_Claims_test.csv", _csv_content([claims]))
     return path
@@ -206,6 +227,34 @@ def database_table_state(path: Path) -> dict[str, Any]:
         return state
     finally:
         connection.close()
+
+
+def test_validation_counts_annual_quarter_footnotes(tmp_path: Path) -> None:
+    from snf_quality_intelligence.measure_trend_database import (
+        build_measure_trend_database,
+    )
+
+    source = tmp_path / "snf_quality_benchmarks.duckdb"
+    create_task0013_database(source)
+    archives = [
+        (
+            vintage,
+            write_trend_archive(
+                tmp_path / f"nursing-homes_{vintage}.zip",
+                vintage,
+                include_annual_footnote_28=True,
+            ),
+        )
+        for vintage in ARCHIVE_VINTAGES
+    ]
+    output = tmp_path / "external-output" / "run-footnote-28"
+
+    build_measure_trend_database(source, archives, BOUNDARY_CONFIG, output)
+
+    validation = json.loads((output / "validation.json").read_text())
+    assert validation["missingness"]["footnoted_version_count"] == 3
+    assert validation["missingness"]["quarter_footnote_cell_count"] == 12
+    assert validation["missingness"]["annual_quarter_unavailable_version_count"] == 3
 
 
 def test_builds_external_trend_database_and_preserves_every_task0013_table(
