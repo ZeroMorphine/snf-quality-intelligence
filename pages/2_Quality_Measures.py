@@ -93,7 +93,9 @@ def main() -> None:
 
     observations = data["observations"]
     if not observations:
-        st.info("No canonical observations are available for this facility in the selected database.")
+        st.info(
+            "No canonical observations are available for this facility in the selected database."
+        )
         return
 
     families = sorted({row["source_family"] for row in observations})
@@ -254,6 +256,18 @@ def main() -> None:
         if selected:
             st.subheader("Selected observation details")
             st.dataframe(_table_rows(selected, family), hide_index=True, width="stretch")
+            with st.expander("Source lineage for selected observation"):
+                for row in selected:
+                    st.write(f"Reporting period: {row['observation_period_label']}")
+                    st.json(
+                        {
+                            "Source version IDs": row["version_ids"],
+                            "CMS archive vintages": row["source_vintages"],
+                            "Archive SHA-256": row["archive_hashes"],
+                            "Source files": row["source_files"],
+                            "Source row numbers": row["source_row_numbers"],
+                        }
+                    )
         else:
             st.caption(
                 "Select a point to inspect its period, footnote, specification, and source details. "
@@ -277,10 +291,15 @@ def main() -> None:
             "Four-quarter MDS windows, annual MDS values, and claims reporting periods are "
             "shown as unconnected points."
         )
-        st.write(
-            f"Trend run: {data['run_metadata']['run_id']} · "
-            f"Validation: {data['run_metadata']['validation_status']}"
-        )
+
+    with st.expander("Data lineage and validation"):
+        run = data["run_metadata"]
+        st.write(f"Trend run: {run['run_id']}")
+        st.write(f"Validation status: {run['validation_status']}")
+        st.write(f"Source tables unchanged: {run['source_tables_unchanged']}")
+        st.write("TASK-0013 source database SHA-256 before and after the trend build")
+        st.code(run["source_database_sha256_before"])
+        st.code(run["source_database_sha256_after"])
 
 
 if __name__ == "__main__":
