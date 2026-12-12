@@ -3,11 +3,11 @@
 **Date:** 2026-12-12  
 **Status:** Technical CI complete; live artifact and browser acceptance remain open  
 **Branch:** `phase-0/dashboard-mvp-data-verification`  
-**Verified implementation head:** `ebfa1483d27360588b1b581cc2341f6d31fd973a`
+**Verified implementation head:** `65c07ba0c3a9f81f1617d5b087328a4cb3d3b70d`
 
 ## Scope
 
-A read-only integration verifier now exercises the existing Executive Overview, Quality Measures, Survey & Deficiencies, and Staffing & Benchmarks data loaders using the explicitly selected TASK-0014 DuckDB artifact. It pins the accepted database SHA-256 and TASK-0014 run ID, validates source and crosswalk invariants, verifies that TASK-0020's 21 measure definitions remain suppressed with no numeric thresholds, and hashes the database before and after loader execution.
+A read-only integration verifier now exercises the all five data-loader functions used by the Executive Overview, Quality Measures, Survey & Deficiencies, and Staffing & Benchmarks pages using the explicitly selected TASK-0014 DuckDB artifact. It pins the accepted database SHA-256 and TASK-0014 run ID, validates source and crosswalk invariants, verifies that TASK-0020's 21 measure definitions remain suppressed with no numeric thresholds, and hashes the database before and after loader execution.
 
 The command is exposed by the package module:
 
