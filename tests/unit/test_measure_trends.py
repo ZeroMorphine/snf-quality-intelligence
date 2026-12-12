@@ -453,7 +453,6 @@ def test_quarter_differences_require_present_consecutive_unfootnoted_values() ->
         mds_rows=[
             mds_row(
                 **{
-                    "Q1 Measure Score": "1",
                     "Q1 Measure Score": "1.000",
                     "Footnote for Q1 Measure Score": "A",
                     "Q2 Measure Score": "",
