@@ -33,6 +33,7 @@ def main() -> None:
             "TASK-0014 snf_quality_trends.duckdb file."
         )
         st.code(
+            "export PYTHONPATH=\"$PWD/src\"\n"
             "SNF_QUALITY_DATABASE=../snf-quality-intelligence-data/duckdb/"
             "task-0014-trends/<run-id>/snf_quality_trends.duckdb "
             "uv run streamlit run app.py",
@@ -55,15 +56,16 @@ def main() -> None:
     limitations = data["limitations"]
     run = data["run_metadata"]
 
-    st.title(_display(provider["name"]))
-    st.caption(
-        f"{_display(provider['city'])}, {_display(provider['state'])} "
-        f"{_display(provider['postal_code'])} · CCN {provider['ccn']}"
-    )
-    st.caption(
-        f"{_display(provider['address'])} · "
-        f"{_display(provider['certified_bed_count'])} certified beds"
-    )
+    with st.container(border=True):
+        st.title(_display(provider["name"]))
+        st.caption(
+            f"{_display(provider['city'])}, {_display(provider['state'])} "
+            f"{_display(provider['postal_code'])} · CCN {provider['ccn']}"
+        )
+        st.caption(
+            f"{_display(provider['address'])} · "
+            f"{_display(provider['certified_bed_count'])} certified beds"
+        )
 
     rating_columns = st.columns(4)
     for column, label, key in zip(
