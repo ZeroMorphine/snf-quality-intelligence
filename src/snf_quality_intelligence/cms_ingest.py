@@ -35,7 +35,7 @@ def _sha256(content: bytes) -> str:
 
 
 def _json_bytes(value: object) -> bytes:
-    return (json.dumps(value, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    return (json.dumps(value, indent=2, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8")
 
 
 def _reported_total(payload: object) -> int | None:
@@ -155,6 +155,7 @@ class CMSP0Acquirer:
         (source_dir / "metadata.json").write_bytes(metadata_raw)
 
         page_entries: list[dict[str, Any]] = []
+        page_hashes: set[str] = set()
         row_count = 0
         processing_dates: set[str] = set()
         reported_total: int | None = None
@@ -168,6 +169,12 @@ class CMSP0Acquirer:
         while True:
             url = self._query_url(dataset_id, page_size, offset, facility_level)
             raw = self._get(url, dataset_id)
+            page_hash = _sha256(raw)
+            if page_hash in page_hashes:
+                raise CMSIngestionError(
+                    f"CMS repeated a page response for {dataset_id} at offset {offset}"
+                )
+            page_hashes.add(page_hash)
             payload = json.loads(raw)
             try:
                 records = extract_records(payload)
@@ -238,6 +245,20 @@ class CMSP0Acquirer:
                 f"{row_count} retrieved, {reported_total} reported"
             )
 
+        validation_warnings = [
+            warning
+            for condition, warning in (
+                (
+                    duplicate_record_count > 0,
+                    f"{duplicate_record_count} exact duplicate row(s) observed",
+                ),
+                (
+                    len(schema_variants) > 1,
+                    "Record field sets differ within this snapshot",
+                ),
+            )
+            if condition
+        ]
         return {
             "source_name": source_name,
             "dataset_id": dataset_id,
@@ -269,21 +290,8 @@ class CMSP0Acquirer:
             "processing_dates": sorted(processing_dates),
             "duplicate_record_count": duplicate_record_count,
             "validation": {
-                "status": "passed",
-                "warnings": [
-                    warning
-                    for condition, warning in (
-                        (
-                            duplicate_record_count > 0,
-                            f"{duplicate_record_count} exact duplicate row(s) observed",
-                        ),
-                        (
-                            len(schema_variants) > 1,
-                            "Record field sets differ within this snapshot",
-                        ),
-                    )
-                    if condition
-                ],
+                "status": "passed_with_warnings" if validation_warnings else "passed",
+                "warnings": validation_warnings,
             },
             "pages": page_entries,
         }
@@ -302,6 +310,9 @@ class CMSP0Acquirer:
         self._ccn = ccn
 
         base = Path(output_dir).expanduser().resolve()
+        repository_root = Path(__file__).resolve().parents[2]
+        if base == repository_root or base.is_relative_to(repository_root):
+            raise ValueError("Raw CMS snapshots must be stored outside the Git repository")
         base.mkdir(parents=True, exist_ok=True)
         retrieved_at = self.clock().astimezone(UTC)
         run_id = retrieved_at.strftime("%Y%m%dT%H%M%S.%fZ")
