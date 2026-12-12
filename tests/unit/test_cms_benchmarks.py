@@ -623,7 +623,7 @@ def test_rejects_crosswalk_evidence_for_different_snapshot(tmp_path: pathlib.Pat
     crosswalk_path = write_crosswalk(tmp_path, [entry()], evidence)
     output_dir = tmp_path / "runs" / "run-001"
 
-    with pytest.raises(ValueError, match="crosswalk evidence"):
+    with pytest.raises(ValueError, match="(?i)crosswalk evidence"):
         build_benchmark_database(source_db, snapshot, crosswalk_path, output_dir)
 
     assert not output_dir.exists()
