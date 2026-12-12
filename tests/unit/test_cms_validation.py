@@ -208,3 +208,24 @@ def test_blank_score_is_not_treated_as_zero(tmp_path: Path) -> None:
     rows["djen-97ju"][0]["q2_measure_score"] = ""
     report = validate_snapshot(build_snapshot(tmp_path / "snapshot", rows))
     assert report["status"] == "passed"
+
+
+
+@pytest.mark.parametrize("envelope", ["rows", "records"])
+def test_accepts_supported_cms_record_envelopes(
+    tmp_path: Path, envelope: str
+) -> None:
+    snapshot = build_snapshot(tmp_path / "snapshot")
+    manifest_path = snapshot / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    source = manifest["sources"][0]
+    page_path = snapshot / source["pages"][0]["file"]
+    page = json.loads(page_path.read_text())
+    payload = {envelope: page["results"]}
+    raw = json.dumps(payload).encode()
+    page_path.write_bytes(raw)
+    source["pages"][0]["byte_size"] = len(raw)
+    source["pages"][0]["sha256"] = hashlib.sha256(raw).hexdigest()
+    manifest_path.write_text(json.dumps(manifest))
+    report = validate_snapshot(snapshot)
+    assert report["status"] == "passed"

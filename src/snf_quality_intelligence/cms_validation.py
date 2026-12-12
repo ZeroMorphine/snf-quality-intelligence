@@ -6,7 +6,7 @@ import json
 import re
 import sys
 from collections import Counter
-from datetime import date, datetime
+from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -114,12 +114,9 @@ def _valid_date(value: object, compact: bool = False) -> bool:
     if not pattern.fullmatch(value):
         return False
     try:
-        date.strptime(value, "%Y%m%d" if compact else "%Y-%m-%d")
-    except (ValueError, AttributeError):
-        try:
-            datetime.strptime(value, "%Y%m%d" if compact else "%Y-%m-%d")
-        except ValueError:
-            return False
+        datetime.strptime(value, "%Y%m%d" if compact else "%Y-%m-%d")
+    except ValueError:
+        return False
     return True
 
 
@@ -137,7 +134,11 @@ def _records(payload: object) -> list[dict[str, Any]] | None:
     if isinstance(payload, list):
         rows = payload
     elif isinstance(payload, dict):
-        rows = payload.get("results", payload.get("data"))
+        rows = next(
+            (payload[key] for key in ("results", "data", "rows", "records")
+             if isinstance(payload.get(key), list)),
+            None,
+        )
     else:
         return None
     if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
@@ -370,7 +371,14 @@ def validate_snapshot(
             _error(errors, f"{duplicate_keys} duplicate natural key(s)", **context)
 
         observed_fields = {field for row in source_rows for field in row}
-        declared_fields = set(source.get("schema_fields", []))
+        declared_schema = source.get("schema_fields")
+        if not isinstance(declared_schema, list) or any(
+            not isinstance(field, str) for field in declared_schema
+        ):
+            _error(errors, "Manifest schema_fields must be a list of field names", **context)
+            declared_fields: set[str] = set()
+        else:
+            declared_fields = set(declared_schema)
         if observed_fields != declared_fields:
             _error(errors, "Manifest schema_fields does not match page records", **context)
         if len({tuple(sorted(row)) for row in source_rows}) > 1:
