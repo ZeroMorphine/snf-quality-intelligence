@@ -75,13 +75,13 @@
 ## Verification record — 2026-12-12
 
 - Implementation branch: `phase-0/dashboard-mvp-data-verification`.
-- Final implementation head at CI verification: `ebfa1483d27360588b1b581cc2341f6d31fd973a`.
-- GitHub Actions run [49038141913](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038390217) passed on that exact head:
+- Final implementation head at CI verification: `65c07ba0c3a9f81f1617d5b087328a4cb3d3b70d`.
+- GitHub Actions run [49038390217](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038390217) passed on that exact head:
   - Python 3.12.16; `uv sync --dev`: passed.
   - `uv run pytest`: **309 passed**.
   - `uv run ruff check .`: **All checks passed**.
 - No dependency, `pyproject.toml`, or `uv.lock` change.
-- TDD RED evidence: GitHub Actions run [49036712028](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49036712028) showed the new verifier contract tests failing because the verifier function was absent; run [49037488048](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49037488048) showed the package-module CLI test failing because module execution returned 0 without the CLI guard. Review then added five fail-closed cases for missing or weakened TASK-0020 flags; run [49038062831](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038062831) confirmed the verifier incorrectly accepted them before the guard was tightened. The final implementation passed all 309 tests.
+- TDD RED evidence: GitHub Actions run [49036712028](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49036712028) showed the new verifier contract tests failing because the verifier function was absent; run [49037488048](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49037488048) showed the package-module CLI test failing because module execution returned 0 without the CLI guard. Review then added five fail-closed cases for missing or weakened TASK-0020 flags; run [49038062831](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038062831) confirmed the verifier incorrectly accepted them before the guard was tightened. The final implementation passed all 309 tests. The separate Quality Measures benchmark-context loader is included and validated for its P0 lineage, P1 dataset identity, 21 comparison rows, and 20/1/0 dispositions. TDD RED for those two benchmark-context safeguards is recorded in run [49038330166](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038330166).
 - The CLI is invoked from the repository root with `PYTHONPATH="$PWD/src"`, for example:
 
 ```bash
@@ -91,7 +91,7 @@ SNF_QUALITY_DATABASE=../snf-quality-intelligence-data/duckdb/task-0014-trends/20
 ```
 
 - Expected accepted artifact SHA-256 is pinned in the verifier: `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`; expected TASK-0014 run ID: `20261212T184652.440074Z`.
-- The verifier calls the existing four read-only loaders and checks the target CCN, P0/P1 identity and lineage, 17 MDS and 4 claims source rows, 243 publication versions, 151 canonical observations, benchmark dispositions (20 context-only / 1 suppressed / 0 comparable), 20 survey summary fields, 16 context-only and 8 facility-only staffing mappings, six staffing footnotes, and 21 suppressed TASK-0020 measure definitions with null thresholds.
+- The verifier calls all five existing read-only loaders, including the separate Quality Measures benchmark-context path, and checks the target CCN, P0/P1 identity and lineage, 17 MDS and 4 claims source rows, 243 publication versions, 151 canonical observations, benchmark dispositions (20 context-only / 1 suppressed / 0 comparable), 20 survey summary fields, 16 context-only and 8 facility-only staffing mappings, six staffing footnotes, and 21 suppressed TASK-0020 measure definitions with null thresholds.
 - It hashes the selected DuckDB before and after loader execution and raises if the file changes. CI tests use a temporary file and stubs to verify orchestration and mutation detection; they do not read the accepted external database.
 - **Not verified here:** the accepted external DuckDB artifact is not mounted in this environment. The live command, live before/after database hash, live Streamlit rendering, keyboard checks, and responsive viewport checks remain owner-side acceptance steps.
 - No live CMS acquisition, external database change, new dependency, merge, or deployment occurred.
