@@ -15,6 +15,12 @@ from snf_quality_intelligence.cms_validation import validate_snapshot
 
 SCHEMA_VERSION = "1.0"
 TRANSFORMATION_VERSION = "1.0"
+SOURCE_NAMES = {
+    "djen-97ju": "mds_quality_measures",
+    "ijh5-nb2v": "medicare_claims_quality_measures",
+    "qmdc-9999": "data_collection_intervals",
+    "4pq5-n9py": "provider_information",
+}
 
 COMMON_FIELDS = {
     "cms_certification_number_ccn": "ccn",
@@ -164,7 +170,7 @@ def map_source_record(
     record = {
         "silver_schema_version": SCHEMA_VERSION,
         "source_dataset_id": dataset_id,
-        "source_name": {"djen-97ju": "mds_quality_measures", "ijh5-nb2v": "medicare_claims_quality_measures", "qmdc-9999": "data_collection_intervals", "4pq5-n9py": "provider_information"}[dataset_id],
+        "source_name": SOURCE_NAMES[dataset_id],
         "transformation_version": TRANSFORMATION_VERSION,
         **data,
         "value_states": states,
@@ -220,7 +226,6 @@ def transform_snapshot(
         for source in manifest["sources"]:
             dataset_id = source["dataset_id"]
             source_records: list[dict[str, Any]] = []
-            metadata_path = snapshot / source["metadata_file"]
             metadata_sha = source["metadata_sha256"]
             for page in source["pages"]:
                 page_path = snapshot / page["file"]
