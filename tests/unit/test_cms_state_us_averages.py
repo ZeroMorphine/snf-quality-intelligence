@@ -53,8 +53,14 @@ HEADERS = [
     "Percentage of short stay residents who newly received an antipsychotic medication",
     "Percentage of long stay residents whose ability to walk independently worsened",
     "Percentage of long stay residents who received an antianxiety or hypnotic medication",
-    "Percentage of long stay residents assessed and appropriately given the seasonal influenza vaccine",
-    "Percentage of short stay residents who were assessed and appropriately given the seasonal influenza vaccine",
+    (
+        "Percentage of long stay residents assessed and appropriately given "
+        "the seasonal influenza vaccine"
+    ),
+    (
+        "Percentage of short stay residents who were assessed and appropriately "
+        "given the seasonal influenza vaccine"
+    ),
     "Percentage of long stay residents with pressure ulcers",
     "Percentage of long stay residents with new or worsened bowel or bladder incontinence",
     "Percentage of short stay residents who were rehospitalized after a nursing home admission",
@@ -156,7 +162,10 @@ def test_valid_snapshot_reports_expected_shape_geographies_and_date(tmp_path: Pa
     assert report["geography_keys"].count("NATION") == 1
     assert report["processing_dates"] == ["2026-10-01"]
     assert report["ordered_headers"] == HEADERS
-    assert hashlib.sha256((root / "state_us_averages.csv").read_bytes()).hexdigest() == original_hash
+    actual_hash = hashlib.sha256(
+        (root / "state_us_averages.csv").read_bytes()
+    ).hexdigest()
+    assert actual_hash == original_hash
     assert (root / "validation.json").is_file()
 
 

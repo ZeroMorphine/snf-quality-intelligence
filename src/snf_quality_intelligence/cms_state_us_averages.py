@@ -286,8 +286,14 @@ EXPECTED_HEADERS = [
     "Percentage of short stay residents who newly received an antipsychotic medication",
     "Percentage of long stay residents whose ability to walk independently worsened",
     "Percentage of long stay residents who received an antianxiety or hypnotic medication",
-    "Percentage of long stay residents assessed and appropriately given the seasonal influenza vaccine",
-    "Percentage of short stay residents who were assessed and appropriately given the seasonal influenza vaccine",
+    (
+        "Percentage of long stay residents assessed and appropriately given "
+        "the seasonal influenza vaccine"
+    ),
+    (
+        "Percentage of short stay residents who were assessed and appropriately "
+        "given the seasonal influenza vaccine"
+    ),
     "Percentage of long stay residents with pressure ulcers",
     "Percentage of long stay residents with new or worsened bowel or bladder incontinence",
     "Percentage of short stay residents who were rehospitalized after a nursing home admission",
@@ -297,7 +303,9 @@ EXPECTED_HEADERS = [
     "Processing Date"
 ]
 STATE_CODES = frozenset("""
-AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC AS GU MP PR VI
+AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD
+MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC
+SD TN TX UT VT VA WA WV WI WY DC AS GU MP PR VI
 """.split())
 
 
@@ -347,9 +355,23 @@ def validate_state_us_averages_snapshot(snapshot_dir: str | Path) -> dict[str, A
     if not root.is_dir():
         errors.append(f"Snapshot directory does not exist: {root}")
 
-    metadata_bytes = _verify_capture_file(root, manifest, "metadata.json", errors) if manifest else None
-    csv_bytes = _verify_capture_file(root, manifest, "state_us_averages.csv", errors) if manifest else None
-    pdf_bytes = _verify_capture_file(root, manifest, "nursing_home_data_dictionary.pdf", errors) if manifest else None
+    metadata_bytes = (
+        _verify_capture_file(root, manifest, "metadata.json", errors)
+        if manifest is not None
+        else None
+    )
+    csv_bytes = (
+        _verify_capture_file(root, manifest, "state_us_averages.csv", errors)
+        if manifest is not None
+        else None
+    )
+    pdf_bytes = (
+        _verify_capture_file(
+            root, manifest, "nursing_home_data_dictionary.pdf", errors
+        )
+        if manifest is not None
+        else None
+    )
 
     metadata: dict[str, Any] = {}
     if metadata_bytes is not None:
@@ -384,7 +406,10 @@ def validate_state_us_averages_snapshot(snapshot_dir: str | Path) -> dict[str, A
             rows = []
         row_count = len(rows)
         column_count = len(headers)
-        header_hash = _sha256(json.dumps(headers, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+        header_bytes = json.dumps(
+            headers, ensure_ascii=False, separators=(",", ":")
+        ).encode("utf-8")
+        header_hash = _sha256(header_bytes)
         duplicates = sorted({name for name in headers if headers.count(name) > 1})
         if duplicates:
             errors.append(f"CSV contains duplicate header(s): {duplicates}")
@@ -397,13 +422,19 @@ def validate_state_us_averages_snapshot(snapshot_dir: str | Path) -> dict[str, A
 
         for row_number, row in enumerate(rows, start=2):
             if len(row) != column_count:
-                errors.append(f"CSV row {row_number} column count is {len(row)}; expected {column_count}")
+                errors.append(
+                    f"CSV row {row_number} column count is {len(row)}; "
+                    f"expected {column_count}"
+                )
                 continue
             geography = row[0].strip()
             if not geography:
                 errors.append(f"CSV row {row_number} has a blank geography key")
             elif geography != "NATION" and geography not in STATE_CODES:
-                errors.append(f"CSV row {row_number} has an unrecognized geography key {geography!r}")
+                errors.append(
+                    f"CSV row {row_number} has an unrecognized geography key "
+                    f"{geography!r}"
+                )
             else:
                 geography_keys.append(geography)
             processing_date = row[-1].strip()
@@ -413,7 +444,10 @@ def validate_state_us_averages_snapshot(snapshot_dir: str | Path) -> dict[str, A
                 try:
                     date.fromisoformat(processing_date)
                 except ValueError:
-                    errors.append(f"CSV row {row_number} has an invalid processing date {processing_date!r}")
+                    errors.append(
+                        f"CSV row {row_number} has an invalid processing date "
+                        f"{processing_date!r}"
+                    )
                 else:
                     processing_dates.append(processing_date)
 
@@ -430,7 +464,10 @@ def validate_state_us_averages_snapshot(snapshot_dir: str | Path) -> dict[str, A
         if geography_keys.count("NATION") != 1:
             errors.append("CSV must contain exactly one NATION geography row")
         if len(set(processing_dates)) > 1:
-            errors.append(f"CSV contains inconsistent processing dates: {sorted(set(processing_dates))}")
+            errors.append(
+                "CSV contains inconsistent processing dates: "
+                f"{sorted(set(processing_dates))}"
+            )
 
     report = {
         "status": "failed" if errors else "passed",
