@@ -4,9 +4,9 @@ import hashlib
 import json
 from pathlib import Path
 
-from test_cms_validation import DATA, build_snapshot
-
 import pytest
+
+from test_cms_validation import DATA, build_snapshot
 
 from snf_quality_intelligence.cms_silver import (
     map_source_record,
