@@ -15,6 +15,8 @@ TARGET_CCN = "525554"
 TASK0014_RUN_ID = "20261212T184652.440074Z"
 TASK0014_SHA256 = "a" * 64
 TASK0013_SHA256 = "bc0f617541c13e7f076475dffeffa255eec16ded26b146268ce64312a2b26c3"
+TASK0013_RUN_ID = "20261212T070250.021077Z"
+BENCHMARK_CROSSWALK_SHA256 = (\n    "30117335aa1c615480fe04c8958e84c88c8cc6e77f1c4583843f05bfec165eb8"\n)
 
 
 def _eligibility_config() -> dict:
@@ -80,12 +82,13 @@ def _loader_results() -> tuple[dict, dict, dict, dict, dict]:
         ),
         "status_counts": {"context_only": 20, "suppressed": 1, "comparable": 0},
         "run_metadata": {
+            "run_id": TASK0013_RUN_ID,
             "source_dataset_id": "xcdc-v8bm",
             "target_ccn": TARGET_CCN,
             "benchmark_processing_date": "2026-11-01",
             "p0_table_invariance_verified": True,
             "source_p0_database_sha256": TASK0013_SHA256,
-            "crosswalk_sha256": "c" * 64,
+            "crosswalk_sha256": BENCHMARK_CROSSWALK_SHA256,
         },
     }
     survey = {
@@ -266,6 +269,34 @@ def test_rejects_benchmark_context_with_inconsistent_status_counts(
     database, _ = _prepare(tmp_path, monkeypatch)
     benchmarks = _loader_results()[2]
     benchmarks["status_counts"]["context_only"] = 19
+    monkeypatch.setattr(
+        verifier, "load_benchmark_context", lambda path: benchmarks, raising=False
+    )
+
+    with pytest.raises(ValueError, match="benchmark"):
+        verifier.verify_dashboard_mvp(database)
+
+
+def test_rejects_benchmark_context_with_incorrect_crosswalk_hash(
+    tmp_path: Path, monkeypatch
+) -> None:
+    database, _ = _prepare(tmp_path, monkeypatch)
+    benchmarks = _loader_results()[2]
+    benchmarks["run_metadata"]["crosswalk_sha256"] = "0" * 64
+    monkeypatch.setattr(
+        verifier, "load_benchmark_context", lambda path: benchmarks, raising=False
+    )
+
+    with pytest.raises(ValueError, match="benchmark"):
+        verifier.verify_dashboard_mvp(database)
+
+
+def test_rejects_benchmark_context_with_row_disposition_count_mismatch(
+    tmp_path: Path, monkeypatch
+) -> None:
+    database, _ = _prepare(tmp_path, monkeypatch)
+    benchmarks = _loader_results()[2]
+    benchmarks["comparisons"][0]["status"] = "suppressed"
     monkeypatch.setattr(
         verifier, "load_benchmark_context", lambda path: benchmarks, raising=False
     )
