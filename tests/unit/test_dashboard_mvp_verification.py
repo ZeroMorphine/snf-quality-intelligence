@@ -11,7 +11,7 @@ from snf_quality_intelligence import dashboard_mvp_verification as verifier
 TARGET_CCN = "525554"
 TASK0014_RUN_ID = "20261212T184652.440074Z"
 TASK0014_SHA256 = "a" * 64
-TASK0013_SHA256 = "b" * 64
+TASK0013_SHA256 = "bc0f617541c13e7f076475dffeffa255eec16ded26b146268ce64312a2b26c3"
 
 
 def _eligibility_config() -> dict:
