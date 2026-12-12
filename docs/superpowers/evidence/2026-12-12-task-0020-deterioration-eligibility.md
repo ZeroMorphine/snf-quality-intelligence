@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-12  
 **Branch:** `phase-0/task-0020-deterioration-eligibility`  
-**Status:** Implementation submitted for owner review; CI result is recorded on the linked PR after workflow completion.
+**Status:** Implementation submitted for owner review. GitHub Actions CI run [49035419355](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49035419355) passed 294 tests and Ruff on code/test commit `a35ca5aa9317dbefc3e021f677db1b40151a605c`.
 
 ## Authorization and scope
 
@@ -53,9 +53,9 @@ No runtime forecast or dashboard code was added. No CMS data was downloaded. No 
 
 ## Verification status
 
-The test is a static configuration-contract test. It is intended to run in the repository's GitHub Actions pytest/Ruff workflow. The connected GitHub environment did not provide an owner Codespace shell or the external TASK-0014 database path; therefore this evidence does not claim a local full-suite run, per-measure live database count, external database before/after hash check, Streamlit browser check, or model validation.
+The static configuration-contract test ran as part of the repository's GitHub Actions workflow. Run [49035419355](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49035419355) completed successfully: `uv run pytest` reported **294 passed in 10.40s**, and `uv run ruff check .` reported **All checks passed**. This run tested code/test commit `a35ca5aa9317dbefc3e021f677db1b40151a605c`; an evidence-only follow-up commit is being added to this branch.
 
-Record the exact GitHub Actions workflow result on the PR after it completes. Do not claim successful CI until the status has been fetched and verified.
+The connected GitHub environment did not provide an owner Codespace shell or the external TASK-0014 database path; therefore this evidence does not claim a local full-suite run, per-measure live database count, external database before/after hash check, Streamlit browser check, or model validation.
 
 ## Limitations and open evidence
 
