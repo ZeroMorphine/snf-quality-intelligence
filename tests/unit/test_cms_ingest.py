@@ -58,6 +58,7 @@ def complete_payloads(ccn: str = "525554") -> list[object]:
             if facility_level
             else {"measure_code": "401", "data_collection_period": "2026"}
         )
+        row["processing_date"] = "2026-11-01"
         payloads.append({"count": 1, "results": [row]})
     return payloads
 
@@ -92,6 +93,7 @@ def test_acquires_all_p0_sources_with_raw_hashes_and_correct_filtering(
             "metadata_sha256"
         ]
         assert source["row_count"] == 1
+        assert source["processing_dates"] == ["2026-11-01"]
         assert (source["ccn_filter"] is not None) == facility_level
         page = source["pages"][0]
         raw_page = snapshot / page["file"]
