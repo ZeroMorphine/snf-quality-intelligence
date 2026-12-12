@@ -67,23 +67,48 @@ def _benchmark_row(
     }
     for column in P1_COLUMNS:
         values[column] = "3.0"
+    is_wisconsin = geography == "WI"
     values.update({
-        "Staffing Rating": "4.0" if geography == "WI" else "3.0",
-        "Reported Nurse Aide Staffing Hours per Resident per Day": "2.40" if geography == "WI" else "2.35",
-        "Reported LPN Staffing Hours per Resident per Day": "0.90" if geography == "WI" else "0.86",
-        "Reported RN Staffing Hours per Resident per Day": "0.55" if geography == "WI" else "0.69",
-        "Reported Licensed Staffing Hours per Resident per Day": "1.45" if geography == "WI" else "1.55",
-        "Reported Total Nurse Staffing Hours per Resident per Day": "3.85" if geography == "WI" else "3.90",
-        "Total number of nurse staff hours per resident per day on the weekend": "3.50" if geography == "WI" else "3.43",
-        "Registered Nurse hours per resident per day on the weekend": "0.49" if geography == "WI" else "0.48",
-        "Reported Physical Therapist Staffing Hours per Resident Per Day": "0.08" if geography == "WI" else "0.07",
-        "Total nursing staff turnover": "46.0" if geography == "WI" else "45.3",
-        "Registered Nurse turnover": "43.0" if geography == "WI" else "42.5",
-        "Number of administrators who have left the nursing home": "1.0" if geography == "WI" else "0.5",
-        "Nursing Case-Mix Index": "1.45" if geography == "WI" else "1.41",
-        "Case-Mix RN Staffing Hours per Resident per Day": "0.70" if geography == "WI" else "0.69",
-        "Case-Mix Total Nurse Staffing Hours per Resident per Day": "3.90" if geography == "WI" else "3.87",
-        "Case-Mix Weekend Total Nurse Staffing Hours per Resident per Day": "3.43" if geography == "WI" else "3.41",
+        "Staffing Rating": "4.0" if is_wisconsin else "3.0",
+        "Reported Nurse Aide Staffing Hours per Resident per Day": (
+            "2.40" if is_wisconsin else "2.35"
+        ),
+        "Reported LPN Staffing Hours per Resident per Day": (
+            "0.90" if is_wisconsin else "0.86"
+        ),
+        "Reported RN Staffing Hours per Resident per Day": (
+            "0.55" if is_wisconsin else "0.69"
+        ),
+        "Reported Licensed Staffing Hours per Resident per Day": (
+            "1.45" if is_wisconsin else "1.55"
+        ),
+        "Reported Total Nurse Staffing Hours per Resident per Day": (
+            "3.85" if is_wisconsin else "3.90"
+        ),
+        "Total number of nurse staff hours per resident per day on the weekend": (
+            "3.50" if is_wisconsin else "3.43"
+        ),
+        "Registered Nurse hours per resident per day on the weekend": (
+            "0.49" if is_wisconsin else "0.48"
+        ),
+        "Reported Physical Therapist Staffing Hours per Resident Per Day": (
+            "0.08" if is_wisconsin else "0.07"
+        ),
+        "Total nursing staff turnover": "46.0" if is_wisconsin else "45.3",
+        "Registered Nurse turnover": "43.0" if is_wisconsin else "42.5",
+        "Number of administrators who have left the nursing home": (
+            "1.0" if is_wisconsin else "0.5"
+        ),
+        "Nursing Case-Mix Index": "1.45" if is_wisconsin else "1.41",
+        "Case-Mix RN Staffing Hours per Resident per Day": (
+            "0.70" if is_wisconsin else "0.69"
+        ),
+        "Case-Mix Total Nurse Staffing Hours per Resident per Day": (
+            "3.90" if is_wisconsin else "3.87"
+        ),
+        "Case-Mix Weekend Total Nurse Staffing Hours per Resident per Day": (
+            "3.43" if is_wisconsin else "3.41"
+        ),
     })
     values.update(overrides or {})
     return values
@@ -254,8 +279,14 @@ def test_preserves_provider_and_benchmark_field_states(tmp_path: Path) -> None:
     footnotes = {item["key"]: item for item in result["footnotes"]}
 
     assert footnotes["reported_staffing_footnote"]["facility"]["state"] == "blank"
-    assert footnotes["physical_therapist_staffing_footnote"]["facility"]["state"] == "explicit_null"
-    assert footnotes["total_nursing_staff_turnover_footnote"]["facility"]["state"] == "missing_field"
+    assert (
+        footnotes["physical_therapist_staffing_footnote"]["facility"]["state"]
+        == "explicit_null"
+    )
+    assert (
+        footnotes["total_nursing_staff_turnover_footnote"]["facility"]["state"]
+        == "missing_field"
+    )
     assert footnotes["administrator_turnover_footnote"]["facility"]["value"] == "0"
     assert footnotes["administrator_turnover_footnote"]["facility"]["state"] == "present"
 
@@ -332,8 +363,11 @@ def test_preserves_missing_blank_and_zero_in_p1_geography_values(
 
     connection = duckdb.connect(str(database))
     connection.execute(
-        'UPDATE state_us_averages SET "Reported Nurse Aide Staffing Hours per Resident per Day" = \'0\' '
-        'WHERE "State or Nation" = \'WI\''
+        """
+        UPDATE state_us_averages
+        SET "Reported Nurse Aide Staffing Hours per Resident per Day" = '0'
+        WHERE "State or Nation" = 'WI'
+        """
     )
     connection.close()
     zero_result = load_staffing_benchmark_context(database)
