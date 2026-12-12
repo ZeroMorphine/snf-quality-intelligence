@@ -246,6 +246,34 @@ def test_rejects_forecast_or_threshold_promotion(
         verifier.verify_dashboard_mvp(database)
 
 
+def test_rejects_benchmark_context_with_unaccepted_source_lineage(
+    tmp_path: Path, monkeypatch
+) -> None:
+    database, _ = _prepare(tmp_path, monkeypatch)
+    benchmarks = _loader_results()[2]
+    benchmarks["run_metadata"]["source_p0_database_sha256"] = "unexpected-hash"
+    monkeypatch.setattr(
+        verifier, "load_benchmark_context", lambda path: benchmarks, raising=False
+    )
+
+    with pytest.raises(ValueError, match="benchmark"):
+        verifier.verify_dashboard_mvp(database)
+
+
+def test_rejects_benchmark_context_with_inconsistent_status_counts(
+    tmp_path: Path, monkeypatch
+) -> None:
+    database, _ = _prepare(tmp_path, monkeypatch)
+    benchmarks = _loader_results()[2]
+    benchmarks["status_counts"]["context_only"] = 19
+    monkeypatch.setattr(
+        verifier, "load_benchmark_context", lambda path: benchmarks, raising=False
+    )
+
+    with pytest.raises(ValueError, match="benchmark"):
+        verifier.verify_dashboard_mvp(database)
+
+
 def test_fails_when_database_changes_during_loader_reads(
     tmp_path: Path, monkeypatch
 ) -> None:
