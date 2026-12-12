@@ -55,7 +55,12 @@ def _provider_attributes() -> dict[str, object]:
     }
 
 
-def _benchmark_row(geography: str, *, processing_date: str = "2026-11-01") -> dict[str, str | None]:
+def _benchmark_row(
+    geography: str,
+    *,
+    processing_date: str = "2026-11-01",
+    overrides: dict[str, str | None] | None = None,
+) -> dict[str, str | None]:
     values: dict[str, str | None] = {
         "State or Nation": geography,
         "Processing Date": processing_date,
@@ -80,6 +85,7 @@ def _benchmark_row(geography: str, *, processing_date: str = "2026-11-01") -> di
         "Case-Mix Total Nurse Staffing Hours per Resident per Day": "3.90" if geography == "WI" else "3.87",
         "Case-Mix Weekend Total Nurse Staffing Hours per Resident per Day": "3.43" if geography == "WI" else "3.41",
     })
+    values.update(overrides or {})
     return values
 
 
@@ -97,6 +103,7 @@ def _build_database(
     source_dataset_id: str = "xcdc-v8bm",
     target_ccn: str = "525554",
     invariance_verified: bool = True,
+    p1_overrides: dict[str, dict[str, str | None]] | None = None,
 ) -> Path:
     connection = duckdb.connect(str(path))
     connection.execute(
@@ -135,7 +142,11 @@ def _build_database(
     )
     connection.execute(f"CREATE TABLE state_us_averages ({definitions})")
     for _ in range(wi_rows):
-        row = _benchmark_row("WI", processing_date=p1_processing_date)
+        row = _benchmark_row(
+            "WI",
+            processing_date=p1_processing_date,
+            overrides=(p1_overrides or {}).get("WI"),
+        )
         columns = ["State or Nation", *P1_COLUMNS, "Processing Date"]
         connection.execute(
             "INSERT INTO state_us_averages VALUES ("
@@ -144,7 +155,11 @@ def _build_database(
             [row.get(column) for column in columns],
         )
     for _ in range(nation_rows):
-        row = _benchmark_row("NATION", processing_date=p1_processing_date)
+        row = _benchmark_row(
+            "NATION",
+            processing_date=p1_processing_date,
+            overrides=(p1_overrides or {}).get("NATION"),
+        )
         columns = ["State or Nation", *P1_COLUMNS, "Processing Date"]
         connection.execute(
             "INSERT INTO state_us_averages VALUES ("
@@ -294,3 +309,35 @@ def test_loader_preserves_database_hash(tmp_path: Path) -> None:
 
     after = hashlib.sha256(database.read_bytes()).hexdigest()
     assert after == before
+
+
+
+def test_preserves_missing_blank_and_zero_in_p1_geography_values(
+    tmp_path: Path,
+) -> None:
+    column = "Reported Nurse Aide Staffing Hours per Resident per Day"
+    database = _build_database(
+        tmp_path / "p1-value-states.duckdb",
+        p1_overrides={
+            "WI": {column: None},
+            "NATION": {column: ""},
+        },
+    )
+
+    result = load_staffing_benchmark_context(database)
+    aide = next(item for item in result["entries"] if item["key"] == "nurse_aide_hours")
+
+    assert aide["wisconsin"] == {"value": None, "state": "missing_value"}
+    assert aide["national"] == {"value": "", "state": "blank"}
+
+    connection = duckdb.connect(str(database))
+    connection.execute(
+        'UPDATE state_us_averages SET "Reported Nurse Aide Staffing Hours per Resident per Day" = \'0\' '
+        'WHERE "State or Nation" = \'WI\''
+    )
+    connection.close()
+    zero_result = load_staffing_benchmark_context(database)
+    zero_aide = next(
+        item for item in zero_result["entries"] if item["key"] == "nurse_aide_hours"
+    )
+    assert zero_aide["wisconsin"] == {"value": "0", "state": "present"}
