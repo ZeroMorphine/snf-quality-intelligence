@@ -152,7 +152,7 @@ def test_claims_selection_exposes_overlap_warning(monkeypatch) -> None:
 
     assert not app.exception
     assert any("overlap" in item.value.lower() for item in app.warning)
-    assert "claims" in app.selectbox[0].options
+    assert app.selectbox[0].value == "claims"
 
 
 def test_shows_actionable_error_when_loader_rejects_database(monkeypatch) -> None:
