@@ -105,7 +105,7 @@ def _validate_entries(
         family = entry["source_family"]
         code = entry["measure_code"]
         if column not in headers or column in {GEOGRAPHY_FIELD, PROCESSING_DATE_FIELD}:
-            raise ValueError(f"Crosswalk benchmark column is absent or reserved: {column}")
+            raise ValueError(f"Benchmark header is absent or reserved: {column}")
         if column in seen_columns:
             raise ValueError(f"Duplicate benchmark column in crosswalk: {column}")
         seen_columns.add(column)

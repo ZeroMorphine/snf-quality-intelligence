@@ -24,7 +24,7 @@ def entry(
     resident_type: str = "Long Stay",
     p0_value_field: str = "four_quarter_average_score",
     published_measure_period: str = "2025Q3-2026Q2",
-    unit: str = "percent",
+    unit: str = "percentage",
     difference_unit: str = "percentage_points",
     status: str = "context_only",
 ) -> dict:
