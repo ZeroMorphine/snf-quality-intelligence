@@ -184,3 +184,31 @@ def test_follows_offsets_until_reported_total_is_retrieved(tmp_path: Path) -> No
         ["0"],
         ["2"],
     ]
+
+
+def test_rejects_repeated_page_when_cms_omits_total_count(tmp_path: Path) -> None:
+    repeated_page = {
+        "results": [{"cms_certification_number_ccn": "525554", "measure_code": "401"}]
+    }
+    payloads: list[object] = [
+        {"identifier": "djen-97ju", "title": "MDS"},
+        repeated_page,
+        repeated_page,
+    ]
+    acquirer = CMSP0Acquirer(
+        opener=response_sequence(payloads, []),
+        clock=fixed_clock,
+    )
+
+    with pytest.raises(CMSIngestionError, match="repeated a page response"):
+        acquirer.acquire(tmp_path, page_size=1)
+
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_refuses_output_inside_repository() -> None:
+    repository_output = Path(__file__).resolve().parents[2] / "raw-cms-test-output"
+    acquirer = CMSP0Acquirer(opener=response_sequence([], []), clock=fixed_clock)
+
+    with pytest.raises(ValueError, match="outside the Git repository"):
+        acquirer.acquire(repository_output)
