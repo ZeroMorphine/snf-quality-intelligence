@@ -20,6 +20,8 @@ This is a portfolio and decision-support prototype, not a clinical product, regu
 - Distinguish publication snapshots from distinct reporting periods; overlapping periods are not independent observations.
 - Suppress forecasts when history, comparability, or validation evidence is inadequate.
 - Keep the application local-first and intentionally small. No microservices, Kubernetes, hosted database, mandatory LLM, or resident-level prediction in the MVP.
+- **Owner-approved P1 exception (2026-12-12):** TASK-0013 is authorized to acquire only CMS State US Averages (`xcdc-v8bm`) for Wisconsin and U.S. benchmark research. This is a narrow exception to the four-source P0 approval. It does not authorize Survey Summary (`tbry-pc2d`), Health Deficiencies (`r5ix-sfxw`), Penalties (`g6vv-u9sr`), P2 Ownership (`y2hd-n93e`), or any other P1/P2 source.
+- The P1 approval does not expand or modify the P0 ingestion/Silver contracts. The State US Averages source is a cross-sectional snapshot; benchmark comparisons require a documented measure/units/population crosswalk and a defensible temporal basis. Ambiguous fields are context-only or suppressed, not forced into a comparison.
 
 ## Planned stack
 
@@ -27,7 +29,7 @@ Python, uv, Streamlit, DuckDB, pandas, Plotly, Pandera, pytest, Ruff, and GitHub
 
 ## Project status
 
-**Phase 3 — data foundation.** TASK-0007's bounded historical comparability assessment, TASK-0008's immutable acquisition, TASK-0009's offline validation, and TASK-0010's Silver transformation are technically complete; TASK-0010 was owner-accepted on 2026-12-11. The retained P0 snapshot contains 69 records across four sources. Silver includes deterministic JSONL outputs, complete record-to-Bronze lineage, and preserved source attributes; Bronze remains unchanged. The latest TASK-0010 verification passed 22 focused tests, 65 full-suite tests, Ruff, and `git diff --check`. The 87 additional Provider attributes are retained with value states but are not all semantically mapped. TASK-0011 DuckDB analytical storage is owner-authorized on a separate feature branch. Predictive eligibility and forecast development remain gated by historical evidence and later owner review.
+**Phase 4 — descriptive analytics.** TASK-0007's bounded historical comparability assessment, TASK-0008's immutable P0 acquisition, TASK-0009's offline validation, TASK-0010's Silver transformation, and TASK-0011's DuckDB analytical store are complete. TASK-0012 facility-profile verification was owner-accepted on 2026-12-12: 12 mapped fields matched the current CMS Provider Information record, with zero differences. Its evidence report is committed locally as `8b53339` on `phase-0/task-0012-facility-profile-verification` and is pending integration into the remote task branch. TASK-0013's acquisition of the single P1 State US Averages source is owner-authorized; acquisition, field-level comparability review, and benchmark calculations are not yet complete.
 
 See [CMS live discovery](docs/CMS_LIVE_DISCOVERY.md), [historical archive inventory](docs/CMS_HISTORICAL_ARCHIVE_INVENTORY.md), [measure comparability](docs/CMS_MEASURE_COMPARABILITY.md), [source registry](docs/CMS_SOURCE_REGISTRY.md), [ingestion instructions and evidence](docs/CMS_INGESTION.md), and the [task checklist](tasks/todo.md).
 
