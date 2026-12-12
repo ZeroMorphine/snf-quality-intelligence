@@ -1,10 +1,10 @@
 # TASK-0017 — Interactive Quality Measures Explorer: Automated Verification
 
-**Date:** 2026-12-12  
-**Status:** Implementation and automated checks complete; live Codespaces/browser verification remains open.  
-**Repository:** `ZeroMorphine/snf-quality-intelligence`  
-**Branch:** `phase-0/task-0017-quality-measures`  
-**Draft PR:** [#4](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/4)  
+**Date:** 2026-12-12
+**Status:** Implementation and automated checks complete; live Codespaces/browser verification remains open.
+**Repository:** `ZeroMorphine/snf-quality-intelligence`
+**Branch:** `phase-0/task-0017-quality-measures`
+**Draft PR:** [#4](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/4)
 **Latest commit:** `e4da25367f48eccb826c4b310816dd7a828fa2c9`
 
 ## Implementation
