@@ -207,6 +207,23 @@ def test_rejects_missing_database(tmp_path: Path) -> None:
         load_executive_overview(tmp_path / "missing.duckdb")
 
 
+def test_rejects_observation_grains_without_an_explicit_dashboard_label(
+    tmp_path: Path,
+) -> None:
+    database = _build_database(tmp_path / "overview.duckdb")
+    connection = duckdb.connect(str(database))
+    connection.execute(
+        """
+        INSERT INTO measure_trend_observations
+        VALUES ('525554', 'mds', 'unknown_grain', 'resolved', false, false, '[]')
+        """
+    )
+    connection.close()
+
+    with pytest.raises(ValueError, match="Unsupported TASK-0014 observation grains"):
+        load_executive_overview(database)
+
+
 def test_rejects_duplicate_provider_rows(tmp_path: Path) -> None:
     database = _build_database(tmp_path / "overview.duckdb", duplicate_provider=True)
 

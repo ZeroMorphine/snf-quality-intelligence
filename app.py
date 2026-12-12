@@ -18,7 +18,8 @@ def _display(value: Any) -> str:
 
 
 def _rating(value: Any) -> str:
-    return f"{_display(value)} / 5 stars" if value not in (None, "") else "Not available"
+    rendered = _display(value)
+    return f"{rendered} / 5 stars" if rendered != "Not available" else rendered
 
 
 def main() -> None:
@@ -182,9 +183,18 @@ def main() -> None:
 
     st.subheader("Source processing dates")
     processing_rows = [
-        {"Source": "Provider Information", "Processing date": _display(data["source_processing_dates"]["provider"])},
-        {"Source": "MDS Quality Measures", "Processing date": _display(data["source_processing_dates"]["mds"])},
-        {"Source": "Medicare Claims Quality Measures", "Processing date": _display(data["source_processing_dates"]["claims"])},
+        {
+            "Source": "Provider Information",
+            "Processing date": _display(data["source_processing_dates"]["provider"]),
+        },
+        {
+            "Source": "MDS Quality Measures",
+            "Processing date": _display(data["source_processing_dates"]["mds"]),
+        },
+        {
+            "Source": "Medicare Claims Quality Measures",
+            "Processing date": _display(data["source_processing_dates"]["claims"]),
+        },
     ]
     st.dataframe(processing_rows, hide_index=True, use_container_width=True)
 

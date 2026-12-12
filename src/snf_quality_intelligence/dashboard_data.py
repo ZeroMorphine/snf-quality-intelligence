@@ -200,8 +200,18 @@ def load_executive_overview(
             """,
             [ccn],
         ).fetchall()
+        unknown_grains = {grain for grain, _ in grain_rows} - set(GRAINS)
+        if unknown_grains:
+            raise ValueError(
+                "Unsupported TASK-0014 observation grains: "
+                + ", ".join(sorted(unknown_grains))
+            )
         grain_counts = dict.fromkeys(GRAINS, 0)
         grain_counts.update({grain: count for grain, count in grain_rows})
+        observation_count = connection.execute(
+            "SELECT COUNT(*) FROM measure_trend_observations WHERE ccn = ?",
+            [ccn],
+        ).fetchone()[0]
 
         resolution_rows = connection.execute(
             """
@@ -321,7 +331,7 @@ def load_executive_overview(
             "source_counts": source_counts,
             "trend_counts": {
                 "version_count": version_count,
-                "observation_count": sum(grain_counts.values()),
+                "observation_count": observation_count,
                 "grain_counts": grain_counts,
                 "resolution_status_counts": resolution_status_counts,
             },
