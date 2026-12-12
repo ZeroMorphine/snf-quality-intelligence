@@ -97,8 +97,12 @@ def _install_loaders(monkeypatch, database_path: Path, *, mutate: bool = False) 
 
     monkeypatch.setattr(verifier, "load_executive_overview", load_overview, raising=False)
     monkeypatch.setattr(verifier, "load_measure_explorer", load_explorer, raising=False)
-    monkeypatch.setattr(verifier, "load_survey_deficiency_summary", lambda path: survey, raising=False)
-    monkeypatch.setattr(verifier, "load_staffing_benchmark_context", lambda path: staffing, raising=False)
+    monkeypatch.setattr(
+        verifier, "load_survey_deficiency_summary", lambda path: survey, raising=False
+    )
+    monkeypatch.setattr(
+        verifier, "load_staffing_benchmark_context", lambda path: staffing, raising=False
+    )
 
 
 def _prepare(
