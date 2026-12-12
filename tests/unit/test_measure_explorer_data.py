@@ -1,5 +1,3 @@
-import hashlib
-
 import duckdb
 import pytest
 
@@ -255,6 +253,8 @@ def test_rejects_invalid_lineage_json(tmp_path) -> None:
 
 
 def test_database_hash_is_unchanged_by_explorer_load(tmp_path) -> None:
+    import hashlib
+
     database = _build_database(tmp_path / "trends.duckdb")
     before = hashlib.sha256(database.read_bytes()).hexdigest()
 
