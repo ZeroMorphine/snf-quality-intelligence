@@ -3,7 +3,7 @@
 **Execution date:** 2026-12-13  
 **Branch:** `phase-0/task-0014a-measure-coverage-audit`  
 **Target:** Bethel Home — Miravida Living, CCN `525554`  
-**Status:** Read-only audit, per-measure interpretation, and Python 3.12 full-suite verification complete; owner review remains open.
+**Status:** Read-only audit, per-measure interpretation, and technical/evidence review accepted for the owner-directed descriptive handoff. This acceptance does not set forecast policy, thresholds, history minima, or eligibility.
 
 ## Accepted input and immutability
 
@@ -147,7 +147,7 @@ The user installed CPython **3.12.16**, recreated the environment with `uv sync 
 - The same dashboard test is included in that passing full-suite run; therefore the standalone timeout is not deterministic under the same Python 3.12 environment. Its trigger has not been isolated.
 - Do not increase the timeout, weaken the test, or change dashboard code without a reproducible root cause.
 
-The earlier PR head passed GitHub Actions [run 49141294948](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49141294948): Python 3.12.16, **316 tests passed**, and Ruff **All checks passed**. The reconciled A head `0974ebe02b3d86f734432341de542fa4cef1ceac` subsequently passed [run 49151919958](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49151919958): Python 3.12.16, **317 tests passed in 11.36 seconds**, and Ruff **All checks passed**.
+The current PR head also passed GitHub Actions [run 49141294948](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49141294948): Python 3.12.16, **316 tests passed**, and Ruff **All checks passed**.
 
 ## Interpretation, controls, and remaining work
 
@@ -155,4 +155,4 @@ The audit supports a descriptive coverage map, not a deterioration assessment. T
 
 The accepted TASK-0014 DuckDB and the generated JSON report remain outside Git. No CMS source was refreshed or newly acquired, no database was written, no schema or dependency was changed, and no project data was transmitted to Hex or another external analytics provider.
 
-TASK-0007's bounded three-vintage historical-comparability assessment was owner-accepted on 2026-12-13 for the sampled archives and documented limitations only. TASK-0020 direction/threshold/history approvals remain pending. TASK-0021 forecasting remains gated. PR #21 remains a draft, open, and unmerged; its TASK-0020 base and A head histories are diverged, so branch-history resolution requires an owner-directed integration decision.
+TASK-0007's bounded three-vintage historical-comparability assessment was owner-accepted on 2026-12-13 for its sampled archives and documented limitations only. TASK-0020 direction/threshold/history approvals remain pending. TASK-0021 forecasting remains gated. A and T20 history are integrated by two-parent merge commit `af28356a196c93b0e26460cd9741ae84cffec2b2`; integration-head GitHub Actions [run 49156126931](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49156126931) passed its test and Ruff steps. PR #21 remains open/draft/unmerged and mergeable; merging the PR is a separate owner action.
