@@ -1,7 +1,7 @@
 # Dashboard MVP Data Verification — Evidence
 
 **Date:** 2026-12-12  
-**Status:** Technical CI, live artifact verification, and viewport acceptance complete; keyboard-navigation acceptance remains unverified  
+**Status:** Technical CI, live artifact verification, viewport acceptance, and manual keyboard-navigation acceptance complete; formal owner acceptance remains open  
 **Branch:** `phase-0/dashboard-mvp-verifier-reconciled`  
 **Base:** `phase-0/task-0020-deterioration-eligibility-reconciled` at `66981b5bb3cd550b8706faf97c524fc502ccf60b`  
 **Implementation verification head:** `a374140c2867f7c48439bfb315bdc33020935dff`  
@@ -98,14 +98,14 @@ The database was independently hashed immediately before and after the complete 
 
 The owner reported that `diff -u /tmp/snf-dashboard-db-before.sha256 /tmp/snf-dashboard-db-after.sha256` produced no output. The browser session therefore left the accepted DuckDB artifact unchanged.
 
-**Keyboard-navigation status:** source inspection found Streamlit-native multipage navigation, four native selectboxes on Quality Measures, and seven expander sections across the five views. Existing AppTests exercise the selectboxes' programmatic state, but do not simulate real keyboard events. Manual browser keyboard-navigation acceptance remains unverified. Browser-console cleanliness and network-request inspection were not assessed.
+**Keyboard-navigation status:** The owner completed manual keyboard-navigation inspection and confirmed that navigation and interactive controls work using the keyboard. This is owner-reported browser acceptance, not automated keyboard testing. Browser-console cleanliness and network-request inspection were not assessed.
 
 ## Remaining acceptance and governance
 
 - [x] Live verifier passed against the accepted external TASK-0014 artifact.
 - [x] Independent before/after DuckDB hash comparison passed for the full browser session.
 - [x] All five views rendered at all four specified viewport widths (20/20).
-- [ ] Keyboard-navigation inspection remains unverified.
+- [x] Owner-confirmed manual keyboard-navigation inspection passed.
 
 CI uses temporary files and stubbed loader results; it proves orchestration and fail-closed contracts, not live-artifact correctness. The owner-side live verifier covers the accepted artifact and read-only loader path; manual browser acceptance covers viewport rendering and database integrity.
 
