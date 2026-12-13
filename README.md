@@ -99,9 +99,20 @@ TASK-0020 technical implementation and CI verification are complete on the featu
 
 ### Descriptive-trend follow-up: TASK-0014A — Read-only Per-Measure Coverage Audit
 
-The audit code and synthetic tests are present. CI run [49132105521](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49132105521) passed 316 tests and Ruff on Python 3.12.16. The first Codespaces read-only audit has now passed against the accepted external TASK-0014 database: 21 policy measures processed, 90 displayable MDS quarter points, zero forecast-eligible measures, and identical database SHA-256 before/after. The report remains outside Git; detailed per-measure review is pending. Codespaces full-suite verification had 315 passes and one Streamlit AppTest timeout under Python 3.14; a Python 3.12 rerun remains open. [Live evidence](docs/superpowers/evidence/2026-12-13-task-0014a-codespaces-coverage-audit.md) · [Draft PR #21](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/21).
+The read-only audit and per-measure review have run against the accepted external TASK-0014 database. The audit processed all 21 policy measures and reconciled **151 canonical observations** across 90 MDS quarter points, 45 rolling four-quarter windows, four annual MDS periods, and 12 claims reporting periods; it also retained the 243 publication/source-occurrence versions as separate lineage records. All 151 observations were resolved and present, with no unmapped policy keys. The accepted database SHA-256 was identical before and after the audit.
 
-TASK-0014A is descriptive-only. It does not set a minimum history count, change TASK-0020 gate states, approve deterioration classifications or forecasts, alter the accepted database, acquire data, or transmit data to Hex.
+The per-measure review found:
+- 15 MDS measures with six displayable quarter points each, covering 2025Q1–2026Q2.
+- 10 measures with one continuous six-quarter descriptive segment.
+- Five measures split into separate specification-consistent segments: 401, 451, 479, and 480 at the V16-to-V18 boundary effective 2026-01-01; 481 at its legacy-to-hybrid boundary effective 2026-01-01. Each has four pre-boundary and two post-boundary quarter points; do not bridge those segments.
+- Annual measures 454 and 472 each have two annual periods and no quarterly points.
+- Claims measures 521, 522, 551, and 552 each have three exact reporting periods; all are overlapping and are not independent quarterly observations.
+
+All 21 policy records retain their TASK-0020 states: 17 descriptive-only, four suppressed, and zero forecast-eligible. Proposed direction, owner-review-required threshold/history, and not-started chronological-validation states remain unchanged. The scheduled 2027-01-01 removals, hybrid respecification, and V19 risk-adjustment events remain explicit in the audit timeline.
+
+GitHub Actions run [49141294948](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49141294948) passed 316 tests and Ruff on Python 3.12.16. The Codespaces Python 3.12.16 full-suite rerun also passed **316 tests**. One standalone invocation of the dashboard AppTest timed out after three seconds, but the same test passed in the immediately following full suite; its trigger remains unisolated, so no timeout increase or test weakening was made. [Live evidence](docs/superpowers/evidence/2026-12-13-task-0014a-codespaces-coverage-audit.md) · [Draft PR #21](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/21).
+
+TASK-0014A remains descriptive-only. It does not set a minimum history count, change TASK-0020 gate states, approve deterioration classifications or forecasts, alter the accepted database, acquire data, or transmit data to Hex. TASK-0007 owner review and TASK-0020 policy approvals remain open; TASK-0021 is still gated. PR #21 remains draft and unmerged pending owner review.
 
 TASK-0011's remote feature-branch/evidence integration and owner-acceptance status remains separately recorded as unresolved in the task checklist. Do not silently close it.
 
