@@ -111,7 +111,13 @@ def _json_list(value: str | None, *, label: str) -> list[str]:
     return parsed
 
 
-def _policy_maps(config_dir: Path) -> tuple[dict[tuple[str, str, str], dict[str, Any]], list[dict[str, Any]]]:
+def _policy_maps(
+    config_dir: Path,
+) -> tuple[
+    dict[tuple[str, str, str], dict[str, Any]],
+    list[dict[str, Any]],
+    list[dict[str, Any]],
+]:
     crosswalk = _read_json(config_dir / "benchmark_crosswalk.json", label="measure crosswalk")
     policy = _read_json(
         config_dir / "measure_deterioration_policy.json",
@@ -221,6 +227,19 @@ def _policy_maps(config_dir: Path) -> tuple[dict[tuple[str, str, str], dict[str,
                     "effective_date": lifecycle.get("effective_date"),
                     "status": lifecycle.get("status"),
                     "description": lifecycle.get("effect"),
+                    "source": "config/measure_deterioration_policy.json",
+                }
+            )
+        if "scheduled_risk_adjustment_update_2027" in item.get("reason_codes", []):
+            timeline.append(
+                {
+                    "event_type": "scheduled_risk_adjustment_update",
+                    "measure_code": item.get("measure_code"),
+                    "effective_date": "2027-01-01",
+                    "description": (
+                        "CMS MDS V19 risk-adjustment recalibration; retain the "
+                        "pre- and post-effective-date measure segments separately."
+                    ),
                     "source": "config/measure_deterioration_policy.json",
                 }
             )
@@ -486,6 +505,12 @@ def audit_measure_coverage(
             raise ValueError("Trend database run metadata is not marked passed")
         if metadata["source_tables_unchanged"] is not True:
             raise ValueError("Trend database source-table invariance was not verified")
+        if (
+            not metadata["source_database_sha256_before"]
+            or metadata["source_database_sha256_before"]
+            != metadata["source_database_sha256_after"]
+        ):
+            raise ValueError("TASK-0013 source database hash invariance was not verified")
 
         rows = connection.execute(
             f"""
@@ -570,6 +595,8 @@ def audit_measure_coverage(
             "created_at_utc": metadata["created_at_utc"],
             "validation_status": metadata["validation_status"],
             "source_tables_unchanged": metadata["source_tables_unchanged"],
+            "source_database_sha256_before": metadata["source_database_sha256_before"],
+            "source_database_sha256_after": metadata["source_database_sha256_after"],
             "version_count": version_count,
             "observation_count": len(observations),
         },
