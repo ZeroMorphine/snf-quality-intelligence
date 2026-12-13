@@ -48,7 +48,7 @@ The two source processing dates are shown independently. The P1 processing date 
 - `config/staffing_benchmark_crosswalk.json`: separate staffing-specific field and geography contract.
 - `src/snf_quality_intelligence/staffing_benchmark_data.py`: strict read-only P0/P1 loader, unique-row and run-metadata validation, allowed-geography-only selection, source-state preservation, and staffing crosswalk hash.
 - `pages/4_Staffing_Benchmarks.py`: staffing rating, reported hours, turnover, case-mix, facility-only values and footnotes; distinct WI/NATION and NATION-only tables.
-- `tests/unit/test_staffing_benchmark_crosswalk.py`: 16/8 mapping counts and geography-policy rules.
+- `tests/unit/test_staffing_benchmark_crosswalk.py`: exact P0/P1 field, geography, and storage assertions for all 16 context mappings, plus the exact eight facility-only fields.
 - `tests/unit/test_staffing_benchmark_data.py`: source identity/schema, exact-one-row, metadata consistency, U.S.-only no-WI selection, facility-only values, missing/blank/null/zero distinctions, and read-only hash invariance.
 - `tests/unit/test_staffing_benchmarks_app.py`: displayed context, U.S.-only table shape, source dates, footnotes, and error states.
 - `docs/superpowers/specs/2026-12-12-task-0019-staffing-benchmark-analytics-design.md` and `docs/superpowers/plans/2026-12-12-task-0019-staffing-benchmark-analytics.md`.
@@ -76,6 +76,18 @@ A local `git diff --check` was not run because implementation used the GitHub re
 - Live Codespaces rendering, external DB values, keyboard navigation, and responsive layout checks remain unverified.
 - The page does not calculate staffing adequacy, comparison deltas, scores, rankings, compliance judgments, forecasts, or operational recommendations.
 - No PHI or resident-level data was used.
+
+## Review follow-up verification — 2026-12-13
+
+The TASK-0019 review follow-up pinned the full source mapping contract in tests and removed the unsupported November 2026 label from the CMS dictionary citation. The evidence now cites Table 3 without assigning a revision month because the CMS-hosted PDF's extracted text and sampled rendered footers disagree on the document date.
+
+GitHub Actions [run 49070913931](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49070913931) passed on branch head `36d8dae05b92b817ba4e9cfdd19c5784cdde00ac`:
+
+- Python 3.12.16
+- `uv run pytest`: **281 passed in 9.51 seconds**
+- `uv run ruff check .`: **All checks passed**
+
+This automated verification does not replace the owner-side live Codespaces review of actual staffing values, geography-specific displays, footnotes, and external database hash invariance.
 
 ## Governance
 
