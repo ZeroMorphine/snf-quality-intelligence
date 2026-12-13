@@ -100,6 +100,8 @@ def test_loads_cycle_summary_fields_and_their_cms_semantics(tmp_path: Path) -> N
     assert result["provider_name"] == "Bethel Home — Miravida Living"
     assert result["source_dataset_id"] == "4pq5-n9py"
     assert result["source_processing_date"] == "2026-10-01"
+    assert result["lineage"] is None
+    assert result["source_record_sha256"] is None
     assert set(result["fields"]) == set(SURVEY_DEFICIENCY_FIELDS)
     assert result["fields"]["rating_cycle_1_number_of_standard_health_deficiencies"] == {
         "value": "0",

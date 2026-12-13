@@ -131,6 +131,19 @@ def main() -> None:
             "conclusions, or operational recommendations are calculated."
         )
 
+    with st.expander("Source lineage"):
+        lineage = data.get("lineage") or {}
+        if lineage:
+            st.write(f"Bronze snapshot: {lineage.get('bronze_snapshot_id', 'Not available')}")
+            st.write(f"Bronze page: {lineage.get('bronze_page_file', 'Not available')}")
+            st.write(f"Bronze record index: {lineage.get('bronze_record_index', 'Not available')}")
+        else:
+            st.caption("Bronze snapshot lineage is not available in this database.")
+        source_hash = data.get("source_record_sha256")
+        if source_hash:
+            st.caption("Source record SHA-256")
+            st.code(source_hash)
+
     st.caption(
         "Public facility-level CMS source data for human review. This summary is "
         "not a current compliance determination and does not replace review of "

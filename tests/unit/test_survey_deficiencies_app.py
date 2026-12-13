@@ -104,6 +104,12 @@ def _summary() -> dict:
         "provider_name": "Bethel Home — Miravida Living",
         "source_dataset_id": "4pq5-n9py",
         "source_processing_date": "2026-10-01",
+        "lineage": {
+            "bronze_snapshot_id": "cms-p0-2026-10-01",
+            "bronze_page_file": "provider_information/page-0001.json",
+            "bronze_record_index": 7,
+        },
+        "source_record_sha256": "a" * 64,
         "fields": fields,
     }
 
@@ -156,6 +162,7 @@ def test_renders_provider_cycle_summary_with_scope_disclosures(monkeypatch) -> N
     assert "cycle 2/3" in visible_text
     assert "processing date" in visible_text
     assert app.dataframe
+    assert app.expander[0].label == "Source lineage"
     table_text = " ".join(table.value.to_string(index=False) for table in app.dataframe)
     assert "Cycle 2/3 total health deficiencies (combined period)" in table_text
     assert "Infection-control inspection citations (past three years)" in table_text
