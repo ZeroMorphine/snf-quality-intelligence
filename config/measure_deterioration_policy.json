@@ -145,12 +145,17 @@
       },
       "forecast_disposition": "descriptive_only",
       "reason_codes": [
+        "scheduled_risk_adjustment_update_2027",
+        "specification_and_risk_adjustment_segment_required",
         "direction_owner_review_required",
         "meaningful_change_threshold_unresolved",
         "minimum_history_requirement_unresolved",
         "chronological_validation_incomplete"
       ],
-      "series_notes": [],
+      "series_notes": [
+        "specification_and_risk_adjustment_segment_required",
+        "scheduled_risk_adjustment_update_2027"
+      ],
       "evidence": {
         "project_measure_crosswalk": "config/benchmark_crosswalk.json",
         "project_comparability": "docs/CMS_MEASURE_COMPARABILITY.md",
