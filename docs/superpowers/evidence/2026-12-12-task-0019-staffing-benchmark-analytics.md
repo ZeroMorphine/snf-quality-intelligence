@@ -37,8 +37,9 @@ Crosswalk coverage:
 - **8 facility-only fields** (case-mix index ratio, case-mix nurse aide/LPN staffing, and five adjusted staffing measures) have no crosswalked P1 counterpart.
 - **6 footnote annotations** are shown separately.
 
-CMS's Nursing Home Data Dictionary (Table 3, State and US Averages file variables) explicitly marks the seven fields listed above as U.S. values calculated quarterly and used in adjusted staffing. Other staffing columns in Table 3 have state and national values. The [CMS Provider Information catalog](https://data.cms.gov/provider-data/dataset/4pq5-n9py) documents a single provider row with the underlying staffing/turnover fields; the [State US Averages catalog](https://data.cms.gov/provider-data/dataset/xcdc-v8bm) documents the state/national source.
-The [November 2026 CMS Nursing Home Data Dictionary](https://data.cms.gov/provider-data/sites/default/files/data_dictionaries/nursing_home/NH_Data_Dictionary.pdf) is the field-geography reference used for this mapping.
+CMS's Nursing Home Data Dictionary, Table 3 (State and US Averages file variables), identifies the seven fields listed above as U.S. values calculated quarterly and used in adjusted staffing. Other staffing columns in Table 3 have state and national values. The [CMS Provider Information catalog](https://data.cms.gov/provider-data/dataset/4pq5-n9py) documents a single provider row with the underlying staffing/turnover fields; the [State US Averages catalog](https://data.cms.gov/provider-data/dataset/xcdc-v8bm) documents the state/national source.
+
+The CMS-hosted PDF's revision metadata is inconsistent: its extracted text labels the dictionary "updated October 2026", while the visible footers on sampled pages show May and June 2026. To avoid assigning an unsupported revision month, this evidence identifies the source by title and table. The Table 3 field descriptions used for the seven U.S.-only mappings appear on PDF pages 13–14.
 
 The two source processing dates are shown independently. The P1 processing date is not a measure reporting period; the sources do not establish temporal equivalence. No facility-minus-WI or facility-minus-U.S. deltas, peer ranks, traffic lights, composite staffing score, adequacy assessment, or operational action are produced.
 
