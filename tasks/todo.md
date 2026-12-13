@@ -14,7 +14,7 @@
 ## Phase 2 — Historical feasibility
 - [x] TASK-0006: Bounded CMS archive inventory and target-row verification.
 - [x] TASK-0007: Bounded measure comparability assessment.
-- [ ] Owner reviews TASK-0007 feasibility findings before TASK-0021 forecast implementation; TASK-0020 policy definition is separately authorized and active.
+- [x] Owner accepted TASK-0007's bounded three-vintage feasibility/comparability assessment on 2026-12-13; approval is limited to that assessment and its stated limitations. TASK-0020 policy approvals and forecasting gates remain open.
 
 ## Phase 3 — Data foundation
 - [x] TASK-0008: Immutable acquisition and manifests for four owner-approved P0 sources.
@@ -36,8 +36,8 @@
 - [x] TASK-0019: Staffing & Benchmark Analytics — owner-accepted 2026-12-12 after TASK-0018 reconciliation, independent crosswalk review, 281 passing CI tests, Ruff, live Codespaces review, and unchanged TASK-0014 DuckDB hash before/after Streamlit launch. [Evidence](../docs/superpowers/evidence/2026-12-12-task-0019-staffing-benchmark-analytics.md) · [Design](../docs/superpowers/specs/2026-12-12-task-0019-staffing-benchmark-analytics-design.md) · [Plan](../docs/superpowers/plans/2026-12-12-task-0019-staffing-benchmark-analytics.md). PR #12 remains open and unmerged.
 
 ## Phase 6 — Predictive decision support
-- [x] TASK-0020: Measure-specific deterioration definitions and eligibility — **technical implementation complete; owner policy review pending** on `phase-0/task-0020-measure-eligibility`. 21 policies (17 descriptive-only, four suppressed), zero forecast-eligible; thresholds and minimum independent-period counts remain unresolved. CI runs 49073243507 (code/policy head) and 49073741398 (consolidated branch head): 308 tests passed, Ruff passed. [Design](../docs/superpowers/specs/2026-12-12-task-0020-measure-eligibility-design.md) · [Plan](../docs/superpowers/plans/2026-12-12-task-0020-measure-eligibility.md) · [Policy](../config/measure_deterioration_policy.json) · [Evidence](../docs/superpowers/evidence/2026-12-12-task-0020-measure-eligibility.md).
-- [ ] TASK-0021: Baseline forecasts — gated on TASK-0007 owner review, approved direction/threshold/history policy, comparable independent history, and chronological validation design.
+- [x] TASK-0020: Measure-specific deterioration definitions and eligibility — **technical implementation complete; owner policy review pending** on `phase-0/task-0020-measure-eligibility`. 21 policies (17 descriptive-only, four suppressed), zero forecast-eligible; directions remain proposed, thresholds and minimum independent-period counts remain unresolved. TASK-0007 bounded assessment review was owner-accepted 2026-12-13; it does not approve TASK-0020 policy. CI runs 49073243507 and 49073741398: 308 tests passed, Ruff passed. [Design](../docs/superpowers/specs/2026-12-12-task-0020-measure-eligibility-design.md) · [Plan](../docs/superpowers/plans/2026-12-12-task-0020-measure-eligibility.md) · [Policy](../config/measure_deterioration_policy.json) · [Evidence](../docs/superpowers/evidence/2026-12-12-task-0020-measure-eligibility.md) · [Owner review matrix](../docs/superpowers/reviews/2026-12-13-task-0020-owner-policy-review-matrix.md).
+- [ ] TASK-0021: Baseline forecasts — TASK-0007 bounded review is satisfied; still gated on TASK-0020 owner policy approval, sufficient comparable independent history after all boundaries, and chronological validation design/approval. Requires separate authorization.
 - [ ] TASK-0022: Candidate models and chronological validation.
 - [ ] TASK-0023: Calibration and explanations.
 - [ ] TASK-0024: Measure-level decision support and suppression.
