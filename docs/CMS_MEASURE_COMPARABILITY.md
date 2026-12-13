@@ -166,7 +166,7 @@ The crosswalk below separates definition continuity from observed temporal evide
 |---:|---|---|---|
 | 401 | N028.04 (V18; prior N028.03 V16) | Versioned specification lineage; retain manual/version metadata. | Definition lineage documented; insufficient repeated exact periods to validate a trend. |
 | 404 | N029.03 (V16/V18) | Reviewed numerator and exclusions are materially consistent across the manuals examined. | Conditionally comparable by specification; insufficient repeated exact periods in this sample. |
-| 406 | N026.03 | No material code transition identified in the reviewed V16–V19 materials. | Definition continuity provisionally supported; insufficient repeated exact periods. |
+| 406 | N026.03 | No material measure-definition/code transition identified. V19 risk-adjustment Update ID 5 supersedes V18 Update ID 4 effective 2027-01-01. | Definition continuity provisionally supported; retain separate pre/post recalibration segments; insufficient repeated exact periods. |
 | 407 | N024.02 | No material code transition identified in the reviewed V16–V19 materials. | Definition continuity provisionally supported; insufficient repeated exact periods. |
 | 408 | N030.03 | No material code transition identified in the reviewed V16–V19 materials. | Definition continuity provisionally supported; insufficient repeated exact periods. |
 | 409 | N027.02 | Removed from NHQI effective 2027-01-01. | Historical-only; do not extend as a current NHQI measure after removal. |
@@ -197,7 +197,7 @@ The claims appendix comparison found changes to coefficient/reference-year table
 
 ### Risk-adjustment update evidence
 
-The V18→V19 risk-adjustment schedule updates the four reviewed MDS models effective 2027-01-01: long-stay catheter, function, pressure ulcer, and bowel/bladder. The reviewed V18 latest update and V19 new update retain the same covariate labels within each model, but intercepts and coefficients are recalibrated. This is a version boundary, not evidence that other measures use these models. The workbook's four model sheets do not establish risk adjustment for hybrid measures N047.01 or N048.01.
+The V18→V19 risk-adjustment schedule updates four reviewed MDS models effective 2027-01-01: long-stay catheter (PDC 406), function (451), pressure ulcer (479), and bowel/bladder (480). For LS Catheter, the schedule records Update ID 4 under manual specification 18.0 for 2026 and Update ID 5 under specification 19.0 effective 2027-01-01, using assessment data 2024Q4–2025Q3. The LS Catheter coefficient sheet shows changed intercept and covariate coefficients between those update IDs. N026.03 remains the measure reference; this is a risk-adjustment recalibration boundary, not evidence of a changed measure definition. The same covariate labels are retained in the reviewed models, but intercepts and coefficients are recalibrated. This is a version boundary, not evidence that other measures use these models. The workbook's four model sheets do not establish risk adjustment for hybrid measures N047.01 or N048.01.
 
 ### Overall TASK-0007 disposition
 
