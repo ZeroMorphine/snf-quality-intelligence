@@ -101,7 +101,7 @@ If `summary.unmapped_observation_keys` is non-empty, show the exact keys and a w
 7. All existing TASK-0020 gate states are displayed as returned; zero forecast eligibility is explicit.
 8. Unmapped observation keys are visible and not silently discarded.
 9. Missing environment configuration, invalid database/config, and empty timeline states display actionable/explicit messages.
-10. AppTests cover the summary, full matrix, grain separation, gate states, timeline, unmapped keys, and failure states.
+10. AppTests cover the summary, full matrix, grain separation, gate states, multiple timeline events sharing the same effective date, unmapped keys, empty timeline, audit errors, and fail-closed behavior when the database hash changes.
 11. Python 3.12 test suite, Ruff, `uv lock --check`, and `git diff --check` pass in CI/Codespaces.
 12. The accepted database hash remains unchanged; no CMS refresh/acquisition, schema mutation, dependency, raw data commit, Hex transfer, deployment, or merge is included.
 
