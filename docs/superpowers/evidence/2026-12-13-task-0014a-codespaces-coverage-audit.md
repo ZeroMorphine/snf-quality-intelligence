@@ -3,7 +3,7 @@
 **Execution date:** 2026-12-13  
 **Branch:** `phase-0/task-0014a-measure-coverage-audit`  
 **Target:** Bethel Home — Miravida Living, CCN `525554`  
-**Status:** Read-only audit completed; detailed per-measure interpretation remains pending.
+**Status:** Read-only audit, per-measure interpretation, and Python 3.12 full-suite verification complete; owner review remains open.
 
 ## Accepted input and immutability
 
@@ -17,11 +17,11 @@ SHA-256 before audit:
 
 SHA-256 after audit:
 
-`903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`
+`903dc0697ae9f6cce1ec52312beb9e6b2e8b234079b86ed856ead`
 
 The hashes are identical. The audit reported `audit_status=passed`, `database_hash_unchanged=true`, and wrote its JSON report outside the repository.
 
-## Audit output
+## Audit output and reconciliation
 
 Output:
 
@@ -31,32 +31,126 @@ Report SHA-256:
 
 `84c256e98ccb9214e36cc7042095381fee9df53ee5e15a83905760148a541824`
 
-Reported summary:
-- Policy measures processed: **21**
-- Displayable MDS quarter points: **90**
-- Forecast-eligible measures: **0**
+| Report dimension | Result |
+|---|---:|
+| Policy measures | 21 |
+| Source-occurrence versions | 243 |
+| Canonical observations | 151 |
+| Resolved and present observations | 151 |
+| Unmapped observation keys | 0 |
+| MDS quarter-native observations | 90 |
+| MDS four-quarter rolling windows | 45 |
+| MDS annual observations | 4 |
+| Claims reporting-period observations | 12 |
+| Displayable quarter points | 90 |
+| Measures with quarter points | 15 |
+| Measures with at least one consecutive-quarter segment | 15 |
+| Total connected descriptive segments | 20 |
+| Forecast-eligible measures | 0 |
 
-These are aggregate counts only. The actual per-measure row breakdown, contiguous segment inventory, annual/rolling-window coverage, claims overlap details, and specification timeline have not yet been reviewed in the repository evidence. Do not infer that all 90 points form one trajectory or that every measure has quarterly coverage.
+The grain totals reconcile exactly: 90 + 45 + 4 + 12 = 151 canonical observations. The 243 versions are publication/source-occurrence lineage, not additional independent reporting periods. The 45 rolling windows overlap by construction and are not 45 independent observations. The 12 claims periods also overlap and are not quarterized or treated as independent quarters.
 
-## Codespaces verification
+## Per-measure coverage review
 
-The provided Codespaces terminal output shows:
+### Quarterly MDS measures
+
+All 15 quarterly MDS measures have six displayable points from 2025Q1 through 2026Q2. The 90 points are measure-specific and must not be pooled into a common sample or treated as interchangeable outcomes.
+
+**Ten measures have one continuous six-quarter descriptive segment:**
+
+- 404 — loss of too much weight
+- 406 — catheter use
+- 407 — urinary tract infection
+- 408 — depressive symptoms
+- 409 — physical restraints
+- 410 — falls with major injury
+- 415 — long-stay pneumococcal vaccination
+- 430 — short-stay pneumococcal vaccination
+- 434 — short-stay antipsychotic medication
+- 452 — long-stay antianxiety or hypnotic medication
+
+**Five measures have two segments because a documented specification boundary must not be bridged:**
+
+| Measure | Boundary | Legacy/pre-boundary | New/post-boundary |
+|---|---|---|---|
+| 401 | V16 N028.03 → V18 N028.04, effective 2026-01-01 | 4 quarters | 2 quarters |
+| 451 | V16 N035.04 → V18 N035.06, effective 2026-01-01 | 4 quarters | 2 quarters |
+| 479 | V16 N045.01 → V18 N045.02, effective 2026-01-01 | 4 quarters | 2 quarters |
+| 480 | V16 N046.01 → V18 N046.02, effective 2026-01-01 | 4 quarters | 2 quarters |
+| 481 | Legacy N031.04 → Hybrid N047.01, effective 2026-01-01 | 4 quarters | 2 quarters |
+
+Those five measures account for ten of the 20 total connected segments; the other ten measures account for one segment each. No line or change calculation should bridge these specification segments. For 451, 479, and 480, the separate scheduled V19 risk-adjustment event effective 2027-01-01 is also retained in the timeline.
+
+The audit found zero quarter-trajectory footnoted points, conflicts/duplicate observations, or blank/missing observations in these 15 per-measure rows. This is a statement about the reported audit fields, not a claim that the broader source archive has no footnotes.
+
+### Annual-only MDS measures
+
+- 454 — long-stay seasonal influenza vaccination: two annual periods; no quarterly points.
+- 472 — short-stay seasonal influenza vaccination: two annual periods; no quarterly points.
+
+Annual observations stay annual. They are not interpolated into quarters or mixed with the quarterly series.
+
+### Claims-only measures
+
+- 521 — short-stay rehospitalization
+- 522 — short-stay outpatient emergency department visit
+- 551 — long-stay hospitalizations per 1,000 resident days
+- 552 — long-stay outpatient emergency department visits per 1,000 resident days
+
+Each has three exact claims reporting periods. All three periods for each measure have overlap references. Preserve the source date ranges; do not convert them to quarters or count the overlapping windows as independent periods.
+
+## Specification and lifecycle timeline
+
+The audit retained these dated events from the repository configuration:
+
+- **2026-01-01:** V16-to-V18 specification boundaries for 401, 451, 479, and 480.
+- **2026-01-01:** 481 changes from legacy MDS-only N031.04 to the hybrid N047.01 definition, which includes claims/encounter data as well as MDS. Keep legacy and hybrid histories separate.
+- **2027-01-01:** 409 scheduled for removal from NHQI; retain historical descriptive data but do not forecast post-removal NHQI outcomes.
+- **2027-01-01:** 472 scheduled for removal from NHQI; retain historical descriptive data but do not forecast post-removal NHQI outcomes.
+- **2027-01-01:** 410 scheduled for hybrid Falls with Major Injury respecification; do not carry the legacy assessment-only history into the hybrid series.
+- **2027-01-01:** V19 risk-adjustment recalibration events for 451, 479, and 480; retain pre- and post-effective-date segments separately.
+
+These events are specification/lifecycle constraints, not observations or forecasts.
+
+## TASK-0020 policy gates
+
+The audit preserved every existing policy state:
+
+- 17 measures remain `descriptive_only`.
+- Four measures remain `suppressed`: 409, 410, 472, and 481.
+- Zero measures are forecast-eligible.
+- Direction remains `proposed_from_measure_definition`, not owner-approved.
+- Meaningful-change thresholds remain `owner_review_required`.
+- Minimum history requirements remain `owner_review_required`.
+- Chronological validation remains `not_started`.
+
+The five measures with specification-split quarterly histories are not forecast candidates merely because they have descriptive line segments. Even the ten continuous six-quarter segments do not establish an approved history minimum, calibrated threshold, sufficient independent periods, or chronological forecast performance.
+
+## Codespaces and CI verification
+
+### Focused audit and initial execution
+
+The first Codespaces run reported:
 - Focused audit tests: **8 passed in 7.86 seconds**.
-- Full suite: **315 passed, 1 failed**.
 - Ruff: **All checks passed**.
-- The single failure was `tests/unit/test_dashboard_app.py::test_renders_executive_overview_from_read_only_data_contract`, where Streamlit `AppTest` timed out after its 3-second default while running under the Codespaces `.venv` Python **3.14**.
+- Audit status: passed.
+- Database SHA-256 before/after: identical.
 
-The current branch's GitHub Actions run [49132105521](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49132105521) passed the full suite (**316 passed**) and Ruff under Python **3.12.16**. The runtime difference is a plausible explanation for the discrepancy, but has not yet been isolated by a local Python 3.12 rerun. Do not report the Codespaces full-suite result as fully passing until that rerun succeeds or the timeout is otherwise explained.
+### Python 3.12.16 rerun
 
-## Interpretation and boundaries
+The user installed CPython **3.12.16**, recreated the environment with `uv sync --dev --python 3.12`, then ran the dashboard test by itself and the full test suite:
 
-The audit successfully produced the aggregate coverage result and verified that the accepted TASK-0014 DuckDB file was unchanged. It did not refresh CMS sources, create or mutate databases, add dependencies, or transmit data externally. Hex was not used and received no project data.
+- Standalone `tests/unit/test_dashboard_app.py::test_renders_executive_overview_from_read_only_data_contract`: **failed once** because Streamlit `AppTest` timed out after its 3-second default.
+- Immediately following full suite: **316 passed in 12.90 seconds**.
+- The same dashboard test is included in that passing full-suite run; therefore the standalone timeout is not deterministic under the same Python 3.12 environment. Its trigger has not been isolated.
+- Do not increase the timeout, weaken the test, or change dashboard code without a reproducible root cause.
 
-The 90 quarter points establish descriptive coverage, not 90 independent reporting periods, a measure-specific minimum history, deterioration, statistical significance, or forecast readiness. TASK-0007 owner review and all TASK-0020 direction, threshold, history, and chronological-validation gates remain unchanged.
+The current PR head also passed GitHub Actions [run 49141294948](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49141294948): Python 3.12.16, **316 tests passed**, and Ruff **All checks passed**.
 
-## Remaining evidence work
+## Interpretation, controls, and remaining work
 
-1. Print and review the 21 measure rows from the JSON report, including each measure's quarter-point count, contiguous segments, gaps, footnotes, conflicts, first/latest quarter, and policy gate fields.
-2. Review annual, rolling-window, claims-period, overlap, and specification/lifecycle timeline sections.
-3. Rerun the full test suite using Python 3.12.16 to match CI, then record that exact result. Do not weaken the AppTest timeout or modify the unrelated dashboard test simply to obtain a green run.
-4. Keep the JSON report and DuckDB outside Git; only this evidence summary belongs in the repository.
+The audit supports a descriptive coverage map, not a deterioration assessment. The matrix contains no score-value trend analysis, causal interpretation, significance test, minimum-history approval, or forecast. Quarterly points are specific to each measure; annual periods and claims windows remain at their native grains; specification boundaries must remain visible.
+
+The accepted TASK-0014 DuckDB and the generated JSON report remain outside Git. No CMS source was refreshed or newly acquired, no database was written, no schema or dependency was changed, and no project data was transmitted to Hex or another external analytics provider.
+
+TASK-0007 owner review remains open. TASK-0020 direction/threshold/history approvals remain pending. TASK-0021 forecasting remains gated. PR #21 remains a draft, open, and unmerged for owner review.
