@@ -28,11 +28,12 @@
 - [x] TASK-0014: Owner-accepted 2026-12-12 on `phase-0/task-0014-trend-engine-design`; live three-vintage CMS validation and corrected external DuckDB derivative verified. 243 source versions, 151 resolved observations, 6 footnote-28 annual versions, 24 preserved quarter-footnote cells, and all 8 base tables unchanged. Focused tests 62 passed, full suite 200 passed, Ruff and diff check passed. Acceptance closes TASK-0014 only; downstream tasks and merging remain separately gated. [Live evidence](../docs/superpowers/evidence/2026-12-12-task-0014-measure-trends.md) · [Approved design](../docs/superpowers/specs/2026-12-12-task-0014-measure-trend-engine-design.md) · [Implementation plan](../docs/superpowers/plans/2026-12-12-task-0014-measure-trend-engine.md).
 
 ## Phase 5 — Dashboard
+
 - [x] TASK-0015: Executive Overview — owner-accepted 2026-12-12. Codespaces live-data load and Streamlit launch verified; selected database hash unchanged; lockfile committed; 211 local/CI tests, Ruff, and diff checks passed. [Live evidence](../docs/superpowers/evidence/2026-12-12-task-0015-executive-overview.md) · [Design](../docs/superpowers/specs/2026-12-12-task-0015-executive-overview-design.md) · [Plan](../docs/superpowers/plans/2026-12-12-task-0015-executive-overview.md).
-- [x] TASK-0016: Visual Foundation / Facility Profile — owner-accepted 2026-12-12 after CI passed and the owner confirmed the live interactivity review. [Acceptance evidence](../docs/superpowers/evidence/2026-12-12-task-0016-facility-profile.md) · [Design](../docs/superpowers/specs/2026-12-12-task-0016-facility-profile-design.md) · [Plan](../docs/superpowers/plans/2026-12-12-task-0016-facility-profile.md).
-- [x] TASK-0017: Interactive Quality Measures — owner-accepted 2026-12-12. CI passed (234 tests and Ruff); Codespaces lock, full-test, lint, diff, startup, and unchanged-database-hash checks passed; owner confirmed live interactivity review. [Acceptance evidence](../docs/superpowers/evidence/2026-12-12-task-0017-quality-measures.md) · [Design](../docs/superpowers/specs/2026-12-12-task-0017-quality-measures-design.md) · [Plan](../docs/superpowers/plans/2026-12-12-task-0017-quality-measures.md).
-- [ ] TASK-0018: Survey & Deficiency Intelligence.
-- [ ] TASK-0019: Staffing & Benchmark Analytics.
+- [x] TASK-0016: Facility Profile — owner-accepted 2026-12-12. [Acceptance evidence](../docs/superpowers/evidence/2026-12-12-task-0016-facility-profile.md).
+- [x] TASK-0017: Quality Measures — owner-accepted 2026-12-12. [Acceptance evidence](../docs/superpowers/evidence/2026-12-12-task-0017-quality-measures.md).
+- [x] TASK-0018: Survey & Deficiency Summary — owner-accepted 2026-12-13 after live page and lineage review, 252 passing tests, Ruff, diff checks, and unchanged TASK-0014 database hash. [Evidence](../docs/superpowers/evidence/2026-12-12-task-0018-survey-deficiency-summary.md).
+- [ ] TASK-0019: Staffing & Benchmark Analytics — implementation and supporting specification, plan, and tests exist in [PR #12](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/12). Pending reconciliation, review, current verification, and owner acceptance.
 
 ## Phase 6 — Predictive decision support
 - [ ] TASK-0020: Measure-specific deterioration definitions and eligibility.

@@ -1,11 +1,11 @@
 # TASK-0016 — Visual Foundation and Facility Profile: Owner Acceptance Evidence
 
-**Date:** 2026-12-12  
-**Repository:** `ZeroMorphine/snf-quality-intelligence`  
-**Branch:** `phase-0/task-0016-facility-profile`  
-**Base:** TASK-0015 Executive Overview, `9372bde8ee37e1618ff1f0f72d0e641db1def743`  
-**Pull request:** [#3 — TASK-0016 Facility Profile and dashboard visual foundation](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/3)  
-**Status:** Owner-accepted 2026-12-12.
+- **Date:** 2026-12-12
+- **Repository:** `ZeroMorphine/snf-quality-intelligence`
+- **Branch:** `phase-0/task-0016-facility-profile`
+- **Base:** TASK-0015 Executive Overview, `9372bde8ee37e1618ff1f0f72d0e641db1def743`
+- **Pull request:** [#3 — TASK-0016 Facility Profile and dashboard visual foundation](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/3)
+- **Status:** Owner-accepted 2026-12-12.
 
 ## Scope accepted
 
