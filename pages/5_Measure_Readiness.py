@@ -47,9 +47,18 @@ def _quarterly_display_summary(measure: dict[str, Any]) -> str:
     segments = quarter["connected_segments"]
     first = quarter.get("first_displayable_quarter")
     latest = quarter.get("latest_displayable_quarter")
-    period_range = f" ({first}–{latest})" if first and latest else ""
-    run_label = "one compatible run" if segments == 1 else f"{segments} separate runs"
-    return f"{points} quarterly results in {run_label}{period_range}"
+    if first and latest:
+        period_range = f" ({first})" if first == latest else f" ({first}–{latest})"
+    else:
+        period_range = ""
+    result_label = "quarterly result" if points == 1 else "quarterly results"
+    if segments == 0:
+        run_label = "no continuous run"
+    elif segments == 1:
+        run_label = "one continuous run"
+    else:
+        run_label = f"{segments} continuous runs"
+    return f"{points} {result_label}; {run_label}{period_range}"
 
 
 def _forecast_use_label(value: str) -> str:
