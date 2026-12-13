@@ -142,11 +142,12 @@ def test_requires_explicit_database_configuration(monkeypatch) -> None:
 
 def test_renders_all_policy_rows_and_summary_metrics(monkeypatch) -> None:
     monkeypatch.setenv("SNF_QUALITY_DATABASE", "/tmp/accepted-trends.duckdb")
-    _install_audit(monkeypatch)
+    calls = _install_audit(monkeypatch)
 
     app = _render_page()
 
     assert not app.exception
+    assert calls == ["/tmp/accepted-trends.duckdb"]
     assert app.title[0].value == "Measure Readiness"
     metrics = {item.label: item.value for item in app.metric}
     assert metrics == {
@@ -192,7 +193,7 @@ def test_keeps_native_observation_grains_and_policy_gates_separate(monkeypatch) 
     assert row["Threshold status"] == "owner_review_required"
     assert row["History status"] == "owner_review_required"
     assert row["Chronological validation"] == "not_started"
-    assert any("not currently forecast-eligible" in item.value.lower() for item in app.info)
+    assert any("no measures are currently forecast-eligible" in item.value.lower() for item in app.info)
 
 
 def test_renders_each_specification_and_lifecycle_event(monkeypatch) -> None:
@@ -227,3 +228,16 @@ def test_shows_audit_error_without_traceback(monkeypatch) -> None:
 
     assert not app.exception
     assert any("TASK-0014 metadata validation failed" in item.value for item in app.error)
+
+
+
+def test_shows_empty_timeline_explicitly(monkeypatch) -> None:
+    monkeypatch.setenv("SNF_QUALITY_DATABASE", "/tmp/accepted-trends.duckdb")
+    report = _report()
+    report["specification_timeline"] = []
+    _install_audit(monkeypatch, report)
+
+    app = _render_page()
+
+    assert not app.exception
+    assert any("No specification, lifecycle" in item.value for item in app.info)
