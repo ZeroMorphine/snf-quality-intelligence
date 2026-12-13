@@ -93,7 +93,7 @@ def test_all_numeric_thresholds_and_minimum_history_require_owner_review() -> No
         assert policy["history_requirement"]["status"] == "owner_review_required"
 
 
-def test_no_measure_is_initially_forecast_eligible() -> None:
+def test_no_measure_is_forecast_eligible_while_remaining_gates_are_unresolved() -> None:
     for policy in load_measure_deterioration_policy(POLICY_PATH)["measures"]:
         result = evaluate_measure_eligibility(policy)
         assert result["status"] != "eligible"
@@ -423,9 +423,8 @@ def test_policy_specification_version_matches_source_crosswalk(tmp_path: Path) -
 
 
 
-def test_every_descriptive_policy_records_all_unresolved_forecast_gates() -> None:
+def test_every_descriptive_policy_records_all_remaining_forecast_gates() -> None:
     required = {
-        "direction_owner_review_required",
         "meaningful_change_threshold_unresolved",
         "minimum_history_requirement_unresolved",
         "chronological_validation_incomplete",
@@ -434,3 +433,41 @@ def test_every_descriptive_policy_records_all_unresolved_forecast_gates() -> Non
     for policy in load_measure_deterioration_policy(POLICY_PATH)["measures"]:
         if policy["forecast_disposition"] == "descriptive_only":
             assert required.issubset(set(policy["reason_codes"]))
+
+
+def test_owner_approved_direction_mapping_is_recorded_for_all_21_measures() -> None:
+    document = load_measure_deterioration_policy(POLICY_PATH)
+    policies = _policies()
+    expected_higher = {
+        ("mds", code)
+        for code in (
+            "401", "404", "406", "407", "408", "409", "410",
+            "434", "451", "452", "479", "480", "481",
+        )
+    } | {
+        ("claims", code) for code in ("521", "522", "551", "552")
+    }
+    expected_lower = {
+        ("mds", code) for code in ("415", "430", "454", "472")
+    }
+
+    decision = document["owner_decision_record"]["direction_mapping"]
+    assert document["policy_status"] == "owner_direction_approved_remaining_gates_open"
+    assert decision["status"] == "approved"
+    assert decision["approved_on"] == "2026-12-13"
+    assert len(policies) == 21
+    assert {
+        key for key, item in policies.items() if item["direction"] == "higher_is_worse"
+    } == expected_higher
+    assert {
+        key for key, item in policies.items() if item["direction"] == "lower_is_worse"
+    } == expected_lower
+
+    for policy in policies.values():
+        assert policy["direction_status"] == "approved"
+        assert "direction_owner_review_required" not in policy["reason_codes"]
+        assert policy["meaningful_change_threshold"]["status"] == "owner_review_required"
+        assert policy["meaningful_change_threshold"]["value"] is None
+        assert policy["history_requirement"]["status"] == "owner_review_required"
+        assert policy["history_requirement"]["minimum_independent_periods"] is None
+        assert policy["chronological_validation"]["status"] == "not_started"
