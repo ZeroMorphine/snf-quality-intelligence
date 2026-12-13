@@ -275,3 +275,18 @@ def test_shows_empty_timeline_explicitly(monkeypatch) -> None:
 
     assert not app.exception
     assert any("No specification, lifecycle" in item.value for item in app.info)
+
+
+
+def test_fails_closed_when_database_hash_changes(monkeypatch) -> None:
+    monkeypatch.setenv("SNF_QUALITY_DATABASE", "/tmp/accepted-trends.duckdb")
+    report = _report()
+    report["database"]["unchanged"] = False
+    _install_audit(monkeypatch, report)
+
+    app = _render_page()
+
+    assert not app.exception
+    assert any("SHA-256 changed during the audit" in item.value for item in app.error)
+    assert app.metric == []
+    assert app.dataframe == []
