@@ -119,7 +119,7 @@ This subsection preserves the technical reviewer's recommendation; the subsequen
 
 ### Direction mapping
 
-The existing proposed orientation is consistent with the current CMS Provider Data Catalog descriptions reviewed for this handoff:
+The owner-approved direction mapping is consistent with the current CMS Provider Data Catalog descriptions reviewed for this handoff:
 
 - **Higher score is adverse (approved):** MDS 401, 404, 406, 407, 408, 409, 410, 434, 451, 452, 479, 480, 481; claims 521, 522, 551, 552.
 - **Lower score is adverse (approved):** MDS 415, 430, 454, 472.
