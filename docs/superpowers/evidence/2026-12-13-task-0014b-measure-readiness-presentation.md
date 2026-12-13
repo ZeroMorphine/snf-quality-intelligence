@@ -8,7 +8,7 @@
 **Earlier verified branch head:** `40565ad15dd4e8d927019782ef789d6fe883f4cb`  
 **Latest tested implementation commit:** `5cb3cae85805bdd021ba99e94b071bfcce7b86f6`  
 **Integrated branch head:** `d332597a68852e87d9817508c8dd13c4214a566a`  
-**Draft PR:** [#22](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/22), stacked on PR #21  
+**Draft PR:** [#22](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/22), based on the retained TASK-0014A branch  
 **Status:** Technical implementation, code review, and CI are accepted for the owner-directed handoff. TASK-0014B is not yet end-user usability validated: fresh Codespaces visual review of the enhanced summary and representative DON/QAPI comprehension validation remain open.
 
 ## Scope delivered
@@ -135,4 +135,4 @@ This usability standard does not alter source data, measure policy, or forecasti
 
 The CMS V19 manual ZIP was inspected as documentary reference evidence only and retained outside Git. No new facility-level CMS measure dataset was queried, acquired, or refreshed. No accepted DuckDB or other source database was written. No raw measure data or generated report was committed. No project data was sent to Hex or another external provider. No forecast, deterioration classification, risk score, threshold, or minimum-history requirement was created or approved.
 
-TASK-0007's bounded three-vintage historical-comparability assessment was owner-accepted 2026-12-13 for the sampled archive vintages and stated limitations only. TASK-0020 direction/threshold/history approvals remain pending. TASK-0021 forecasting remains gated. PR #22 remains open/draft/unmerged and mergeable against the reconciled A branch; integration does not merge the PR, promote `main`, deploy, or release.
+TASK-0007's bounded three-vintage historical-comparability assessment was owner-accepted 2026-12-13 for the sampled archive vintages and stated limitations only. TASK-0020 direction/threshold/history approvals remain pending. TASK-0021 forecasting remains gated. PR #21 was merged into the TASK-0020 feature branch via `3dd588efb5bcce44e98a416a19dae879fe387b8d`; this is feature-branch integration only. PR #22 remains open/draft/unmerged and mergeable against the retained A branch. Its end-user usability gates remain fresh Codespaces visual review of the enhanced summary/detail view and a representative DON/QAPI comprehension exercise. No PR #22 merge, `main` promotion, deployment, or release is implied.
