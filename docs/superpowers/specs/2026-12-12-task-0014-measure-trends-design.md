@@ -1,6 +1,6 @@
 # TASK-0014 — Measure-Specific Descriptive Trend Design
 
-**Status:** Execution design — proceeding under the owner's TASK-0014 direction, 2026-12-12  
+**Status:** Execution design — proceeding under the owner's TASK-0014 direction, 2026-12-12
 **Target facility:** Bethel Home — Miravida Living, CCN 525554
 
 ## Intent

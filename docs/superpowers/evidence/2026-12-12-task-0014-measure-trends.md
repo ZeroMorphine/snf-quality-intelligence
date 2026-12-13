@@ -1,9 +1,9 @@
 # TASK-0014 — Measure-Specific Descriptive Trend Engine Evidence
 
-**Status:** Implementation and synthetic/full-suite CI verification complete. Live archive execution and owner acceptance remain pending.  
-**Target facility:** Bethel Home — Miravida Living, CCN 525554  
-**Feature branch:** phase-0/task-0014-measure-trends  
-**Base commit:** 61f8aa354adaaaa310ccfaccd6cf3cac8917be81  
+**Status:** Implementation and synthetic/full-suite CI verification complete. Live archive execution and owner acceptance remain pending.
+**Target facility:** Bethel Home — Miravida Living, CCN 525554
+**Feature branch:** phase-0/task-0014-measure-trends
+**Base commit:** 61f8aa354adaaaa310ccfaccd6cf3cac8917be81
 **Verified head:** 3ae911bb7c2f4a62e6fea5366be49d80e9024025
 
 ## Delivered
