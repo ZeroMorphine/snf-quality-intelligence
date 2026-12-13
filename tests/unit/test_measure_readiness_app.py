@@ -252,7 +252,7 @@ def test_renders_each_specification_and_lifecycle_event(monkeypatch) -> None:
         "N028.03 (V16) → N028.04 (V18)" == value
         for value in timeline["Specification change"]
     )
-    assert "scheduled_hybrid_respecification" in set(timeline["Status"])
+    assert "Scheduled — hybrid definition change" in set(timeline["Status"])
 
 
 def test_leadership_summary_explains_history_and_forecast_gates(monkeypatch) -> None:
@@ -282,6 +282,26 @@ def test_leadership_summary_explains_history_and_forecast_gates(monkeypatch) -> 
         "6 quarterly results in 2 separate runs (2025Q1–2026Q2)"
     )
     assert row["Forecast use"] == "Descriptive only"
+
+    annual_row = leadership.loc[leadership["Measure code"] == "454"].iloc[0]
+    assert annual_row["History available"] == "2 annual MDS results"
+    assert annual_row["Quarterly display"] == (
+        "Annual MDS results only; no quarterly series"
+    )
+
+    claims_row = leadership.loc[leadership["Measure code"] == "551"].iloc[0]
+    assert claims_row["History available"] == "3 claims reporting periods"
+    assert claims_row["Quarterly display"] == (
+        "Claims date-range results only; no quarterly series"
+    )
+
+    no_history_row = leadership.loc[leadership["Measure code"] == "552"].iloc[0]
+    assert no_history_row["History available"] == "No matched published results"
+    assert no_history_row["Quarterly display"] == "No quarterly results available"
+
+    suppressed_row = leadership.loc[leadership["Measure code"] == "409"].iloc[0]
+    assert suppressed_row["Forecast use"] == "Suppressed"
+
     assert any("not a performance rating" in item.value.lower() for item in app.info)
     guide = "\\n".join(item.value for item in app.markdown).lower()
     assert "rolling four-quarter windows overlap" in guide

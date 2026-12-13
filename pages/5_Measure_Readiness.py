@@ -284,7 +284,7 @@ periods before discussing a measure in QAPI review.
 
     if summary["forecast_eligible_count"] == 0:
         st.info(
-            "No measures are currently approved for forecasting. This is an "
+            "No measures are approved for forecasting. This is an "
             "evidence and policy safeguard—not a performance rating. Proposed "
             "directions still need owner review; meaningful-change thresholds and "
             "minimum history rules need approval; time-ordered forecast testing "
