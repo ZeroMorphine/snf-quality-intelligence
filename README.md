@@ -72,6 +72,7 @@ TASK-0020 defines the policy and fail-closed rules for the 21 currently crosswal
 - [TASK-0020 implementation plan](docs/superpowers/plans/2026-12-12-task-0020-measure-eligibility.md).
 - [Eligibility implementation](src/snf_quality_intelligence/measure_eligibility.py) and [tests](tests/unit/test_measure_eligibility.py).
 - [Technical evidence and limitations](docs/superpowers/evidence/2026-12-12-task-0020-measure-eligibility.md).
+- [Draft review PR #20](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/20) — open and unmerged; technical completion does not imply owner policy approval.
 
 Initial policy state:
 
