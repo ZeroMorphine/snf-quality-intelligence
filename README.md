@@ -54,7 +54,7 @@ The project uses Python, uv, Streamlit, DuckDB, pandas, Plotly, pytest, Ruff, an
 
 ### Optional research tools
 
-Plugin-directory discovery identified **Data** as a general-purpose analysis app and **Scite** as a scientific-literature/citation research app. They are optional analyst aids, not runtime dependencies or part of the deterministic execution path. Neither was confirmed connected as part of TASK-0020. No dedicated symbolic-mathematics or statistical-modeling plugin was identified in the directory searches. Use local, reproducible Python analysis as the source of truth; do not transmit project data to external apps without separate authorization.
+Plugin discovery identified **Data** as a general-purpose analysis app, **Scite** as a scientific-literature/citation research app, and **Hex** as a connected-source analytics/notebook platform. Hex has been selected only as an optional read-only statistical research aid; its connection is pending and it is not a project runtime dependency, source of truth, policy evaluator, or replacement for the deterministic Python/DuckDB engine. No project database, source file, or data has been transmitted to Hex. Any future transfer requires separate explicit approval. Local, reproducible Python analysis remains authoritative.
 
 ## Current project status
 
@@ -96,6 +96,12 @@ TASK-0020 technical implementation and CI verification are complete on the featu
 - **TASK-0017:** Interactive Quality Measures owner-accepted 2026-12-12.
 - **TASK-0018:** Survey & Deficiency Summary owner-accepted 2026-12-12 after live Codespaces verification.
 - **TASK-0019:** Staffing & Benchmark Analytics owner-accepted 2026-12-12 after independent crosswalk review, CI, and live Codespaces review. The accepted TASK-0014 DuckDB hash was unchanged before and after launch. [Evidence](docs/superpowers/evidence/2026-12-12-task-0019-staffing-benchmark-analytics.md).
+
+### Descriptive-trend follow-up: TASK-0014A — Read-only Per-Measure Coverage Audit
+
+Implementation branch: `phase-0/task-0014a-measure-coverage-audit`, stacked on TASK-0020. The task adds a read-only audit of the accepted TASK-0014 trend derivative, with one coverage/readiness row for each of the 21 configured measures, contiguous MDS quarter-segment counts, separate annual/rolling/claims-grain summaries, and a specification/lifecycle timeline. Its design and plan are recorded in [TASK-0014A design](docs/superpowers/specs/2026-12-13-task-0014a-measure-coverage-audit-design.md) and [implementation plan](docs/superpowers/plans/2026-12-13-task-0014a-measure-coverage-audit.md). The audit code and synthetic tests are present; CI and the actual Codespaces read-only run remain pending. No live per-measure coverage result is claimed until that run is executed.
+
+TASK-0014A is descriptive-only. It does not set a minimum history count, change TASK-0020 gate states, approve deterioration classifications or forecasts, alter the accepted database, acquire data, or transmit data to Hex.
 
 TASK-0011's remote feature-branch/evidence integration and owner-acceptance status remains separately recorded as unresolved in the task checklist. Do not silently close it.
 
