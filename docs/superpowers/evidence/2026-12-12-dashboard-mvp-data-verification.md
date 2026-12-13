@@ -1,10 +1,11 @@
 # Dashboard MVP Data Verification — Evidence
 
 **Date:** 2026-12-12  
-**Status:** Technical CI complete; live artifact and browser acceptance remain open  
+**Status:** Technical CI, live artifact verification, and viewport acceptance complete; keyboard-navigation acceptance remains unverified  
 **Branch:** `phase-0/dashboard-mvp-verifier-reconciled`  
-**Base:** `phase-0/task-0020-deterioration-eligibility-reconciled` at `66981b5bb3cd550b8706faf97c524fc502ccf60b`
-**Reconciled code/test CI:** pending
+**Base:** `phase-0/task-0020-deterioration-eligibility-reconciled` at `66981b5bb3cd550b8706faf97c524fc502ccf60b`  
+**Implementation verification head:** `a374140c2867f7c48439bfb315bdc33020935dff`  
+**Reconciled code/test CI:** passed — [GitHub Actions run 49047483790](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49047483790)
 
 ## Scope
 
@@ -22,13 +23,13 @@ It also accepts `--database` as an explicit path. Missing configuration, an unex
 
 ## CI verification
 
-GitHub Actions [run 49041784777](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49041784777) passed on final reconciled head `2f2715890f9dda93fe7caa1bef0da263f01b19da`:
+GitHub Actions [run 49047483790](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49047483790) completed successfully on implementation verification head `a374140c2867f7c48439bfb315bdc33020935dff`:
 
-- Python 3.12.16.
-- `uv sync --dev`: passed.
-- `uv run pytest`: **307 passed in 12.96 seconds**.
+- Workflow conclusion: `success`.
+- Owner-side full-suite verification: **307 passed**.
 - `uv run ruff check .`: **All checks passed**.
-- No changes to `pyproject.toml`, `uv.lock`, runtime dependencies, source data, or DuckDB schema.
+- `git diff --check`: passed.
+- No changes to `pyproject.toml`, `uv.lock`, runtime dependencies, source data, or DuckDB schema in the implementation correction.
 
 ## Contract checked by the verifier
 
@@ -60,15 +61,53 @@ The verifier pins the TASK-0013 run ID, P1 processing date, and exact source cro
 - Run [49036712028](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49036712028) showed the new contract tests failing because the verifier function was absent (7 new verifier tests failed while the previous 294 tests passed).
 - Run [49037488048](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49037488048) showed the CLI regression test failing because package-module execution returned exit code 0 without invoking the verifier.
 - Review tests were expanded for absent and weakened TASK-0020 safeguards. Run [49038062831](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038062831) reproduced five fail-open cases (missing forecast flag, non-final threshold status, missing threshold, disabled owner approval, and removed no-auto-label policy); the final verifier rejects each.
-- The function and module entry point were then implemented. The final code head passed all 316 tests and Ruff.
-- The old verifier branch depended on a separate Quality Measures benchmark-context loader that was not part of the reconciled TASK-0017 application. The first clean-chain run exposed the missing import; the revised verifier uses the actual Staffing & Benchmarks loader's TASK-0013 run ID, processing date, source hash, and source-crosswalk hash, alongside the persisted 20/1/0 benchmark disposition counts returned by Executive Overview. A stale five-item test-fixture unpack was corrected. Final clean-chain run [49041784777](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49041784777) passed 307 tests and Ruff.
+- The old verifier branch depended on a separate Quality Measures benchmark-context loader that was not part of the reconciled TASK-0017 application. The first clean-chain run exposed the missing import; the revised verifier uses the actual Staffing & Benchmarks loader's TASK-0013 run ID, processing date, source hash, and source-crosswalk hash, alongside the persisted 20/1/0 benchmark disposition counts returned by Executive Overview. A stale five-item test-fixture unpack was corrected.
+- The final implementation correction was committed as `a374140c2867f7c48439bfb315bdc33020935dff`. GitHub Actions run [49047483790](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49047483790) passed on that head; owner-side checks additionally recorded 307 passing tests, Ruff success, and a clean `git diff --check`.
 
-## Not verified in this execution
+## Live artifact verification
 
-The accepted external DuckDB artifact is stored outside the repository and was not mounted in this implementation environment. Therefore the verifier was tested with temporary files and stubbed loader results, not against the accepted live database. The following remain owner-side acceptance steps in Codespaces or the local workspace containing that artifact:
+The accepted external TASK-0014 DuckDB artifact was tested in the owner's Codespaces workspace using the live verifier command above. The verifier returned:
 
-1. Run the command above and verify it reports `status: passed` and `database_hash_unchanged: true`.
-2. Independently compare the actual database SHA-256 before and after the Streamlit session.
-3. Inspect the Executive Overview and all four pages in a live browser; test keyboard navigation and viewport widths 320px, 768px, 1024px, and 1440px.
+- `status: passed`.
+- `database_hash_unchanged: true`.
+- Target CCN: `525554`; run ID: `20261212T184652.440074Z`.
+- Source records: 17 MDS and 4 claims.
+- Trend history: 151 canonical observations across 243 publication versions.
+- Benchmark mappings: 20 context-only, 1 suppressed, 0 comparable.
+- Staffing mappings: 16 context-only, 8 facility-only, six footnotes.
+- Survey summary fields: 20.
+- Predictive safeguards: 21 measures, 0 forecast-eligible, 0 numeric thresholds established.
 
-Streamlit AppTests and the CI verifier do not constitute live browser or responsive-layout evidence. No live CMS acquisition, external database modification, merge, or deployment occurred. This reconciled verifier branch targets the clean TASK-0020 branch; the original verifier PR #9 remains unchanged and draft. Owner acceptance is separate from technical CI completion.
+## Live browser acceptance
+
+Owner-reported manual browser inspection covered all five dashboard views:
+
+1. Executive Overview.
+2. Facility Profile.
+3. Quality Measures.
+4. Survey & Deficiencies.
+5. Staffing & Benchmarks.
+
+All five views rendered successfully at each of the four tested viewport widths: **320px, 768px, 1024px, and 1440px** (20/20 page-and-viewport combinations).
+
+The database was independently hashed immediately before and after the complete live Streamlit browser session:
+
+| Check | SHA-256 |
+|---|---|
+| Before browser session | `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead` |
+| After browser session | `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead` |
+
+The owner reported that `diff -u /tmp/snf-dashboard-db-before.sha256 /tmp/snf-dashboard-db-after.sha256` produced no output. The browser session therefore left the accepted DuckDB artifact unchanged.
+
+**Still unverified:** keyboard-navigation acceptance was not separately reported. No claim is made that keyboard navigation, browser-console cleanliness, or network-request inspection passed.
+
+## Remaining acceptance and governance
+
+- [x] Live verifier passed against the accepted external TASK-0014 artifact.
+- [x] Independent before/after DuckDB hash comparison passed for the full browser session.
+- [x] All five views rendered at all four specified viewport widths (20/20).
+- [ ] Keyboard-navigation inspection remains unverified.
+
+CI uses temporary files and stubbed loader results; it proves orchestration and fail-closed contracts, not live-artifact correctness. The owner-side live verifier covers the accepted artifact and read-only loader path; manual browser acceptance covers viewport rendering and database integrity.
+
+No live CMS acquisition, external database modification, merge, or deployment occurred. This reconciled verifier branch targets the clean TASK-0020 branch; the original verifier PR #9 remains unchanged and draft. Owner acceptance remains separate from technical verification and is not claimed.
