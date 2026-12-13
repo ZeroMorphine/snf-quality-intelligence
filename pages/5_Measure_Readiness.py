@@ -1,4 +1,4 @@
-"""Read-only measure coverage, history, and policy-gate summary."""
+"""Read-only measure history, comparability, and forecast-policy summary."""
 
 from __future__ import annotations
 
@@ -9,6 +9,73 @@ import duckdb
 import streamlit as st
 
 from snf_quality_intelligence.measure_coverage_audit import audit_measure_coverage
+
+
+def _policy_label(value: str | None, labels: dict[str, str]) -> str:
+    if not value:
+        return "Not recorded"
+    return labels.get(value, value.replace("_", " ").capitalize())
+
+
+def _history_summary(measure: dict[str, Any]) -> str:
+    grains = measure["observation_summary"].get("by_grain", {})
+    counts = (
+        ("mds_quarter", "quarterly MDS results"),
+        ("mds_four_quarter_window", "rolling four-quarter windows"),
+        ("mds_annual_period", "annual MDS results"),
+        ("claims_reporting_period", "claims reporting periods"),
+    )
+    parts = [
+        f"{grains[key]} {label}"
+        for key, label in counts
+        if grains.get(key, 0)
+    ]
+    return "; ".join(parts) if parts else "No matched published results"
+
+
+def _quarterly_display_summary(measure: dict[str, Any]) -> str:
+    quarter = measure["quarter_trajectory"]
+    points = quarter["displayable_points"]
+    if not points:
+        grains = measure["observation_summary"].get("by_grain", {})
+        if grains.get("mds_annual_period", 0):
+            return "Annual MDS results only; no quarterly series"
+        if grains.get("claims_reporting_period", 0):
+            return "Claims date-range results only; no quarterly series"
+        return "No quarterly results available"
+
+    segments = quarter["connected_segments"]
+    first = quarter.get("first_displayable_quarter")
+    latest = quarter.get("latest_displayable_quarter")
+    period_range = f" ({first}–{latest})" if first and latest else ""
+    run_label = "one compatible run" if segments == 1 else f"{segments} separate runs"
+    return f"{points} quarterly results in {run_label}{period_range}"
+
+
+def _forecast_use_label(value: str) -> str:
+    return _policy_label(
+        value,
+        {
+            "descriptive_only": "Descriptive only",
+            "suppressed": "Suppressed",
+            "eligible": "Approved for forecasting",
+        },
+    )
+
+
+def _leadership_rows(report: dict[str, Any]) -> list[dict[str, str]]:
+    """Flatten verified audit fields into a concise, leadership-facing summary."""
+    return [
+        {
+            "Measure code": str(measure["measure_code"]),
+            "Measure": str(measure["measure_label"]),
+            "Resident group": str(measure["resident_type"]),
+            "History available": _history_summary(measure),
+            "Quarterly display": _quarterly_display_summary(measure),
+            "Forecast use": _forecast_use_label(measure["forecast_disposition"]),
+        }
+        for measure in report["measures"]
+    ]
 
 
 def _readiness_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
@@ -28,23 +95,55 @@ def _readiness_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
                 "Source family": measure["source_family"],
                 "Measure code": measure["measure_code"],
                 "Measure": measure["measure_label"],
-                "Resident type": measure["resident_type"],
-                "Canonical observations": observations["total"],
-                "MDS quarter observations": grains.get("mds_quarter", 0),
-                "Rolling four-quarter windows": grains.get("mds_four_quarter_window", 0),
-                "Annual MDS periods": grains.get("mds_annual_period", 0),
+                "Resident group": measure["resident_type"],
+                "Published results (all periods)": observations["total"],
+                "MDS quarterly results": grains.get("mds_quarter", 0),
+                "Rolling 4-quarter results": grains.get("mds_four_quarter_window", 0),
+                "Annual MDS results": grains.get("mds_annual_period", 0),
                 "Claims reporting periods": grains.get("claims_reporting_period", 0),
-                "Displayable quarter points": quarter["displayable_points"],
-                "Connected descriptive segments": quarter["connected_segments"],
-                "Longest consecutive run": quarter["longest_consecutive_points"],
-                "Specification segments": quarter["specification_segments"],
-                "Quarter display state": quarter["display_state"],
+                "Quarterly results shown": quarter["displayable_points"],
+                "Continuous quarterly runs": quarter["connected_segments"],
+                "Longest run (quarters)": quarter["longest_consecutive_points"],
+                "Definition-consistent segments": quarter["specification_segments"],
+                "Quarterly display status": _policy_label(
+                    quarter.get("display_state"),
+                    {
+                        "consecutive_quarter_segments_available": "Compatible quarterly runs available",
+                        "no_displayable_points": "No quarterly series to display",
+                    },
+                ),
                 "Quarter range": f"{first}–{latest}" if first and latest else "—",
-                "Forecast disposition": measure["forecast_disposition"],
-                "Direction status": measure["direction_status"],
-                "Threshold status": threshold.get("status", "not recorded"),
-                "History status": history.get("status", "not recorded"),
-                "Chronological validation": chronological.get("status", "not recorded"),
+                "Forecast use": _forecast_use_label(measure["forecast_disposition"]),
+                "Direction approval": _policy_label(
+                    measure.get("direction_status"),
+                    {
+                        "proposed_from_measure_definition": "Proposed — owner review needed",
+                        "owner_approved": "Owner approved",
+                    },
+                ),
+                "Meaningful-change threshold": _policy_label(
+                    threshold.get("status"),
+                    {
+                        "owner_review_required": "Owner review needed",
+                        "approved": "Approved",
+                    },
+                ),
+                "Minimum history rule": _policy_label(
+                    history.get("status"),
+                    {
+                        "owner_review_required": "Owner review needed",
+                        "approved": "Approved",
+                    },
+                ),
+                "Time-ordered forecast testing": _policy_label(
+                    chronological.get("status"),
+                    {
+                        "not_started": "Not started",
+                        "completed": "Completed",
+                        "passed": "Passed",
+                        "failed": "Failed",
+                    },
+                ),
             }
         )
     return rows
@@ -58,6 +157,16 @@ def _specification_label(value: dict[str, Any] | None) -> str:
     if reference and version:
         return f"{reference} ({version})"
     return str(reference or version or "—")
+
+
+def _timeline_status_label(value: str | None) -> str:
+    if not value:
+        return "—"
+    return {
+        "scheduled_hybrid_respecification": "Scheduled — hybrid definition change",
+        "scheduled_removal_from_nhqi": "Scheduled — removal from the quality initiative",
+        "scheduled_risk_adjustment_recalibration": "Scheduled — risk-adjustment update",
+    }.get(value, value.replace("_", " ").capitalize())
 
 
 def _timeline_rows(report: dict[str, Any]) -> list[dict[str, str]]:
@@ -76,7 +185,7 @@ def _timeline_rows(report: dict[str, Any]) -> list[dict[str, str]]:
                 "Measure code": str(event.get("measure_code") or "—"),
                 "Event": str(event.get("event_type") or "—").replace("_", " "),
                 "Specification change": specification_change,
-                "Status": str(event.get("status") or "—"),
+                "Status": _timeline_status_label(event.get("status")),
                 "Description": str(event.get("description") or "—"),
                 "Source": str(event.get("source") or "—"),
             }
@@ -88,9 +197,38 @@ def main() -> None:
     st.set_page_config(page_title="Measure Readiness", layout="wide")
     st.title("Measure Readiness")
     st.caption(
-        "Per-measure descriptive history coverage and specification lifecycle for "
-        "Bethel Home — Miravida Living · CCN 525554."
+        "Bethel Home — Miravida Living · Oshkosh, Wisconsin · CCN 525554"
     )
+    st.info(
+        "This is a data-history and comparability view, not a quality rating. "
+        "It shows which published results are available and where reporting periods "
+        "or measure-definition changes limit like-for-like comparisons. It does not "
+        "judge care performance or predict future outcomes."
+    )
+
+    with st.expander("How to interpret this page", expanded=False):
+        st.markdown(
+            """
+**Reporting periods are not interchangeable.** MDS means Minimum Data Set.
+Quarterly MDS results are quarter-specific. Rolling four-quarter windows overlap
+and are not independent reporting periods. Annual results stay annual.
+Claims date ranges may overlap and are not quarterly results.
+
+**Quarterly runs show what can be displayed together.** A run is a sequence of
+consecutive quarterly results that the audit considers compatible. When a measure
+definition changes, the page keeps the before-and-after periods in separate runs;
+do not join them into one continuous trend or assume they are directly comparable.
+
+**Forecast status is a policy decision, not a performance rating.** “Descriptive
+only” means the measure may be reviewed descriptively but has no approved forecast.
+“Suppressed” means the current policy excludes it from forecasting. Neither status
+means the facility is performing well or poorly.
+
+**Missing is not zero.** An empty or unavailable result is not evidence of a zero
+score. Use the Quality Measures page to inspect source-reported values and reporting
+periods before discussing a measure in QAPI review.
+"""
+        )
 
     database_path = os.environ.get("SNF_QUALITY_DATABASE", "").strip()
     if not database_path:
@@ -115,29 +253,42 @@ def main() -> None:
         return
 
     summary = report["summary"]
-    metrics = st.columns(4)
-    for column, label, value in zip(
-        metrics,
+    metric_definitions = (
         (
-            "Configured measures",
-            "Measures with quarter points",
-            "Connected descriptive segments",
-            "Forecast-eligible measures",
-        ),
-        (
+            "Measures in scope",
             summary["policy_measure_count"],
-            summary["measures_with_displayable_quarter_points"],
-            summary["connected_quarter_segments"],
-            summary["forecast_eligible_count"],
+            "Number of measure definitions included in this audit.",
         ),
-        strict=True,
-    ):
-        column.metric(label, f"{value:,}")
+        (
+            "Measures with quarterly results",
+            summary["measures_with_displayable_quarter_points"],
+            "Measures with quarterly results that can be displayed under current "
+            "history and definition rules. This is not forecast eligibility.",
+        ),
+        (
+            "Continuous quarterly segments",
+            summary["connected_quarter_segments"],
+            "Total separate runs of compatible quarterly results across all measures. "
+            "This is a segment count, not a measure count or forecast count.",
+        ),
+        (
+            "Measures approved for forecasting",
+            summary["forecast_eligible_count"],
+            "Measures that have cleared the required forecast policy and validation "
+            "gates. This is not a quality score.",
+        ),
+    )
+    metrics = st.columns(4)
+    for column, (label, value, help_text) in zip(metrics, metric_definitions, strict=True):
+        column.metric(label, f"{value:,}", help=help_text)
 
     if summary["forecast_eligible_count"] == 0:
         st.info(
-            "No measures are currently forecast-eligible. Descriptive coverage and "
-            "connected chart segments do not satisfy forecast policy or validation gates."
+            "No measures are currently approved for forecasting. This is an "
+            "evidence and policy safeguard—not a performance rating. Proposed "
+            "directions still need owner review; meaningful-change thresholds and "
+            "minimum history rules need approval; time-ordered forecast testing "
+            "has not started."
         )
 
     unmapped = summary.get("unmapped_observation_keys", [])
@@ -148,19 +299,33 @@ def main() -> None:
         )
         st.warning(f"Unmapped observation keys are present: {keys}")
 
-    st.subheader("Per-measure readiness")
+    st.subheader("At-a-glance measure history")
     st.caption(
-        "Observation grains are kept separate. Connected segments describe chartable "
-        "quarter sequences only; they are not forecast eligibility or deterioration labels."
+        "This summary keeps reporting-period types separate and shows whether "
+        "quarterly results form one run or multiple runs."
     )
-    st.dataframe(_readiness_rows(report), hide_index=True, width="stretch")
+    st.dataframe(_leadership_rows(report), hide_index=True, width="stretch")
+
+    with st.expander("Detailed audit fields", expanded=False):
+        st.caption(
+            "The detailed view retains the underlying observation counts and policy "
+            "states. Status text is translated for readability; the source policy "
+            "and eligibility rules are unchanged."
+        )
+        st.dataframe(_readiness_rows(report), hide_index=True, width="stretch")
 
     st.subheader("Specification and lifecycle timeline")
+    st.caption(
+        "These dates describe measure-definition or program changes, not resident "
+        "outcomes or reporting periods. Check them before comparing results across dates."
+    )
     timeline = _timeline_rows(report)
     if timeline:
         st.dataframe(timeline, hide_index=True, width="stretch")
     else:
-        st.info("No specification, lifecycle, or scheduled risk-adjustment events are recorded.")
+        st.info(
+            "No specification, lifecycle, or scheduled risk-adjustment events are recorded."
+        )
 
     run = report.get("source_run", {})
     database = report.get("database", {})
@@ -170,7 +335,7 @@ def main() -> None:
     )
     st.caption(
         "Use the Quality Measures page to inspect source-reported values, interactive "
-        "quarterly trajectories, native-grain annual/claims views, and observation lineage."
+        "quarterly trajectories, annual and claims results, and observation lineage."
     )
 
 
