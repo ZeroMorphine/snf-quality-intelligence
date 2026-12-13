@@ -33,7 +33,7 @@
 - [x] TASK-0016: Facility Profile — owner-accepted 2026-12-12. [Acceptance evidence](../docs/superpowers/evidence/2026-12-12-task-0016-facility-profile.md).
 - [x] TASK-0017: Quality Measures — owner-accepted 2026-12-12. [Acceptance evidence](../docs/superpowers/evidence/2026-12-12-task-0017-quality-measures.md).
 - [x] TASK-0018: Survey & Deficiency Summary — owner-accepted 2026-12-12 after live page and lineage review, 252 passing tests, Ruff, diff checks, and unchanged TASK-0014 database hash. [Evidence](../docs/superpowers/evidence/2026-12-12-task-0018-survey-deficiency-summary.md).
-- [ ] TASK-0019: Staffing & Benchmark Analytics — implementation and supporting specification, plan, and tests exist in [PR #12](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/12). Pending reconciliation, review, current verification, and owner acceptance.
+- [x] TASK-0019: Staffing & Benchmark Analytics — owner-accepted 2026-12-12 after TASK-0018 reconciliation, independent crosswalk review, 281 passing CI tests, Ruff, live Codespaces review, and unchanged TASK-0014 DuckDB hash before/after Streamlit launch. [Evidence](../docs/superpowers/evidence/2026-12-12-task-0019-staffing-benchmark-analytics.md) · [Design](../docs/superpowers/specs/2026-12-12-task-0019-staffing-benchmark-analytics-design.md) · [Plan](../docs/superpowers/plans/2026-12-12-task-0019-staffing-benchmark-analytics.md). PR #12 remains open and unmerged.
 
 ## Phase 6 — Predictive decision support
 - [ ] TASK-0020: Measure-specific deterioration definitions and eligibility.

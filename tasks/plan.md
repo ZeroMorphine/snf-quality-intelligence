@@ -59,8 +59,8 @@ Tasks are maintained in [todo.md](todo.md).
 - [x] TASK-0016: Facility Profile — owner-accepted 2026-12-12. [Acceptance evidence](../docs/superpowers/evidence/2026-12-12-task-0016-facility-profile.md).
 - [x] TASK-0017: Quality Measures — owner-accepted 2026-12-12. [Acceptance evidence](../docs/superpowers/evidence/2026-12-12-task-0017-quality-measures.md).
 - [x] TASK-0018: Survey & Deficiency Summary — owner-accepted 2026-12-12 after live Codespaces review, 252 passing tests, Ruff, diff checks, and unchanged TASK-0014 database hash. [Evidence](../docs/superpowers/evidence/2026-12-12-task-0018-survey-deficiency-summary.md).
-- [ ] TASK-0019: Staffing & Benchmark Analytics — implementation, specification, plan, and tests exist in [PR #12](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/12). Pending reconciliation with TASK-0018, independent review, current verification, and owner acceptance.
-- **Checkpoint:** TASK-0015 through TASK-0018 are owner-accepted. TASK-0019 remains under review; its existing implementation does not imply acceptance or merge authorization. Predictive tasks remain separately gated; no merge to `main` is implied.
+- [x] TASK-0019: Staffing & Benchmark Analytics — owner-accepted 2026-12-12 after TASK-0018 reconciliation, independent crosswalk review, current CI (281 tests and Ruff), and live Codespaces review. The accepted TASK-0014 DuckDB hash was unchanged before/after Streamlit launch. [Evidence](../docs/superpowers/evidence/2026-12-12-task-0019-staffing-benchmark-analytics.md) · [Design](../docs/superpowers/specs/2026-12-12-task-0019-staffing-benchmark-analytics-design.md) · [Plan](../docs/superpowers/plans/2026-12-12-task-0019-staffing-benchmark-analytics.md). PR #12 remains open and unmerged.
+- **Checkpoint:** TASK-0015 through TASK-0019 are owner-accepted. TASK-0019 acceptance closes this task only; PR #12 remains open and unmerged. Predictive tasks remain separately gated; no merge to `main` or deployment is implied.
 
 ### Phase 6 — Predictive decision support
 - TASK-0020: Define measure-level deterioration direction, thresholds, and eligibility.

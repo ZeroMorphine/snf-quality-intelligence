@@ -93,5 +93,50 @@ This automated verification does not replace the owner-side live Codespaces revi
 
 - This reconciled branch targets `phase-0/task-0018-survey-deficiency-reconciled`; a separate draft PR is intended. Original PR #7 remains unchanged and draft.
 - TASK-0018 PR #6 and UX PR #5 remain separate and unmerged.
-- TASK-0019 is technically implemented with passing CI. Owner acceptance remains a separate step.
+- TASK-0019 is technically implemented with passing CI; the owner live-verification and acceptance addendum below records the subsequent acceptance.
 - No merge, deployment, `main` branch change, or accepted data artifact change occurred.
+
+
+## Owner live-verification and acceptance addendum — 2026-12-12
+
+The earlier statements above that live Codespaces review and owner acceptance remained open are historical and are superseded by this addendum.
+
+### Codespaces verification supplied by the repository owner
+
+The owner launched the Streamlit application in Codespaces against the accepted TASK-0014 database and reviewed the Staffing & Benchmark Context page. The owner reported that it looked good.
+
+The supplied terminal output confirms:
+
+- Streamlit started successfully and served the application at `http://localhost:8501`.
+- The owner stopped the server normally with Ctrl-C.
+- The accepted external database SHA-256 before launch was `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`.
+- The SHA-256 after shutdown was identical: `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`.
+
+This confirms successful live startup and unchanged external database bytes for the session. The owner's visual approval is recorded as an owner review; no screenshot, field-by-field export, or separate browser console/network inspection was retained.
+
+### Latest automated verification
+
+GitHub Actions [run 49070977645](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49070977645) passed on final pre-acceptance branch head `f86fe9542deacc6667d60bdb5739c2df8a3336b5`:
+
+- Python 3.12.16
+- `uv run pytest`: **281 passed in 8.76 seconds**
+- `uv run ruff check .`: **All checks passed**
+
+### Owner acceptance
+
+**Owner acceptance: ACCEPTED — 2026-12-12 (America/Chicago).**
+
+The owner explicitly accepted TASK-0019 following live application review. This closes TASK-0019 only. It does not authorize merging PR #12, merging to `main`, deployment, changes to accepted source data or schemas, or starting separately gated predictive-development tasks.
+
+### Final evidence status
+
+| Verification | Result |
+|---|---|
+| Latest CI | 281 tests passed; Ruff passed |
+| Exact staffing crosswalk contract | Independently pinned by tests |
+| Codespaces Streamlit startup | Successful; stopped normally |
+| Live page review | Owner confirmed the page looked good |
+| TASK-0014 database before/after SHA-256 | Identical; hash recorded above |
+| Owner acceptance | Accepted |
+
+PR #12 remains open and unmerged. The `main` branch and accepted TASK-0014 database were not changed.
