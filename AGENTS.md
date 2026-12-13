@@ -16,7 +16,7 @@
 - Preserve raw source snapshots immutably with retrieval/publication metadata and SHA-256. Do not equate repeated publication snapshots with independent reporting periods.
 - README.md is the project-level source of truth for purpose, guardrails, active phase/task, roadmap, and canonical links. Keep it synchronized with task plans/checklists and AGENTS.md; do not duplicate the 21-measure policy prose where the machine-readable config is canonical.
 - Do not mark proposed measure directions, thresholds, minimum-history requirements, calibration standards, or model eligibility as approved without explicit owner review and evidence. Fail closed when any required policy state is missing or invalid.
-- External analytics/research plugins are optional aids, not project runtime dependencies. Do not transmit project data, database artifacts, or source files to an external app/provider without separate approval.
+- External analytics/research plugins are optional aids, not project runtime dependencies. Hex is restricted to optional read-only statistical research; do not upload or transmit the accepted DuckDB database, project data, or source files to Hex or another provider without separate explicit approval. Deterministic local Python/DuckDB remains authoritative.
 
 ## Engineering constraints
 - Keep the system local-first and small: Python, uv, Streamlit, DuckDB, pandas, Plotly, Pandera, pytest, Ruff, and GitHub Actions. Add scikit-learn only when the modeling phase is approved and justified.
