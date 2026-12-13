@@ -122,7 +122,7 @@ def _report(*, unmapped: bool = False) -> dict:
             {
                 "event_type": "measure_lifecycle",
                 "measure_code": "410",
-                "effective_date": "2027-01-01",
+                "effective_date": "2026-01-01",
                 "status": "scheduled_hybrid_respecification",
                 "description": "Do not carry legacy series into the hybrid measure.",
                 "source": "config/measure_deterioration_policy.json",
@@ -236,7 +236,8 @@ def test_renders_each_specification_and_lifecycle_event(monkeypatch) -> None:
     assert not app.exception
     timeline = app.dataframe[1].value
     assert len(timeline) == 2
-    assert set(timeline["Effective date"]) == {"2026-01-01", "2027-01-01"}
+    assert set(timeline["Effective date"]) == {"2026-01-01"}
+    assert set(timeline["Event"]) == {"specification boundary", "measure lifecycle"}
     assert any(
         "N028.03 (V16) → N028.04 (V18)" == value
         for value in timeline["Specification change"]
