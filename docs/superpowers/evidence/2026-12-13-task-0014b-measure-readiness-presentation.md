@@ -5,9 +5,9 @@
 **Branch:** `phase-0/task-0014b-measure-readiness-presentation`  
 **Base branch:** `phase-0/task-0014a-measure-coverage-audit`  
 **Base commit:** `a5019ad08eef9f34acb1f7ed51664d18d887dd63`  
-**Verified branch head:** `cb57a06f9df2e330c798c602173544c76ce059c3`  
+**Verified branch head:** `40565ad15dd4e8d927019782ef789d6fe883f4cb`  
 **Draft PR:** [#22](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/22), stacked on PR #21  
-**Status:** Implementation, GitHub CI, Codespaces app startup, full test suite, Ruff, lockfile check, diff check, owner-confirmed visual review, and post-launch database integrity verification are complete. Owner acceptance remains pending.
+**Status:** Leadership-facing summary implementation and final GitHub CI are complete. The earlier technical page version was visually reviewed and its database hash was unchanged; fresh Codespaces visual review of the updated summary and formal owner acceptance remain pending.
 
 ## Scope delivered
 
@@ -15,7 +15,7 @@ Added `pages/5_Measure_Readiness.py`, a fifth Streamlit page that reuses the exi
 
 The page:
 - Requires an explicit `SNF_QUALITY_DATABASE` path and does not discover/select a “latest” database.
-- Shows summary metrics for configured measures, measures with quarterly points, connected descriptive segments, and forecast-eligible measures.
+- Shows four explained metrics, a plain-language at-a-glance summary for all 21 measures, a collapsed detailed audit matrix, and the specification/lifecycle timeline.
 - Shows all 21 policy rows, including zero-observation rows.
 - Keeps MDS quarter, rolling four-quarter window, annual MDS, and claims reporting-period observation counts in separate columns.
 - Shows quarterly descriptive coverage/segment metadata and the TASK-0020 direction, threshold, history, chronological-validation, and disposition fields unchanged.
@@ -27,11 +27,24 @@ The page:
 
 The existing `pages/2_Quality_Measures.py` page was not changed. No duplicate chart implementation, data-access layer, cache, dependency, or custom frontend was introduced.
 
+## Leadership-facing refinement (2026-12-13)
+
+Following the owner's DON/QAPI usability requirement, the page now separates the default leadership summary from the detailed audit matrix:
+
+- Adds a plain-language introduction explaining that history/readiness is not a quality rating or performance judgement.
+- Adds a **How to interpret this page** explainer for MDS, quarterly results, overlapping rolling windows, annual results, claims date ranges, specification-compatible quarterly runs, suppressed/descriptive-only status, and missing-versus-zero.
+- Presents an at-a-glance 21-row summary with resident group, available history by reporting grain, quarterly display continuity, and forecast use.
+- Keeps the full technical matrix in a collapsed **Detailed audit fields** expander and translates status codes into readable labels without changing the underlying audit or canonical policy.
+- Adds metric help text explaining the unit of each count and the difference between chartable history and forecast approval.
+- AppTests cover quarterly, annual-only, claims-only, empty-history, definition-split, suppressed, and not-forecast-approved examples.
+
+The new summary is a first usability improvement, not proof of end-user comprehension. The owner has not yet visually reviewed this updated layout in Codespaces, and no representative DON/QAPI comprehension exercise has been completed. Those checks remain open.
+
 ## TDD and test evidence
 
 The initial test-only commit produced the intended RED result in [Actions run 49142892263](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49142892263): the six initial readiness tests failed because the page did not exist yet; the existing 316-test suite passed.
 
-Eight synthetic AppTests now cover:
+Nine synthetic AppTests now cover:
 1. Missing explicit database configuration and not invoking the audit.
 2. Rendering all 21 policy rows and summary metrics, including a zero-observation row.
 3. Distinct native observation grains and unchanged policy-gate fields.
@@ -40,6 +53,7 @@ Eight synthetic AppTests now cover:
 6. Expected audit error displayed without a Streamlit traceback.
 7. Explicit empty-timeline state.
 8. Database hash-change fail-closed behavior, with metrics and dataframes hidden.
+9. Leadership-facing history summary, quarterly definition-split interpretation, annual-only and claims-only handling, empty history, suppressed policy, and plain-language explanations of overlapping reporting periods.
 
 ### GitHub Actions verification
 
@@ -53,6 +67,8 @@ Eight synthetic AppTests now cover:
 Earlier successful CI run [49143354228](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49143354228) also passed 324 tests and Ruff before the final same-date timeline fixture refinement. Run #618 includes that refinement.
 
 The documentation-updated branch head `a40323edbf838478d72f6b2851dc26888e398ffa` was also verified by [Actions run 49143783961](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49143783961), run #624: Python 3.12.16, **324 passed in 12.04 seconds**, and Ruff **All checks passed**. The run included the README, task checklist, implementation plan, design, and this evidence record.
+
+**Leadership-facing summary verification:** [Actions run #640](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49146227974), against branch head `40565ad15dd4e8d927019782ef789d6fe883f4cb`: Python 3.12.16, **325 passed in 12.74 seconds**, Ruff **All checks passed**. The run includes the updated page, expanded AppTests, owner review brief, README, roadmap, and task checklist. An intermediate Ruff E501 line-length finding was corrected; no lint rule was relaxed.
 
 ## Ponytail and Data review
 
@@ -75,7 +91,7 @@ The user ran the current branch in Codespaces on 2026-12-13:
 - The accepted external TASK-0014 database existed at `/workspaces/snf-quality-intelligence-data/duckdb/task-0014-trends/20261212T184652.440074Z/snf_quality_trends.duckdb`.
 - Pre-launch SHA-256: `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`.
 - `SNF_QUALITY_DATABASE="$DB" uv run streamlit run app.py` started successfully; Streamlit reported Uvicorn on port 8501 and printed its local/network URLs. The process was stopped cleanly with Ctrl+C.
-- The user subsequently confirmed visual review of the rendered Measure Readiness page, including the page contents.
+- The user confirmed visual review of the initial technical-table version of the Measure Readiness page. The later DON-facing summary layout is a new presentation change and has not yet received a fresh Codespaces visual review.
 - Post-launch SHA-256 reported by the user: `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`, exactly matching the pre-launch hash. The accepted TASK-0014 DuckDB was unchanged across the UI review.
 - Python 3.12 full suite: **324 passed in 13.41 seconds**.
 - Ruff: **All checks passed**.
@@ -83,7 +99,7 @@ The user ran the current branch in Codespaces on 2026-12-13:
 - `git diff --check`: completed with no output/errors.
 - Final GitHub Actions run [#632](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49144598267), against branch head `cb57a06f9df2e330c798c602173544c76ce059c3`: **324 passed in 9.14 seconds**; Ruff **All checks passed**.
 
-**Verification result:** Codespaces startup, owner-confirmed visual review, the post-launch database hash comparison, full test suite, Ruff, lock check, diff check, and final branch-head CI are verified. The before/after database hashes are identical. No screenshot was supplied as a separate evidence artifact; visual review is recorded as the user's explicit confirmation in chat.
+**Verification result:** The initial technical-table version passed Codespaces startup, visual review, before/after database hash comparison, full test suite, Ruff, lock check, and diff check. The newer leadership summary passed branch-head CI (#640: 325 tests and Ruff) but still needs a fresh Codespaces visual review. The updated page is display-only and continues to use the existing read-only audit contract; no database write path was added. No screenshot was supplied as a separate evidence artifact; the earlier visual review is recorded as the user's explicit confirmation in chat.
 
 ### Leadership usability requirement
 
@@ -96,7 +112,7 @@ The user emphasized that information must be understandable and useful to end us
 - Provide a practical interpretation path for leadership while avoiding clinical recommendations, causal claims, compliance determinations, or forecasts unsupported by approved evidence.
 - Assess usability through representative DON/QAPI user tasks and comprehension—not visual rendering alone.
 
-This usability standard does not alter source data, measure policy, or forecasting gates. The current matrix remains a technical detail view; the standard should guide future explanatory labels/help text and the separate leadership briefing workstream. Owner acceptance of TASK-0014B remains pending.
+This usability standard does not alter source data, measure policy, or forecasting gates. The new at-a-glance summary and interpretation guide are the first implementation of this standard; the detail matrix remains available for analysts. Fresh visual review and representative DON/QAPI comprehension checks are still needed before claiming end-user usability has been validated. Owner acceptance of TASK-0014B remains pending.
 
 ## Data, security, and governance boundary
 

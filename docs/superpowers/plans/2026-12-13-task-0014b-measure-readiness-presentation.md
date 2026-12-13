@@ -3,7 +3,7 @@
 **Branch:** `phase-0/task-0014b-measure-readiness-presentation`  
 **Base:** `phase-0/task-0014a-measure-coverage-audit` at `a5019ad08eef9f34acb1f7ed51664d18d887dd63`  
 **Draft PR:** [#22](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/22), stacked on PR #21  
-**Status:** Page, tests, GitHub CI, Codespaces Streamlit startup, full suite, Ruff, lock check, diff check, owner-confirmed visual review, and post-launch database hash verification complete; owner acceptance pending.
+**Status:** Original page version passed Codespaces startup, visual review, database hash comparison, tests and quality checks. DON-facing summary enhancement and AppTests pass final GitHub CI (#640: 325 tests and Ruff); fresh Codespaces review of the enhanced layout and formal owner acceptance remain pending.
 
 ## Goal and implementation decision
 
@@ -38,7 +38,9 @@ Present the existing TASK-0014A per-measure coverage audit in a fifth Streamlit 
 
 - [x] Requires explicit `SNF_QUALITY_DATABASE`; shows an actionable error when it is absent.
 - [x] Uses the existing audit function as the sole source of counts, statuses, and dated timeline data.
-- [x] Displays four summary metrics: configured measures, measures with quarter points, connected descriptive segments, and forecast-eligible measures.
+- [x] Displays four explained summary metrics and a DON-facing at-a-glance table for all 21 measures.
+- [x] Explains MDS, overlapping rolling windows, annual-only results, claims date ranges, definition-compatible quarterly runs, missing values, and the difference between descriptive display and forecast approval.
+- [x] Keeps detailed audit counts and translated policy-gate fields available in a collapsed detail expander.
 - [x] Displays the 21-row readiness matrix with native-grain counts, quarterly display state, descriptive segment metadata, and all policy-gate statuses.
 - [x] Displays unmapped observation keys as a visible integrity warning.
 - [x] Displays specification and lifecycle/risk-adjustment timeline events without deduplicating same-date events.
@@ -49,7 +51,7 @@ Present the existing TASK-0014A per-measure coverage audit in a fifth Streamlit 
 
 ### AppTests
 
-Eight synthetic AppTests cover:
+Nine synthetic AppTests cover:
 1. Missing explicit database configuration.
 2. All 21 policy rows and summary metrics, including a zero-observation row.
 3. Native-grain separation and unchanged policy-gate fields.
@@ -58,6 +60,7 @@ Eight synthetic AppTests cover:
 6. Audit error display without a traceback.
 7. Empty timeline state.
 8. Database hash change fails closed and hides results.
+9. Leadership summary distinguishes quarterly, annual, claims, empty history, definition-split runs, and suppressed/forecast policy states.
 
 The final GitHub Actions test run also exercises the prior audit, dashboard, explorer, eligibility, data, and project smoke tests.
 
@@ -87,11 +90,17 @@ The final GitHub Actions test run also exercises the prior audit, dashboard, exp
 - [x] Streamlit app startup in Codespaces using the accepted external TASK-0014 database; Uvicorn started on port 8501 and was stopped cleanly. The pasted console output does not demonstrate browser navigation or visual verification of the matrix/timeline.
 - [x] `uv lock --check` completed successfully (42 packages resolved; 40 checked during sync).
 - [x] `git diff --check` completed with no output/errors.
-- [x] Owner visually reviewed and confirmed the Measure Readiness page in Codespaces, including the rendered page contents.
-- [x] Record and compare the post-launch DuckDB SHA-256: it exactly matches the pre-launch hash `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`; accepted database unchanged.
-- [ ] Owner review and acceptance.
+- [x] Owner visually reviewed the initial technical-table version in Codespaces.
+- [x] Record and compare the initial version's post-launch DuckDB SHA-256: it exactly matches the pre-launch hash `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`; accepted database unchanged.
+- [x] Implement the DON-facing summary and plain-language interpretation guide; final CI run [#640](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49146227974) passed 325 tests and Ruff.
+- [ ] Fresh Codespaces visual review of the DON-facing summary and detail expander.
+- [ ] Representative DON/QAPI comprehension check for the reporting-grain and forecast-status explanations.
+- [ ] Owner review and TASK-0014B acceptance.
 
-Owner verification update (2026-12-13): the visual review and post-launch hash comparison above were confirmed directly by the user. Final branch-head CI run [#632](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49144598267) passed 324 tests and Ruff. The user also reinforced the leadership-usability standard: present technical details in language useful to DON, Administrator, and QAPI/clinical quality readers, clearly distinguishing data availability, comparability, descriptive chartability, policy status, and forecast eligibility.
+
+Leadership-facing usability update (2026-12-13): the default page view now shows a concise summary of available history and forecast-policy state, with technical details behind an expander. Counts preserve source reporting grains; overlapping windows and claims ranges are called out as non-independent; annual measures remain annual; definition breaks are visible as separate runs. No thresholds, directions, policy fields, forecast logic, or underlying data changed. The updated layout still requires fresh Codespaces review and representative end-user comprehension testing.
+
+Owner verification update (2026-12-13): the visual review and post-launch hash comparison above were confirmed directly by the user. Final original-page branch-head CI run [#632](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49144598267) passed 324 tests and Ruff. The subsequent leadership-summary branch-head CI [#640](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49146227974) passed 325 tests in 12.74 seconds and Ruff. The user also reinforced the leadership-usability standard: present technical details in language useful to DON, Administrator, and QAPI/clinical quality readers, clearly distinguishing data availability, comparability, descriptive chartability, policy status, and forecast eligibility.
 
 Commands for the Codespaces live check:
 
