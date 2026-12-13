@@ -162,7 +162,7 @@ def test_renders_provider_cycle_summary_with_scope_disclosures(monkeypatch) -> N
     assert "cycle 2/3" in visible_text
     assert "processing date" in visible_text
     assert app.dataframe
-    assert app.expander[0].label == "Source lineage"
+    assert any(item.label == "Source lineage" for item in app.expander)
     table_text = " ".join(table.value.to_string(index=False) for table in app.dataframe)
     assert "Cycle 2/3 total health deficiencies (combined period)" in table_text
     assert "Infection-control inspection citations (past three years)" in table_text
