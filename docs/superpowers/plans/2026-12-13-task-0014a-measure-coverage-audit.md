@@ -2,7 +2,7 @@
 
 **Branch:** phase-0/task-0014a-measure-coverage-audit  
 **Base:** phase-0/task-0020-measure-eligibility  
-**Status:** Implementation and CI verification complete (316 tests and Ruff passed in run 49131928868); actual Codespaces source audit pending
+**Status:** Implementation, CI verification, and initial Codespaces read-only audit complete; detailed per-measure review and local Python 3.12 full-suite rerun pending
 
 ## Objective
 
