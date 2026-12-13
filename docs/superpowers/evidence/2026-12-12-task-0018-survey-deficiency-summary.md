@@ -67,7 +67,7 @@ A local `git diff --check` was not run because implementation used the GitHub re
 - No merge, deployment, main-branch change or change to the existing accepted data artifacts occurred.
 - Technical CI completion does not constitute owner acceptance.
 
-## Owner live-verification and acceptance addendum — 2026-12-13
+## Owner live-verification and acceptance addendum — 2026-12-12
 
 The earlier execution-time statements above that live verification and owner acceptance remained open are historical and are superseded by this addendum.
 
@@ -86,7 +86,7 @@ The owner confirmed that the live Survey Deficiencies page displayed the reviewe
 
 ### Owner acceptance
 
-**Owner acceptance: ACCEPTED — 2026-12-13.** The owner explicitly accepted TASK-0018 after confirming the live display and source-lineage expander. This closes TASK-0018 only. It does not authorize merging PR #11, merging to `main`, deployment, new CMS source acquisition, predictive development, or expansion of task scope.
+**Owner acceptance: ACCEPTED — 2026-12-12.** The owner explicitly accepted TASK-0018 after confirming the live display and source-lineage expander. This closes TASK-0018 only. It does not authorize merging PR #11, merging to `main`, deployment, new CMS source acquisition, predictive development, or expansion of task scope.
 
 ### Final evidence status
 

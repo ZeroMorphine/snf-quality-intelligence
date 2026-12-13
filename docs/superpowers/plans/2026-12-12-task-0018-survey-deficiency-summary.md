@@ -90,7 +90,7 @@
 
 - Implementation branch: `phase-0/task-0018-survey-deficiency-reconciled`.
 - Reconciled base: `phase-0/task-0017-quality-measures-reconciled` at `0a6c367742b6c6d100835beffac28068af5ead56`.
-- Exact code/test head verified by The reconciled branch CI [run 49066396803](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49040281433) passed all 252 tests and Ruff on final head `912299518371d75d8e514a26ea845ad4da255e02`.
+- Exact code/test head verified by The reconciled branch CI [run 49066396803](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49066396803) passed all 252 tests and Ruff on final head `912299518371d75d8e514a26ea845ad4da255e02`.
 - CI used Python 3.12.16 and `uv sync --dev`.
 - No source, dependency, lockfile, database schema, or data artifact changed. `uv.lock` and `pyproject.toml` are unchanged; no lock regeneration was required.
 - The loader uses `duckdb.connect(..., read_only=True)` and closes in a `finally` block. Synthetic DuckDB coverage verifies hash invariance. The final increment returns optional existing lineage/hash metadata and renders it in a restrained expander.
@@ -99,7 +99,7 @@
 - No new CMS source was acquired. This is not citation-level analysis; the page uses only retained P0 Provider Information fields.
 - No merge or deployment occurred. PR review remains draft; owner acceptance is not implied by CI.
 
-## Owner acceptance closeout — 2026-12-13
+## Owner acceptance closeout — 2026-12-12
 
 - [x] Owner ran `uv lock --check` successfully in Codespaces.
 - [x] Owner ran the full suite: 252 passed.
@@ -108,6 +108,6 @@
 - [x] Owner confirmed the live CMS values and the distinction between present, blank, and missing source values.
 - [x] Owner confirmed the Source lineage expander displayed.
 - [x] Owner verified the accepted TASK-0014 DuckDB SHA-256 before and after the application session; both were `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`.
-- [x] Owner explicitly accepted TASK-0018 on 2026-12-13.
+- [x] Owner explicitly accepted TASK-0018 on 2026-12-12.
 
 Acceptance closes TASK-0018 only. PR #11 remains open and unmerged; no merge, deployment, predictive work, or scope expansion is authorized.
