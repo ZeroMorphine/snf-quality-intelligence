@@ -141,7 +141,7 @@ Forecast comparison must use chronological rolling-origin/expanding-window evalu
 
 ## 7. Owner decisions that remain open
 
-- Owner review of the TASK-0007 historical comparability findings remains required before TASK-0021 baseline forecasting.
+- TASK-0007's bounded three-vintage historical-comparability assessment was owner-accepted 2026-12-13 within its documented scope and limitations. That acceptance does not approve TASK-0020 policy or authorize TASK-0021.
 - Direction assignments in the policy remain proposed and require owner review before model use.
 - Numeric meaningful-change thresholds remain null until a defensible measure-specific method and evidence are approved.
 - Minimum independent reporting-period requirements remain unresolved; no universal minimum has been invented.
@@ -160,4 +160,4 @@ Forecast comparison must use chronological rolling-origin/expanding-window evalu
 - statsmodels GLM families: https://www.statsmodels.org/stable/glm.html
 - SciPy statistical tests and resampling: https://docs.scipy.org/doc/scipy/reference/stats.html
 
-**Conclusion:** TASK-0020 is technically implemented and CI-verified on its feature branch. It establishes a transparent per-measure policy and prevents forecasts when evidence gates are open. It does not approve model fitting, resolve thresholds/history by assumption, or replace the repository owner's explicit review.
+**Conclusion:** TASK-0020 is technically implemented and CI-verified on its feature branch. It establishes a transparent per-measure policy and prevents forecasts when evidence gates are open. TASK-0007's bounded historical-comparability review was owner-accepted on 2026-12-13, but all TASK-0020 policy decisions remain open. It does not approve model fitting, resolve thresholds/history by assumption, or replace the repository owner's explicit review. See the [owner policy review matrix](../reviews/2026-12-13-task-0020-owner-policy-review-matrix.md).
