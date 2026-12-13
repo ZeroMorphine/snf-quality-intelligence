@@ -21,8 +21,8 @@
 
 ## Phase 2 — Historical feasibility
 - [x] TASK-0006: Bounded CMS archive inventory and Bethel target-row verification across 2026-06-24, 2026-08-26, and 2026-10-28 vintages. See [CMS_HISTORICAL_ARCHIVE_INVENTORY.md](../docs/CMS_HISTORICAL_ARCHIVE_INVENTORY.md).
-- [x] TASK-0007: Complete bounded three-vintage same-period, interval, specification, and per-measure descriptive comparability assessment. See [CMS_MEASURE_COMPARABILITY.md](../docs/CMS_MEASURE_COMPARABILITY.md). Forecast eligibility remains unassessed and requires TASK-0020 plus owner review.
-- [ ] Owner reviews feasibility findings before predictive development.
+- [x] TASK-0007: Bounded three-vintage comparability assessment **owner-accepted 2026-12-13** for this evidence scope only. Forecast eligibility remains unassessed; TASK-0020 direction, threshold, and minimum-history policy approvals remain separate. See [assessment](../docs/CMS_MEASURE_COMPARABILITY.md) and [acceptance evidence](../docs/superpowers/evidence/2026-12-13-task-0007-owner-acceptance.md).
+- [x] Owner reviewed and accepted TASK-0007 on 2026-12-13 for the bounded three-vintage feasibility/comparability assessment only; limitations remain in force. See [owner-acceptance evidence](../docs/superpowers/evidence/2026-12-13-task-0007-owner-acceptance.md). TASK-0020 policy decisions remain separately pending; TASK-0021 stays blocked.
 
 ## Phase 3 — Data foundation
 - [ ] TASK-0008: Immutable ingestion and manifests (blocked pending owner review/approval of the four P0 sources in the CMS source registry).
@@ -44,7 +44,7 @@
 
 ## Phase 6 — Predictive decision support
 - [ ] TASK-0020: Measure-specific deterioration definitions and eligibility.
-- [ ] TASK-0021: Baseline forecasts.
+- [ ] TASK-0021: Baseline forecasts — remains gated on TASK-0020 owner policy approval, sufficient independent comparable history, and chronological evaluation design.
 - [ ] TASK-0022: Candidate models and chronological validation.
 - [ ] TASK-0023: Calibration and explanations.
 - [ ] TASK-0024: Measure-level decision support and suppression.

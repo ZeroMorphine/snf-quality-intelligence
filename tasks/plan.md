@@ -38,7 +38,7 @@ Tasks are maintained in [todo.md](todo.md).
   6. Map every observed MDS and claims PDC code to its applicable technical specification, effective date, and material lifecycle/version boundary.
   7. Review CMS Data Collection Interval date ranges while keeping them distinct from published Measure Periods and claims reporting periods.
   8. Classify per-measure descriptive evidence, including annual-only, retired, series-break, and insufficient-temporal-evidence states. Do not decide deterioration direction, thresholds, or forecast eligibility; those belong to TASK-0020 after owner review.
-- **Checkpoint:** historical feasibility evidence is documented. Owner reviews the source registry before TASK-0008 bulk acquisition and reviews feasibility findings before predictive development.
+- **Checkpoint:** TASK-0007 bounded three-vintage historical-feasibility assessment was owner-accepted 2026-12-13; see [acceptance evidence](../docs/superpowers/evidence/2026-12-13-task-0007-owner-acceptance.md). This does not approve TASK-0020 policy or TASK-0021 forecasting. Owner review of the four P0 sources remains a separate prerequisite for TASK-0008 bulk acquisition. Predictive work remains gated on per-measure policy approvals, sufficient independent comparable history, and chronological evaluation.
 
 ### Phase 3 — Data foundation
 - TASK-0008: Implement immutable ingestion and manifests.
@@ -80,5 +80,6 @@ See [risk_register.md](../docs/risk_register.md). Highest risks are source/schem
 ## Open decisions
 - Confirm whether repository visibility should remain public (currently public).
 - Owner reviews the source registry before any bulk ingestion.
-- Approve forecast eligibility rules only after historical feasibility results are available.
-- No prediction threshold or model promotion is pre-approved.
+- TASK-0007 bounded historical-feasibility assessment was owner-accepted 2026-12-13; preserve the accepted scope and its stated evidence limitations.
+- Approve TASK-0020 per-measure direction, meaningful-change thresholds, and minimum independent-period rules separately before any forecasting task.
+- No prediction threshold, forecast eligibility, model training, or model promotion is pre-approved.
