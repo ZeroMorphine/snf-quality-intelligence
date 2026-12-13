@@ -82,3 +82,8 @@
 - [ ] **Step 5: Synchronize README, AGENTS, task registers, and architecture only after technical verification.** Keep owner acceptance separate and do not merge to `main`.
 
 ---
+
+
+## Execution record — 2026-12-12
+
+The native theme, Executive Overview refinement, Facility Profile page, and AppTest implementation are present on PR #3. The current PR-head CI quality check passed (run [49039808833](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49039808833)). The owner subsequently confirmed shared five-view/four-viewport rendering, manual keyboard navigation, and unchanged accepted-DuckDB SHA-256; see [TASK-0016 evidence](../evidence/2026-12-12-task-0016-facility-profile.md). The shared smoke check does not replace task-specific review of facility fields and error states or formal owner acceptance.

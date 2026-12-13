@@ -1,6 +1,7 @@
 # TASK-0018 — Survey & Deficiency Summary Evidence
 
-**Date:** 2026-12-12
+**Date:** 2026-12-12  
+**Status:** Technical implementation and CI complete; shared live browser smoke verification is owner-confirmed; task-specific content review and formal owner acceptance remain open.
 **Repository:** `ZeroMorphine/snf-quality-intelligence`
 **Branch:** `phase-0/task-0018-survey-deficiency-reconciled`
 **Code head:** `e4ecc3f94aefdda31f21468e6508899c5a88e072`
@@ -60,6 +61,14 @@ A local `git diff --check` was not run because implementation used the GitHub re
 - Live Codespaces rendering, page navigation, keyboard and responsive viewport checks remain unverified.
 - The page does not calculate totals, changes, severity, rankings, compliance conclusions, forecasts or recommendations.
 - No PHI or resident-level data was accessed.
+
+## Shared live browser smoke verification — owner-reported (2026-12-12)
+
+The owner reported that this page rendered as part of the complete five-view dashboard session at all four tested viewport widths (320px, 768px, 1024px, and 1440px). The owner also confirmed manual keyboard navigation and interactive controls worked. The accepted TASK-0014 DuckDB SHA-256 was identical before and after the full session:
+
+`903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`
+
+This is shared live rendering, responsive-viewport, keyboard, and read-only-integrity smoke evidence. It does not by itself establish task-specific value-by-value or interaction-path acceptance. Browser console cleanliness and network-request inspection were not assessed. Formal owner acceptance remains separate.
 
 ## Governance
 
