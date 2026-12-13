@@ -243,6 +243,12 @@ def test_audit_reports_all_policy_measures_including_zero_observation_rows(
     assert len(report["measures"]) == 21
     assert report["summary"]["policy_measure_count"] == 21
     assert report["summary"]["forecast_eligible_count"] == 0
+    assert any(
+        item["event_type"] == "scheduled_risk_adjustment_update"
+        and item["effective_date"] == "2027-01-01"
+        and item["measure_code"] == "451"
+        for item in report["specification_timeline"]
+    )
 
     measures = _by_code(report)
     assert measures[("mds", "406")]["observation_summary"]["total"] == 0
@@ -342,6 +348,8 @@ def test_audit_preserves_database_hash_and_reports_source_run_metadata(
     assert report["database"]["sha256_after"] == after
     assert report["source_run"]["run_id"] == "test-run"
     assert report["source_run"]["source_tables_unchanged"] is True
+    assert report["source_run"]["source_database_sha256_before"] == "a" * 64
+    assert report["source_run"]["source_database_sha256_after"] == "a" * 64
 
 
 def test_audit_fails_closed_when_required_trend_tables_are_missing(
