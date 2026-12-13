@@ -15,6 +15,7 @@ TARGET_CCN = "525554"
 TASK0014_RUN_ID = "20261212T184652.440074Z"
 TASK0014_SHA256 = "a" * 64
 TASK0013_SHA256 = "bc0f617541c13e7f076475dffeffa255eec16ded26b146268ce643c12a2b26c3"
+TASK0013_SOURCE_P0_SHA256 = "718865fd3336585c4324c0b26cdaf14cedc04f4b98501a4ef9e1b1c9f6a85252"
 TASK0013_RUN_ID = "20261212T070250.021077Z"
 BENCHMARK_CROSSWALK_SHA256 = "30117335aa1c615480fe04c8958e84c88c8cc6e77f1c4583843f05bfec165eb8"
 
@@ -93,7 +94,7 @@ def _loader_results() -> tuple[dict, dict, dict, dict]:
             "p0_table_invariance_verified": True,
             "run_id": TASK0013_RUN_ID,
             "benchmark_processing_date": "2026-11-01",
-            "source_p0_database_sha256": TASK0013_SHA256,
+            "source_p0_database_sha256": TASK0013_SOURCE_P0_SHA256,
             "source_task13_crosswalk_sha256": BENCHMARK_CROSSWALK_SHA256,
         },
     }

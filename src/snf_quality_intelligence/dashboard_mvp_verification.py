@@ -29,6 +29,9 @@ EXPECTED_TASK0014_RUN_ID = "20261212T184652.440074Z"
 EXPECTED_TASK0013_DATABASE_SHA256 = (
     "bc0f617541c13e7f076475dffeffa255eec16ded26b146268ce643c12a2b26c3"
 )
+EXPECTED_TASK0013_SOURCE_P0_DATABASE_SHA256 = (
+    "718865fd3336585c4324c0b26cdaf14cedc04f4b98501a4ef9e1b1c9f6a85252"
+)
 EXPECTED_TASK0013_RUN_ID = "20261212T070250.021077Z"
 EXPECTED_BENCHMARK_CROSSWALK_SHA256 = (
     "30117335aa1c615480fe04c8958e84c88c8cc6e77f1c4583843f05bfec165eb8"
@@ -146,7 +149,7 @@ def verify_dashboard_mvp(database_path: str | Path) -> dict[str, Any]:
             and staffing_run["run_id"] == EXPECTED_TASK0013_RUN_ID
             and staffing_run["benchmark_processing_date"] == "2026-11-01"
             and staffing_run["source_p0_database_sha256"]
-            == EXPECTED_TASK0013_DATABASE_SHA256
+            == EXPECTED_TASK0013_SOURCE_P0_DATABASE_SHA256
             and staffing_run["source_task13_crosswalk_sha256"]
             == EXPECTED_BENCHMARK_CROSSWALK_SHA256,
             "Staffing & Benchmarks loader does not match the accepted P0/P1 lineage",
