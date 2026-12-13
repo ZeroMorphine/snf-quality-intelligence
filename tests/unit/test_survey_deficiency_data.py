@@ -217,3 +217,29 @@ def test_loader_does_not_modify_database_file(tmp_path: Path) -> None:
 
     after = hashlib.sha256(database.read_bytes()).hexdigest()
     assert after == before
+
+
+def test_returns_existing_source_lineage_when_available(tmp_path: Path) -> None:
+    database = _build_database(tmp_path / "with-lineage.duckdb")
+    connection = duckdb.connect(str(database))
+    lineage = {
+        "bronze_snapshot_id": "cms-p0-2026-10-01",
+        "bronze_page_file": "provider_information/page-0001.json",
+        "bronze_page_offset": 0,
+        "bronze_record_index": 7,
+    }
+    source_hash = "a" * 64
+    connection.execute("ALTER TABLE provider_information ADD COLUMN lineage JSON")
+    connection.execute(
+        "ALTER TABLE provider_information ADD COLUMN source_record_sha256 VARCHAR"
+    )
+    connection.execute(
+        "UPDATE provider_information SET lineage = CAST(? AS JSON), source_record_sha256 = ?",
+        [json.dumps(lineage), source_hash],
+    )
+    connection.close()
+
+    result = load_survey_deficiency_summary(database)
+
+    assert result["lineage"] == lineage
+    assert result["source_record_sha256"] == source_hash
