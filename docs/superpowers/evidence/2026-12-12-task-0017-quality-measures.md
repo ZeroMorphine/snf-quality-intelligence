@@ -1,7 +1,7 @@
-# TASK-0017 — Interactive Quality Measures Explorer: Automated Verification
+# TASK-0017 — Interactive Quality Measures Explorer: Owner Acceptance and Verification
 
 **Date:** 2026-12-12
-**Status:** Technical implementation and CI complete; live database/browser acceptance remains open.
+**Status:** Owner-accepted 2026-12-12; automated verification and owner-confirmed live interactivity review recorded.
 **Repository:** `ZeroMorphine/snf-quality-intelligence`
 **Branch:** `phase-0/task-0017-quality-measures-reconciled`
 **Base:** `phase-0/task-0016-facility-profile` at `ef1e031b4489042a565f09964cf27ff8527645f8`
@@ -37,16 +37,25 @@ GitHub Actions [run 49039898561](https://github.com/ZeroMorphine/snf-quality-int
 
 The branch was rebuilt directly on the current TASK-0016 base. The deferred display-only changes from PR #5 were not copied. The Streamlit 1.67 minimum and matching `uv.lock` are retained because the page uses the bundled `st.echarts_chart` API. The prior owner-reported `uv lock --check` result after the dependency/lockfile update remains applicable.
 
-## Remaining verification gates
+## Owner live review and acceptance
 
-The following are intentionally not claimed complete:
+The owner ran the following in Codespaces on `phase-0/task-0017-quality-measures-reconciled`:
 
-1. Launch the dashboard in Codespaces against the exact accepted database and inspect the Executive Overview, Facility Profile, and Quality Measures Explorer.
-2. Exercise MDS quarterly, MDS four-quarter, annual MDS, and claims views where available; verify filters, tooltips, selection details, and table synchronization.
-3. Test keyboard use and responsive widths of 320px, 768px, 1024px, and 1440px.
-4. Capture the accepted database SHA-256 before and after the live session; it must remain `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`.
-5. Run `git diff --check` on the final working diff and record screenshots/review notes.
+| Check | Owner-reported result |
+|---|---|
+| `uv lock --check` | Passed; 42 packages resolved |
+| `uv run pytest -q` | **234 passed in 16.78s** |
+| `uv run ruff check .` | All checks passed |
+| `git diff --check` | Passed; no output |
+| Streamlit launch | Server started on port 8501 |
+| Accepted TASK-0014 database SHA-256 | `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead` before and after; unchanged |
+
+The owner confirmed that the live interactivity review was complete and explicitly accepted TASK-0017 on 2026-12-12. This records owner acceptance; it is not a claim that an independent browser automation, browser console/network audit, or formal WCAG assessment was performed. No screenshot was retained in this evidence record.
+
+## Acceptance boundary
+
+TASK-0017 acceptance closes this task only. It does not authorize TASK-0018/0019, predictive implementation, new source acquisition, database mutation, deployment, or merging to `main`.
 
 ## Governance
 
-The original PR #4 remains unchanged, draft, and unmerged. This reconciled branch is a separate review path based directly on the current TASK-0016 head. No owner acceptance or merge is implied. TASK-0017 owner acceptance, further task authorization, and merging remain separate owner-controlled gates.
+The original PR #4 remains unchanged, draft, and unmerged. TASK-0017 is owner-accepted on this reconciled branch. PR #10 remains open and unmerged; acceptance is not merge authorization.

@@ -29,11 +29,18 @@ Python, uv, Streamlit, DuckDB, pandas, Plotly, Pandera, pytest, Ruff, and GitHub
 
 ## Project status
 
-**Phase 5 — dashboard is active.** TASK-0007's bounded historical comparability assessment, TASK-0008's immutable P0 acquisition, TASK-0009's offline validation, TASK-0010's Silver transformation, and TASK-0011's DuckDB analytical store retain their task-specific completion records. TASK-0012 Facility Profile verification, TASK-0013 State/U.S. benchmark enrichment, and TASK-0014 Measure Trends were owner-accepted on 2026-12-12. TASK-0014's accepted external derivative contains 243 source-version records and 151 resolved observations while preserving the eight base tables.
+**Phase 5 — dashboard is active.** TASK-0007's bounded historical comparability assessment, TASK-0008's immutable P0 acquisition, TASK-0009's offline validation, TASK-0010's Silver transformation, and TASK-0011's DuckDB analytical store retain their task-specific completion records.
 
-TASK-0015 Executive Overview, TASK-0016 Facility Profile, TASK-0017 Quality Measures, and TASK-0018 Survey & Deficiency Summary have also been owner-accepted. TASK-0018 was accepted on 2026-12-13 after Codespaces verification: 252 tests passed, Ruff and diff checks passed, Streamlit started, the owner confirmed the CMS values and source-lineage expander, and the accepted TASK-0014 DuckDB SHA-256 remained unchanged before and after the session. See the [TASK-0018 evidence report](docs/superpowers/evidence/2026-12-12-task-0018-survey-deficiency-summary.md).
+TASK-0012 Facility Profile verification, TASK-0013 State/U.S. benchmark enrichment, and TASK-0014 Measure Trends were owner-accepted on 2026-12-12. TASK-0014's accepted external derivative contains 243 source-version records and 151 resolved observations while preserving all eight original tables.
 
-**Next: TASK-0019 — Staffing & Benchmark Analytics.** No TASK-0019 design/specification currently exists. Its source scope and analytical contract must be established before implementation; existing P0/P1 approvals do not authorize acquisition of additional CMS datasets. Predictive eligibility work (TASK-0020), further source acquisition, deployment, and merging to `main` remain separately gated.
+TASK-0015 Executive Overview, TASK-0016 Visual Foundation / Facility Profile, and TASK-0017 Interactive Quality Measures were owner-accepted on 2026-12-12. Their task-specific evidence records document implementation, verification, and acceptance boundaries.
+
+TASK-0018 Survey & Deficiency Summary was owner-accepted on 2026-12-13 after live Codespaces verification. The owner confirmed the displayed CMS values and source-lineage expander; 252 tests passed, Ruff and diff checks passed, Streamlit started successfully, and the accepted TASK-0014 DuckDB SHA-256 remained unchanged. See the [TASK-0018 evidence report](docs/superpowers/evidence/2026-12-12-task-0018-survey-deficiency-summary.md).
+
+**Next: TASK-0019 — Staffing & Benchmark Analytics.** An implementation, specification, plan, and tests already exist in [PR #12](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/12). The branch requires reconciliation against the accepted TASK-0018 baseline, independent review, current verification, and separate owner acceptance. Its existing implementation does not constitute acceptance or merge authorization.
+
+Predictive eligibility work (TASK-0020), further CMS source acquisition, deployment, and merging to `main` remain separately gated. Existing P0/P1 dataset approvals do not authorize acquisition of additional CMS datasets.
+
 See [CMS live discovery](docs/CMS_LIVE_DISCOVERY.md), [historical archive inventory](docs/CMS_HISTORICAL_ARCHIVE_INVENTORY.md), [measure comparability](docs/CMS_MEASURE_COMPARABILITY.md), [source registry](docs/CMS_SOURCE_REGISTRY.md), [ingestion instructions and evidence](docs/CMS_INGESTION.md), and the [task checklist](tasks/todo.md).
 
 See [architecture](docs/architecture.md), [risk register](docs/risk_register.md), [GitHub reference catalog](docs/GITHUB_REFERENCE_CATALOG.md), and [plan](tasks/plan.md).

@@ -32,4 +32,8 @@
 
 ## Current phase gate
 
-**Phase 5 — dashboard is active.** TASK-0007 through TASK-0014 retain their task-specific completion and acceptance records. TASK-0015 Executive Overview, TASK-0016 Facility Profile, TASK-0017 Quality Measures, and TASK-0018 Survey & Deficiency Summary have been owner-accepted; see their task evidence and plans. TASK-0018's owner acceptance on 2026-12-13 includes live Codespaces verification, 252 passing tests, Ruff, diff check, successful Streamlit startup, confirmation of the live CMS values and source-lineage expander, and an unchanged accepted TASK-0014 DuckDB hash. **TASK-0019 Staffing & Benchmark Analytics is the next dashboard task; it requires its own scoped design and explicit implementation authorization.** TASK-0020 predictive eligibility, additional CMS source acquisition, deployment, and merging to `main` remain separately gated.
+**Phase 5 — dashboard is active.** TASK-0007 through TASK-0014 retain their task-specific completion and acceptance records. TASK-0015 Executive Overview, TASK-0016 Facility Profile, TASK-0017 Quality Measures, and TASK-0018 Survey & Deficiency Summary have been owner-accepted; see their task evidence and plans. TASK-0018 was accepted on 2026-12-13 following live Codespaces verification, 252 passing tests, Ruff and diff checks, successful Streamlit startup, owner confirmation of displayed CMS values and source-lineage information, and confirmation that the accepted TASK-0014 database hash was unchanged.
+
+**TASK-0019 — Staffing & Benchmark Analytics** has an existing implementation and review branch in [PR #12](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/12). It remains pending reconciliation, review, and owner acceptance. Existing implementation work is not equivalent to task acceptance or merge authorization.
+
+TASK-0020 predictive eligibility, additional CMS source acquisition, deployment, and merging to `main` remain separately gated.

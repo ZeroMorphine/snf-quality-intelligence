@@ -54,12 +54,13 @@ Tasks are maintained in [todo.md](todo.md).
 - **Checkpoint:** descriptive outputs remain source-linked and separately validated. TASK-0014 is owner-accepted; separate owner authorization is required before downstream dashboard or predictive tasks begin.
 
 ### Phase 5 — Dashboard
-- [x] TASK-0015: Executive Overview — owner-accepted; implementation, live Codespaces database load, Streamlit launch, unchanged database hash, 211 tests, Ruff, and diff checks verified. [Live evidence](../docs/superpowers/evidence/2026-12-12-task-0015-executive-overview.md) · [Design](../docs/superpowers/specs/2026-12-12-task-0015-executive-overview-design.md) · [Implementation plan](../docs/superpowers/plans/2026-12-12-task-0015-executive-overview.md).
-- [x] TASK-0016: Facility Profile — owner-accepted 2026-12-12.
-- [x] TASK-0017: Quality Measures — owner-accepted 2026-12-12.
-- [x] TASK-0018: Survey & Deficiency Summary — owner-accepted 2026-12-13; live values, value states, source-lineage expander, and database hash verified. [Evidence](../docs/superpowers/evidence/2026-12-12-task-0018-survey-deficiency-summary.md).
-- [ ] TASK-0019: Staffing & Benchmark Analytics — next task; design/specification and explicit scope approval required before implementation.
-- **Checkpoint:** TASK-0015 through TASK-0018 are owner-accepted. TASK-0019 is the next dashboard task and requires its own scoped design and implementation authorization. Predictive tasks remain separately gated; no merge to `main` is implied.
+
+- [x] TASK-0015: Executive Overview — owner-accepted. Implementation, live Codespaces database load, Streamlit launch, unchanged database hash, 211 tests, Ruff, and diff checks verified. [Live evidence](../docs/superpowers/evidence/2026-12-12-task-0015-executive-overview.md) · [Design](../docs/superpowers/specs/2026-12-12-task-0015-executive-overview-design.md) · [Implementation plan](../docs/superpowers/plans/2026-12-12-task-0015-executive-overview.md).
+- [x] TASK-0016: Facility Profile — owner-accepted 2026-12-12. [Acceptance evidence](../docs/superpowers/evidence/2026-12-12-task-0016-facility-profile.md).
+- [x] TASK-0017: Quality Measures — owner-accepted 2026-12-12. [Acceptance evidence](../docs/superpowers/evidence/2026-12-12-task-0017-quality-measures.md).
+- [x] TASK-0018: Survey & Deficiency Summary — owner-accepted 2026-12-13 after live Codespaces review, 252 passing tests, Ruff, diff checks, and unchanged TASK-0014 database hash. [Evidence](../docs/superpowers/evidence/2026-12-12-task-0018-survey-deficiency-summary.md).
+- [ ] TASK-0019: Staffing & Benchmark Analytics — implementation, specification, plan, and tests exist in [PR #12](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/12). Pending reconciliation with TASK-0018, independent review, current verification, and owner acceptance.
+- **Checkpoint:** TASK-0015 through TASK-0018 are owner-accepted. TASK-0019 remains under review; its existing implementation does not imply acceptance or merge authorization. Predictive tasks remain separately gated; no merge to `main` is implied.
 
 ### Phase 6 — Predictive decision support
 - TASK-0020: Define measure-level deterioration direction, thresholds, and eligibility.
