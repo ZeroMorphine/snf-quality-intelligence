@@ -73,6 +73,23 @@ def _period_value(snapshots: list[dict[str, Any]], field: str) -> tuple[str, str
     return "stable", values[0]
 
 
+def _snapshot_content_status(snapshots: list[dict[str, Any]]) -> str:
+    if any(snapshot["record_status"] != "unique" for snapshot in snapshots):
+        return "ambiguous"
+
+    fields = (
+        "descriptions",
+        "scores",
+        "footnotes",
+        "used_in_quality_measure_five_star_rating",
+    )
+    signatures = {
+        json.dumps({field: snapshot[field] for field in fields}, sort_keys=True)
+        for snapshot in snapshots
+    }
+    return "unchanged" if len(signatures) == 1 else "revised"
+
+
 def _overlapping_periods(observations: list[dict[str, Any]]) -> list[dict[str, str]]:
     overlaps = []
     for index, earlier in enumerate(observations):
@@ -206,6 +223,7 @@ def build_measure_trend_report(
                         "period_end": period["period_end"],
                         "primary_value": primary_value,
                         "value_status": value_status,
+                        "snapshot_content_status": _snapshot_content_status(snapshots),
                         "snapshot_count": len(snapshots),
                         "publication_snapshots": snapshots,
                     }
@@ -229,6 +247,7 @@ def build_measure_trend_report(
                     "resident_type": measure["resident_type"],
                     "descriptions": sorted(measure["descriptions"]),
                     "primary_score_field": field,
+                    "specification_continuity_status": "not_assessed_by_task_0014",
                     "distinct_period_count": len(observations),
                     "publication_snapshot_count": sum(
                         item["snapshot_count"] for item in observations

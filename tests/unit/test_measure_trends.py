@@ -11,6 +11,7 @@ import pytest
 
 from snf_quality_intelligence.measure_trends import (
     build_measure_trend_report,
+    main,
     parse_measure_period,
 )
 
@@ -172,6 +173,7 @@ def test_same_period_publications_form_one_stable_observation(
     observation = series["observations"][0]
     assert observation["primary_value"] == "11.5"
     assert observation["value_status"] == "stable"
+    assert observation["snapshot_content_status"] == "unchanged"
     assert json.loads(json.dumps(report, sort_keys=True))["target_ccn"] == CCN
     assert [item["vintage"] for item in observation["publication_snapshots"]] == [
         "2026-06-24",
@@ -194,6 +196,7 @@ def test_conflicting_publication_scores_do_not_choose_latest_value(
     observation = _series(report, "mds")["observations"][0]
 
     assert observation["value_status"] == "publication_revised"
+    assert observation["snapshot_content_status"] == "revised"
     assert observation["primary_value"] is None
     assert observation["publication_snapshots"][0]["scores"][
         "Four Quarter Average Score"
@@ -287,3 +290,34 @@ def test_absent_change_only_dataset_does_not_create_a_period_observation(
     assert claims["distinct_period_count"] == 1
     assert claims["publication_snapshot_count"] == 1
     assert report["archive_inventory"][1]["datasets"]["claims"]["present"] is False
+
+
+
+def test_footnote_revision_is_exposed_even_when_primary_score_is_stable(
+    tmp_path: Path,
+) -> None:
+    june = write_archive(tmp_path / "june.zip", mds_rows=[mds_row()])
+    august = write_archive(
+        tmp_path / "august.zip",
+        mds_rows=[mds_row(**{"Footnote for Q1 Measure Score": "28"})],
+    )
+
+    report = build_measure_trend_report(
+        [("2026-06-24", june), ("2026-08-26", august)], ccn=CCN
+    )
+    observation = _series(report, "mds")["observations"][0]
+
+    assert observation["value_status"] == "stable"
+    assert observation["snapshot_content_status"] == "revised"
+    assert observation["primary_value"] == "11.5"
+
+
+def test_cli_prints_json_report(tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
+    archive = write_archive(tmp_path / "sample.zip", mds_rows=[mds_row()])
+
+    exit_code = main(["--archive", f"2026-06-24={archive}", "--ccn", CCN])
+
+    assert exit_code == 0
+    output = json.loads(capsys.readouterr().out)
+    assert output["target_ccn"] == CCN
+    assert output["measure_series"]["mds"][0]["observations"][0]["primary_value"] == "11.5"
