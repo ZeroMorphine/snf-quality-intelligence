@@ -47,7 +47,6 @@ The current accepted values pinned into this integration check are:
 | P0 MDS / claims source rows | 17 / 4 |
 | TASK-0014 publication versions / canonical observations | 243 / 151 (all 151 resolved) |
 | Benchmark dispositions | 20 context-only / 1 suppressed / 0 comparable |
-
 | Survey summary fields | 20 |
 | Staffing mappings | 16 context-only / 8 facility-only |
 | Staffing footnotes | 6 |
