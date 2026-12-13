@@ -82,7 +82,7 @@ The final GitHub Actions test run also exercises the prior audit, dashboard, exp
 ### Verification
 
 - [x] GitHub Actions run [49143354228](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49143354228), Python 3.12.16: **324 passed in 12.17 seconds**; Ruff: **All checks passed**. This run covered the first eight-test version before the final test-only refinement proving same-date events.
-- [ ] GitHub Actions verification for the same-date test refinement and documentation-updated branch head (record the exact run once complete).
+- [x] GitHub Actions run [49143783961](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49143783961) verified the documentation-updated branch head `a40323edbf838478d72f6b2851dc26888e398ffa`: Python 3.12.16, 324 passed in 12.04 seconds, Ruff all checks passed.
 - [ ] Codespaces full-suite run against the current branch.
 - [ ] Live Streamlit page launch using the existing accepted TASK-0014 database, with database SHA-256 before/after unchanged.
 - [ ] `uv lock --check` and `git diff --check` in Codespaces.
