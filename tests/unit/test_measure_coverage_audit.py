@@ -249,6 +249,12 @@ def test_audit_reports_all_policy_measures_including_zero_observation_rows(
         and item["measure_code"] == "451"
         for item in report["specification_timeline"]
     )
+    assert any(
+        item["event_type"] == "scheduled_risk_adjustment_update"
+        and item["effective_date"] == "2027-01-01"
+        and item["measure_code"] == "406"
+        for item in report["specification_timeline"]
+    )
 
     measures = _by_code(report)
     assert measures[("mds", "406")]["observation_summary"]["total"] == 0

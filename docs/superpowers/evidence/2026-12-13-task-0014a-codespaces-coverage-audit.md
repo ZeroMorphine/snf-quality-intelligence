@@ -79,7 +79,7 @@ All 15 quarterly MDS measures have six displayable points from 2025Q1 through 20
 | 480 | V16 N046.01 → V18 N046.02, effective 2026-01-01 | 4 quarters | 2 quarters |
 | 481 | Legacy N031.04 → Hybrid N047.01, effective 2026-01-01 | 4 quarters | 2 quarters |
 
-Those five measures account for ten of the 20 total connected segments; the other ten measures account for one segment each. No line or change calculation should bridge these specification segments. For 451, 479, and 480, the separate scheduled V19 risk-adjustment event effective 2027-01-01 is also retained in the timeline.
+Those five measures account for ten of the 20 total connected segments; the other ten measures account for one segment each. No line or change calculation should bridge these specification segments. The separate scheduled V19 risk-adjustment event effective 2027-01-01 is retained for 406, 451, 479, and 480; the audit also starts a new quarterly display run at each risk-adjustment boundary without changing the underlying measure-definition segment.
 
 The audit found zero quarter-trajectory footnoted points, conflicts/duplicate observations, or blank/missing observations in these 15 per-measure rows. This is a statement about the reported audit fields, not a claim that the broader source archive has no footnotes.
 
@@ -108,9 +108,11 @@ The audit retained these dated events from the repository configuration:
 - **2027-01-01:** 409 scheduled for removal from NHQI; retain historical descriptive data but do not forecast post-removal NHQI outcomes.
 - **2027-01-01:** 472 scheduled for removal from NHQI; retain historical descriptive data but do not forecast post-removal NHQI outcomes.
 - **2027-01-01:** 410 scheduled for hybrid Falls with Major Injury respecification; do not carry the legacy assessment-only history into the hybrid series.
-- **2027-01-01:** V19 risk-adjustment recalibration events for 451, 479, and 480; retain pre- and post-effective-date segments separately.
+- **2027-01-01:** V19 risk-adjustment recalibration events for 406 (long-stay catheter), 451 (long-stay function), 479 (pressure ulcer), and 480 (bowel/bladder); retain pre- and post-effective-date quarterly runs separately. These are risk-adjustment boundaries, not new measure-definition mappings.
 
 These events are specification/lifecycle constraints, not observations or forecasts.
+
+The accepted TASK-0014 history currently ends at 2026Q2. It contains no post-2027-01-01 Bethel quarterly observations, so the existing live-audit coverage counts are unchanged by this boundary. The new logic is a fail-closed rule for future post-effective-date observations; it does not create synthetic history or backfill V19 scores.
 
 ## TASK-0020 policy gates
 

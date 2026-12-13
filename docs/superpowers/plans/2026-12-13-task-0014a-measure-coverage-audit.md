@@ -15,7 +15,7 @@ Create a DuckDB read-only audit that produces a machine-readable coverage/readin
 - Match exact (source_family, measure_code, resident_type) keys against both crosswalk and deterioration policy.
 - Keep all 21 policies in the output, including no-observation rows.
 - Use the existing canonical resolution and stored quarter-difference fields rather than recomputing source logic.
-- A line is available only for at least two consecutive, displayable MDS quarters within the same specification segment. This is a drawing rule, not a forecast minimum.
+- A line is available only for at least two consecutive, displayable MDS quarters within the same measure-definition and risk-adjustment segment. Scheduled V19 recalibration boundaries come from policy reason codes; no line or source-computed delta may bridge them. This is a drawing rule, not a forecast minimum.
 - Keep annual, rolling four-quarter, and claims grains separate.
 - Keep every policy gate unchanged.
 - Emit the JSON report outside the repository and never send database or source data to Hex during this task.
@@ -32,7 +32,7 @@ Create a DuckDB read-only audit that produces a machine-readable coverage/readin
 
 - [x] Include run ID, observation/version counts, source table invariance, and audit file SHA-256 before/after.
 - [x] Validate the TASK-0013 source database hash invariance recorded by TASK-0014 run metadata.
-- [x] Add the scheduled 2027-01-01 V19 risk-adjustment events to the specification timeline from policy reason codes.
+- [x] Add the scheduled 2027-01-01 V19 risk-adjustment events to the timeline from policy reason codes and split future quarterly display runs at those effective dates.
 - [x] Complete CI verification; GitHub Actions run 49131928868 passed 316 tests and Ruff.
 
 ### Slice 3 — Codespaces read-only execution

@@ -108,11 +108,11 @@ The per-measure review found:
 - Annual measures 454 and 472 each have two annual periods and no quarterly points.
 - Claims measures 521, 522, 551, and 552 each have three exact reporting periods; all are overlapping and are not independent quarterly observations.
 
-All 21 policy records retain their TASK-0020 states: 17 descriptive-only, four suppressed, and zero forecast-eligible. Proposed direction, owner-review-required threshold/history, and not-started chronological-validation states remain unchanged. The scheduled 2027-01-01 removals, hybrid respecification, and V19 risk-adjustment events remain explicit in the audit timeline.
+All 21 policy records retain their TASK-0020 states: 17 descriptive-only, four suppressed, and zero forecast-eligible. Proposed direction, owner-review-required threshold/history, and not-started chronological-validation states remain unchanged. The scheduled 2027-01-01 removals, hybrid respecification, and V19 risk-adjustment events for measures 406, 451, 479, and 480 remain explicit in the audit timeline. The audit keeps post-recalibration quarterly points in separate display runs.
 
 GitHub Actions run [49141294948](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49141294948) passed 316 tests and Ruff on Python 3.12.16. The Codespaces Python 3.12.16 full-suite rerun also passed **316 tests**. One standalone invocation of the dashboard AppTest timed out after three seconds, but the same test passed in the immediately following full suite; its trigger remains unisolated, so no timeout increase or test weakening was made. [Live evidence](docs/superpowers/evidence/2026-12-13-task-0014a-codespaces-coverage-audit.md) · [Draft PR #21](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/21).
 
-TASK-0014A remains descriptive-only. It does not set a minimum history count, change TASK-0020 gate states, approve deterioration classifications or forecasts, alter the accepted database, acquire data, or transmit data to Hex. TASK-0007 owner review and TASK-0020 policy approvals remain open; TASK-0021 is still gated. PR #21 remains draft and unmerged pending owner review.
+TASK-0014A remains descriptive-only. It does not set a minimum history count, change TASK-0020 gate states, approve deterioration classifications or forecasts, alter the accepted database, acquire data, or transmit data to Hex. TASK-0007's bounded historical review is accepted; TASK-0020 policy approvals remain open and TASK-0021 is still gated. PR #21 remains draft and unmerged pending owner review.
 
 TASK-0011's remote feature-branch/evidence integration and owner-acceptance status remains separately recorded as unresolved in the task checklist. Do not silently close it.
 

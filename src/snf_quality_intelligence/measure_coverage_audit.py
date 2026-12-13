@@ -7,13 +7,14 @@ import re
 import sys
 from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
 import duckdb
 
 TARGET_CCN = "525554"
+RISK_ADJUSTMENT_UPDATES = {"scheduled_risk_adjustment_update_2027": "2027-01-01"}
 REQUIRED_TABLES = {
     "measure_observation_versions",
     "measure_trend_observations",
@@ -230,19 +231,20 @@ def _policy_maps(
                     "source": "config/measure_deterioration_policy.json",
                 }
             )
-        if "scheduled_risk_adjustment_update_2027" in item.get("reason_codes", []):
-            timeline.append(
-                {
-                    "event_type": "scheduled_risk_adjustment_update",
-                    "measure_code": item.get("measure_code"),
-                    "effective_date": "2027-01-01",
-                    "description": (
-                        "CMS MDS V19 risk-adjustment recalibration; retain the "
-                        "pre- and post-effective-date measure segments separately."
-                    ),
-                    "source": "config/measure_deterioration_policy.json",
-                }
-            )
+        for reason, effective_date in RISK_ADJUSTMENT_UPDATES.items():
+            if reason in item.get("reason_codes", []):
+                timeline.append(
+                    {
+                        "event_type": "scheduled_risk_adjustment_update",
+                        "measure_code": item.get("measure_code"),
+                        "effective_date": effective_date,
+                        "description": (
+                            "CMS MDS V19 risk-adjustment recalibration; retain the "
+                            "pre- and post-effective-date measure segments separately."
+                        ),
+                        "source": "config/measure_deterioration_policy.json",
+                    }
+                )
     timeline.sort(
         key=lambda item: (
             str(item.get("effective_date") or ""),
@@ -262,7 +264,35 @@ def _displayable_quarter(row: Mapping[str, Any]) -> bool:
     )
 
 
-def _quarter_summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+def _risk_adjustment_segment(
+    row: Mapping[str, Any],
+    effective_dates: Sequence[str],
+) -> int | None:
+    """Return the adjustment era, or None when one quarter straddles an update."""
+    if not effective_dates:
+        return 0
+    try:
+        period_start = date.fromisoformat(str(row["period_start"])[:10])
+        period_end = date.fromisoformat(str(row["period_end"])[:10])
+        boundaries = sorted(date.fromisoformat(value) for value in effective_dates)
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError("MDS quarter has invalid dates for risk-adjustment segmentation") from exc
+    if period_start > period_end:
+        raise ValueError("MDS quarter period_start is after period_end")
+
+    segment = 0
+    for boundary in boundaries:
+        if period_start < boundary <= period_end:
+            return None
+        if period_start >= boundary:
+            segment += 1
+    return segment
+
+
+def _quarter_summary(
+    rows: Sequence[Mapping[str, Any]],
+    risk_adjustment_effective_dates: Sequence[str] = (),
+) -> dict[str, Any]:
     by_period: dict[tuple[str, str], list[Mapping[str, Any]]] = defaultdict(list)
     for row in rows:
         key = (
@@ -272,14 +302,23 @@ def _quarter_summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         by_period[key].append(row)
 
     duplicate_period_keys = sum(len(items) > 1 for items in by_period.values())
-    displayable = [
-        items[0]
-        for items in by_period.values()
-        if len(items) == 1 and _displayable_quarter(items[0])
-    ]
-    grouped: dict[str, list[tuple[int, Mapping[str, Any]]]] = defaultdict(list)
-    for row in displayable:
-        grouped[str(row["specification_segment"])].append(
+    displayable: list[tuple[Mapping[str, Any], int]] = []
+    risk_adjustment_boundary_count = 0
+    for items in by_period.values():
+        if len(items) != 1 or not _displayable_quarter(items[0]):
+            continue
+        risk_segment = _risk_adjustment_segment(
+            items[0], risk_adjustment_effective_dates
+        )
+        if risk_segment is None:
+            risk_adjustment_boundary_count += 1
+        else:
+            displayable.append((items[0], risk_segment))
+
+    grouped: dict[tuple[str, int], list[tuple[int, Mapping[str, Any]]]] = defaultdict(list)
+    for row, risk_segment in displayable:
+        key = (str(row["specification_segment"]), risk_segment)
+        grouped[key].append(
             (_quarter_ordinal(str(row["observation_period_label"])), row)
         )
 
@@ -287,7 +326,8 @@ def _quarter_summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     longest_consecutive_points = 0
     missing_quarters = 0
     all_quarters: list[tuple[int, str]] = []
-    for _segment, points in grouped.items():
+    adjacent_differences = 0
+    for points in grouped.values():
         points.sort(key=lambda item: item[0])
         if not points:
             continue
@@ -297,8 +337,12 @@ def _quarter_summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         )
         run_length = 1
         for index in range(1, len(points)):
-            if points[index][0] == points[index - 1][0] + 1:
+            ordinal, row = points[index]
+            previous_ordinal = points[index - 1][0]
+            if ordinal == previous_ordinal + 1:
                 run_length += 1
+                if row["score_change_from_prior_quarter"] is not None:
+                    adjacent_differences += 1
             else:
                 if run_length >= 2:
                     connected_segments += 1
@@ -309,10 +353,7 @@ def _quarter_summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         longest_consecutive_points = max(longest_consecutive_points, run_length)
         missing_quarters += max(0, points[-1][0] - points[0][0] + 1 - len(points))
 
-    footnoted_points = sum(bool(row["canonical_footnote"]) for row in displayable)
-    adjacent_differences = sum(
-        row["score_change_from_prior_quarter"] is not None for row in displayable
-    )
+    footnoted_points = sum(bool(row["canonical_footnote"]) for row, _ in displayable)
     conflict_or_duplicate = sum(
         row["resolution_status"] in {"cross_publication_conflict", "duplicate_key_ambiguous"}
         for row in rows
@@ -339,7 +380,15 @@ def _quarter_summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         "connected_segments": connected_segments,
         "longest_consecutive_points": longest_consecutive_points,
         "adjacent_score_differences_available": adjacent_differences,
-        "specification_segments": len(grouped),
+        "specification_segments": len(
+            {str(row["specification_segment"]) for row, _ in displayable}
+        ),
+        "risk_adjustment_segments": (
+            len({segment for _, segment in displayable})
+            if risk_adjustment_effective_dates
+            else 0
+        ),
+        "risk_adjustment_boundary_observations": risk_adjustment_boundary_count,
         "cross_boundary_observations": boundary_count,
         "conflict_or_duplicate_observations": conflict_or_duplicate,
         "blank_or_missing_observations": blank_or_missing,
@@ -349,8 +398,8 @@ def _quarter_summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         "latest_displayable_quarter": max(labels, key=_quarter_ordinal) if labels else None,
         "display_state": display_state,
         "display_rule": (
-            "Render consecutive points only within the same specification segment; "
-            "annotate footnoted points and preserve gaps."
+            "Render consecutive points only within the same specification and "
+            "risk-adjustment segment; annotate footnoted points and preserve gaps."
         ),
     }
 
@@ -390,6 +439,11 @@ def _measure_result(
         )
     ]
     quarterly = [row for row in rows if row["observation_grain"] == "mds_quarter"]
+    risk_adjustment_effective_dates = [
+        effective_date
+        for reason, effective_date in RISK_ADJUSTMENT_UPDATES.items()
+        if reason in measure.get("reason_codes", [])
+    ]
     annual = _grain_summary(rows, "mds_annual_period")
     rolling = _grain_summary(rows, "mds_four_quarter_window")
     claims = _grain_summary(rows, "claims_reporting_period")
@@ -402,7 +456,7 @@ def _measure_result(
             "by_resolution_status": dict(sorted(by_resolution.items())),
             "by_value_state": dict(sorted(by_value_state.items())),
         },
-        "quarter_trajectory": _quarter_summary(quarterly),
+        "quarter_trajectory": _quarter_summary(quarterly, risk_adjustment_effective_dates),
         "annual_history": {
             **annual,
             "display_rule": (
