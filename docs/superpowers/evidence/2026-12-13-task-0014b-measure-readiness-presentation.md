@@ -5,9 +5,9 @@
 **Branch:** `phase-0/task-0014b-measure-readiness-presentation`  
 **Base branch:** `phase-0/task-0014a-measure-coverage-audit`  
 **Base commit:** `a5019ad08eef9f34acb1f7ed51664d18d887dd63`  
-**Verified implementation/test head:** `3c5140fe19e69fc032398c6f4e1a21dfa014c126`  
+**Verified branch head:** `cb57a06f9df2e330c798c602173544c76ce059c3`  
 **Draft PR:** [#22](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/22), stacked on PR #21  
-**Status:** Implementation, GitHub CI, Codespaces app startup, full test suite, Ruff, lockfile check, and diff check verified. Visual inspection of all page contents, post-launch database hash, and owner acceptance remain pending.
+**Status:** Implementation, GitHub CI, Codespaces app startup, full test suite, Ruff, lockfile check, diff check, owner-confirmed visual review, and post-launch database integrity verification are complete. Owner acceptance remains pending.
 
 ## Scope delivered
 
@@ -66,7 +66,7 @@ The documentation-updated branch head `a40323edbf838478d72f6b2851dc26888e398ffa`
 
 The scoped Ponytail review found no additional obvious code to remove without reducing required behavior.
 
-## Live Codespaces evidence and remaining visual review
+## Live Codespaces evidence and user review
 
 The user ran the current branch in Codespaces on 2026-12-13:
 
@@ -75,37 +75,28 @@ The user ran the current branch in Codespaces on 2026-12-13:
 - The accepted external TASK-0014 database existed at `/workspaces/snf-quality-intelligence-data/duckdb/task-0014-trends/20261212T184652.440074Z/snf_quality_trends.duckdb`.
 - Pre-launch SHA-256: `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`.
 - `SNF_QUALITY_DATABASE="$DB" uv run streamlit run app.py` started successfully; Streamlit reported Uvicorn on port 8501 and printed its local/network URLs. The process was stopped cleanly with Ctrl+C.
+- The user subsequently confirmed visual review of the rendered Measure Readiness page, including the page contents.
+- Post-launch SHA-256 reported by the user: `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`, exactly matching the pre-launch hash. The accepted TASK-0014 DuckDB was unchanged across the UI review.
 - Python 3.12 full suite: **324 passed in 13.41 seconds**.
 - Ruff: **All checks passed**.
 - `uv lock --check`: completed successfully; output reported 42 packages resolved.
 - `git diff --check`: completed with no output/errors.
+- Final GitHub Actions run [#632](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49144598267), against branch head `cb57a06f9df2e330c798c602173544c76ce059c3`: **324 passed in 9.14 seconds**; Ruff **All checks passed**.
 
-The console transcript does not include a screenshot, browser navigation, or explicit visual confirmation of the Measure Readiness table and timeline. It also contains only the pre-launch SHA-256, not a second hash after shutdown. Therefore the runtime launch and code-quality checks are verified, while the visual content review and end-to-end database immutability confirmation remain open. The page itself additionally checks the audit's own before/after database hash and fails closed if the hash changes during the audit.
+**Verification result:** Codespaces startup, owner-confirmed visual review, the post-launch database hash comparison, full test suite, Ruff, lock check, diff check, and final branch-head CI are verified. The before/after database hashes are identical. No screenshot was supplied as a separate evidence artifact; visual review is recorded as the user's explicit confirmation in chat.
 
-Commands for the remaining database hash check:
+### Leadership usability requirement
 
-```bash
-git fetch origin
-git switch phase-0/task-0014b-measure-readiness-presentation
-git pull --ff-only
-uv sync --dev --python 3.12
-export PYTHONPATH=src
-DB="/workspaces/snf-quality-intelligence-data/duckdb/task-0014-trends/20261212T184652.440074Z/snf_quality_trends.duckdb"
-test -f "$DB"
-sha256sum "$DB"
-SNF_QUALITY_DATABASE="$DB" uv run streamlit run app.py
-```
+The user emphasized that information must be understandable and useful to end users such as a Director of Nursing (DON), Administrator, and QAPI/clinical quality leaders. This is a product-wide presentation standard for subsequent UI and briefing work:
 
-Navigate to **Measure Readiness** in the Streamlit page navigation. Verify all 21 rows, native-grain separation, policy-gate states, unmapped-key behavior, and the dated timeline. Record the database SHA-256 again after closing the app.
+- Explain technical terms where they appear; do not assume a clinical or operational reader knows data-engineering terminology.
+- Explain what each count represents, its reporting period, and whether periods overlap or can be compared.
+- Distinguish data availability, definition comparability, descriptive chartability, policy status, and forecast eligibility. They are different questions.
+- Translate status codes and gate states into plain-language meaning, why the status exists, what cannot be concluded, and what evidence or approval is still needed.
+- Provide a practical interpretation path for leadership while avoiding clinical recommendations, causal claims, compliance determinations, or forecasts unsupported by approved evidence.
+- Assess usability through representative DON/QAPI user tasks and comprehension—not visual rendering alone.
 
-Then run:
-
-```bash
-uv run --python 3.12 pytest -q
-uv run --python 3.12 ruff check .
-uv lock --check
-git diff --check
-```
+This usability standard does not alter source data, measure policy, or forecasting gates. The current matrix remains a technical detail view; the standard should guide future explanatory labels/help text and the separate leadership briefing workstream. Owner acceptance of TASK-0014B remains pending.
 
 ## Data, security, and governance boundary
 
