@@ -179,16 +179,26 @@ def test_renders_all_policy_rows_and_summary_metrics(monkeypatch) -> None:
     assert app.title[0].value == "Measure Readiness"
     metrics = {item.label: item.value for item in app.metric}
     assert metrics == {
-        "Configured measures": "21",
-        "Measures with quarter points": "15",
-        "Connected descriptive segments": "15",
-        "Forecast-eligible measures": "0",
+        "Measures in scope": "21",
+        "Measures with quarterly results": "15",
+        "Continuous quarterly segments": "15",
+        "Measures approved for forecasting": "0",
     }
-    matrix = app.dataframe[0].value
+    leadership = app.dataframe[0].value
+    assert len(leadership) == 21
+    assert {
+        "Measure code",
+        "Measure",
+        "Resident group",
+        "History available",
+        "Quarterly display",
+        "Forecast use",
+    } <= set(leadership.columns)
+    matrix = app.dataframe[1].value
     assert len(matrix) == 21
     assert "552" in set(matrix["Measure code"])
     empty_row = matrix.loc[matrix["Measure code"] == "552"].iloc[0]
-    assert empty_row["Canonical observations"] == 0
+    assert empty_row["Published results (all periods)"] == 0
     assert empty_row["Claims reporting periods"] == 0
 
 
@@ -199,30 +209,30 @@ def test_keeps_native_observation_grains_and_policy_gates_separate(monkeypatch) 
     app = _render_page()
 
     assert not app.exception
-    matrix = app.dataframe[0].value
+    matrix = app.dataframe[1].value
     assert {
-        "MDS quarter observations",
-        "Rolling four-quarter windows",
-        "Annual MDS periods",
+        "MDS quarterly results",
+        "Rolling 4-quarter results",
+        "Annual MDS results",
         "Claims reporting periods",
-        "Quarter display state",
-        "Forecast disposition",
-        "Direction status",
-        "Threshold status",
-        "History status",
-        "Chronological validation",
+        "Quarterly display status",
+        "Forecast use",
+        "Direction approval",
+        "Meaningful-change threshold",
+        "Minimum history rule",
+        "Time-ordered forecast testing",
     } <= set(matrix.columns)
     row = matrix.loc[matrix["Measure code"] == "401"].iloc[0]
-    assert row["MDS quarter observations"] == 6
-    assert row["Rolling four-quarter windows"] == 3
-    assert row["Annual MDS periods"] == 0
+    assert row["MDS quarterly results"] == 6
+    assert row["Rolling 4-quarter results"] == 3
+    assert row["Annual MDS results"] == 0
     assert row["Claims reporting periods"] == 0
-    assert row["Forecast disposition"] == "descriptive_only"
-    assert row["Threshold status"] == "owner_review_required"
-    assert row["History status"] == "owner_review_required"
-    assert row["Chronological validation"] == "not_started"
+    assert row["Forecast use"] == "Descriptive only"
+    assert row["Meaningful-change threshold"] == "Owner review needed"
+    assert row["Minimum history rule"] == "Owner review needed"
+    assert row["Time-ordered forecast testing"] == "Not started"
     assert any(
-        "no measures are currently forecast-eligible" in item.value.lower()
+        "no measures are approved for forecasting" in item.value.lower()
         for item in app.info
     )
 
@@ -234,7 +244,7 @@ def test_renders_each_specification_and_lifecycle_event(monkeypatch) -> None:
     app = _render_page()
 
     assert not app.exception
-    timeline = app.dataframe[1].value
+    timeline = app.dataframe[2].value
     assert len(timeline) == 2
     assert set(timeline["Effective date"]) == {"2026-01-01"}
     assert set(timeline["Event"]) == {"specification boundary", "measure lifecycle"}
@@ -243,6 +253,41 @@ def test_renders_each_specification_and_lifecycle_event(monkeypatch) -> None:
         for value in timeline["Specification change"]
     )
     assert "scheduled_hybrid_respecification" in set(timeline["Status"])
+
+
+def test_leadership_summary_explains_history_and_forecast_gates(monkeypatch) -> None:
+    monkeypatch.setenv("SNF_QUALITY_DATABASE", "/tmp/accepted-trends.duckdb")
+    report = _report()
+    split_measure = next(
+        item for item in report["measures"] if item["measure_code"] == "401"
+    )
+    split_measure["quarter_trajectory"].update(
+        {
+            "connected_segments": 2,
+            "longest_consecutive_points": 4,
+            "specification_segments": 2,
+        }
+    )
+    _install_audit(monkeypatch, report)
+
+    app = _render_page()
+
+    assert not app.exception
+    leadership = app.dataframe[0].value
+    row = leadership.loc[leadership["Measure code"] == "401"].iloc[0]
+    assert row["History available"] == (
+        "6 quarterly MDS results; 3 rolling four-quarter windows"
+    )
+    assert row["Quarterly display"] == (
+        "6 quarterly results in 2 separate runs (2025Q1–2026Q2)"
+    )
+    assert row["Forecast use"] == "Descriptive only"
+    assert any("not a performance rating" in item.value.lower() for item in app.info)
+    guide = "\\n".join(item.value for item in app.markdown).lower()
+    assert "rolling four-quarter windows overlap" in guide
+    assert "not independent reporting periods" in guide
+    assert "annual results stay annual" in guide
+    assert "claims date ranges may overlap" in guide
 
 
 def test_warns_for_unmapped_observation_keys(monkeypatch) -> None:
