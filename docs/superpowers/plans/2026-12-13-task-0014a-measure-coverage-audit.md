@@ -49,12 +49,12 @@ PYTHONPATH=src uv run python -m snf_quality_intelligence.measure_coverage_audit 
   --output /workspaces/snf-quality-intelligence-data/reports/measure-coverage-audit.json
 ~~~
 
-- [ ] Confirm the expected existing external TASK-0014 DuckDB run is present; do not create a new run or refresh CMS data.
-- [ ] Capture the exact input database path, run ID, SHA-256, and table metadata.
-- [ ] Run focused tests, full tests, and Ruff; record actual results.
-- [ ] Execute the audit and inspect the JSON report for 21 measure rows and all guardrails.
-- [ ] Confirm database.sha256_before equals database.sha256_after and the TASK-0014 source base hash invariance check passes.
-- [ ] Retain the JSON report outside Git; do not commit the DuckDB or raw data.
+- [x] Confirmed the existing external TASK-0014 run `20261212T184652.440074Z`; no new run or CMS refresh.
+- [x] Captured exact input database path, run ID, database SHA-256, report path, and report SHA-256 in [live execution evidence](../evidence/2026-12-13-task-0014a-codespaces-coverage-audit.md).
+- [x] Ran focused tests (8 passed), full tests (315 passed; one Streamlit AppTest timeout under Python 3.14), and Ruff (passed); results are recorded in the live evidence. Python 3.12 local rerun remains pending.
+- [x] Executed the audit; output reports 21 policy measures, 90 displayable MDS quarter points, zero forecast-eligible measures, and successful audit status. Per-measure row and timeline inspection remains pending.
+- [x] Confirmed identical database SHA-256 before and after; TASK-0014 source-base hash invariance checks passed.
+- [x] Retained JSON report outside Git; DuckDB and report were not committed.
 
 ## Expected review outputs
 
