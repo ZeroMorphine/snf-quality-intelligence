@@ -30,6 +30,14 @@ This is a portfolio and decision-support prototype, not a clinical product, regu
 - Keep the application local-first and intentionally small. No microservices, Kubernetes, hosted database, mandatory LLM, LangChain, React frontend, or resident-level prediction in the MVP.
 - External integrations or data transmission require separate approval. Do not send database artifacts or project data to a cloud analytics/LLM service merely because a plugin is available.
 
+### Leadership-facing usability standard
+
+- Design leadership-facing pages and briefings for their actual users, including Directors of Nursing (DONs), Administrators, and QAPI/clinical quality leaders—not only developers or analysts.
+- Define technical terms in plain language at the point of use. Explain what counts represent, the reporting period and unit, and whether periods overlap or are comparable.
+- Distinguish data availability, definition comparability, descriptive chartability, policy status, and forecast eligibility; never collapse these into a single readiness or risk label.
+- Explain what a status means, why it appears, what the user can and cannot conclude, and what evidence or approval remains necessary.
+- Validate usability with representative user tasks and comprehension checks, not visual rendering alone. Keep human decision authority and avoid unsupported clinical, causal, regulatory, or predictive claims.
+
 ### Approved CMS source scope
 
 - Four P0 datasets were owner-approved for initial source acquisition and data foundation work.
@@ -120,9 +128,11 @@ The new **Measure Readiness** Streamlit page presents the TASK-0014A coverage au
 
 The existing **Quality Measures** page remains the place to inspect source-reported values, selectable quarterly trajectories, annual/rolling/claims observations, and source lineage. TASK-0014B adds no duplicate chart logic, SQL, caching, dependency, or data abstraction.
 
-GitHub Actions run [49143783961](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49143783961) verified the documentation-updated branch head on Python 3.12.16: **324 tests passed in 12.04 seconds**, and Ruff passed. This run includes the same-date specification/lifecycle regression and the repository evidence/plan updates. Codespaces verification now confirms Streamlit starts against the accepted external TASK-0014 DuckDB, the Python 3.12 full suite passes (324 tests), Ruff passes, `uv lock --check` completes, and `git diff --check` is clean. The pre-launch DB SHA-256 was `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`; post-launch hash comparison and visual inspection of all page rows/timeline remain pending.
+Final branch-head GitHub Actions run [#632](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49144598267), against `cb57a06f9df2e330c798c602173544c76ce059c3`, passed on Python 3.12.16: **324 tests passed in 9.14 seconds**, and Ruff passed. Codespaces verification also passed: Streamlit started against the accepted external TASK-0014 DuckDB, the Python 3.12 full suite passed (324 tests), Ruff passed, `uv lock --check` completed, and `git diff --check` was clean. The user confirmed visual review and supplied the post-launch SHA-256; it exactly matched the pre-launch SHA-256, `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`. The accepted database remained unchanged through the UI review.
 
-TASK-0014B is presentation-only. It does not alter the accepted database, acquire or refresh CMS data, change TASK-0020 policy, authorize forecasts, or transmit project data to Hex. TASK-0007 and TASK-0020 owner gates remain unchanged. Implementation branch: `phase-0/task-0014b-measure-readiness-presentation`; [design](docs/superpowers/specs/2026-12-13-task-0014b-measure-readiness-presentation-design.md) · [plan](docs/superpowers/plans/2026-12-13-task-0014b-measure-readiness-presentation.md) · [evidence](docs/superpowers/evidence/2026-12-13-task-0014b-measure-readiness-presentation.md) · [Draft PR #22](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/22), stacked on PR #21 and still open/unmerged.
+The user reinforced the product-wide leadership-usability standard for DONs, Administrators, and QAPI/clinical quality leaders. Technical terms, counts, reporting grains, comparability, policy states, and forecast gates must be explained in plain language, with clear limitations and practical interpretation. Visual review alone is not evidence of comprehension; representative user tasks and comprehension checks should inform future leadership-facing screens and briefings.
+
+TASK-0014B remains presentation-only. It does not alter the accepted database, acquire or refresh CMS data, change TASK-0020 policy, authorize forecasts, or transmit project data to Hex. TASK-0007 and TASK-0020 owner gates remain unchanged. Owner acceptance remains pending. Implementation branch: `phase-0/task-0014b-measure-readiness-presentation`; [design](docs/superpowers/specs/2026-12-13-task-0014b-measure-readiness-presentation-design.md) · [plan](docs/superpowers/plans/2026-12-13-task-0014b-measure-readiness-presentation.md) · [evidence](docs/superpowers/evidence/2026-12-13-task-0014b-measure-readiness-presentation.md) · [Draft PR #22](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/22), stacked on PR #21 and still open/unmerged.
 
 TASK-0011's remote feature-branch/evidence integration and owner-acceptance status remains separately recorded as unresolved in the task checklist. Do not silently close it.
 
