@@ -14,7 +14,7 @@
 ## Phase 2 — Historical feasibility
 - [x] TASK-0006: Bounded CMS archive inventory and target-row verification.
 - [x] TASK-0007: Bounded measure comparability assessment.
-- [ ] Owner reviews TASK-0007 bounded three-vintage feasibility findings before TASK-0021; [owner review brief](../docs/superpowers/plans/2026-12-13-task-0007-owner-review-and-task-0020-policy-gates.md). TASK-0020 policy implementation is technically complete but separate owner decisions on direction, thresholds, and minimum independent periods remain pending.
+- [x] Owner reviewed and accepted TASK-0007 on 2026-12-13 for the bounded three-vintage feasibility/comparability assessment only; limitations remain in force. See [owner-acceptance evidence](../docs/superpowers/evidence/2026-12-13-task-0007-owner-acceptance.md) and [review brief](../docs/superpowers/plans/2026-12-13-task-0007-owner-review-and-task-0020-policy-gates.md). TASK-0020 policy implementation is technically complete, but separate owner decisions on direction, thresholds, and minimum independent periods remain pending.
 
 ## Phase 3 — Data foundation
 - [x] TASK-0008: Immutable acquisition and manifests for four owner-approved P0 sources.
@@ -39,7 +39,7 @@
 
 ## Phase 6 — Predictive decision support
 - [x] TASK-0020: Measure-specific deterioration definitions and eligibility — **technical implementation complete; owner policy review pending** on `phase-0/task-0020-measure-eligibility`. 21 policies (17 descriptive-only, four suppressed), zero forecast-eligible; thresholds and minimum independent-period counts remain unresolved. CI runs 49073243507 (code/policy head) and 49073741398 (consolidated branch head): 308 tests passed, Ruff passed. [Design](../docs/superpowers/specs/2026-12-12-task-0020-measure-eligibility-design.md) · [Plan](../docs/superpowers/plans/2026-12-12-task-0020-measure-eligibility.md) · [Policy](../config/measure_deterioration_policy.json) · [Evidence](../docs/superpowers/evidence/2026-12-12-task-0020-measure-eligibility.md).
-- [ ] TASK-0021: Baseline forecasts — gated on TASK-0007 owner review, approved direction/threshold/history policy, comparable independent history, and chronological validation design.
+- [ ] TASK-0021: Baseline forecasts — TASK-0007 bounded owner review is accepted; implementation remains gated on TASK-0020 policy approval, sufficient independent comparable history after definition/lifecycle boundaries, and chronological validation design.
 - [ ] TASK-0022: Candidate models and chronological validation.
 - [ ] TASK-0023: Calibration and explanations.
 - [ ] TASK-0024: Measure-level decision support and suppression.

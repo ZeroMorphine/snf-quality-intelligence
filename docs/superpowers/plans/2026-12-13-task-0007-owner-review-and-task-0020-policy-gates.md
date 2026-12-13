@@ -3,11 +3,11 @@
 **Prepared:** 2026-12-13 (America/Chicago)  
 **Repository:** `ZeroMorphine/snf-quality-intelligence`  
 **Target:** Bethel Home — Miravida Living, Oshkosh, Wisconsin (CCN `525554`)  
-**Status:** Ready for owner review. No owner decision is recorded by this brief.
+**Status:** Owner acceptance recorded 2026-12-13 for TASK-0007's bounded three-vintage historical-feasibility assessment only. TASK-0020 policy approvals and TASK-0021 forecasting remain gated.
 
 ## Purpose and decision order
 
-The next governance gate is review of TASK-0007's bounded historical-feasibility findings. TASK-0007 is technically complete within the three sampled archive vintages, but its owner-review checkpoint remains open.
+TASK-0007's bounded historical-feasibility review is complete. On 2026-12-13, the owner accepted the assessment for the three-vintage scope and stated limitations only. The next governance gate is separate owner review of the TASK-0020 measure-level policy.
 
 TASK-0007 and TASK-0020 are separate decisions:
 
@@ -79,7 +79,7 @@ The later read-only TASK-0014A audit used the accepted external DuckDB derivativ
 
 Please review the bounded scope and the findings above against [CMS_MEASURE_COMPARABILITY.md](../../CMS_MEASURE_COMPARABILITY.md) and [CMS_HISTORICAL_ARCHIVE_INVENTORY.md](../../CMS_HISTORICAL_ARCHIVE_INVENTORY.md).
 
-The specific decision is whether to record TASK-0007 as **owner-reviewed/accepted for the bounded three-vintage comparability assessment only**, with its stated limits intact.
+**Owner decision recorded (2026-12-13): APPROVED.** The owner accepted TASK-0007's findings as accurate and complete for the bounded three-vintage historical-comparability assessment only, with the stated limitations intact. See [TASK-0007 owner-acceptance evidence](../evidence/2026-12-13-task-0007-owner-acceptance.md).
 
 An acceptance would mean:
 - the archive comparison and measure-level crosswalk are accepted as an accurate report of the evidence actually sampled;
@@ -87,7 +87,7 @@ An acceptance would mean:
 - TASK-0007 does not approve forecasts, thresholds, or model eligibility;
 - TASK-0020 remains a separate pending policy decision.
 
-A request for correction or further evidence keeps the gate open. No choice is preselected here.
+This closes the TASK-0007 owner-review checkpoint for the documented evidence scope. It does not approve or imply any TASK-0020 policy choices, forecast eligibility, model work, new data acquisition, or ingestion.
 
 ## Gate 2 — TASK-0020 per-measure policy review (after Gate 1)
 
@@ -126,7 +126,7 @@ The evidence currently does not justify filling the unresolved threshold values 
 
 TASK-0021 must remain blocked until all applicable conditions are evidenced:
 
-- TASK-0007 owner review is recorded for the bounded historical-feasibility scope.
+- TASK-0007 owner acceptance is recorded for the bounded historical-feasibility scope only.
 - TASK-0020 direction, threshold method/values, and minimum independent-period requirements are approved per measure.
 - The actual retained history contains enough independent, comparable reporting periods after applicable specification, lifecycle, and risk-adjustment boundaries.
 - A leakage-resistant, measure-specific chronological evaluation plan and baseline are defined.
