@@ -94,6 +94,23 @@ def _source_attributes(value: Any) -> dict[str, Any]:
     return decoded
 
 
+def _source_lineage(value: Any) -> dict[str, Any] | None:
+    if value is None:
+        return None
+    if isinstance(value, Mapping):
+        return dict(value)
+    if isinstance(value, str):
+        try:
+            decoded = json.loads(value)
+        except json.JSONDecodeError as exc:
+            raise ValueError("Provider Information lineage is invalid JSON") from exc
+    else:
+        raise ValueError("Provider Information lineage must be a JSON object")
+    if not isinstance(decoded, dict):
+        raise ValueError("Provider Information lineage must be a JSON object")
+    return decoded
+
+
 def _value_state(present: bool, value: Any) -> str:
     if not present:
         return "missing_field"
@@ -135,17 +152,20 @@ def load_survey_deficiency_summary(
                 "Provider Information source_attributes must use JSON or VARCHAR storage"
             )
 
+        selected_columns = [
+            "ccn",
+            "provider_name",
+            "source_dataset_id",
+            "source_processing_date",
+            "source_attributes",
+        ]
+        optional_columns = ("lineage", "source_record_sha256")
+        selected_columns.extend(
+            column for column in optional_columns if column in columns
+        )
         rows = connection.execute(
-            """
-            SELECT
-                ccn,
-                provider_name,
-                source_dataset_id,
-                source_processing_date,
-                source_attributes
-            FROM provider_information
-            WHERE ccn = ?
-            """,
+            f"SELECT {', '.join(selected_columns)} "
+            "FROM provider_information WHERE ccn = ?",
             [ccn],
         ).fetchall()
         if len(rows) != 1:
@@ -153,9 +173,12 @@ def load_survey_deficiency_summary(
                 f"Expected exactly one provider row for CCN {ccn}; found {len(rows)}"
             )
 
-        provider_ccn, provider_name, source_dataset_id, processing_date, raw_attributes = (
-            rows[0]
-        )
+        row = dict(zip(selected_columns, rows[0], strict=True))
+        provider_ccn = row["ccn"]
+        provider_name = row["provider_name"]
+        source_dataset_id = row["source_dataset_id"]
+        processing_date = row["source_processing_date"]
+        raw_attributes = row["source_attributes"]
         if provider_ccn != ccn:
             raise ValueError("Provider Information CCN does not match the requested CCN")
         if source_dataset_id != PROVIDER_DATASET_ID:
@@ -177,6 +200,8 @@ def load_survey_deficiency_summary(
             "provider_name": provider_name,
             "source_dataset_id": source_dataset_id,
             "source_processing_date": processing_date,
+            "lineage": _source_lineage(row.get("lineage")),
+            "source_record_sha256": row.get("source_record_sha256"),
             "fields": fields,
         }
     finally:
