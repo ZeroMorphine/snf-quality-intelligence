@@ -48,7 +48,7 @@ Tasks are maintained in [todo.md](todo.md).
 - **Checkpoint:** TASK-0010 and TASK-0011 are owner-accepted. TASK-0011's four-source analytical store is complete; descriptive analytics tasks proceed under their own task scope. Predictive development and P1/P2 expansion remain gated.
 
 ### Phase 4 — Descriptive analytics
-- TASK-0012: Verify facility profile.
+- [x] TASK-0012: Owner-accepted facility profile verification; 12 mapped CMS Provider Information fields matched (12/12), zero differences, and evidence integrity checks passed. [Verification evidence](../docs/superpowers/evidence/2026-12-12-task-0012-facility-profile-verification.md).
 - TASK-0013: Build Wisconsin and U.S. benchmark calculations.
 - TASK-0014: Build measure-specific descriptive trend engine.
 - **Checkpoint:** analytical outputs independently tested and source-linked.
