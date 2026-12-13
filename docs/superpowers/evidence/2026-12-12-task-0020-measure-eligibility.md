@@ -108,7 +108,7 @@ The accepted TASK-0014 trend derivative contains 243 source-occurrence versions 
 
 ### TDD and CI record
 
-Test-first development produced recorded RED results before the fixes. The latest verified GitHub Actions workflow run is [49073243507](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49073243507), on implementation commit `dd08aad36e768a713aeb6d772d986b230442ce22`:
+Test-first development produced recorded RED results before the fixes. The code/policy change was verified by [run 49073243507](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49073243507), on commit `dd08aad36e768a713aeb6d772d986b230442ce22`. After consolidating the feature branch into two logical commits and synchronizing the README review link, [run 49073741398](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49073741398) passed on final branch head `ed277eeb4ab4844c1fa8fca1ac17de65d056411e`:
 
 - Python 3.12.16
 - `uv sync --dev`: passed
