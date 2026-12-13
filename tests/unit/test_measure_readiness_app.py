@@ -127,7 +127,10 @@ def _report(*, unmapped: bool = False) -> dict:
                 "event_type": "scheduled_risk_adjustment_update",
                 "measure_code": "406",
                 "effective_date": "2027-01-01",
-                "description": "CMS V19 catheter recalibration; keep pre/post quarterly runs separate.",
+                "description": (
+                    "CMS V19 catheter recalibration; keep pre/post quarterly "
+                    "runs separate."
+                ),
                 "source": "config/measure_deterioration_policy.json",
             },
             {
