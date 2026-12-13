@@ -18,7 +18,7 @@ The page:
 - Shows four explained metrics, a plain-language at-a-glance summary for all 21 measures, a collapsed detailed audit matrix, and the specification/lifecycle timeline.
 - Shows all 21 policy rows, including zero-observation rows.
 - Keeps MDS quarter, rolling four-quarter window, annual MDS, and claims reporting-period observation counts in separate columns.
-- Shows quarterly descriptive coverage/segment metadata and the TASK-0020 direction, threshold, history, chronological-validation, and disposition fields unchanged.
+- Shows quarterly descriptive coverage/segment metadata, with measure-definition and risk-adjustment segments distinct, and the TASK-0020 direction, threshold, history, chronological-validation, and disposition fields unchanged.
 - Shows all specification, lifecycle, and risk-adjustment timeline events, preserving multiple event rows that share an effective date.
 - Warns on unmapped observation keys.
 - Shows an explicit empty-timeline state and actionable audit/configuration errors.
@@ -32,13 +32,21 @@ The existing `pages/2_Quality_Measures.py` page was not changed. No duplicate ch
 Following the owner's DON/QAPI usability requirement, the page now separates the default leadership summary from the detailed audit matrix:
 
 - Adds a plain-language introduction explaining that history/readiness is not a quality rating or performance judgement.
-- Adds a **How to interpret this page** explainer for MDS, quarterly results, overlapping rolling windows, annual results, claims date ranges, specification-compatible quarterly runs, suppressed/descriptive-only status, and missing-versus-zero.
+- Adds a **How to interpret this page** explainer for MDS, quarterly results, overlapping rolling windows, annual results, claims date ranges, specification- and risk-adjustment-compatible quarterly runs, suppressed/descriptive-only status, and missing-versus-zero.
 - Presents an at-a-glance 21-row summary with resident group, available history by reporting grain, quarterly display continuity, and forecast use.
 - Keeps the full technical matrix in a collapsed **Detailed audit fields** expander and translates status codes into readable labels without changing the underlying audit or canonical policy.
 - Adds metric help text explaining the unit of each count and the difference between chartable history and forecast approval.
-- AppTests cover quarterly, annual-only, claims-only, empty-history, definition-split, suppressed, and not-forecast-approved examples.
+- AppTests cover quarterly, annual-only, claims-only, empty-history, definition-split, risk-adjustment-event, suppressed, and not-forecast-approved examples.
 
 The new summary is a first usability improvement, not proof of end-user comprehension. The owner has not yet visually reviewed this updated layout in Codespaces, and no representative DON/QAPI comprehension exercise has been completed. Those checks remain open.
+
+## V19 risk-adjustment reconciliation
+
+The upstream TASK-0014A audit now records CMS V19 risk-adjustment events for PDC 406, 451, 479, and 480 effective 2027-01-01. For PDC 406, the CMS V19 Appendix confirms Update ID 5 supersedes V18 Update ID 4 while measure reference N026.03 remains unchanged. The audit starts separate quarterly display runs at each recalibration date without treating this as a measure-definition transition.
+
+The readiness detail matrix shows definition-consistent segments and risk-adjustment segments/periods crossing recalibration dates separately. The timeline retains the PDC 406 event with the other dated events. The accepted TASK-0014 history currently ends at 2026Q2, before V19 takes effect, so it contains no post-V19 Bethel observations. No historical value or forecast eligibility is created by this presentation change.
+
+The CMS MDS V19 reference ZIP was inspected as documentary source evidence and retained outside Git; SHA-256: `9331e89ea8bc7014e2384adc902800ddc6a6cdcb794434827a7eb1eba0721b2a`. No new facility-level CMS measure dataset was acquired, and the ZIP/workbook was not committed.
 
 ## TDD and test evidence
 
@@ -116,6 +124,6 @@ This usability standard does not alter source data, measure policy, or forecasti
 
 ## Data, security, and governance boundary
 
-No CMS source was queried, acquired, or refreshed by this task. No accepted DuckDB or other source database was written. No raw source data or generated report was committed. No project data was sent to Hex or another external provider. No forecast, deterioration classification, risk score, threshold, or minimum-history requirement was created or approved.
+The CMS V19 manual ZIP was inspected as documentary reference evidence only and retained outside Git. No new facility-level CMS measure dataset was queried, acquired, or refreshed. No accepted DuckDB or other source database was written. No raw measure data or generated report was committed. No project data was sent to Hex or another external provider. No forecast, deterioration classification, risk score, threshold, or minimum-history requirement was created or approved.
 
-TASK-0007 owner review and TASK-0020 direction/threshold/history approvals remain pending. TASK-0021 forecasting remains gated. PR #22 remains a draft and unmerged; no merge to PR #21, `main`, deployment, or release is authorized by this implementation.
+TASK-0007's bounded three-vintage historical-comparability assessment was owner-accepted 2026-12-13. TASK-0020 direction/threshold/history approvals remain pending. TASK-0021 forecasting remains gated. PR #22 remains a draft and unmerged; no merge to PR #21, `main`, deployment, or release is authorized by this implementation.

@@ -249,12 +249,61 @@ def test_audit_reports_all_policy_measures_including_zero_observation_rows(
         and item["measure_code"] == "451"
         for item in report["specification_timeline"]
     )
+    assert any(
+        item["event_type"] == "scheduled_risk_adjustment_update"
+        and item["effective_date"] == "2027-01-01"
+        and item["measure_code"] == "406"
+        for item in report["specification_timeline"]
+    )
 
     measures = _by_code(report)
     assert measures[("mds", "406")]["observation_summary"]["total"] == 0
     assert measures[("mds", "406")]["observation_summary"]["coverage_state"] == (
         "no_observations"
     )
+
+
+
+def test_quarter_trajectories_split_at_risk_adjustment_recalibration(
+    tmp_path: Path,
+) -> None:
+    rows = [
+        _observation(
+            family="mds", code="406", resident_type="Long Stay",
+            grain="mds_quarter", period="2026Q3", start="2026-07-01",
+            end="2026-09-30", segment="N026.03|V16/V18",
+            boundary_status="no_documented_boundary",
+        ),
+        _observation(
+            family="mds", code="406", resident_type="Long Stay",
+            grain="mds_quarter", period="2026Q4", start="2026-10-01",
+            end="2026-12-31", segment="N026.03|V16/V18",
+            boundary_status="no_documented_boundary", delta="0.1",
+        ),
+        _observation(
+            family="mds", code="406", resident_type="Long Stay",
+            grain="mds_quarter", period="2027Q1", start="2027-01-01",
+            end="2027-03-31", segment="N026.03|V16/V18",
+            boundary_status="no_documented_boundary", delta="0.2",
+        ),
+        _observation(
+            family="mds", code="406", resident_type="Long Stay",
+            grain="mds_quarter", period="2027Q2", start="2027-04-01",
+            end="2027-06-30", segment="N026.03|V16/V18",
+            boundary_status="no_documented_boundary", delta="0.3",
+        ),
+    ]
+    database = tmp_path / "trends.duckdb"
+    _database(database, rows)
+
+    report = audit_measure_coverage(database)
+    trajectory = _by_code(report)[("mds", "406")]["quarter_trajectory"]
+
+    assert trajectory["displayable_points"] == 4
+    assert trajectory["connected_segments"] == 2
+    assert trajectory["specification_segments"] == 1
+    assert trajectory["risk_adjustment_segments"] == 2
+    assert trajectory["adjacent_score_differences_available"] == 2
 
 
 def test_quarter_trajectories_split_at_specification_boundaries(

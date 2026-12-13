@@ -105,6 +105,10 @@ def _readiness_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
                 "Continuous quarterly runs": quarter["connected_segments"],
                 "Longest run (quarters)": quarter["longest_consecutive_points"],
                 "Definition-consistent segments": quarter["specification_segments"],
+                "Risk-adjustment segments": quarter.get("risk_adjustment_segments", 0),
+                "Quarters crossing recalibration date": quarter.get(
+                    "risk_adjustment_boundary_observations", 0
+                ),
                 "Quarterly display status": _policy_label(
                     quarter.get("display_state"),
                     {
@@ -186,7 +190,7 @@ def _timeline_rows(report: dict[str, Any]) -> list[dict[str, str]]:
                 "Effective date": str(event.get("effective_date") or "—"),
                 "Measure code": str(event.get("measure_code") or "—"),
                 "Event": str(event.get("event_type") or "—").replace("_", " "),
-                "Specification change": specification_change,
+                "Definition change": specification_change,
                 "Status": _timeline_status_label(event.get("status")),
                 "Description": str(event.get("description") or "—"),
                 "Source": str(event.get("source") or "—"),
@@ -203,9 +207,9 @@ def main() -> None:
     )
     st.info(
         "This is a data-history and comparability view, not a quality rating. "
-        "It shows which published results are available and where reporting periods "
-        "or measure-definition changes limit like-for-like comparisons. It does not "
-        "judge care performance or predict future outcomes."
+        "It shows which published results are available and where reporting periods, "
+        "measure-definition changes, or risk-adjustment recalibrations limit like-for-like "
+        "comparisons. It does not judge care performance or predict future outcomes."
     )
 
     with st.expander("How to interpret this page", expanded=False):
@@ -217,9 +221,10 @@ and are not independent reporting periods. Annual results stay annual.
 Claims date ranges may overlap and are not quarterly results.
 
 **Quarterly runs show what can be displayed together.** A run is a sequence of
-consecutive quarterly results that the audit considers compatible. When a measure
-definition changes, the page keeps the before-and-after periods in separate runs;
-do not join them into one continuous trend or assume they are directly comparable.
+consecutive quarterly results that the audit considers compatible. A measure-definition
+change or risk-adjustment recalibration starts a separate run. Recalibration can change
+model coefficients without changing the measure reference; do not join those periods
+into one continuous trend.
 
 **Forecast status is a policy decision, not a performance rating.** “Descriptive
 only” means the measure may be reviewed descriptively but has no approved forecast.
@@ -310,16 +315,17 @@ periods before discussing a measure in QAPI review.
 
     with st.expander("Detailed audit fields", expanded=False):
         st.caption(
-            "The detailed view retains the underlying observation counts and policy "
-            "states. Status text is translated for readability; the source policy "
-            "and eligibility rules are unchanged."
+            "Definition-consistent segments describe the measure definition; risk-adjustment "
+            "segments describe distinct coefficient eras. Quarters crossing a scheduled "
+            "recalibration date are not displayed. Status text is translated for readability; "
+            "the source policy and eligibility rules are unchanged."
         )
         st.dataframe(_readiness_rows(report), hide_index=True, width="stretch")
 
-    st.subheader("Specification and lifecycle timeline")
+    st.subheader("Specification, lifecycle and risk-adjustment timeline")
     st.caption(
-        "These dates describe measure-definition or program changes, not resident "
-        "outcomes or reporting periods. Check them before comparing results across dates."
+        "These dates include measure-definition, lifecycle, and risk-adjustment changes, "
+        "not resident outcomes or reporting periods. Check them before comparing results."
     )
     timeline = _timeline_rows(report)
     if timeline:

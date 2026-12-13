@@ -20,7 +20,7 @@ The audit is an evidence-discovery step for later descriptive-trend presentation
 - Assess MDS quarter-native displayability, footnotes, consecutive calendar-quarter runs, specification segments, gaps, conflicts, and the existing source-computed adjacent-quarter differences.
 - Keep annual MDS records, four-quarter rolling windows, and claims reporting periods separate.
 - Summarize claims exact reporting periods and existing overlap relationships without quarterization or period deltas.
-- Build a date-ordered timeline from explicit specification boundaries, lifecycle dates, and scheduled V19 risk-adjustment updates recorded in policy.
+- Build a date-ordered timeline from explicit specification boundaries, lifecycle dates, and scheduled V19 risk-adjustment updates recorded in policy; use risk-adjustment update dates to keep pre/post quarterly display runs separate.
 - Preserve current forecast disposition, direction status, threshold state, history requirement, chronological-validation status, and reason codes as read-only policy fields.
 - Record trend-run identity, table/source invariance metadata, and audit database SHA-256 before and after the read.
 
@@ -54,7 +54,7 @@ A quarter point is displayable when its canonical observation is resolved, its v
 
 A nonblank footnote does not erase a resolved source value. It remains a displayable point with an annotation and is excluded from the source-computed adjacent-quarter difference under the existing TASK-0014 rules.
 
-A connected line segment requires at least two exactly consecutive calendar quarters for the same measure, resident type, and specification segment. This is a visualization condition only; it is not an approved forecast minimum or an assertion of independent statistical observations. Segments may not cross specification boundaries or missing/conflicting periods.
+A connected line segment requires at least two exactly consecutive calendar quarters for the same measure, resident type, measure-definition segment, and risk-adjustment segment. Scheduled risk-adjustment effective dates from policy reason codes split quarterly runs; a quarter that straddles an effective date is not displayable. This is a visualization condition only; it is not an approved forecast minimum or an assertion of independent statistical observations. Segments may not cross specification boundaries, risk-adjustment updates, or missing/conflicting periods.
 
 The audit reports both actual displayable points and connected segments. A single point remains a point, not a line or a trend. Nonconsecutive points remain disconnected.
 

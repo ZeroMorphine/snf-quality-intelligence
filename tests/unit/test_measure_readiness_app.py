@@ -67,6 +67,10 @@ def _measure(family: str, code: str, *, empty: bool = False) -> dict:
             "connected_segments": 1 if has_quarters else 0,
             "longest_consecutive_points": 6 if has_quarters else 0,
             "specification_segments": 1 if has_quarters else 0,
+            "risk_adjustment_segments": (
+                1 if has_quarters and code in {"406", "451", "479", "480"} else 0
+            ),
+            "risk_adjustment_boundary_observations": 0,
             "first_displayable_quarter": "2025Q1" if has_quarters else None,
             "latest_displayable_quarter": "2026Q2" if has_quarters else None,
             "display_state": (
@@ -118,6 +122,13 @@ def _report(*, unmapped: bool = False) -> dict:
                 "after": {"reference": "N028.04", "version": "V18"},
                 "description": "Retain V16 and V18 segments separately.",
                 "source": "config/measure_specification_boundaries.json",
+            },
+            {
+                "event_type": "scheduled_risk_adjustment_update",
+                "measure_code": "406",
+                "effective_date": "2027-01-01",
+                "description": "CMS V19 catheter recalibration; keep pre/post quarterly runs separate.",
+                "source": "config/measure_deterioration_policy.json",
             },
             {
                 "event_type": "measure_lifecycle",
@@ -221,6 +232,8 @@ def test_keeps_native_observation_grains_and_policy_gates_separate(monkeypatch) 
         "Meaningful-change threshold",
         "Minimum history rule",
         "Time-ordered forecast testing",
+        "Risk-adjustment segments",
+        "Quarters crossing recalibration date",
     } <= set(matrix.columns)
     row = matrix.loc[matrix["Measure code"] == "401"].iloc[0]
     assert row["MDS quarterly results"] == 6
@@ -231,13 +244,17 @@ def test_keeps_native_observation_grains_and_policy_gates_separate(monkeypatch) 
     assert row["Meaningful-change threshold"] == "Owner review needed"
     assert row["Minimum history rule"] == "Owner review needed"
     assert row["Time-ordered forecast testing"] == "Not started"
+    catheter = matrix.loc[matrix["Measure code"] == "406"].iloc[0]
+    assert catheter["Definition-consistent segments"] == 1
+    assert catheter["Risk-adjustment segments"] == 1
+    assert catheter["Quarters crossing recalibration date"] == 0
     assert any(
         "no measures are approved for forecasting" in item.value.lower()
         for item in app.info
     )
 
 
-def test_renders_each_specification_and_lifecycle_event(monkeypatch) -> None:
+def test_renders_specification_lifecycle_and_risk_adjustment_events(monkeypatch) -> None:
     monkeypatch.setenv("SNF_QUALITY_DATABASE", "/tmp/accepted-trends.duckdb")
     _install_audit(monkeypatch)
 
@@ -245,13 +262,21 @@ def test_renders_each_specification_and_lifecycle_event(monkeypatch) -> None:
 
     assert not app.exception
     timeline = app.dataframe[2].value
-    assert len(timeline) == 2
-    assert set(timeline["Effective date"]) == {"2026-01-01"}
-    assert set(timeline["Event"]) == {"specification boundary", "measure lifecycle"}
+    assert len(timeline) == 3
+    assert set(timeline["Effective date"]) == {"2026-01-01", "2027-01-01"}
+    assert set(timeline["Event"]) == {
+        "specification boundary",
+        "measure lifecycle",
+        "scheduled risk adjustment update",
+    }
     assert any(
         "N028.03 (V16) → N028.04 (V18)" == value
-        for value in timeline["Specification change"]
+        for value in timeline["Definition change"]
     )
+    risk_update = timeline.loc[timeline["Measure code"] == "406"].iloc[0]
+    assert risk_update["Effective date"] == "2027-01-01"
+    assert risk_update["Event"] == "scheduled risk adjustment update"
+    assert risk_update["Definition change"] == "—"
     assert "Scheduled — hybrid definition change" in set(timeline["Status"])
 
 

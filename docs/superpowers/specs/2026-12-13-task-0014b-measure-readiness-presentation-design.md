@@ -18,7 +18,7 @@ The existing **Quality Measures** page already renders selectable measure-level 
 - Display the audit summary from the existing read-only `audit_measure_coverage(database_path)` function.
 - Include one readiness row for every configured `(source_family, measure_code, resident_type)` key, including zero-observation measures.
 - Show native-grain counts in distinct columns: MDS quarters, rolling four-quarter windows, annual MDS periods, and claims reporting periods.
-- Show descriptive quarter coverage, connected segments, longest consecutive run, specification-segment count, and first/latest displayable quarter.
+- Show descriptive quarter coverage, connected runs, longest consecutive run, definition-consistent segment count, risk-adjustment segment count, and quarters crossing recalibration dates.
 - Display the existing TASK-0020 policy gate states without interpreting or changing them.
 - Display the exact specification/lifecycle/risk-adjustment timeline emitted by the audit.
 - Surface unmapped observation keys as a visible integrity warning.
@@ -26,7 +26,7 @@ The existing **Quality Measures** page already renders selectable measure-level 
 
 ## 3. Non-goals
 
-- No new CMS source discovery, acquisition, refresh, or data transfer.
+- No new facility-level CMS measure dataset discovery, acquisition, refresh, or transfer; official CMS technical/reference manuals may be inspected as documentary evidence and retained outside Git.
 - No new database, table, schema, derivative, write operation, or source mutation.
 - No change to TASK-0007 or TASK-0020 owner decisions or policy configuration.
 - No deterioration or improvement labels, thresholds, significance claims, model fitting, forecast eligibility changes, confidence scores, or predictive output.
@@ -68,10 +68,10 @@ The fourth metric must be labeled as a policy-gate count, not inferred from char
 The matrix contains:
 - Identity: source family, measure code, measure label, resident type.
 - Native-grain coverage: observation total, MDS quarter observations, rolling four-quarter windows, annual MDS periods, claims reporting periods.
-- Quarterly display: displayable points, connected descriptive segments, longest consecutive run, specification segments, first and latest displayable quarter.
+- Quarterly display: displayable points, connected descriptive runs, longest consecutive run, definition-consistent segments, risk-adjustment segments, quarters crossing recalibration dates, first and latest displayable quarter.
 - Unchanged policy gates: forecast disposition, direction status, meaningful-change threshold status, history requirement status, chronological-validation status.
 
-All 21 policy rows must be visible, including rows with zero observations or zero quarterly points. Do not collapse annual or claims measures into quarterly coverage. A line-segment count is a display condition only and must never be described as forecast readiness.
+All 21 policy rows must be visible, including rows with zero observations or zero quarterly points. Do not collapse annual or claims measures into quarterly coverage. Keep measure-definition segments and risk-adjustment segments distinct: recalibration can change model coefficients without changing the measure reference. A line-segment count is a display condition only and must never be described as forecast readiness.
 
 ### Specification and lifecycle timeline
 
@@ -97,7 +97,7 @@ If `summary.unmapped_observation_keys` is non-empty, show the exact keys and a w
 3. All 21 configured measures render, including zero-observation rows.
 4. Quarterly, rolling-window, annual, and claims observation counts remain in distinct columns.
 5. A single quarterly point remains distinguishable from a connected descriptive segment; no line or forecast is inferred by the page.
-6. All five known 2026-01-01 boundaries and 2027 lifecycle/risk-adjustment events appear as separate timeline rows when present in the audit contract.
+6. All five known 2026-01-01 definition boundaries and 2027 lifecycle/risk-adjustment events appear as separate timeline rows when present in the audit contract; risk-adjustment segments are displayed separately from definition-consistent segments.
 7. All existing TASK-0020 gate states are displayed as returned; zero forecast eligibility is explicit.
 8. Unmapped observation keys are visible and not silently discarded.
 9. Missing environment configuration, invalid database/config, and empty timeline states display actionable/explicit messages.

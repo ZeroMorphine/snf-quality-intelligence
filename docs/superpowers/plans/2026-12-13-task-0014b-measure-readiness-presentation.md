@@ -16,9 +16,10 @@ Present the existing TASK-0014A per-measure coverage audit in a fifth Streamlit 
 - Keep all 21 measure rows, including zero-observation rows.
 - Keep MDS quarter, rolling four-quarter, annual MDS, and claims reporting-period counts distinct.
 - Display TASK-0020 gate states exactly as returned; do not modify owner approvals or forecast logic.
-- Preserve all specification/lifecycle events, including multiple events on the same effective date.
+- Preserve all specification/lifecycle/risk-adjustment events, including multiple events on the same effective date.
+- Show definition-consistent segments and risk-adjustment segments separately; coefficient recalibration is not a new measure reference.
 - If the audit reports `database.unchanged == false`, show an error and suppress the matrix and metrics.
-- No new CMS acquisition/refresh, source transfer, accepted database mutation, schema change, dependency, cache, external data transfer, raw-data commit, deployment, or merge.
+- No new facility-level CMS measure dataset acquisition/refresh, source transfer, accepted database mutation, schema change, dependency, cache, external data transfer, raw-data commit, deployment, or merge. Official CMS technical/reference manuals used as documentary evidence remain outside Git.
 - Do not alter `pages/2_Quality_Measures.py`.
 
 ## Task 1 — TDD and page implementation
@@ -43,7 +44,8 @@ Present the existing TASK-0014A per-measure coverage audit in a fifth Streamlit 
 - [x] Keeps detailed audit counts and translated policy-gate fields available in a collapsed detail expander.
 - [x] Displays the 21-row readiness matrix with native-grain counts, quarterly display state, descriptive segment metadata, and all policy-gate statuses.
 - [x] Displays unmapped observation keys as a visible integrity warning.
-- [x] Displays specification and lifecycle/risk-adjustment timeline events without deduplicating same-date events.
+- [x] Displays specification, lifecycle, and risk-adjustment timeline events without deduplicating same-date events.
+- [x] Displays risk-adjustment segments and quarters crossing recalibration dates separately from definition-consistent segments.
 - [x] Displays an explicit empty-timeline message.
 - [x] Displays an actionable audit error instead of a Streamlit traceback for expected file/config/database failures.
 - [x] Fails closed if the database SHA-256 check does not remain unchanged.
@@ -55,7 +57,7 @@ Nine synthetic AppTests cover:
 1. Missing explicit database configuration.
 2. All 21 policy rows and summary metrics, including a zero-observation row.
 3. Native-grain separation and unchanged policy-gate fields.
-4. Separate specification and lifecycle events sharing one effective date.
+4. Separate specification, lifecycle, and risk-adjustment events, including different event types and effective dates.
 5. Unmapped observation key warning.
 6. Audit error display without a traceback.
 7. Empty timeline state.
