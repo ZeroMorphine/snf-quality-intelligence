@@ -52,7 +52,7 @@ This matrix now records the owner's direction decision and the remaining open po
 
 ### A. Adverse direction
 
-For each row, decide whether the proposed source-score orientation is accepted or requires correction. The source measure definition supports a direction interpretation, but CMS does not publish a universal direction field for this project-specific forecasting policy. Direction approval must be recorded per measure or as an explicitly scoped group decision that names every included code.
+The source-score direction review is complete. The owner approved the exact grouped mapping below for all 21 listed measure codes on 2026-12-13; the canonical policy records every `direction_status` as `approved`. The source measure definitions support these interpretations, but CMS does not publish a universal direction field for this project-specific forecasting policy.
 
 **Owner-approved interpretation groups (2026-12-13):**
 
@@ -156,12 +156,12 @@ See the [CMS V19.0 announcement](https://www.cms.gov/medicare/quality/nursing-ho
 ### Handoff disposition
 
 The technical reviewer found the direction mapping supportable. The owner has now approved that mapping, but no evidence supports a numeric threshold, universal minimum independent-period count, or forecast eligibility. The canonical policy records 21 approved directions, 17 descriptive_only, four suppressed, and zero eligible. TASK-0021 remains unauthorized.
-## 5. Owner decision record (to be completed explicitly)
+## 5. Owner decision record and remaining gates
 
 | Decision | Owner disposition | Date / evidence |
 |---|---|---|
 | Source-score adverse direction mapping | **Approved** — exact grouped mapping accepted without revisions | 2026-12-13 · [owner acceptance evidence](../evidence/2026-12-13-task-0020-owner-direction-approval.md) |
-| PDC 406 V19 risk-adjustment discrepancy | Evidence verified and reconciled 2026-12-13; this does not approve direction, thresholds, history requirements, or forecast eligibility | CMS V19 Risk Adjustment Appendix; archive SHA-256 recorded in TASK-0020 evidence |
+| PDC 406 V19 risk-adjustment discrepancy | Evidence verified and reconciled 2026-12-13; the source-score direction was separately owner-approved. The reconciliation itself does not approve thresholds, history requirements, or forecast eligibility | CMS V19 Risk Adjustment Appendix; archive SHA-256 recorded in TASK-0020 evidence |
 | Meaningful-change threshold method(s) | Pending — no threshold values approved | |
 | Numeric meaningful-change thresholds | Pending — all 21 remain null | |
 | Minimum independent-period requirements | Pending — all 21 remain null | |
