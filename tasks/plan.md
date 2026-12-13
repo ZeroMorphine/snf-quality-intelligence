@@ -50,7 +50,7 @@ Tasks are maintained in [todo.md](todo.md).
 ### Phase 4 — Descriptive analytics
 - [x] TASK-0012: Owner-accepted facility profile verification; 12 mapped CMS Provider Information fields matched (12/12), zero differences, and evidence integrity checks passed. [Verification evidence](../docs/superpowers/evidence/2026-12-12-task-0012-facility-profile-verification.md).
 - TASK-0013: Build Wisconsin and U.S. benchmark calculations.
-- TASK-0014: Build measure-specific descriptive trend engine.
+- TASK-0014: Implementation is on the isolated task branch and CI-verified (165 tests, Ruff). Live execution against retained external archive ZIPs and owner acceptance remain pending. [Design](../docs/superpowers/specs/2026-12-12-task-0014-measure-trends-design.md) · [Implementation plan](../docs/superpowers/plans/2026-12-12-task-0014-measure-trends.md) · [Evidence](../docs/superpowers/evidence/2026-12-12-task-0014-measure-trends.md).
 - **Checkpoint:** analytical outputs independently tested and source-linked.
 
 ### Phase 5 — Dashboard
