@@ -1,9 +1,9 @@
 # TASK-0007 Owner Acceptance Evidence
 
 **Decision date:** 2026-12-13 (America/Chicago)  
-**Repository:** `ZeroMorphine/snf-quality-intelligence`  
-**Branch:** `phase-0/task-0007-measure-comparability`  
-**Target facility:** Bethel Home — Miravida Living, Oshkosh, Wisconsin (CCN `525554`)  
+**Repository:** ZeroMorphine/snf-quality-intelligence  
+**Branch:** phase-0/task-0007-measure-comparability  
+**Target facility:** Bethel Home — Miravida Living, Oshkosh, Wisconsin (CCN 525554)  
 **Decision authority:** Repository owner  
 **Decision status:** **Accepted — bounded three-vintage feasibility/comparability assessment only**
 
@@ -17,44 +17,27 @@ This acceptance closes the TASK-0007 owner-review checkpoint for the assessment 
 
 ## Accepted evidence scope
 
-The accepted assessment covers the three owner-held CMS Nursing Home archive vintages dated:
-
-- 2026-06-24
-- 2026-08-26
-- 2026-10-28
-
-The assessment documented the target facility's 17 MDS rows and four claims rows per vintage, duplicate-key checks, exact-period comparison, missingness and footnote states, collection-interval metadata, measure-to-specification mapping, lifecycle events, and per-measure descriptive comparability dispositions.
+The accepted assessment covers the three owner-held CMS Nursing Home archive vintages dated 2026-06-24, 2026-08-26, and 2026-10-28. The assessment documented 17 target MDS rows and four claims rows per vintage, duplicate-key checks, exact-period comparison, missingness/footnotes, collection intervals, measure-to-specification mapping, lifecycle events, and per-measure descriptive comparability.
 
 Key bounded findings accepted:
 
-- The only exact repeated MDS reporting period demonstrated across these samples was `2024Q3-2025Q2`, shared between the June and August vintages.
-- Only MDS codes 454 and 472 had exact shared keys for that period. Their compared score, footnote, description, and Five-Star inclusion fields were unchanged; Processing Date advanced.
+- Only exact repeated MDS reporting period demonstrated: 2024Q3-2025Q2, shared between the June and August vintages.
+- Only codes 454 and 472 had exact shared keys for that period; score, footnote, description, and Five-Star inclusion fields were unchanged while Processing Date advanced.
 - No exact MDS keys were shared in comparisons involving the October vintage.
-- Claims date ranges advanced across the three vintages. Although their windows overlap in calendar time, no exact repeated claims reporting key was found.
-- The assessment preserves annual-only measures as annual, overlapping rolling windows and claims periods as non-independent, and documented specification/lifecycle/risk-adjustment boundaries as separate series segments.
+- Claims date ranges advanced and overlapped in calendar time, but no exact repeated claims reporting key was found.
+- Annual measures remain annual; rolling windows and overlapping claims periods are not independent observations; specification, lifecycle, and risk-adjustment boundaries remain separate series segments.
 - Missing values remain missing and are not interpreted as zero.
 
-The full per-measure crosswalk, archive hashes, methodology, detailed findings, and limitations remain in [CMS_MEASURE_COMPARABILITY.md](../../CMS_MEASURE_COMPARABILITY.md) and the linked archive inventory. This acceptance attests to the bounded assessment documented there; it does not assert that the three vintages constitute a complete archive history or sufficient forecast history.
+The acceptance attests to the bounded assessment only. It does not claim the three vintages are a complete history or sufficient forecast history.
 
 ## Explicit exclusions — no approval implied
 
-The owner decision does **not**:
+This decision does **not** approve/revise any TASK-0020 adverse directions, numeric meaningful-change thresholds or methods, minimum independent reporting-period counts, forecast eligibility, chronological validation, model performance, TASK-0021, additional CMS acquisition, bulk ingestion, changes to accepted source artifacts/databases, external transmission, pull-request merge, main promotion, deployment, or release.
 
-- Approve or revise any of the 21 proposed TASK-0020 adverse directions.
-- Approve numeric meaningful-change thresholds or threshold methods.
-- Approve minimum counts of distinct independent comparable reporting periods.
-- Approve forecast eligibility for any measure.
-- Approve chronological validation results or model performance.
-- Authorize TASK-0021 baseline forecasting, candidate model fitting, or forecast generation.
-- Authorize new CMS acquisition, bulk ingestion, changes to accepted source artifacts/databases, or external transmission.
-- Authorize a pull-request merge, promotion to `main`, deployment, or release.
+TASK-0020 remains technical-implementation complete with owner policy review pending. The canonical state remains 17 descriptive-only, four suppressed, zero forecast-eligible; proposed directions, threshold/history requirements, and chronological validation remain as recorded in its policy.
 
-TASK-0020 remains **technical implementation complete; owner policy review pending**. Current policy remains 17 descriptive-only, four suppressed, zero forecast-eligible; all proposed directions, threshold states, minimum-history requirements, and chronological validation states remain as recorded in the canonical policy.
-
-TASK-0021 remains blocked until the separate TASK-0020 owner policy decisions are made, sufficient independent comparable history is demonstrated after all relevant boundaries, and a measure-specific chronological evaluation design is approved.
-
-TASK-0008's source-registry/P0 approval is also a separate gate and is not altered by this TASK-0007 decision.
+TASK-0021 remains blocked until TASK-0020 owner decisions are made, sufficient independent comparable history is demonstrated after relevant boundaries, and a measure-specific chronological evaluation design is approved. TASK-0008 source-registry/P0 approval remains separate.
 
 ## Governance record
 
-This evidence file records the owner's explicit approval and the exact scope approved. The repository task checklist, implementation plan, README, contributor instructions, and assessment status were updated to reflect the same bounded acceptance. The associated changes are committed on the dedicated TASK-0007 feature branch; no merge to `main` is implied or performed.
+This evidence records the owner's explicit approval and its exact limits. Synchronize the task checklist, implementation plan, README, contributor rules, and assessment references to this same bounded decision. No merge to main is implied or performed.

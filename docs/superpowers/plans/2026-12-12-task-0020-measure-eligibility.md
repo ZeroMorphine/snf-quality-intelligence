@@ -59,7 +59,7 @@
 
 - [x] Record exact policy mapping, unresolved thresholds, eligibility results, and source references in [TASK-0020 evidence](../evidence/2026-12-12-task-0020-measure-eligibility.md).
 - [x] Clearly state that the accepted TASK-0014 database was not re-read or modified by this task.
-- [x] Keep TASK-0007 owner review open; no owner acceptance was inferred.
+- [x] Synchronize explicit TASK-0007 bounded owner acceptance dated 2026-12-13; do not infer any TASK-0020 policy approval.
 - [x] Keep TASK-0021 gated on owner review, policy approval, and sufficient evidence.
 - [x] Record exact test, lint, and CI outcomes; no claims without logs.
 
@@ -76,4 +76,4 @@ TASK-0020 is technically complete only when the 21-policy contract is validated,
 - The current branch has subsequent documentation-only commits for the statistical-method guidance and TASK-0020 evidence report. No Python, test, config, dependency, or data files changed after the verified code/policy head.
 - No dedicated focused-only test invocation was performed; the full CI suite collected and executed `tests/unit/test_measure_eligibility.py`.
 - Local `git diff --check` was not available in this connector-only execution. Changed file contents were inspected; this limitation is recorded rather than implying that command ran.
-- Owner review of proposed directions/threshold/history policy remains open. TASK-0007 historical feasibility owner review remains open before TASK-0021. TASK-0020 technical completion does not authorize model training or merge to `main`.
+- Owner review of proposed directions/threshold/history policy remains open. TASK-0007 bounded historical-feasibility review was owner-accepted on 2026-12-13; TASK-0007 acceptance does not approve TASK-0020 policy. TASK-0020 technical completion does not authorize model training or merge to `main`. See the [owner policy review matrix](../reviews/2026-12-13-task-0020-owner-policy-review-matrix.md).

@@ -1,6 +1,6 @@
 # TASK-0007 — CMS Measure-Level Comparability Assessment
 
-**Status:** Owner-accepted 2026-12-13 for the bounded three-vintage feasibility/comparability assessment only. The comparator and synthetic tests are implemented, and the three-vintage comparison and measure-level specification review were completed on 2026-12-11. This acceptance does not establish forecast eligibility, approve TASK-0020 policy, or authorize new acquisition.
+**Status:** TASK-0007 evidence assessment complete within the bounded three-vintage scope; owner review remains required before predictive development. The comparator and synthetic tests are implemented, and the three-vintage comparison and measure-level specification review were completed on 2026-12-11. This assessment does not establish forecast eligibility or authorize ingestion.
 
 **Research date:** December 9, 2026  
 **Target facility:** Bethel Home — Miravida Living, CCN \`525554\`
@@ -166,7 +166,7 @@ The crosswalk below separates definition continuity from observed temporal evide
 |---:|---|---|---|
 | 401 | N028.04 (V18; prior N028.03 V16) | Versioned specification lineage; retain manual/version metadata. | Definition lineage documented; insufficient repeated exact periods to validate a trend. |
 | 404 | N029.03 (V16/V18) | Reviewed numerator and exclusions are materially consistent across the manuals examined. | Conditionally comparable by specification; insufficient repeated exact periods in this sample. |
-| 406 | N026.03 | No material code transition identified in the reviewed V16–V19 materials. | Definition continuity provisionally supported; insufficient repeated exact periods. |
+| 406 | N026.03 | No material measure-definition/code transition identified. V19 risk-adjustment Update ID 5 supersedes V18 Update ID 4 effective 2027-01-01. | Definition continuity provisionally supported; retain separate pre/post recalibration segments; insufficient repeated exact periods. |
 | 407 | N024.02 | No material code transition identified in the reviewed V16–V19 materials. | Definition continuity provisionally supported; insufficient repeated exact periods. |
 | 408 | N030.03 | No material code transition identified in the reviewed V16–V19 materials. | Definition continuity provisionally supported; insufficient repeated exact periods. |
 | 409 | N027.02 | Removed from NHQI effective 2027-01-01. | Historical-only; do not extend as a current NHQI measure after removal. |
@@ -197,7 +197,7 @@ The claims appendix comparison found changes to coefficient/reference-year table
 
 ### Risk-adjustment update evidence
 
-The V18→V19 risk-adjustment schedule updates the four reviewed MDS models effective 2027-01-01: long-stay catheter, function, pressure ulcer, and bowel/bladder. The reviewed V18 latest update and V19 new update retain the same covariate labels within each model, but intercepts and coefficients are recalibrated. This is a version boundary, not evidence that other measures use these models. The workbook's four model sheets do not establish risk adjustment for hybrid measures N047.01 or N048.01.
+The V18→V19 risk-adjustment schedule updates four reviewed MDS models effective 2027-01-01: long-stay catheter (PDC 406), function (451), pressure ulcer (479), and bowel/bladder (480). For LS Catheter, the schedule records Update ID 4 under manual specification 18.0 for 2026 and Update ID 5 under specification 19.0 effective 2027-01-01, using assessment data 2024Q4–2025Q3. The LS Catheter coefficient sheet shows changed intercept and covariate coefficients between those update IDs. N026.03 remains the measure reference; this is a risk-adjustment recalibration boundary, not evidence of a changed measure definition. The same covariate labels are retained in the reviewed models, but intercepts and coefficients are recalibrated. This is a version boundary, not evidence that other measures use these models. The workbook's four model sheets do not establish risk adjustment for hybrid measures N047.01 or N048.01.
 
 ### Overall TASK-0007 disposition
 
@@ -226,9 +226,7 @@ This summary does not replace the per-measure crosswalk above. Do not treat roll
 - [x] All 21 observed PDC codes crosswalked to the reviewed MDS/claims specifications and material lifecycle/version boundaries.
 - [x] Per-measure descriptive evidence disposition recorded, including insufficient-evidence and series-break states.
 
-**TASK-0007 was owner-accepted on 2026-12-13 for the bounded three-vintage feasibility assessment only.** The acceptance covers the archive comparison, exact-period findings, collection-interval interpretation, and measure-level specification/lifecycle dispositions documented in this report, with all stated limitations intact. It does not approve any forecast, establish adequate history for modeling, approve TASK-0020 directions/thresholds/minimum-history rules, authorize bulk ingestion, or approve the source registry. TASK-0008 remains gated on the separate owner approval of the P0 source registry. TASK-0021 remains blocked until TASK-0020 policy decisions, sufficient independent comparable history, and chronological evaluation requirements are separately satisfied.
-
-See [TASK-0007 owner-acceptance evidence](superpowers/evidence/2026-12-13-task-0007-owner-acceptance.md).
+**TASK-0007 is complete for the bounded three-vintage feasibility assessment.** It does not approve any forecast, establish adequate history for modeling, authorize bulk ingestion, or approve the source registry. The owner must review the findings before predictive development. TASK-0008 remains gated on owner approval of the P0 source registry.
 
 ## Official references
 

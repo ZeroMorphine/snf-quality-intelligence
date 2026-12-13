@@ -72,6 +72,19 @@ def test_adverse_outcome_measures_use_higher_is_worse_direction() -> None:
         assert policies[(family, code)]["direction"] == "higher_is_worse"
 
 
+def test_pdc_406_records_scheduled_v19_risk_adjustment_boundary() -> None:
+    policy = _policies()[("mds", "406")]
+    required = {
+        "specification_and_risk_adjustment_segment_required",
+        "scheduled_risk_adjustment_update_2027",
+    }
+
+    assert policy["specification_version"] == "V16/V18"
+    assert required.issubset(set(policy["reason_codes"]))
+    assert required.issubset(set(policy["series_notes"]))
+    assert policy["forecast_disposition"] == "descriptive_only"
+
+
 def test_all_numeric_thresholds_and_minimum_history_require_owner_review() -> None:
     for policy in load_measure_deterioration_policy(POLICY_PATH)["measures"]:
         assert policy["meaningful_change_threshold"]["value"] is None
