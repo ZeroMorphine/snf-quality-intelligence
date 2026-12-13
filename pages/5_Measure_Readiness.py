@@ -106,6 +106,14 @@ def main() -> None:
         st.error(f"Measure readiness data unavailable: {exc}")
         return
 
+    database = report["database"]
+    if not database["unchanged"]:
+        st.error(
+            "The accepted TASK-0014 database SHA-256 changed during the audit. "
+            "Results are hidden; investigate the input artifact before continuing."
+        )
+        return
+
     summary = report["summary"]
     metrics = st.columns(4)
     for column, label, value in zip(
