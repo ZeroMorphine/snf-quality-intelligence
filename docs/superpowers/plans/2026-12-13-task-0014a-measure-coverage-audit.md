@@ -2,7 +2,7 @@
 
 **Branch:** phase-0/task-0014a-measure-coverage-audit  
 **Base:** phase-0/task-0020-measure-eligibility  
-**Status:** Implementation, CI verification, and initial Codespaces read-only audit complete; detailed per-measure review and local Python 3.12 full-suite rerun pending
+**Status:** Implementation, CI verification, read-only audit, per-measure review, and Python 3.12.16 full-suite verification complete; owner review pending
 
 ## Objective
 
@@ -51,10 +51,18 @@ PYTHONPATH=src uv run python -m snf_quality_intelligence.measure_coverage_audit 
 
 - [x] Confirmed the existing external TASK-0014 run `20261212T184652.440074Z`; no new run or CMS refresh.
 - [x] Captured exact input database path, run ID, database SHA-256, report path, and report SHA-256 in [live execution evidence](../evidence/2026-12-13-task-0014a-codespaces-coverage-audit.md).
-- [x] Ran focused tests (8 passed), full tests (315 passed; one Streamlit AppTest timeout under Python 3.14), and Ruff (passed); results are recorded in the live evidence. Python 3.12 local rerun remains pending.
-- [x] Executed the audit; output reports 21 policy measures, 90 displayable MDS quarter points, zero forecast-eligible measures, and successful audit status. Per-measure row and timeline inspection remains pending.
+- [x] Ran focused audit tests (8 passed) and Ruff (passed) in the initial Codespaces run. The Python 3.12.16 rerun then reported 316 passed in the full suite. One standalone dashboard AppTest timed out after 3 seconds but passed in the full suite; its trigger remains unisolated. No timeout increase, weakened assertion, or dashboard code change was made.
+- [x] Executed the audit and reviewed all 21 measure rows and the specification/lifecycle timeline. The report reconciles 151 resolved/present observations across 90 MDS quarter points, 45 rolling windows, four annual periods, and 12 overlapping claims periods. Fifteen measures have quarter points: ten have one six-quarter segment and five have two specification-consistent segments (401, 451, 479, 480, 481). Four policies remain suppressed and zero are forecast-eligible.
 - [x] Confirmed identical database SHA-256 before and after; TASK-0014 source-base hash invariance checks passed.
 - [x] Retained JSON report outside Git; DuckDB and report were not committed.
+
+## Review conclusion
+
+- The 90 quarterly points are 15 independent measure-specific series with six points each; they are not one pooled time series.
+- Ten measures have one continuous six-quarter segment. Five measures split at documented 2026-01-01 definition boundaries and must not be bridged.
+- Annual measures 454/472 remain annual. Claims measures 521/522/551/552 retain three overlapping exact reporting periods each.
+- No report value changes the TASK-0020 policy gates or authorizes TASK-0021.
+- The standalone Streamlit AppTest timeout is recorded as a non-deterministic test observation because it failed once in isolation and passed in the subsequent 316-test Python 3.12.16 suite. Root cause is not established.
 
 ## Expected review outputs
 
