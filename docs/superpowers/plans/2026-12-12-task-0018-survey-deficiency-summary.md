@@ -99,3 +99,15 @@
 - No new CMS source was acquired. This is not citation-level analysis; the page uses only retained P0 Provider Information fields.
 - No merge or deployment occurred. PR review remains draft; owner acceptance is not implied by CI.
 
+## Owner acceptance closeout — 2026-12-13
+
+- [x] Owner ran `uv lock --check` successfully in Codespaces.
+- [x] Owner ran the full suite: 252 passed.
+- [x] Owner ran Ruff and `git diff --check`; both passed.
+- [x] Owner started the Streamlit application successfully.
+- [x] Owner confirmed the live CMS values and the distinction between present, blank, and missing source values.
+- [x] Owner confirmed the Source lineage expander displayed.
+- [x] Owner verified the accepted TASK-0014 DuckDB SHA-256 before and after the application session; both were `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`.
+- [x] Owner explicitly accepted TASK-0018 on 2026-12-13.
+
+Acceptance closes TASK-0018 only. PR #11 remains open and unmerged; no merge, deployment, predictive work, or scope expansion is authorized.
