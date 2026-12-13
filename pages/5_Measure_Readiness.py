@@ -108,7 +108,9 @@ def _readiness_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
                 "Quarterly display status": _policy_label(
                     quarter.get("display_state"),
                     {
-                        "consecutive_quarter_segments_available": "Compatible quarterly runs available",
+                        "consecutive_quarter_segments_available": (
+                            "Compatible quarterly runs available"
+                        ),
                         "no_displayable_points": "No quarterly series to display",
                     },
                 ),

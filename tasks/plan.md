@@ -38,7 +38,7 @@ Tasks are maintained in [todo.md](todo.md).
   6. Map every observed MDS and claims PDC code to its applicable technical specification, effective date, and material lifecycle/version boundary.
   7. Review CMS Data Collection Interval date ranges while keeping them distinct from published Measure Periods and claims reporting periods.
   8. Classify per-measure descriptive evidence, including annual-only, retired, series-break, and insufficient-temporal-evidence states. This bounded feasibility report does not approve numeric thresholds, minimum independent-period requirements, or forecast eligibility. TASK-0020 documents proposed source-based directions and fail-closed eligibility; TASK-0007 owner review remains required before TASK-0021 forecast implementation.
-- **Checkpoint:** historical feasibility evidence is documented. Owner approved the four P0 sources for TASK-0008 on 2026-12-11. TASK-0007 owner review remains open before TASK-0021 forecast implementation; TASK-0020 is the foundational policy/eligibility task and does not fit a model.
+- **Checkpoint:** historical feasibility evidence is documented. Owner approved the four P0 sources for TASK-0008 on 2026-12-11. TASK-0007 owner review remains open before TASK-0021. The [owner review brief](../docs/superpowers/plans/2026-12-13-task-0007-owner-review-and-task-0020-policy-gates.md) distinguishes bounded historical acceptance from the separate TASK-0020 direction/threshold/history policy decisions. Neither gate authorizes a model by itself.
 
 ### Phase 3 — Data foundation
 - [x] TASK-0008: Implemented and live-verified immutable acquisition and manifests for the four owner-approved P0 sources only. Preserve exact raw metadata/page responses, hashes, request URLs, release metadata, row counts, schema, CCN filter results, processing dates, and validation warnings. Store snapshots outside Git. Evidence: [CMS_INGESTION.md](../docs/CMS_INGESTION.md).
@@ -71,7 +71,7 @@ Tasks are maintained in [todo.md](todo.md).
 - TASK-0022: Test candidate models only where sufficient independent and comparable history exists.
 - TASK-0023: Evaluate calibration and feature explanations.
 - TASK-0024: Implement measure-specific status and suppression logic.
-- **Checkpoint:** TASK-0007 owner review and owner approval of per-measure direction/threshold/history policy, adequate comparable history, and per-measure chronological evaluation must precede forecasts or model promotion. TASK-0020 technical completion does not authorize TASK-0021.
+- **Checkpoint:** TASK-0007 owner review; TASK-0020 owner approval of per-measure direction/threshold/history policy; sufficient independent comparable history after specification/lifecycle boundaries; and per-measure chronological evaluation must precede forecasts or model promotion. TASK-0020 technical completion does not authorize TASK-0021. See the [owner review brief](../docs/superpowers/plans/2026-12-13-task-0007-owner-review-and-task-0020-policy-gates.md).
 
 ### Phase 7 — Portfolio release
 
@@ -95,6 +95,6 @@ See [risk_register.md](../docs/risk_register.md). Highest risks are source/schem
 ## Open decisions
 - Confirm whether repository visibility should remain public (currently public).
 - Owner-approved P0 acquisition only; no P1/P2 source expansion without separate approval.
-- TASK-0007 historical feasibility findings still require owner review before TASK-0021 forecast implementation.
+- TASK-0007 historical feasibility findings still require owner review before TASK-0021 forecast implementation. See the [owner review and policy gate brief](../docs/superpowers/plans/2026-12-13-task-0007-owner-review-and-task-0020-policy-gates.md).
 - Numeric meaningful-change thresholds and minimum independent-history requirements remain unresolved per measure; no prediction threshold or model promotion is pre-approved.
 - Phase 8 is an approved roadmap direction only; external LLM integration/data transmission remains separately gated.

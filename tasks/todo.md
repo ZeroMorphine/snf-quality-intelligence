@@ -14,7 +14,7 @@
 ## Phase 2 — Historical feasibility
 - [x] TASK-0006: Bounded CMS archive inventory and target-row verification.
 - [x] TASK-0007: Bounded measure comparability assessment.
-- [ ] Owner reviews TASK-0007 feasibility findings before TASK-0021 forecast implementation; TASK-0020 policy definition is separately authorized and active.
+- [ ] Owner reviews TASK-0007 bounded three-vintage feasibility findings before TASK-0021; [owner review brief](../docs/superpowers/plans/2026-12-13-task-0007-owner-review-and-task-0020-policy-gates.md). TASK-0020 policy implementation is technically complete but separate owner decisions on direction, thresholds, and minimum independent periods remain pending.
 
 ## Phase 3 — Data foundation
 - [x] TASK-0008: Immutable acquisition and manifests for four owner-approved P0 sources.

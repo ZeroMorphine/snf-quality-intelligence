@@ -94,6 +94,12 @@ Initial policy state:
 
 TASK-0020 technical implementation and CI verification are complete on the feature branch; owner review of the proposed direction policy and meaningful-change thresholds remains pending. The code/policy verification run 49073243507 passed 308 tests and Ruff; the consolidated feature-branch head also passed 308 tests and Ruff in run 49073741398. TASK-0007's owner review of historical feasibility remains open. Forecast implementation (TASK-0021 onward) remains gated on that review, approved policy, sufficient independent history, and measure-specific evaluation design. TASK-0020 did not train models, acquire data, modify accepted databases, or introduce statistical dependencies.
 
+### Next owner gate — TASK-0007 historical feasibility
+
+TASK-0007's bounded three-vintage comparability assessment is technically complete; the owner-review checkpoint remains open. The review scope is limited to the June 24, August 26, and October 28, 2026 CMS archive samples. Only codes 454 and 472 had one exact repeated MDS reporting period between June and August, with compared score/footnote/description/Five-Star fields unchanged; no exact claims reporting periods repeated. These data do not establish sufficient independent history or forecasting eligibility.
+
+The [owner review brief](docs/superpowers/plans/2026-12-13-task-0007-owner-review-and-task-0020-policy-gates.md) records what the evidence establishes and its limitations. After TASK-0007 owner review, TASK-0020 still requires separate owner decisions on per-measure directions, meaningful-change thresholds, and minimum independent-period rules. TASK-0021 remains gated; no forecasting is authorized.
+
 ### Prior accepted milestones
 
 - **TASK-0012:** Facility-profile verification owner-accepted 2026-12-12.
