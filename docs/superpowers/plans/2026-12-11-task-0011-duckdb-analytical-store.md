@@ -1,6 +1,6 @@
 # TASK-0011 — DuckDB analytical store and join integrity
 
-**Status:** Owner-authorized; implementation proceeds on `phase-0/task-0011-duckdb-analytical-store`.
+**Status:** Owner-accepted on 2026-12-12 after review of CI and four live DuckDB builds. PR #15 remains open and unmerged; this acceptance does not authorize merge, deployment, or scope expansion.
 **Prerequisite:** TASK-0010 owner-accepted on 2026-12-11.
 **Scope:** Four accepted Silver source families only; Bethel Home — Miravida Living, CCN `525554`.
 **Purpose:** Load the accepted source-faithful Silver outputs into a reproducible local DuckDB analytical store, preserving source semantics and provenance while validating relational joins and source-key integrity.
@@ -116,19 +116,67 @@ Keep changes incremental and each implementation slice reviewable. Do not add a 
 
 ## 8. Acceptance criteria
 
-- [ ] Accepted Silver input manifest, hashes, sizes, row counts, and schema versions are verified before loading.
-- [ ] Four source-family tables preserve all Silver records, source values, value states, and lineage without cross-family score joins.
-- [ ] MDS/claims natural keys and Provider CCN uniqueness are enforced.
-- [ ] Every facility measure row resolves to exactly one Provider row.
-- [ ] Multiple collection intervals per measure code are preserved and separately diagnosed.
-- [ ] Database run metadata records input/output provenance, versions, counts, hashes, and validation results.
-- [ ] Failed runs publish no partial database and leave Silver inputs unchanged.
-- [ ] Two builds from identical Silver input have matching logical schemas, row counts, key diagnostics, and canonical row content.
-- [ ] Focused tests, full suite, Ruff, diff check, and live Silver immutability checks pass.
-- [ ] Owner reviews and explicitly accepts TASK-0011.
+- [x] Accepted Silver input manifest, hashes, sizes, row counts, and schema versions are verified before loading.
+- [x] Four source-family tables preserve all Silver records, source values, value states, and lineage without cross-family score joins.
+- [x] MDS/claims natural keys and Provider CCN uniqueness are enforced.
+- [x] Every facility measure row resolves to exactly one Provider row.
+- [x] Multiple collection intervals per measure code are preserved and separately diagnosed.
+- [x] Database run metadata records input/output provenance, versions, counts, hashes, and validation results.
+- [x] Failed runs publish no partial database and leave Silver inputs unchanged.
+- [x] Two builds from identical Silver input have matching logical schemas, row counts, key diagnostics, and canonical row content.
+- [x] CI verification passed: 99 tests and Ruff. Live logical-content reproducibility and retained Silver input integrity were verified as recorded below.
+- [ ] A separate live `git diff --check` result and a timestamped pre/post Silver hash inventory were not retained in the owner-verification transcript; neither was reported as failing.
+- [x] Owner reviews and explicitly accepts TASK-0011.
 
 ## 9. Owner gate
 
 TASK-0011 is owner-authorized. This authorization covers the four accepted Silver source families, DuckDB analytical storage, provenance preservation, source-key validation, Provider join integrity, interval coverage diagnostics, and atomic publication.
 
 It does not authorize benchmarks, Gold analytical measures, dashboards, predictive models, P1/P2 sources, resident-level data, or changes to Bronze/Silver contracts.
+
+
+## 10. Owner acceptance record — 2026-12-12
+
+**Disposition:** The repository owner explicitly accepted TASK-0011 on 2026-12-12. The four-source DuckDB implementation and its live reproducibility evidence are accepted.
+
+### CI evidence
+
+- GitHub Actions run [48938184446](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/48938184446) passed on implementation head `e77ea6b9fbb1c36710198d7bc7877aeceeeb316b`.
+- CI reported 99 tests passed and Ruff passed.
+
+### Live Codespaces evidence
+
+Four completed external runs were inspected under `../snf-quality-intelligence-data/duckdb/`:
+
+| Run | Database SHA-256 |
+|---|---|
+| `task-0011-live-a` | `718865fd3336585c4324c0b26cdaf14cedc04f4b98501a4ef9e1b1c9f6a85252` |
+| `task-0011-live-b` | `35791a26724c55920d66ce4e3b5c7be8f7f8405d2dd302e4ed42d587d7619f52` |
+| `task-0011-live-c` | `75d311a68a524c28588bf95715216e7ef1523528aa525e0c8fc9460d0d7d549f` |
+| `task-0011-live-d` | `c7903e00eaa84ebb9003b9890672241006f84027b41c36f046e3b219988ecf87` |
+
+All four runs had their database, manifest, and validation artifacts. Each run reported validation status `passed`, and each manifest's database SHA-256 matched its corresponding database file. The four physical database hashes differ, as expected for separately generated DuckDB files.
+
+All four logical database comparisons matched, including schemas, canonical row-content fingerprints, table counts, and persisted input/validation metadata:
+
+| Table | Rows per run | Canonical row-content SHA-256 |
+|---|---:|---|
+| `mds_quality_measures` | 17 | `f84e1915354ec771be5ba33373fad4b07016d4217d686ef24786a00a27202e84` |
+| `medicare_claims_quality_measures` | 4 | `124f0a964b8b3492ace9c7ba72df33462a6f0068a84bbf0feee15517b0330fcf` |
+| `data_collection_intervals` | 47 | `4c380b1a41b61becc67340404e8b8b99104019487eff598479478f2e9499f748` |
+| `provider_information` | 1 | `f3eba92276fb109895264fe4456d054fe7ff9d37d71ec258664b9d6384c599bd` |
+
+The recorded Silver A manifest hash was `28e1e4aafbb7ba74d1422391b0b744b06398514097c0a3fc0b0bb04bb6c44d88`; the retained Silver A manifest and its four JSONL outputs matched the hashes and byte sizes recorded by the analytical runs. Silver B's JSONL outputs also matched the recorded output hashes and byte sizes. Its manifest differed from Silver A in exactly one field, `transformed_at_utc`, reflecting a separate Silver transformation timestamp rather than different JSONL records.
+
+The live analytical validation confirmed one Provider profile for CCN `525554`, 17 MDS and 4 claims measure codes matched to interval codes, no unmatched measure codes, no missing interval measure codes, and 47 retained interval rows.
+
+### Evidence qualification
+
+The owner verification transcript captured post-build Silver manifest/output hash checks against the hashes recorded by the builds, but did not retain a separate timestamped before/after hash inventory. The transcript also did not include a standalone live `git diff --check` result. These are evidence-record limitations, not observed integrity failures; the owner accepted TASK-0011 with these limitations disclosed. The automated synthetic tests include Silver immutability checks.
+
+### Governance disposition
+
+- TASK-0011 is owner-accepted.
+- The four completed DuckDB runs remain outside Git and must be preserved.
+- PR #15 is to be marked ready for review; it remains unmerged.
+- No merge to `main`, deployment, benchmarks, Gold measures, dashboard expansion, forecasting implementation, P1/P2 acquisition, or changes to Bronze/Silver contracts are authorized by this acceptance.

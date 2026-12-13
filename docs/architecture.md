@@ -1,7 +1,7 @@
 # Architecture
 
 ## Status
-This document describes the target architecture and current implementation boundary. Phase 3 data foundation is active: TASK-0008 immutable Bronze acquisition, TASK-0009 offline validation, and TASK-0010 Silver transformation are complete; TASK-0010 was owner-accepted on 2026-12-11. TASK-0011 DuckDB analytical storage is owner-authorized and in progress on a dedicated feature branch. Dashboard pages and forecasts do not yet exist.
+This document describes the target architecture and current implementation boundary. Phase 3 data foundation is active: TASK-0008 immutable Bronze acquisition, TASK-0009 offline validation, and TASK-0010 Silver transformation are complete; TASK-0010 was owner-accepted on 2026-12-11. TASK-0011 DuckDB analytical storage was owner-accepted on 2026-12-12 after CI and four-build live logical reproducibility verification. Dashboard pages and forecasts do not yet exist.
 
 ## Architectural principles
 1. **Local-first:** a developer can run the analytical workflow locally without a hosted database or distributed services.
@@ -73,4 +73,4 @@ Before forecasting, the project must establish that archived releases contain co
 Where data supports it, charts should identify target facility value, Wisconsin and U.S. benchmark, relative position in available distributions, reporting period, source freshness, and provenance.
 
 ## Current implementation boundary
-Phase 3 data foundation is active. Implemented foundations include bounded CMS live-source discovery, the three-vintage historical comparability assessment, immutable four-source Bronze acquisition, offline Bronze validation, and the accepted deterministic Silver transformation. TASK-0011 adds a local DuckDB analytical store from the accepted Silver run; it must preserve source-family separation, CCN string identifiers, value states, and full Bronze/Silver lineage. The database artifact remains outside Git. Gold descriptive measures, benchmarks, dashboards, and forecasts are later phases and remain outside TASK-0011.
+Phase 3 data foundation is active. Implemented foundations include bounded CMS live-source discovery, the three-vintage historical comparability assessment, immutable four-source Bronze acquisition, offline Bronze validation, and the accepted deterministic Silver transformation. TASK-0011 adds the accepted local DuckDB analytical store from the approved Silver run, preserving source-family separation, CCN string identifiers, value states, and full Bronze/Silver lineage. Four external live builds produced matching logical schemas and row-content fingerprints. Database artifacts remain outside Git. The database artifact remains outside Git. Gold descriptive measures, benchmarks, dashboards, and forecasts are later phases and remain outside TASK-0011.
