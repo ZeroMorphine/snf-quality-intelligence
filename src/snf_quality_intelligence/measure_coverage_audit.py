@@ -265,7 +265,11 @@ def _displayable_quarter(row: Mapping[str, Any]) -> bool:
 def _quarter_summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     by_period: dict[tuple[str, str], list[Mapping[str, Any]]] = defaultdict(list)
     for row in rows:
-        by_period[(str(row["specification_segment"]), str(row["observation_period_label"]))].append(row)
+        key = (
+            str(row["specification_segment"]),
+            str(row["observation_period_label"]),
+        )
+        by_period[key].append(row)
 
     duplicate_period_keys = sum(len(items) > 1 for items in by_period.values())
     displayable = [
@@ -283,11 +287,14 @@ def _quarter_summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     longest_consecutive_points = 0
     missing_quarters = 0
     all_quarters: list[tuple[int, str]] = []
-    for segment, points in grouped.items():
+    for _segment, points in grouped.items():
         points.sort(key=lambda item: item[0])
         if not points:
             continue
-        all_quarters.extend((ordinal, str(row["observation_period_label"])) for ordinal, row in points)
+        all_quarters.extend(
+            (ordinal, str(row["observation_period_label"]))
+            for ordinal, row in points
+        )
         run_length = 1
         for index in range(1, len(points)):
             if points[index][0] == points[index - 1][0] + 1:
@@ -341,7 +348,10 @@ def _quarter_summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         "first_displayable_quarter": min(labels, key=_quarter_ordinal) if labels else None,
         "latest_displayable_quarter": max(labels, key=_quarter_ordinal) if labels else None,
         "display_state": display_state,
-        "display_rule": "Render only consecutive displayable points within the same specification segment; show footnoted points with annotations and preserve gaps.",
+        "display_rule": (
+            "Render consecutive points only within the same specification segment; "
+            "annotate footnoted points and preserve gaps."
+        ),
     }
 
 
@@ -395,11 +405,17 @@ def _measure_result(
         "quarter_trajectory": _quarter_summary(quarterly),
         "annual_history": {
             **annual,
-            "display_rule": "Keep annual-only observations as discrete annual points; do not expand to quarters.",
+            "display_rule": (
+                "Keep annual-only observations as discrete annual points; "
+                "do not expand to quarters."
+            ),
         },
         "rolling_window_context": {
             **rolling,
-            "display_rule": "Show as separate published rolling-window context; do not connect overlapping windows or calculate deltas.",
+            "display_rule": (
+                "Show as separate published rolling-window context; "
+                "do not connect overlapping windows or calculate deltas."
+            ),
         },
         "claims_history": {
             **claims,
@@ -415,7 +431,10 @@ def _measure_result(
             "overlap_references": len(overlaps),
             "quarterization": "prohibited",
             "period_to_period_delta": "prohibited",
-            "display_rule": "Display exact published date ranges and overlap annotations; never quarterize or calculate period deltas.",
+            "display_rule": (
+                "Display exact published date ranges and overlap annotations; "
+                "never quarterize or calculate period deltas."
+            ),
         },
     }
 
@@ -575,7 +594,6 @@ def audit_measure_coverage(
         measure_results.append(_measure_result(measure, observations_by_key.get(key, [])))
 
     dispositions = Counter(str(item["forecast_disposition"]) for item in measures)
-    quarter_summaries = [item["quarter_trajectory"] for item in measure_results]
     return {
         "schema_version": "1.0",
         "audit_status": "passed",
@@ -602,7 +620,10 @@ def audit_measure_coverage(
         },
         "summary": {
             "policy_measure_count": len(measures),
-            "measures_with_observations": sum(bool(item["observation_summary"]["total"]) for item in measure_results),
+            "measures_with_observations": sum(
+                bool(item["observation_summary"]["total"])
+                for item in measure_results
+            ),
             "measures_with_displayable_quarter_points": sum(
                 item["quarter_trajectory"]["displayable_points"] > 0
                 for item in measure_results
@@ -640,19 +661,40 @@ def audit_measure_coverage(
         "guardrails": [
             "This is a descriptive coverage audit, not a forecast or deterioration classification.",
             "No minimum history threshold is inferred or approved by this audit.",
-            "Only resolved, present, non-cross-boundary MDS quarter values are treated as displayable trajectory points.",
-            "Footnoted MDS quarter values remain visible only with an annotation; stored adjacent-quarter differences are counted separately.",
-            "Annual MDS, rolling four-quarter windows, and claims reporting periods remain separate observation grains.",
-            "Claims periods are exact date ranges; overlapping periods are not treated as independent and are never quarterized.",
-            "TASK-0020 direction, meaningful-change, independent-history, and chronological-validation gates are reported but never changed.",
-            "The DuckDB file is opened read-only and must retain the same SHA-256 before and after the audit.",
+            (
+                "Only resolved, present, non-cross-boundary MDS quarter values "
+                "are treated as displayable trajectory points."
+            ),
+            (
+                "Footnoted MDS quarter values remain visible only with an annotation; "
+                "stored adjacent-quarter differences are counted separately."
+            ),
+            (
+                "Annual MDS, rolling four-quarter windows, and claims reporting "
+                "periods remain separate observation grains."
+            ),
+            (
+                "Claims periods are exact date ranges; overlapping periods are not "
+                "treated as independent and are never quarterized."
+            ),
+            (
+                "TASK-0020 direction, meaningful-change, independent-history, and "
+                "chronological-validation gates are reported but never changed."
+            ),
+            (
+                "The DuckDB file is opened read-only and must retain the same "
+                "SHA-256 before and after the audit."
+            ),
         ],
     }
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Read-only per-measure coverage audit for the accepted TASK-0014 trend database."
+        description=(
+            "Read-only per-measure coverage audit for the accepted "
+            "TASK-0014 trend database."
+        )
     )
     parser.add_argument("--database", required=True, help="Path to snf_quality_trends.duckdb")
     parser.add_argument(
@@ -683,7 +725,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                         "audit_status": "passed",
                         "output_path": str(output),
                         "policy_measure_count": report["summary"]["policy_measure_count"],
-                        "displayable_quarter_points": report["summary"]["displayable_quarter_points"],
+                        "displayable_quarter_points": (
+                            report["summary"]["displayable_quarter_points"]
+                        ),
                         "forecast_eligible_count": report["summary"]["forecast_eligible_count"],
                         "database_hash_unchanged": report["database"]["unchanged"],
                     }
