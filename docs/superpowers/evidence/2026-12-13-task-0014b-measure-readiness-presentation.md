@@ -7,7 +7,7 @@
 **Base commit:** `a5019ad08eef9f34acb1f7ed51664d18d887dd63`  
 **Verified implementation/test head:** `3c5140fe19e69fc032398c6f4e1a21dfa014c126`  
 **Draft PR:** [#22](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/22), stacked on PR #21  
-**Status:** Implementation and GitHub CI verified; live Codespaces rendering and owner acceptance remain pending.
+**Status:** Implementation, GitHub CI, Codespaces app startup, full test suite, Ruff, lockfile check, and diff check verified. Visual inspection of all page contents, post-launch database hash, and owner acceptance remain pending.
 
 ## Scope delivered
 
@@ -66,17 +66,23 @@ The documentation-updated branch head `a40323edbf838478d72f6b2851dc26888e398ffa`
 
 The scoped Ponytail review found no additional obvious code to remove without reducing required behavior.
 
-## Live-data and verification limitations
+## Live Codespaces evidence and remaining visual review
 
-The current task implementation has **not** yet been launched in Codespaces against the external accepted TASK-0014 DuckDB. No live matrix or timeline rendering has been visually verified in this task. No new database audit was run and no database SHA-256 was measured as part of this implementation task; the page calls the existing read-only audit at runtime and checks its returned hash-invariance result.
+The user ran the current branch in Codespaces on 2026-12-13:
 
-The workflow verifies pytest and Ruff. The following checks remain to be performed in Codespaces:
-- Live page launch using the existing accepted TASK-0014 DuckDB and inspection of all 21 rows and timeline events.
-- Database SHA-256 before and after the page launch.
-- `uv lock --check`.
-- `git diff --check`.
+- `git fetch origin`, branch switch, and `git pull --ff-only` completed; branch was already up to date.
+- `uv sync --dev --python 3.12` completed: 42 packages resolved and 40 checked.
+- The accepted external TASK-0014 database existed at `/workspaces/snf-quality-intelligence-data/duckdb/task-0014-trends/20261212T184652.440074Z/snf_quality_trends.duckdb`.
+- Pre-launch SHA-256: `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`.
+- `SNF_QUALITY_DATABASE="$DB" uv run streamlit run app.py` started successfully; Streamlit reported Uvicorn on port 8501 and printed its local/network URLs. The process was stopped cleanly with Ctrl+C.
+- Python 3.12 full suite: **324 passed in 13.41 seconds**.
+- Ruff: **All checks passed**.
+- `uv lock --check`: completed successfully; output reported 42 packages resolved.
+- `git diff --check`: completed with no output/errors.
 
-Commands:
+The console transcript does not include a screenshot, browser navigation, or explicit visual confirmation of the Measure Readiness table and timeline. It also contains only the pre-launch SHA-256, not a second hash after shutdown. Therefore the runtime launch and code-quality checks are verified, while the visual content review and end-to-end database immutability confirmation remain open. The page itself additionally checks the audit's own before/after database hash and fails closed if the hash changes during the audit.
+
+Commands for the remaining database hash check:
 
 ```bash
 git fetch origin
