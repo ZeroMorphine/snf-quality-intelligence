@@ -25,7 +25,7 @@
 ## Phase 4 — Descriptive analytics
 - [x] TASK-0012: Facility-profile verification owner-accepted 2026-12-12; evidence report is integrated with the accepted TASK-0012 closure.
 - [x] TASK-0013: Owner-accepted 2026-12-12. Live CMS State US Averages (`xcdc-v8bm`) capture, 21-field crosswalk, benchmark-enriched DuckDB copy, and evidence verification complete (20 context-only, one suppressed, zero comparable). [Evidence](../docs/superpowers/evidence/2026-12-12-task-0013-state-us-benchmarks.md) · [Approved design](../docs/superpowers/specs/2026-12-12-task-0013-state-us-benchmarks-design.md) · [Implementation plan](../docs/superpowers/plans/2026-12-12-task-0013-state-us-benchmarks.md).
-- [ ] TASK-0014: Measure-specific descriptive trend engine.
+- [ ] TASK-0014: Measure-specific descriptive history engine implemented; synthetic/full-suite CI passed (165 tests, Ruff). Live archive execution and owner acceptance remain pending. [Design](../docs/superpowers/specs/2026-12-12-task-0014-measure-trends-design.md) · [Plan](../docs/superpowers/plans/2026-12-12-task-0014-measure-trends.md) · [Evidence](../docs/superpowers/evidence/2026-12-12-task-0014-measure-trends.md).
 
 ## Phase 5 — Dashboard
 - [ ] TASK-0015: Executive Overview.
