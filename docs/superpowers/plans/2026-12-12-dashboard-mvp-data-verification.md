@@ -65,8 +65,9 @@
 
 - [x] Run full pytest and Ruff in GitHub Actions on the exact final implementation head.
 - [x] Verify the exact pushed head and full CI job result before recording success.
-- [ ] Run the command against the accepted external TASK-0014 artifact in the owner’s Codespaces/local workspace and confirm the live database hash remains unchanged.
-- [ ] Complete live Streamlit browser, keyboard, and responsive viewport checks (320px, 768px, 1024px, 1440px).
+- [x] Run the command against the accepted external TASK-0014 artifact in the owner’s Codespaces workspace; it returned `status: passed` and `database_hash_unchanged: true`.
+- [x] Complete live Streamlit rendering checks for all five views at 320px, 768px, 1024px, and 1440px (20/20 page-and-viewport combinations); independently confirm the DuckDB SHA-256 is unchanged before and after the browser session.
+- [ ] Complete manual keyboard-navigation acceptance; this remains unverified.
 - [x] Record that synthetic CI and AppTests do not substitute for the owner’s live artifact/browser checks.
 - [x] Keep the draft PR unmerged and do not deploy.
 
@@ -75,7 +76,8 @@
 ## Verification record — 2026-12-12
 
 - Implementation branch: `phase-0/dashboard-mvp-verifier-reconciled`.
-- Final implementation head at CI verification: `49d8d2f74a14fadfa869679bfc43e8f44ff671ef`.
+- Implementation verification commit: `a374140c2867f7c48439bfb315bdc33020935dff`; documentation/evidence update commit: `217581ce8a8634922db1efbd2bd4e915b5a19623`.
+- GitHub Actions [run 49047483790](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49047483790) passed on the implementation commit. The later documentation commit also passed GitHub Actions [run 49058970916](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49058970916).
 - The original verifier branch passed GitHub Actions run [49039043044](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49039043044) with 316 tests and Ruff. A new CI run is required on the reconciled branch before PR submission.
 - No dependency, `pyproject.toml`, or `uv.lock` change.
 - TDD RED evidence: GitHub Actions run [49036712028](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49036712028) showed the new verifier contract tests failing because the verifier function was absent; run [49037488048](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49037488048) showed the package-module CLI test failing because module execution returned 0 without the CLI guard. Review then added five fail-closed cases for missing or weakened TASK-0020 flags; run [49038062831](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49038062831) confirmed the verifier incorrectly accepted them before the guard was tightened. The initial implementation was later reconciled against the dashboard branch and the nonexistent benchmark-context import was removed. The actual P1 run provenance is validated through Staffing & Benchmarks; Executive Overview supplies the persisted 20/1/0 benchmark disposition counts. The final clean-chain implementation passed 307 tests and Ruff (run [49041784777](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49041784777)).
@@ -90,7 +92,8 @@ SNF_QUALITY_DATABASE=../snf-quality-intelligence-data/duckdb/task-0014-trends/20
 - Expected accepted artifact SHA-256 is pinned in the verifier: `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`; expected TASK-0014 run ID: `20261212T184652.440074Z`. The verifier also pins TASK-0013 benchmark run ID `20261212T070250.021077Z`, processing date `2026-11-01`, source database SHA-256 `bc0f617541c13e7f076475dffeffa255eec16ded26b146268ce643c12a2b26c3`, and crosswalk SHA-256 `30117335aa1c615480fe04c8958e84c88c8cc6e77f1c4583843f05bfec165eb8`.
 - The verifier calls the four distinct existing read-only loaders and checks the target CCN, P0/P1 identity and lineage, 17 MDS and 4 claims source rows, 243 publication versions, 151 canonical observations (all resolved), benchmark dispositions (20 context-only / 1 suppressed / 0 comparable), 20 survey summary fields, 16 context-only and 8 facility-only staffing mappings, six staffing footnotes, and 21 suppressed TASK-0020 measure definitions with null thresholds, explicit owner-approval requirements, and the no-automatic-deterioration-label policy.
 - It hashes the selected DuckDB before and after loader execution and raises if the file changes. CI tests use a temporary file and stubs to verify orchestration and mutation detection; they do not read the accepted external database.
-- **Not verified here:** the accepted external DuckDB artifact is not mounted in this environment. The live command, live before/after database hash, live Streamlit rendering, keyboard checks, and responsive viewport checks remain owner-side acceptance steps.
+- Live owner-side verification completed: the accepted external artifact returned `status: passed` and `database_hash_unchanged: true`. All five dashboard views rendered successfully at four viewport widths (320px, 768px, 1024px, 1440px; 20/20 combinations). The independent before/after DuckDB SHA-256 was `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`; the `diff -u` comparison emitted no output.
+- Source-level keyboard review found Streamlit-native multipage navigation, four native selectboxes on Quality Measures, and seven expander sections across the five views. The AppTest suite exercises the selectboxes' programmatic state but does not emit real keyboard events. **Manual browser keyboard-navigation acceptance remains unverified.**
 - No live CMS acquisition, external database change, new dependency, merge, or deployment occurred.
 - Owner acceptance remains separate from technical CI completion.
 
