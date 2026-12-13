@@ -72,7 +72,6 @@ def test_adverse_outcome_measures_use_higher_is_worse_direction() -> None:
         assert policies[(family, code)]["direction"] == "higher_is_worse"
 
 
-
 def test_pdc_406_records_scheduled_v19_risk_adjustment_boundary() -> None:
     policy = _policies()[("mds", "406")]
     required = {
