@@ -113,6 +113,49 @@ CMS announced MDS V19.0 on 2026-12-01 with an effective date of 2027-01-01. The 
 4. Retain 409, 410, 472, and 481 suppression/series separation unless authoritative lifecycle evidence changes.
 5. Only after separate owner approval of these policy choices should the project design a measure-specific chronological validation plan. TASK-0021 baseline forecasts remain a separate authorization and must not begin automatically when this review is completed.
 
+## 4A. Independent reviewer synthesis (2026-12-13)
+
+This section records a technical recommendation, not an owner decision or a policy change.
+
+### Direction mapping
+
+The existing proposed orientation is consistent with the current CMS Provider Data Catalog descriptions reviewed for this handoff:
+
+- **Higher score is adverse (proposed):** MDS 401, 404, 406, 407, 408, 409, 410, 434, 451, 452, 479, 480, 481; claims 521, 522, 551, 552.
+- **Lower score is adverse (proposed):** MDS 415, 430, 454, 472.
+
+CMS provides measure-specific interpretive text. The proposed source-score orientation is supported as a direction recommendation, not an owner-approved forecasting policy, quality rating, or clinical standard. See the [CMS Nursing Home Quality Measures PDC guidance](https://data.cms.gov/provider-data/topics/nursing-homes/quality-measures).
+
+**Recommendation:** approve the exact enumerated mapping above, or revise individual codes. Until the owner records that decision, all direction_status values stay proposed_from_measure_definition.
+
+### Threshold method and values
+
+**Recommendation:** approve no numeric threshold in this review. Do not use Five-Star cut points, cross-sectional peer differences, or a convenient common percentage-point value as a within-facility deterioration threshold. CMS states that Nursing Home quality measures are facility-level descriptive measures, not benchmarks, guidelines, thresholds, or standards of care. No measure-specific clinically meaningful difference or reliable facility-level precision bound was established by the bounded source history.
+
+Candidate methods remain a discussion aid, not a selected method: (1) a validated external clinically meaningful difference that exactly matches the measure; (2) interpretable CMS-published precision/uncertainty; (3) empirical within-measure variation after sufficient stable, comparable observations exist. No numeric values are recommended. Keep all 21 threshold values null and owner_review_required.
+
+### Minimum independent history and evaluation
+
+**Recommendation:** approve no universal period count. The required count must be designed from the forecast horizon, reporting frequency, measure segment, intended training window, and chronological holdout origins needed to evaluate performance. Count only distinct comparable measure periods for the same family/code/resident population and same definition/risk-adjustment era. Do not count publication vintages, overlapping rolling windows, component score cells from one reporting period, or overlapping claims ranges as independent periods.
+
+The bounded TASK-0007 archive comparison found one exact repeated annual MDS reporting period for codes 454 and 472 (unchanged across compared fields) and no exact repeated claims reporting periods. TASK-0014 contains descriptive MDS quarter points, rolling four-quarter averages, annual observations, and overlapping claims ranges. The audit totals span different grains and are not a per-measure independent sample size. Five MDS series have documented definition/lifecycle segmentation; four also have scheduled V19 risk-adjustment updates effective 2027-01-01. No current measure has documented sufficient history and chronological validation evidence to clear the forecast gates.
+
+**Recommendation:** leave all 21 minimum independent-period values null and owner_review_required; leave all chronological validation not_started. Do not authorize TASK-0021 fitting.
+
+### Lifecycle and current CMS changes
+
+CMS announced MDS V19.0 on 2026-12-01, effective 2027-01-01. The manual includes hybrid respecifications for Falls with Major Injury and Long-Stay Antipsychotic, removes 14 measures from NHQI, and updates risk-adjustment coefficients where applicable. CMS identifies two currently public main measure codes being removed (physical restraints and short-stay seasonal influenza) and clarifies that the main pneumococcal measures and long-stay seasonal influenza measure remain; do not suppress retained main vaccine measures because component measures are removed. Existing project dispositions remain:
+
+- **409 and 472:** suppressed for NHQI removal effective 2027-01-01.
+- **410:** suppressed across the legacy-to-hybrid Falls with Major Injury transition effective 2027-01-01.
+- **481:** suppressed across the legacy-to-hybrid Long-Stay Antipsychotic transition effective 2026-01-01.
+- **406, 451, 479, 480:** retain pre/post V19 risk-adjustment segments; do not relabel coefficient recalibration as a measure-definition change.
+
+See the [CMS V19.0 announcement](https://www.cms.gov/medicare/quality/nursing-home-improvement/announcements) and [CMS Quality Measures manual page](https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures). Preserve exact source period, grain, and lineage; collection intervals are not interchangeable with reporting periods.
+
+### Handoff disposition
+
+The technical reviewer finds the current direction proposal supportable, but finds no evidence to approve a numeric threshold, universal minimum independent-period count, or forecast eligibility. The canonical JSON remains unchanged: 17 descriptive_only, four suppressed, zero eligible. The owner decision table below remains pending. TASK-0021 is not authorized by this review.
 ## 5. Owner decision record (to be completed explicitly)
 
 | Decision | Owner disposition | Date / evidence |

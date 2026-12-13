@@ -54,7 +54,7 @@ The project uses Python, uv, Streamlit, DuckDB, pandas, Plotly, pytest, Ruff, an
 
 ### Optional research tools
 
-Plugin-directory discovery identified **Data** as a general-purpose analysis app and **Scite** as a scientific-literature/citation research app. They are optional analyst aids, not runtime dependencies or part of the deterministic execution path. Neither was confirmed connected as part of TASK-0020. No dedicated symbolic-mathematics or statistical-modeling plugin was identified in the directory searches. Use local, reproducible Python analysis as the source of truth; do not transmit project data to external apps without separate authorization.
+Plugin discovery identified **Data** as a general-purpose analysis app, **Scite** as a scientific-literature/citation research app, and **Hex** as a connected-source analytics/notebook platform. Hex has been selected only as an optional read-only statistical research aid; its connection is pending and it is not a project runtime dependency, source of truth, policy evaluator, or replacement for the deterministic Python/DuckDB engine. No project database, source file, or data has been transmitted to Hex. Any future transfer requires separate explicit approval. Local, reproducible Python analysis remains authoritative.
 
 ## Current project status
 
@@ -72,7 +72,7 @@ TASK-0020 defines the policy and fail-closed rules for the 21 currently crosswal
 - [TASK-0020 implementation plan](docs/superpowers/plans/2026-12-12-task-0020-measure-eligibility.md).
 - [Eligibility implementation](src/snf_quality_intelligence/measure_eligibility.py) and [tests](tests/unit/test_measure_eligibility.py).
 - [Technical evidence and limitations](docs/superpowers/evidence/2026-12-12-task-0020-measure-eligibility.md).
-- [Owner policy review matrix](docs/superpowers/reviews/2026-12-13-task-0020-owner-policy-review-matrix.md).
+- [Owner policy review matrix](docs/superpowers/reviews/2026-12-13-task-0020-owner-policy-review-matrix.md) — evidence-based recommendations and explicit owner decision prompts; not an approval record.
 - [Draft review PR #20](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/20) — open and unmerged; technical completion does not imply owner policy approval.
 
 Initial policy state:
@@ -83,12 +83,18 @@ Initial policy state:
 - Minimum independent reporting-period requirements are null and marked `owner_review_required`.
 - Chronological validation is `not_started`; no measure is forecast-eligible. Each descriptive-only measure carries explicit reason codes for the direction, threshold, history, and chronological-validation gates that remain unresolved.
 - PDC 409 and 472 are scheduled for removal from the NHQI measure set effective 2027-01-01; PDC 410 is scheduled for a hybrid Falls with Major Injury specification effective 2027-01-01; PDC 481 has a legacy-to-hybrid series boundary effective 2026-01-01.
-- PDC 406, 451, 479, and 480 have CMS MDS V19 risk-adjustment recalibrations effective 2027-01-01; preserve pre/post recalibration segments. For PDC 406, the N026.03 measure reference remains unchanged, so do not infer a measure-definition transition.
 - Annual influenza measures remain annual; claims reporting periods remain exact source date ranges and are not converted to quarters or treated as independent when overlapping.
 
-TASK-0020 technical implementation and CI verification are complete on the feature branch; owner review of the proposed direction policy and meaningful-change thresholds remains pending. The code/policy verification run 49073243507 passed 308 tests and Ruff; the consolidated feature-branch head also passed 308 tests and Ruff in run 49073741398. TASK-0007's bounded historical-comparability assessment was owner-accepted on 2026-12-13, so that review gate is satisfied within its documented limits. This acceptance does not approve TASK-0020 directions, thresholds, minimum-history rules, forecast eligibility, or model validation. TASK-0021 remains gated on separate TASK-0020 owner policy decisions, sufficient independent comparable history after all specification/lifecycle boundaries, and a measure-specific chronological evaluation design. TASK-0020 did not train models, acquire data, modify accepted databases, or introduce statistical dependencies.
+TASK-0020 technical implementation and CI verification are complete on the feature branch. The 21-measure policy remains unapproved: directions are proposed, thresholds and minimum independent-period counts remain null, chronological validation remains not started, and no measure is forecast-eligible. Code/policy run 49073243507 and consolidated-head run 49073741398 each passed 308 tests and Ruff. TASK-0007's bounded three-vintage historical-feasibility assessment was owner-accepted on 2026-12-13 for its sampled archives and documented limitations only; that acceptance does not approve TASK-0020 policy. Forecast implementation (TASK-0021 onward) remains gated on explicit per-measure policy decisions, sufficient independent comparable history after all definition/lifecycle/risk-adjustment boundaries, and measure-specific chronological evaluation design. TASK-0020 did not train models, acquire data, modify accepted databases, or introduce statistical dependencies.
+
+### Owner-reviewed milestone — TASK-0007 historical feasibility
+
+TASK-0007's bounded three-vintage comparability assessment was **owner-accepted on 2026-12-13**, limited to the CMS archive vintages dated June 24, August 26, and October 28, 2026 and the findings/limitations recorded in [CMS_MEASURE_COMPARABILITY.md](docs/CMS_MEASURE_COMPARABILITY.md). Only codes 454 and 472 had one exact repeated MDS reporting period between the June and August archives; their compared score, footnote, description, and Five-Star inclusion fields were unchanged. No exact claims reporting periods repeated. This sample does not establish sufficient independent forecast history.
+
+The [owner acceptance evidence](docs/superpowers/evidence/2026-12-13-task-0007-owner-acceptance.md) records the exact approval and exclusions. TASK-0020 direction, meaningful-change threshold, and minimum-history decisions remain separate and pending. TASK-0021 remains gated.
 
 ### Prior accepted milestones
+
 
 - **TASK-0012:** Facility-profile verification owner-accepted 2026-12-12.
 - **TASK-0013:** State/U.S. benchmark enrichment owner-accepted 2026-12-12; 21-field crosswalk, with contextual/suppressed handling rather than unsupported deltas.
@@ -98,6 +104,23 @@ TASK-0020 technical implementation and CI verification are complete on the featu
 - **TASK-0017:** Interactive Quality Measures owner-accepted 2026-12-12.
 - **TASK-0018:** Survey & Deficiency Summary owner-accepted 2026-12-12 after live Codespaces verification.
 - **TASK-0019:** Staffing & Benchmark Analytics owner-accepted 2026-12-12 after independent crosswalk review, CI, and live Codespaces review. The accepted TASK-0014 DuckDB hash was unchanged before and after launch. [Evidence](docs/superpowers/evidence/2026-12-12-task-0019-staffing-benchmark-analytics.md).
+
+### Descriptive-trend follow-up: TASK-0014A — Read-only Per-Measure Coverage Audit
+
+The read-only audit and per-measure review have run against the accepted external TASK-0014 database. The audit processed all 21 policy measures and reconciled **151 canonical observations** across 90 MDS quarter points, 45 rolling four-quarter windows, four annual MDS periods, and 12 claims reporting periods; it also retained the 243 publication/source-occurrence versions as separate lineage records. All 151 observations were resolved and present, with no unmapped policy keys. The accepted database SHA-256 was identical before and after the audit.
+
+The per-measure review found:
+- 15 MDS measures with six displayable quarter points each, covering 2025Q1–2026Q2.
+- 10 measures with one continuous six-quarter descriptive segment.
+- Five measures split into separate specification-consistent segments: 401, 451, 479, and 480 at the V16-to-V18 boundary effective 2026-01-01; 481 at its legacy-to-hybrid boundary effective 2026-01-01. Each has four pre-boundary and two post-boundary quarter points; do not bridge those segments.
+- Annual measures 454 and 472 each have two annual periods and no quarterly points.
+- Claims measures 521, 522, 551, and 552 each have three exact reporting periods; all are overlapping and are not independent quarterly observations.
+
+All 21 policy records retain their TASK-0020 states: 17 descriptive-only, four suppressed, and zero forecast-eligible. Proposed direction, owner-review-required threshold/history, and not-started chronological-validation states remain unchanged. The scheduled 2027-01-01 removals, hybrid respecification, and V19 risk-adjustment events for measures 406, 451, 479, and 480 remain explicit in the audit timeline. The audit keeps post-recalibration quarterly points in separate display runs.
+
+The earlier Python 3.12.16 full-suite rerun passed **316 tests**; one standalone dashboard AppTest timed out after three seconds but passed in the full suite, so no timeout increase or test weakening was made. The reconciled A code head passed GitHub Actions [run 49151919958](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49151919958): Python 3.12.16, **317 tests passed in 11.36 seconds**, and Ruff **All checks passed**. The branch now integrates T20 with two-parent merge commit `af28356a196c93b0e26460cd9741ae84cffec2b2`; integration-head [run 49156126931](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49156126931) completed successfully with test and Ruff steps. [Live evidence](docs/superpowers/evidence/2026-12-13-task-0014a-codespaces-coverage-audit.md) · [Draft PR #21](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/21).
+
+TASK-0014A is accepted for the owner-directed read-only descriptive handoff. It does not set a minimum history count, change TASK-0020 gate states, approve deterioration classifications or forecasts, alter the accepted database, acquire data, or transmit data to Hex. TASK-0020 policy approvals remain open and TASK-0021 is still gated. PR #21 remains open/draft/unmerged and mergeable; CI is green, while PR approval and merge remain separate owner actions.
 
 TASK-0011's remote feature-branch/evidence integration and owner-acceptance status remains separately recorded as unresolved in the task checklist. Do not silently close it.
 
