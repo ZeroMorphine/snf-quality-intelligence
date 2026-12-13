@@ -2,48 +2,168 @@
 
 A local-first analytics and research prototype for understanding skilled nursing facility (SNF) quality performance using public CMS data.
 
-**Initial target:** Bethel Home — Miravida Living, Oshkosh, Wisconsin (CCN `525554`). Facility identity and all source identifiers must be revalidated against current CMS source data before analytical use.
+**Initial target:** Bethel Home — Miravida Living, Oshkosh, Wisconsin (CCN `525554`). Facility identity and source identifiers must be revalidated against current CMS source data before any new acquisition or analytical run.
 
 ## Purpose
 
-Demonstrate a rigorous, transparent workflow for facility-level quality measurement, benchmarking, longitudinal analysis, and—only where historical evidence supports it—measure-specific deterioration forecasting.
+Demonstrate a rigorous, transparent workflow for facility-level quality measurement, contextual benchmarking, longitudinal analysis, and—only where measure-specific historical evidence and chronological evaluation justify it—deterioration forecasting.
+
+The project has two distinct future decision-support paths:
+
+1. **Deterministic analytics and predictive decision support:** what facility-level quality measures may deteriorate, with measure-specific uncertainty, eligibility, evaluation, and suppression.
+2. **Grounded leadership synthesis:** what verified, non-suppressed findings mean when summarized for QAPI and clinical leadership. This is a separate optional workstream; the LLM does not determine measure direction, eligibility, thresholds, forecasts, or source truth.
 
 This is a portfolio and decision-support prototype, not a clinical product, regulatory determination, or substitute for professional judgment.
 
-## Guardrails
+## Product and data guardrails
 
-- Public, facility-level data only. Do not add PHI, resident-level records, credentials, or confidential facility data.
+- Public, facility-level data only. Do not add PHI, resident-level records, confidential facility records, credentials, or secrets.
 - Human users retain all decision authority. Outputs are descriptive or decision-support signals, never autonomous decisions.
-- No aggregate facility risk score. Forecasts are defined and evaluated independently by measure.
-- No causal claims, compliance claims, or claims of CMS endorsement.
-- Preserve source snapshots, publication metadata, retrieval timestamps, and SHA-256 hashes.
-- Distinguish publication snapshots from distinct reporting periods; overlapping periods are not independent observations.
-- Suppress forecasts when history, comparability, or validation evidence is inadequate.
-- Keep the application local-first and intentionally small. No microservices, Kubernetes, hosted database, mandatory LLM, or resident-level prediction in the MVP.
-- **Owner-approved P1 exception (2026-12-12):** TASK-0013 is authorized to acquire only CMS State US Averages (`xcdc-v8bm`) for Wisconsin and U.S. benchmark research. This is a narrow exception to the four-source P0 approval. It does not authorize Survey Summary (`tbry-pc2d`), Health Deficiencies (`r5ix-sfxw`), Penalties (`g6vv-u9sr`), P2 Ownership (`y2hd-n93e`), or any other P1/P2 source.
-- The P1 approval does not expand or modify the P0 ingestion/Silver contracts. The State US Averages source is a cross-sectional snapshot; benchmark comparisons require a documented measure/units/population crosswalk and a defensible temporal basis. Ambiguous fields are context-only or suppressed, not forced into a comparison.
+- No aggregate facility risk score. Each measure has its own source family, resident population, definition, direction, threshold, trajectory, eligibility, evaluation, and explanation.
+- No causal claims, compliance claims, resident-level clinical advice, or claims of CMS endorsement.
+- Preserve source snapshots, publication metadata, retrieval timestamps, source identifiers, processing dates, and SHA-256 hashes.
+- Distinguish publication snapshots from independent reporting periods. Overlapping rolling periods and repeated release vintages are not independent observations.
+- Preserve missing, blank, unavailable, zero, duplicate, conflicting, and footnoted states; never coerce them into a favorable numeric result.
+- Segment or suppress incompatible measure definitions, risk-adjustment changes, resident populations, annual/quarterly grains, and claims windows.
+- Suppress forecasts when history, comparability, thresholds, calibration, or validation evidence is inadequate.
+- The accepted TASK-0014 database and other accepted source artifacts are read-only inputs to later analysis. New derivatives require separate task scope and immutable lineage.
+- Keep the application local-first and intentionally small. No microservices, Kubernetes, hosted database, mandatory LLM, LangChain, React frontend, or resident-level prediction in the MVP.
+- External integrations or data transmission require separate approval. Do not send database artifacts or project data to a cloud analytics/LLM service merely because a plugin is available.
 
-## Planned stack
+### Approved CMS source scope
 
-Python, uv, Streamlit, DuckDB, pandas, Plotly, Pandera, pytest, Ruff, and GitHub Actions. scikit-learn may be introduced only in the predictive-model phase if justified by data and evaluation.
+- Four P0 datasets were owner-approved for initial source acquisition and data foundation work.
+- **Owner-approved P1 exception (2026-12-12):** TASK-0013 acquired only CMS State US Averages (`xcdc-v8bm`) for Wisconsin and U.S. benchmark research. This is a narrow exception to the four-source P0 approval. It does not authorize Survey Summary (`tbry-pc2d`), Health Deficiencies (`r5ix-sfxw`), Penalties (`g6vv-u9sr`), P2 Ownership (`y2hd-n93e`), or any other P1/P2 source.
+- The State US Averages source is cross-sectional context. A benchmark comparison requires an exact measure/units/population crosswalk and defensible temporal basis. Ambiguous fields are context-only or suppressed, never forced into a comparison.
+- Existing source approvals do not authorize refreshes, new sources, or new acquisitions in later tasks without explicit scope approval.
 
-## Project status
+## Technology and analytical method
 
-**Phase 5 — dashboard is active.** TASK-0007's bounded historical comparability assessment, TASK-0008's immutable P0 acquisition, TASK-0009's offline validation, TASK-0010's Silver transformation, and TASK-0011's DuckDB analytical store retain their task-specific completion records.
+The project uses Python, uv, Streamlit, DuckDB, pandas, Plotly, pytest, Ruff, and GitHub Actions. The repository prefers standard-library implementations and the smallest dependency set that satisfies a task. The downstream statistical method ladder and validation restrictions are recorded in the [TASK-0020 design](docs/superpowers/specs/2026-12-12-task-0020-measure-eligibility-design.md).
 
-TASK-0012 Facility Profile verification, TASK-0013 State/U.S. benchmark enrichment, and TASK-0014 Measure Trends were owner-accepted on 2026-12-12. TASK-0014's accepted external derivative contains 243 source-version records and 151 resolved observations while preserving all eight original tables.
+- Use `Decimal` for exact measure-direction arithmetic where values are represented as decimal strings.
+- Use DuckDB for local analytical storage and SQL; keep source ingestion, analytical rules, and UI responsibilities separate.
+- Use chronological evaluation (walk-forward or expanding-window where appropriate) for longitudinal forecasting. Random train/test splits are prohibited.
+- Evaluate every candidate against a simple, measure-appropriate baseline before considering promotion.
+- Model selection follows the observed statistical unit: published percentages are not binomial samples without denominators; risk-standardized claims rates are not raw counts; annual measures remain annual; overlapping claims windows are not regular independent quarters.
+- Candidate ladder for later tasks: naive persistence; drift/simple trend if comparable periods support it; seasonal-naive or exponential smoothing only for regular series with repeated cycles; ARIMA/state-space only after enough stable observations and chronological holdouts. Binomial GLMs require numerator/denominator data; negative-binomial count models require event counts and exposure. Hierarchical/Bayesian models require a justified, owner-approved multi-facility cohort.
+- Use expanding-window/rolling-origin evaluation. Report measure- and horizon-specific MAE/RMSE, MASE only with a valid scaling series, signed bias, and prediction-interval coverage/width when evidence supports them. Do not claim calibrated probabilities without adequate holdouts.
+- scikit-learn, SciPy, or statsmodels may be introduced in a later, explicitly scoped modeling task only when measure history and evaluation design justify them. They are not required for TASK-0020.
+- A probability is not displayed until calibration is evaluated and defensible.
+- LLM synthesis, when separately authorized, receives only a validated payload of approved facts and references. It does not query DuckDB, source data, or decide which measures are suppressed.
 
-TASK-0015 Executive Overview, TASK-0016 Visual Foundation / Facility Profile, and TASK-0017 Interactive Quality Measures were owner-accepted on 2026-12-12. Their task-specific evidence records document implementation, verification, and acceptance boundaries.
+### Optional research tools
 
-TASK-0018 Survey & Deficiency Summary was owner-accepted on 2026-12-12 after live Codespaces verification. The owner confirmed the displayed CMS values and source-lineage expander; 252 tests passed, Ruff and diff checks passed, Streamlit started successfully, and the accepted TASK-0014 DuckDB SHA-256 remained unchanged. See the [TASK-0018 evidence report](docs/superpowers/evidence/2026-12-12-task-0018-survey-deficiency-summary.md).
+Plugin discovery identified **Data** as a general-purpose analysis app, **Scite** as a scientific-literature/citation research app, and **Hex** as a connected-source analytics/notebook platform. Hex has been selected only as an optional read-only statistical research aid; its connection is pending and it is not a project runtime dependency, source of truth, policy evaluator, or replacement for the deterministic Python/DuckDB engine. No project database, source file, or data has been transmitted to Hex. Any future transfer requires separate explicit approval. Local, reproducible Python analysis remains authoritative.
 
-**Next: TASK-0019 — Staffing & Benchmark Analytics.** An implementation, specification, plan, and tests already exist in [PR #12](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/12). The branch requires reconciliation against the accepted TASK-0018 baseline, independent review, current verification, and separate owner acceptance. Its existing implementation does not constitute acceptance or merge authorization.
+## Current project status
 
-Predictive eligibility work (TASK-0020), further CMS source acquisition, deployment, and merging to `main` remain separately gated. Existing P0/P1 dataset approvals do not authorize acquisition of additional CMS datasets.
+**Phase 6 — Predictive decision-support foundations are active.** Dashboard tasks TASK-0015 through TASK-0019 are owner-accepted. TASK-0019 remains on PR #12, open and unmerged; acceptance does not authorize merge to `main`.
 
-See [CMS live discovery](docs/CMS_LIVE_DISCOVERY.md), [historical archive inventory](docs/CMS_HISTORICAL_ARCHIVE_INVENTORY.md), [measure comparability](docs/CMS_MEASURE_COMPARABILITY.md), [source registry](docs/CMS_SOURCE_REGISTRY.md), [ingestion instructions and evidence](docs/CMS_INGESTION.md), and the [task checklist](tasks/todo.md).
+### Active task: TASK-0020 — Measure-Specific Deterioration and Forecast Eligibility
 
-See [architecture](docs/architecture.md), [risk register](docs/risk_register.md), [GitHub reference catalog](docs/GITHUB_REFERENCE_CATALOG.md), and [plan](tasks/plan.md).
+Implementation branch: `phase-0/task-0020-measure-eligibility`  
+Base: accepted TASK-0019 head `b66d8e57da960230bf50c986c151101fe395fdff`.
+
+TASK-0020 defines the policy and fail-closed rules for the 21 currently crosswalked MDS and Medicare claims measures. Its canonical artifacts are:
+
+- [Measure deterioration policy](config/measure_deterioration_policy.json) — one explicit record per measure, including outcome direction, source unit, CMS specification lineage, threshold state, history requirement, lifecycle state, eligibility disposition, and evidence references.
+- [TASK-0020 design](docs/superpowers/specs/2026-12-12-task-0020-measure-eligibility-design.md).
+- [TASK-0020 implementation plan](docs/superpowers/plans/2026-12-12-task-0020-measure-eligibility.md).
+- [Eligibility implementation](src/snf_quality_intelligence/measure_eligibility.py) and [tests](tests/unit/test_measure_eligibility.py).
+- [Technical evidence and limitations](docs/superpowers/evidence/2026-12-12-task-0020-measure-eligibility.md).
+- [Owner policy review matrix](docs/superpowers/reviews/2026-12-13-task-0020-owner-policy-review-matrix.md) — records owner approval of the exact 21-measure source-score direction mapping on 2026-12-13; threshold, history, and validation gates remain open.
+- [Owner direction approval evidence](docs/superpowers/evidence/2026-12-13-task-0020-owner-direction-approval.md) — exact grouped decision and exclusions.
+- [TASK-0020 feature-branch PR #20](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/20) — owner-approved source-score directions are recorded in the canonical policy; thresholds, minimum-history requirements, chronological validation, and TASK-0021 authorization remain open. Any merge is limited to the existing TASK-0019 feature-branch base, not `main`.
+
+Current policy state after the owner's direction decision:
+
+- 21 measure policies: 17 `descriptive_only` and four `suppressed` because of retirement or a series-definition transition.
+- Source-score adverse directions for all 21 measures are owner-approved (2026-12-13); this does not approve forecast eligibility.
+- Numeric meaningful-change thresholds are null and marked `owner_review_required`.
+- Minimum independent reporting-period requirements are null and marked `owner_review_required`.
+- Chronological validation is `not_started`; no measure is forecast-eligible. Each descriptive-only measure carries explicit reason codes for the still-unresolved threshold, history, and chronological-validation gates.
+- PDC 409 and 472 are scheduled for removal from the NHQI measure set effective 2027-01-01; PDC 410 is scheduled for a hybrid Falls with Major Injury specification effective 2027-01-01; PDC 481 has a legacy-to-hybrid series boundary effective 2026-01-01.
+- Annual influenza measures remain annual; claims reporting periods remain exact source date ranges and are not converted to quarters or treated as independent when overlapping.
+
+TASK-0020 technical implementation and CI verification are complete on the feature branch. The owner approved the source-score direction mapping for all 21 measures on 2026-12-13. All numeric thresholds and minimum independent-period counts remain null, chronological validation remains not started, and no measure is forecast-eligible. Code/policy run 49073243507 and consolidated-head run 49073741398 each passed 308 tests and Ruff. After TASK-0014A was merged into the TASK-0020 feature branch, current head `3dd588efb5bcce44e98a416a19dae879fe387b8d` passed GitHub Actions [run 49157499757](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49157499757): **318 tests passed in 8.44 seconds** on Python 3.12.16; Ruff **All checks passed**. TASK-0007's bounded three-vintage historical-feasibility assessment was owner-accepted on 2026-12-13 for its sampled archives and documented limitations only; that acceptance does not approve TASK-0020 policy. Forecast implementation (TASK-0021 onward) remains gated on explicit per-measure policy decisions, sufficient independent comparable history after all definition/lifecycle/risk-adjustment boundaries, and measure-specific chronological evaluation design. TASK-0020 did not train models, acquire data, modify accepted databases, or introduce statistical dependencies.
+
+### Owner-reviewed milestone — TASK-0007 historical feasibility
+
+TASK-0007's bounded three-vintage comparability assessment was **owner-accepted on 2026-12-13**, limited to the CMS archive vintages dated June 24, August 26, and October 28, 2026 and the findings/limitations recorded in [CMS_MEASURE_COMPARABILITY.md](docs/CMS_MEASURE_COMPARABILITY.md). Only codes 454 and 472 had one exact repeated MDS reporting period between the June and August archives; their compared score, footnote, description, and Five-Star inclusion fields were unchanged. No exact claims reporting periods repeated. This sample does not establish sufficient independent forecast history.
+
+The [owner acceptance evidence](docs/superpowers/evidence/2026-12-13-task-0007-owner-acceptance.md) records the exact approval and exclusions. TASK-0020 direction approval is recorded separately; meaningful-change thresholds and minimum-history decisions remain pending. TASK-0021 remains gated.
+
+### Prior accepted milestones
+
+
+- **TASK-0012:** Facility-profile verification owner-accepted 2026-12-12.
+- **TASK-0013:** State/U.S. benchmark enrichment owner-accepted 2026-12-12; 21-field crosswalk, with contextual/suppressed handling rather than unsupported deltas.
+- **TASK-0014:** Measure Trends owner-accepted 2026-12-12. The corrected three-vintage history derivative contains 243 source-occurrence versions and 151 resolved canonical observations while preserving all eight original tables. These counts span different measures and periods; they are not a per-measure independent sample size.
+- **TASK-0015:** Executive Overview owner-accepted 2026-12-12.
+- **TASK-0016:** Facility Profile owner-accepted 2026-12-12.
+- **TASK-0017:** Interactive Quality Measures owner-accepted 2026-12-12.
+- **TASK-0018:** Survey & Deficiency Summary owner-accepted 2026-12-12 after live Codespaces verification.
+- **TASK-0019:** Staffing & Benchmark Analytics owner-accepted 2026-12-12 after independent crosswalk review, CI, and live Codespaces review. The accepted TASK-0014 DuckDB hash was unchanged before and after launch. [Evidence](docs/superpowers/evidence/2026-12-12-task-0019-staffing-benchmark-analytics.md).
+
+### Descriptive-trend follow-up: TASK-0014A — Read-only Per-Measure Coverage Audit
+
+The read-only audit and per-measure review have run against the accepted external TASK-0014 database. The audit processed all 21 policy measures and reconciled **151 canonical observations** across 90 MDS quarter points, 45 rolling four-quarter windows, four annual MDS periods, and 12 claims reporting periods; it also retained the 243 publication/source-occurrence versions as separate lineage records. All 151 observations were resolved and present, with no unmapped policy keys. The accepted database SHA-256 was identical before and after the audit.
+
+The per-measure review found:
+- 15 MDS measures with six displayable quarter points each, covering 2025Q1–2026Q2.
+- 10 measures with one continuous six-quarter descriptive segment.
+- Five measures split into separate specification-consistent segments: 401, 451, 479, and 480 at the V16-to-V18 boundary effective 2026-01-01; 481 at its legacy-to-hybrid boundary effective 2026-01-01. Each has four pre-boundary and two post-boundary quarter points; do not bridge those segments.
+- Annual measures 454 and 472 each have two annual periods and no quarterly points.
+- Claims measures 521, 522, 551, and 552 each have three exact reporting periods; all are overlapping and are not independent quarterly observations.
+
+All 21 policy records retain their TASK-0020 states: 17 descriptive-only, four suppressed, and zero forecast-eligible. Approved direction, owner-review-required threshold/history, and not-started chronological-validation states are recorded; forecast eligibility remains unchanged. The scheduled 2027-01-01 removals, hybrid respecification, and V19 risk-adjustment events for measures 406, 451, 479, and 480 remain explicit in the audit timeline. The audit keeps post-recalibration quarterly points in separate display runs.
+
+The earlier Python 3.12.16 full-suite rerun passed **316 tests**; one standalone dashboard AppTest timed out after three seconds but passed in the full suite, so no timeout increase or test weakening was made. The reconciled A code head passed [run 49151919958](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49151919958): Python 3.12.16, **317 tests passed in 11.36 seconds**, and Ruff **All checks passed**. A/T20 history was integrated through A's two-parent commit `af28356a196c93b0e26460cd9741ae84cffec2b2`; final A handoff-record head `3e8f73ae801fac676c5118851a3708d546f055f6` passed integration run [49156126931](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49156126931). PR #21 was subsequently merged into the TASK-0020 feature branch by merge commit `3dd588efb5bcce44e98a416a19dae879fe387b8d`; post-merge run [49157499757](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49157499757) passed **318 tests** and Ruff. This was feature-branch integration only, not a merge to `main`. [Live evidence](docs/superpowers/evidence/2026-12-13-task-0014a-codespaces-coverage-audit.md) · [Merged PR #21](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/21).
+
+TASK-0014A is accepted for the owner-directed read-only descriptive handoff. It does not set a minimum history count, change TASK-0020 gate states, approve deterioration classifications or forecasts, alter the accepted database, acquire data, or transmit data to Hex. TASK-0020 policy approvals remain open and TASK-0021 is still gated. PR #21 has been merged into the TASK-0020 feature branch via `3dd588efb5bcce44e98a416a19dae879fe387b8d`; this is feature-branch integration only, not a merge to `main` or a forecasting approval.
+
+TASK-0011's remote feature-branch/evidence integration and owner-acceptance status remains separately recorded as unresolved in the task checklist. Do not silently close it.
+
+## Forward roadmap
+
+### Phase 6 — Predictive decision support
+
+- **TASK-0020:** Measure-specific deterioration direction, threshold state, lifecycle and forecast eligibility (active).
+- **TASK-0021:** Simple baseline forecasts, only for measures that satisfy approved eligibility gates.
+- **TASK-0022:** Candidate models and chronological validation, only where sufficient history exists.
+- **TASK-0023:** Calibration and feature explanations, only if supported by model type and evidence.
+- **TASK-0024:** Measure-level status and suppression logic, preserving uncertainty and human decision authority.
+
+### Phase 7 — Portfolio reproducibility and release
+
+- **TASK-0025:** Reproducibility and regression tests.
+- **TASK-0026:** Methodology, model cards, evaluation, and limitations documentation.
+- **TASK-0027:** Portfolio presentation and tagged release after owner approval.
+
+### Phase 8 — Grounded Intelligence and Leadership Synthesis
+
+This is a separate optional path, not part of the predictive model. It may use descriptive findings before any forecast is approved, but it must not make predictions or conclusions beyond the verified analytical payload.
+
+- **TASK-0028:** Define a strictly validated synthesis payload from verified, non-suppressed DuckDB summaries, source lineage, processing dates, comparability status, missingness, and limitations.
+- **TASK-0029:** Generate a one-page QAPI/clinical leadership briefing. The LLM drafts wording only; it does not create findings, prescribe interventions, or make compliance determinations.
+- **TASK-0030:** Add a deterministic evaluation/publication gate for suppressed-measure leakage, non-comparable deltas, unsupported values/citations, causal or compliance claims, and missingness misinterpretation. Semantic checks must be conservative; automated checks do not replace human review.
+- **TASK-0031:** Audit and integrate payload hash, source snapshot identity, model/provider and prompt versions, evaluation result, human approval status, and final artifact hash.
+
+Deterministic analysis remains authoritative; LLM synthesis is optional. No external data transmission, automatic distribution, or operational action is authorized by this roadmap entry.
+
+## Project records
+
+- [CMS live discovery](docs/CMS_LIVE_DISCOVERY.md)
+- [Historical archive inventory](docs/CMS_HISTORICAL_ARCHIVE_INVENTORY.md)
+- [Measure comparability](docs/CMS_MEASURE_COMPARABILITY.md)
+- [CMS source registry](docs/CMS_SOURCE_REGISTRY.md)
+- [Ingestion instructions and evidence](docs/CMS_INGESTION.md)
+- [Architecture](docs/architecture.md)
+- [Risk register](docs/risk_register.md)
+- [Task checklist](tasks/todo.md)
+- [Implementation plan](tasks/plan.md)
+- [Contributor/agent rules](AGENTS.md)
 
 ## Local setup
 
@@ -57,8 +177,8 @@ export PYTHONPATH="$PWD/src"
 SNF_QUALITY_DATABASE=../snf-quality-intelligence-data/duckdb/task-0014-trends/<run-id>/snf_quality_trends.duckdb uv run streamlit run app.py
 ```
 
-The Executive Overview entry point is `app.py`. Set `SNF_QUALITY_DATABASE` to the accepted TASK-0014 external DuckDB file before launch; the app does not scan for or select a latest run. Because this repository keeps `package = false` and uses a `src/` layout, export `PYTHONPATH="$PWD/src"` in the shell before launching Streamlit.
+The Executive Overview entry point is `app.py`. Set `SNF_QUALITY_DATABASE` to the accepted TASK-0014 external DuckDB file before launch; the app does not scan for or select the latest run. Because this repository keeps `package = false` and uses a `src/` layout, export `PYTHONPATH="$PWD/src"` in the shell before launching Streamlit.
 
 ## Governance
 
-Work proceeds in small, reviewable increments on feature branches. Do not merge to `main`, publish a release, or expand scope without owner review. See [AGENTS.md](AGENTS.md).
+Work proceeds in small, reviewable increments on dedicated feature branches. The repository owner retains final decision authority. Do not bypass required owner review or task gates, merge pull requests, change repository settings, deploy, publish releases, acquire new CMS sources, or expand scope without explicit authorization. See [AGENTS.md](AGENTS.md).

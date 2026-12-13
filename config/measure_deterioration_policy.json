@@ -1,0 +1,1044 @@
+{
+  "schema_version": "1.0",
+  "target_ccn": "525554",
+  "policy_date": "2026-12-13",
+  "policy_status": "owner_direction_approved_remaining_gates_open",
+  "scope_note": "Owner-approved source-score adverse direction mapping for all 21 currently crosswalked MDS and Medicare claims measures. Numeric meaningful-change thresholds, minimum independent reporting-period requirements, and chronological validation remain unresolved; no measure is forecast eligible.",
+  "direction_semantics": {
+    "higher_is_worse": "Increase in the source measure value represents deterioration.",
+    "lower_is_worse": "Decrease in the source measure value represents deterioration.",
+    "change_orientation": "Positive oriented change represents movement in the adverse direction; this is descriptive arithmetic, not statistical significance."
+  },
+  "eligibility_rules": {
+    "eligible_requires": [
+      "approved_direction",
+      "approved_numeric_meaningful_change_threshold",
+      "approved_minimum_independent_reporting_periods",
+      "sufficient_comparable_history",
+      "completed_chronological_validation"
+    ],
+    "descriptive_only": "Use where a measure can be described but forecast gates are unresolved or incomplete.",
+    "suppressed": "Use where a lifecycle/specification break prevents forecasting the current target series until valid new history is available."
+  },
+  "measures": [
+    {
+      "source_family": "mds",
+      "measure_code": "401",
+      "measure_label": "Percentage of long stay residents whose need for help with daily activities has increased",
+      "resident_type": "Long Stay",
+      "value_unit": "percentage",
+      "specification_reference": "N028.04 (V18; prior N028.03 V16)",
+      "specification_version": "V18",
+      "direction": "higher_is_worse",
+      "direction_basis": "An increased share of long-stay residents needing more help with daily activities is an adverse outcome.",
+      "direction_status": "approved",
+      "meaningful_change_threshold": {
+        "status": "owner_review_required",
+        "value": null,
+        "unit": "percentage_points",
+        "method": null,
+        "rationale": "No approved measure-specific clinically or statistically meaningful-change threshold is established by the current bounded public facility-level history."
+      },
+      "history_requirement": {
+        "status": "owner_review_required",
+        "minimum_independent_periods": null,
+        "unit": "distinct_comparable_reporting_periods",
+        "rationale": "Do not equate publication vintages, overlapping windows, or quarter cells from one rolling source period with independent reporting periods. The minimum must be selected with the evaluation horizon and series design."
+      },
+      "chronological_validation": {
+        "status": "not_started",
+        "method": "walk_forward_or_expanding_window",
+        "rationale": "Forecast validation belongs to later predictive tasks; random splitting is prohibited for longitudinal data."
+      },
+      "forecast_disposition": "descriptive_only",
+      "reason_codes": [
+        "specification_segment_required",
+        "meaningful_change_threshold_unresolved",
+        "minimum_history_requirement_unresolved",
+        "chronological_validation_incomplete"
+      ],
+      "series_notes": [
+        "specification_segment_required"
+      ],
+      "evidence": {
+        "project_measure_crosswalk": "config/benchmark_crosswalk.json",
+        "project_comparability": "docs/CMS_MEASURE_COMPARABILITY.md",
+        "cms_measure_documentation": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures",
+        "cms_quality_measure_interpretation": "https://data.cms.gov/provider-data/topics/nursing-homes/quality-measures",
+        "cms_measure_specifications": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures"
+      }
+    },
+    {
+      "source_family": "mds",
+      "measure_code": "404",
+      "measure_label": "Percentage of long stay residents who lose too much weight",
+      "resident_type": "Long Stay",
+      "value_unit": "percentage",
+      "specification_reference": "N029.03 (V16/V18)",
+      "specification_version": "V16/V18",
+      "direction": "higher_is_worse",
+      "direction_basis": "An increased share of long-stay residents with excessive weight loss is an adverse outcome.",
+      "direction_status": "approved",
+      "meaningful_change_threshold": {
+        "status": "owner_review_required",
+        "value": null,
+        "unit": "percentage_points",
+        "method": null,
+        "rationale": "No approved measure-specific clinically or statistically meaningful-change threshold is established by the current bounded public facility-level history."
+      },
+      "history_requirement": {
+        "status": "owner_review_required",
+        "minimum_independent_periods": null,
+        "unit": "distinct_comparable_reporting_periods",
+        "rationale": "Do not equate publication vintages, overlapping windows, or quarter cells from one rolling source period with independent reporting periods. The minimum must be selected with the evaluation horizon and series design."
+      },
+      "chronological_validation": {
+        "status": "not_started",
+        "method": "walk_forward_or_expanding_window",
+        "rationale": "Forecast validation belongs to later predictive tasks; random splitting is prohibited for longitudinal data."
+      },
+      "forecast_disposition": "descriptive_only",
+      "reason_codes": [
+        "meaningful_change_threshold_unresolved",
+        "minimum_history_requirement_unresolved",
+        "chronological_validation_incomplete"
+      ],
+      "series_notes": [],
+      "evidence": {
+        "project_measure_crosswalk": "config/benchmark_crosswalk.json",
+        "project_comparability": "docs/CMS_MEASURE_COMPARABILITY.md",
+        "cms_measure_documentation": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures",
+        "cms_quality_measure_interpretation": "https://data.cms.gov/provider-data/topics/nursing-homes/quality-measures",
+        "cms_measure_specifications": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures"
+      }
+    },
+    {
+      "source_family": "mds",
+      "measure_code": "406",
+      "measure_label": "Percentage of long stay residents with a catheter inserted and left in their bladder",
+      "resident_type": "Long Stay",
+      "value_unit": "percentage",
+      "specification_reference": "N026.03",
+      "specification_version": "V16/V18",
+      "direction": "higher_is_worse",
+      "direction_basis": "An increased share of long-stay residents with a catheter left in the bladder is an adverse outcome.",
+      "direction_status": "approved",
+      "meaningful_change_threshold": {
+        "status": "owner_review_required",
+        "value": null,
+        "unit": "percentage_points",
+        "method": null,
+        "rationale": "No approved measure-specific clinically or statistically meaningful-change threshold is established by the current bounded public facility-level history."
+      },
+      "history_requirement": {
+        "status": "owner_review_required",
+        "minimum_independent_periods": null,
+        "unit": "distinct_comparable_reporting_periods",
+        "rationale": "Do not equate publication vintages, overlapping windows, or quarter cells from one rolling source period with independent reporting periods. The minimum must be selected with the evaluation horizon and series design."
+      },
+      "chronological_validation": {
+        "status": "not_started",
+        "method": "walk_forward_or_expanding_window",
+        "rationale": "Forecast validation belongs to later predictive tasks; random splitting is prohibited for longitudinal data."
+      },
+      "forecast_disposition": "descriptive_only",
+      "reason_codes": [
+        "scheduled_risk_adjustment_update_2027",
+        "specification_and_risk_adjustment_segment_required",
+        "meaningful_change_threshold_unresolved",
+        "minimum_history_requirement_unresolved",
+        "chronological_validation_incomplete"
+      ],
+      "series_notes": [
+        "specification_and_risk_adjustment_segment_required",
+        "scheduled_risk_adjustment_update_2027"
+      ],
+      "evidence": {
+        "project_measure_crosswalk": "config/benchmark_crosswalk.json",
+        "project_comparability": "docs/CMS_MEASURE_COMPARABILITY.md",
+        "cms_measure_documentation": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures",
+        "cms_quality_measure_interpretation": "https://data.cms.gov/provider-data/topics/nursing-homes/quality-measures",
+        "cms_measure_specifications": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures"
+      }
+    },
+    {
+      "source_family": "mds",
+      "measure_code": "407",
+      "measure_label": "Percentage of long stay residents with a urinary tract infection",
+      "resident_type": "Long Stay",
+      "value_unit": "percentage",
+      "specification_reference": "N024.02",
+      "specification_version": "V16/V18",
+      "direction": "higher_is_worse",
+      "direction_basis": "An increased share of long-stay residents with a urinary tract infection is an adverse outcome.",
+      "direction_status": "approved",
+      "meaningful_change_threshold": {
+        "status": "owner_review_required",
+        "value": null,
+        "unit": "percentage_points",
+        "method": null,
+        "rationale": "No approved measure-specific clinically or statistically meaningful-change threshold is established by the current bounded public facility-level history."
+      },
+      "history_requirement": {
+        "status": "owner_review_required",
+        "minimum_independent_periods": null,
+        "unit": "distinct_comparable_reporting_periods",
+        "rationale": "Do not equate publication vintages, overlapping windows, or quarter cells from one rolling source period with independent reporting periods. The minimum must be selected with the evaluation horizon and series design."
+      },
+      "chronological_validation": {
+        "status": "not_started",
+        "method": "walk_forward_or_expanding_window",
+        "rationale": "Forecast validation belongs to later predictive tasks; random splitting is prohibited for longitudinal data."
+      },
+      "forecast_disposition": "descriptive_only",
+      "reason_codes": [
+        "meaningful_change_threshold_unresolved",
+        "minimum_history_requirement_unresolved",
+        "chronological_validation_incomplete"
+      ],
+      "series_notes": [],
+      "evidence": {
+        "project_measure_crosswalk": "config/benchmark_crosswalk.json",
+        "project_comparability": "docs/CMS_MEASURE_COMPARABILITY.md",
+        "cms_measure_documentation": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures",
+        "cms_quality_measure_interpretation": "https://data.cms.gov/provider-data/topics/nursing-homes/quality-measures",
+        "cms_measure_specifications": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures"
+      }
+    },
+    {
+      "source_family": "mds",
+      "measure_code": "408",
+      "measure_label": "Percentage of long stay residents who have depressive symptoms",
+      "resident_type": "Long Stay",
+      "value_unit": "percentage",
+      "specification_reference": "N030.03",
+      "specification_version": "V16/V18",
+      "direction": "higher_is_worse",
+      "direction_basis": "An increased share of long-stay residents with depressive symptoms is an adverse outcome.",
+      "direction_status": "approved",
+      "meaningful_change_threshold": {
+        "status": "owner_review_required",
+        "value": null,
+        "unit": "percentage_points",
+        "method": null,
+        "rationale": "No approved measure-specific clinically or statistically meaningful-change threshold is established by the current bounded public facility-level history."
+      },
+      "history_requirement": {
+        "status": "owner_review_required",
+        "minimum_independent_periods": null,
+        "unit": "distinct_comparable_reporting_periods",
+        "rationale": "Do not equate publication vintages, overlapping windows, or quarter cells from one rolling source period with independent reporting periods. The minimum must be selected with the evaluation horizon and series design."
+      },
+      "chronological_validation": {
+        "status": "not_started",
+        "method": "walk_forward_or_expanding_window",
+        "rationale": "Forecast validation belongs to later predictive tasks; random splitting is prohibited for longitudinal data."
+      },
+      "forecast_disposition": "descriptive_only",
+      "reason_codes": [
+        "meaningful_change_threshold_unresolved",
+        "minimum_history_requirement_unresolved",
+        "chronological_validation_incomplete"
+      ],
+      "series_notes": [],
+      "evidence": {
+        "project_measure_crosswalk": "config/benchmark_crosswalk.json",
+        "project_comparability": "docs/CMS_MEASURE_COMPARABILITY.md",
+        "cms_measure_documentation": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures",
+        "cms_quality_measure_interpretation": "https://data.cms.gov/provider-data/topics/nursing-homes/quality-measures",
+        "cms_measure_specifications": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures"
+      }
+    },
+    {
+      "source_family": "mds",
+      "measure_code": "409",
+      "measure_label": "Percentage of long stay residents who were physically restrained",
+      "resident_type": "Long Stay",
+      "value_unit": "percentage",
+      "specification_reference": "N027.02; removed from NHQI effective 2027-01-01",
+      "specification_version": "V18; pre-removal snapshot",
+      "direction": "higher_is_worse",
+      "direction_basis": "An increased share of long-stay residents physically restrained is an adverse outcome; the NHQI measure is scheduled for removal.",
+      "direction_status": "approved",
+      "meaningful_change_threshold": {
+        "status": "owner_review_required",
+        "value": null,
+        "unit": "percentage_points",
+        "method": null,
+        "rationale": "No approved measure-specific clinically or statistically meaningful-change threshold is established by the current bounded public facility-level history."
+      },
+      "history_requirement": {
+        "status": "owner_review_required",
+        "minimum_independent_periods": null,
+        "unit": "distinct_comparable_reporting_periods",
+        "rationale": "Do not equate publication vintages, overlapping windows, or quarter cells from one rolling source period with independent reporting periods. The minimum must be selected with the evaluation horizon and series design."
+      },
+      "chronological_validation": {
+        "status": "not_started",
+        "method": "walk_forward_or_expanding_window",
+        "rationale": "Forecast validation belongs to later predictive tasks; random splitting is prohibited for longitudinal data."
+      },
+      "forecast_disposition": "suppressed",
+      "reason_codes": [
+        "measure_retirement_scheduled_2027_01_01"
+      ],
+      "series_notes": [],
+      "evidence": {
+        "project_measure_crosswalk": "config/benchmark_crosswalk.json",
+        "project_comparability": "docs/CMS_MEASURE_COMPARABILITY.md",
+        "cms_measure_documentation": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures",
+        "cms_quality_measure_interpretation": "https://data.cms.gov/provider-data/topics/nursing-homes/quality-measures",
+        "cms_measure_specifications": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures"
+      },
+      "measure_lifecycle": {
+        "status": "scheduled_removal_from_nhqi",
+        "effective_date": "2027-01-01",
+        "effect": "Retain historical descriptive observations; do not forecast future NHQI outcomes after removal."
+      }
+    },
+    {
+      "source_family": "mds",
+      "measure_code": "410",
+      "measure_label": "Percentage of long stay residents experiencing one or more falls with major injury",
+      "resident_type": "Long Stay",
+      "value_unit": "percentage",
+      "specification_reference": "N013.02 legacy assessment-only; hybrid N048.01 effective 2027-01-01",
+      "specification_version": "V18 legacy",
+      "direction": "higher_is_worse",
+      "direction_basis": "An increased share of long-stay residents experiencing a fall with major injury is an adverse outcome; the definition changes to a hybrid measure.",
+      "direction_status": "approved",
+      "meaningful_change_threshold": {
+        "status": "owner_review_required",
+        "value": null,
+        "unit": "percentage_points",
+        "method": null,
+        "rationale": "No approved measure-specific clinically or statistically meaningful-change threshold is established by the current bounded public facility-level history."
+      },
+      "history_requirement": {
+        "status": "owner_review_required",
+        "minimum_independent_periods": null,
+        "unit": "distinct_comparable_reporting_periods",
+        "rationale": "Do not equate publication vintages, overlapping windows, or quarter cells from one rolling source period with independent reporting periods. The minimum must be selected with the evaluation horizon and series design."
+      },
+      "chronological_validation": {
+        "status": "not_started",
+        "method": "walk_forward_or_expanding_window",
+        "rationale": "Forecast validation belongs to later predictive tasks; random splitting is prohibited for longitudinal data."
+      },
+      "forecast_disposition": "suppressed",
+      "reason_codes": [
+        "hybrid_respecification_effective_2027_01_01"
+      ],
+      "series_notes": [],
+      "evidence": {
+        "project_measure_crosswalk": "config/benchmark_crosswalk.json",
+        "project_comparability": "docs/CMS_MEASURE_COMPARABILITY.md",
+        "cms_measure_documentation": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures",
+        "cms_quality_measure_interpretation": "https://data.cms.gov/provider-data/topics/nursing-homes/quality-measures",
+        "cms_measure_specifications": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures"
+      },
+      "measure_lifecycle": {
+        "status": "scheduled_hybrid_respecification",
+        "effective_date": "2027-01-01",
+        "effect": "Do not carry the legacy assessment-only series into the hybrid Falls with Major Injury measure."
+      }
+    },
+    {
+      "source_family": "mds",
+      "measure_code": "415",
+      "measure_label": "Percentage of long stay residents assessed and appropriately given the pneumococcal vaccine",
+      "resident_type": "Long Stay",
+      "value_unit": "percentage",
+      "specification_reference": "N020.02",
+      "specification_version": "V16/V18",
+      "direction": "lower_is_worse",
+      "direction_basis": "A decreased share of long-stay residents assessed and appropriately given pneumococcal vaccine indicates worse preventive-care performance.",
+      "direction_status": "approved",
+      "meaningful_change_threshold": {
+        "status": "owner_review_required",
+        "value": null,
+        "unit": "percentage_points",
+        "method": null,
+        "rationale": "No approved measure-specific clinically or statistically meaningful-change threshold is established by the current bounded public facility-level history."
+      },
+      "history_requirement": {
+        "status": "owner_review_required",
+        "minimum_independent_periods": null,
+        "unit": "distinct_comparable_reporting_periods",
+        "rationale": "Do not equate publication vintages, overlapping windows, or quarter cells from one rolling source period with independent reporting periods. The minimum must be selected with the evaluation horizon and series design."
+      },
+      "chronological_validation": {
+        "status": "not_started",
+        "method": "walk_forward_or_expanding_window",
+        "rationale": "Forecast validation belongs to later predictive tasks; random splitting is prohibited for longitudinal data."
+      },
+      "forecast_disposition": "descriptive_only",
+      "reason_codes": [
+        "meaningful_change_threshold_unresolved",
+        "minimum_history_requirement_unresolved",
+        "chronological_validation_incomplete"
+      ],
+      "series_notes": [],
+      "evidence": {
+        "project_measure_crosswalk": "config/benchmark_crosswalk.json",
+        "project_comparability": "docs/CMS_MEASURE_COMPARABILITY.md",
+        "cms_measure_documentation": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures",
+        "cms_quality_measure_interpretation": "https://data.cms.gov/provider-data/topics/nursing-homes/quality-measures",
+        "cms_measure_specifications": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures"
+      }
+    },
+    {
+      "source_family": "mds",
+      "measure_code": "430",
+      "measure_label": "Percentage of short stay residents assessed and appropriately given the pneumococcal vaccine",
+      "resident_type": "Short Stay",
+      "value_unit": "percentage",
+      "specification_reference": "N007.02",
+      "specification_version": "V16/V18",
+      "direction": "lower_is_worse",
+      "direction_basis": "A decreased share of short-stay residents assessed and appropriately given pneumococcal vaccine indicates worse preventive-care performance.",
+      "direction_status": "approved",
+      "meaningful_change_threshold": {
+        "status": "owner_review_required",
+        "value": null,
+        "unit": "percentage_points",
+        "method": null,
+        "rationale": "No approved measure-specific clinically or statistically meaningful-change threshold is established by the current bounded public facility-level history."
+      },
+      "history_requirement": {
+        "status": "owner_review_required",
+        "minimum_independent_periods": null,
+        "unit": "distinct_comparable_reporting_periods",
+        "rationale": "Do not equate publication vintages, overlapping windows, or quarter cells from one rolling source period with independent reporting periods. The minimum must be selected with the evaluation horizon and series design."
+      },
+      "chronological_validation": {
+        "status": "not_started",
+        "method": "walk_forward_or_expanding_window",
+        "rationale": "Forecast validation belongs to later predictive tasks; random splitting is prohibited for longitudinal data."
+      },
+      "forecast_disposition": "descriptive_only",
+      "reason_codes": [
+        "meaningful_change_threshold_unresolved",
+        "minimum_history_requirement_unresolved",
+        "chronological_validation_incomplete"
+      ],
+      "series_notes": [],
+      "evidence": {
+        "project_measure_crosswalk": "config/benchmark_crosswalk.json",
+        "project_comparability": "docs/CMS_MEASURE_COMPARABILITY.md",
+        "cms_measure_documentation": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures",
+        "cms_quality_measure_interpretation": "https://data.cms.gov/provider-data/topics/nursing-homes/quality-measures",
+        "cms_measure_specifications": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures"
+      }
+    },
+    {
+      "source_family": "mds",
+      "measure_code": "434",
+      "measure_label": "Percentage of short stay residents who newly received an antipsychotic medication",
+      "resident_type": "Short Stay",
+      "value_unit": "percentage",
+      "specification_reference": "N011.03",
+      "specification_version": "V16/V18",
+      "direction": "higher_is_worse",
+      "direction_basis": "An increased share of short-stay residents newly receiving an antipsychotic medication is an adverse outcome.",
+      "direction_status": "approved",
+      "meaningful_change_threshold": {
+        "status": "owner_review_required",
+        "value": null,
+        "unit": "percentage_points",
+        "method": null,
+        "rationale": "No approved measure-specific clinically or statistically meaningful-change threshold is established by the current bounded public facility-level history."
+      },
+      "history_requirement": {
+        "status": "owner_review_required",
+        "minimum_independent_periods": null,
+        "unit": "distinct_comparable_reporting_periods",
+        "rationale": "Do not equate publication vintages, overlapping windows, or quarter cells from one rolling source period with independent reporting periods. The minimum must be selected with the evaluation horizon and series design."
+      },
+      "chronological_validation": {
+        "status": "not_started",
+        "method": "walk_forward_or_expanding_window",
+        "rationale": "Forecast validation belongs to later predictive tasks; random splitting is prohibited for longitudinal data."
+      },
+      "forecast_disposition": "descriptive_only",
+      "reason_codes": [
+        "meaningful_change_threshold_unresolved",
+        "minimum_history_requirement_unresolved",
+        "chronological_validation_incomplete"
+      ],
+      "series_notes": [],
+      "evidence": {
+        "project_measure_crosswalk": "config/benchmark_crosswalk.json",
+        "project_comparability": "docs/CMS_MEASURE_COMPARABILITY.md",
+        "cms_measure_documentation": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures",
+        "cms_quality_measure_interpretation": "https://data.cms.gov/provider-data/topics/nursing-homes/quality-measures",
+        "cms_measure_specifications": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures"
+      }
+    },
+    {
+      "source_family": "mds",
+      "measure_code": "451",
+      "measure_label": "Percentage of long stay residents whose ability to walk independently worsened",
+      "resident_type": "Long Stay",
+      "value_unit": "percentage",
+      "specification_reference": "N035.04 (V16) → N035.06 (V18)",
+      "specification_version": "V16/V18 risk-adjustment transition",
+      "direction": "higher_is_worse",
+      "direction_basis": "An increased share of long-stay residents whose ability to walk independently worsened is an adverse outcome.",
+      "direction_status": "approved",
+      "meaningful_change_threshold": {
+        "status": "owner_review_required",
+        "value": null,
+        "unit": "percentage_points",
+        "method": null,
+        "rationale": "No approved measure-specific clinically or statistically meaningful-change threshold is established by the current bounded public facility-level history."
+      },
+      "history_requirement": {
+        "status": "owner_review_required",
+        "minimum_independent_periods": null,
+        "unit": "distinct_comparable_reporting_periods",
+        "rationale": "Do not equate publication vintages, overlapping windows, or quarter cells from one rolling source period with independent reporting periods. The minimum must be selected with the evaluation horizon and series design."
+      },
+      "chronological_validation": {
+        "status": "not_started",
+        "method": "walk_forward_or_expanding_window",
+        "rationale": "Forecast validation belongs to later predictive tasks; random splitting is prohibited for longitudinal data."
+      },
+      "forecast_disposition": "descriptive_only",
+      "reason_codes": [
+        "specification_and_risk_adjustment_segment_required",
+        "scheduled_risk_adjustment_update_2027",
+        "meaningful_change_threshold_unresolved",
+        "minimum_history_requirement_unresolved",
+        "chronological_validation_incomplete"
+      ],
+      "series_notes": [
+        "specification_and_risk_adjustment_segment_required",
+        "scheduled_risk_adjustment_update_2027"
+      ],
+      "evidence": {
+        "project_measure_crosswalk": "config/benchmark_crosswalk.json",
+        "project_comparability": "docs/CMS_MEASURE_COMPARABILITY.md",
+        "cms_measure_documentation": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures",
+        "cms_quality_measure_interpretation": "https://data.cms.gov/provider-data/topics/nursing-homes/quality-measures",
+        "cms_measure_specifications": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures"
+      }
+    },
+    {
+      "source_family": "mds",
+      "measure_code": "452",
+      "measure_label": "Percentage of long stay residents who received an antianxiety or hypnotic medication",
+      "resident_type": "Long Stay",
+      "value_unit": "percentage",
+      "specification_reference": "N036.03",
+      "specification_version": "V16/V18",
+      "direction": "higher_is_worse",
+      "direction_basis": "An increased share of long-stay residents receiving an antianxiety or hypnotic medication is treated as adverse utilization in the CMS measure definition.",
+      "direction_status": "approved",
+      "meaningful_change_threshold": {
+        "status": "owner_review_required",
+        "value": null,
+        "unit": "percentage_points",
+        "method": null,
+        "rationale": "No approved measure-specific clinically or statistically meaningful-change threshold is established by the current bounded public facility-level history."
+      },
+      "history_requirement": {
+        "status": "owner_review_required",
+        "minimum_independent_periods": null,
+        "unit": "distinct_comparable_reporting_periods",
+        "rationale": "Do not equate publication vintages, overlapping windows, or quarter cells from one rolling source period with independent reporting periods. The minimum must be selected with the evaluation horizon and series design."
+      },
+      "chronological_validation": {
+        "status": "not_started",
+        "method": "walk_forward_or_expanding_window",
+        "rationale": "Forecast validation belongs to later predictive tasks; random splitting is prohibited for longitudinal data."
+      },
+      "forecast_disposition": "descriptive_only",
+      "reason_codes": [
+        "meaningful_change_threshold_unresolved",
+        "minimum_history_requirement_unresolved",
+        "chronological_validation_incomplete"
+      ],
+      "series_notes": [],
+      "evidence": {
+        "project_measure_crosswalk": "config/benchmark_crosswalk.json",
+        "project_comparability": "docs/CMS_MEASURE_COMPARABILITY.md",
+        "cms_measure_documentation": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures",
+        "cms_quality_measure_interpretation": "https://data.cms.gov/provider-data/topics/nursing-homes/quality-measures",
+        "cms_measure_specifications": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures"
+      }
+    },
+    {
+      "source_family": "mds",
+      "measure_code": "454",
+      "measure_label": "Percentage of long stay residents assessed and appropriately given the seasonal influenza vaccine",
+      "resident_type": "Long Stay",
+      "value_unit": "percentage",
+      "specification_reference": "N016.03",
+      "specification_version": "V16/V18; annual seasonal measure",
+      "direction": "lower_is_worse",
+      "direction_basis": "A decreased share of long-stay residents assessed and appropriately given seasonal influenza vaccine indicates worse preventive-care performance.",
+      "direction_status": "approved",
+      "meaningful_change_threshold": {
+        "status": "owner_review_required",
+        "value": null,
+        "unit": "percentage_points",
+        "method": null,
+        "rationale": "No approved measure-specific clinically or statistically meaningful-change threshold is established by the current bounded public facility-level history."
+      },
+      "history_requirement": {
+        "status": "owner_review_required",
+        "minimum_independent_periods": null,
+        "unit": "distinct_comparable_reporting_periods",
+        "rationale": "Do not equate publication vintages, overlapping windows, or quarter cells from one rolling source period with independent reporting periods. The minimum must be selected with the evaluation horizon and series design."
+      },
+      "chronological_validation": {
+        "status": "not_started",
+        "method": "walk_forward_or_expanding_window",
+        "rationale": "Forecast validation belongs to later predictive tasks; random splitting is prohibited for longitudinal data."
+      },
+      "forecast_disposition": "descriptive_only",
+      "reason_codes": [
+        "annual_only",
+        "meaningful_change_threshold_unresolved",
+        "minimum_history_requirement_unresolved",
+        "chronological_validation_incomplete"
+      ],
+      "series_notes": [
+        "annual_only"
+      ],
+      "evidence": {
+        "project_measure_crosswalk": "config/benchmark_crosswalk.json",
+        "project_comparability": "docs/CMS_MEASURE_COMPARABILITY.md",
+        "cms_measure_documentation": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures",
+        "cms_quality_measure_interpretation": "https://data.cms.gov/provider-data/topics/nursing-homes/quality-measures",
+        "cms_measure_specifications": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures"
+      }
+    },
+    {
+      "source_family": "mds",
+      "measure_code": "472",
+      "measure_label": "Percentage of short stay residents who were assessed and appropriately given the seasonal influenza vaccine",
+      "resident_type": "Short Stay",
+      "value_unit": "percentage",
+      "specification_reference": "N003.03; removed from NHQI effective 2027-01-01",
+      "specification_version": "V18; pre-removal snapshot; annual seasonal measure",
+      "direction": "lower_is_worse",
+      "direction_basis": "A decreased share of short-stay residents assessed and appropriately given seasonal influenza vaccine indicates worse preventive-care performance; the NHQI measure is scheduled for removal.",
+      "direction_status": "approved",
+      "meaningful_change_threshold": {
+        "status": "owner_review_required",
+        "value": null,
+        "unit": "percentage_points",
+        "method": null,
+        "rationale": "No approved measure-specific clinically or statistically meaningful-change threshold is established by the current bounded public facility-level history."
+      },
+      "history_requirement": {
+        "status": "owner_review_required",
+        "minimum_independent_periods": null,
+        "unit": "distinct_comparable_reporting_periods",
+        "rationale": "Do not equate publication vintages, overlapping windows, or quarter cells from one rolling source period with independent reporting periods. The minimum must be selected with the evaluation horizon and series design."
+      },
+      "chronological_validation": {
+        "status": "not_started",
+        "method": "walk_forward_or_expanding_window",
+        "rationale": "Forecast validation belongs to later predictive tasks; random splitting is prohibited for longitudinal data."
+      },
+      "forecast_disposition": "suppressed",
+      "reason_codes": [
+        "measure_retirement_scheduled_2027_01_01",
+        "annual_only"
+      ],
+      "series_notes": [
+        "annual_only"
+      ],
+      "evidence": {
+        "project_measure_crosswalk": "config/benchmark_crosswalk.json",
+        "project_comparability": "docs/CMS_MEASURE_COMPARABILITY.md",
+        "cms_measure_documentation": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures",
+        "cms_quality_measure_interpretation": "https://data.cms.gov/provider-data/topics/nursing-homes/quality-measures",
+        "cms_measure_specifications": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures"
+      },
+      "measure_lifecycle": {
+        "status": "scheduled_removal_from_nhqi",
+        "effective_date": "2027-01-01",
+        "effect": "Retain historical descriptive observations; do not forecast future NHQI outcomes after removal."
+      }
+    },
+    {
+      "source_family": "mds",
+      "measure_code": "479",
+      "measure_label": "Percentage of long stay residents with pressure ulcers",
+      "resident_type": "Long Stay",
+      "value_unit": "percentage",
+      "specification_reference": "N045.01 (V16) → N045.02 (V18)",
+      "specification_version": "V16/V18 specification and risk-adjustment transition",
+      "direction": "higher_is_worse",
+      "direction_basis": "An increased share of long-stay residents with pressure ulcers is an adverse outcome.",
+      "direction_status": "approved",
+      "meaningful_change_threshold": {
+        "status": "owner_review_required",
+        "value": null,
+        "unit": "percentage_points",
+        "method": null,
+        "rationale": "No approved measure-specific clinically or statistically meaningful-change threshold is established by the current bounded public facility-level history."
+      },
+      "history_requirement": {
+        "status": "owner_review_required",
+        "minimum_independent_periods": null,
+        "unit": "distinct_comparable_reporting_periods",
+        "rationale": "Do not equate publication vintages, overlapping windows, or quarter cells from one rolling source period with independent reporting periods. The minimum must be selected with the evaluation horizon and series design."
+      },
+      "chronological_validation": {
+        "status": "not_started",
+        "method": "walk_forward_or_expanding_window",
+        "rationale": "Forecast validation belongs to later predictive tasks; random splitting is prohibited for longitudinal data."
+      },
+      "forecast_disposition": "descriptive_only",
+      "reason_codes": [
+        "specification_and_risk_adjustment_segment_required",
+        "scheduled_risk_adjustment_update_2027",
+        "meaningful_change_threshold_unresolved",
+        "minimum_history_requirement_unresolved",
+        "chronological_validation_incomplete"
+      ],
+      "series_notes": [
+        "specification_and_risk_adjustment_segment_required",
+        "scheduled_risk_adjustment_update_2027"
+      ],
+      "evidence": {
+        "project_measure_crosswalk": "config/benchmark_crosswalk.json",
+        "project_comparability": "docs/CMS_MEASURE_COMPARABILITY.md",
+        "cms_measure_documentation": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures",
+        "cms_quality_measure_interpretation": "https://data.cms.gov/provider-data/topics/nursing-homes/quality-measures",
+        "cms_measure_specifications": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures"
+      }
+    },
+    {
+      "source_family": "mds",
+      "measure_code": "480",
+      "measure_label": "Percentage of long stay residents with new or worsened bowel or bladder incontinence",
+      "resident_type": "Long Stay",
+      "value_unit": "percentage",
+      "specification_reference": "N046.01 (V16) → N046.02 (V18)",
+      "specification_version": "V16/V18 specification and risk-adjustment transition",
+      "direction": "higher_is_worse",
+      "direction_basis": "An increased share of long-stay residents with new or worsened bowel/bladder incontinence is an adverse outcome.",
+      "direction_status": "approved",
+      "meaningful_change_threshold": {
+        "status": "owner_review_required",
+        "value": null,
+        "unit": "percentage_points",
+        "method": null,
+        "rationale": "No approved measure-specific clinically or statistically meaningful-change threshold is established by the current bounded public facility-level history."
+      },
+      "history_requirement": {
+        "status": "owner_review_required",
+        "minimum_independent_periods": null,
+        "unit": "distinct_comparable_reporting_periods",
+        "rationale": "Do not equate publication vintages, overlapping windows, or quarter cells from one rolling source period with independent reporting periods. The minimum must be selected with the evaluation horizon and series design."
+      },
+      "chronological_validation": {
+        "status": "not_started",
+        "method": "walk_forward_or_expanding_window",
+        "rationale": "Forecast validation belongs to later predictive tasks; random splitting is prohibited for longitudinal data."
+      },
+      "forecast_disposition": "descriptive_only",
+      "reason_codes": [
+        "specification_and_risk_adjustment_segment_required",
+        "scheduled_risk_adjustment_update_2027",
+        "meaningful_change_threshold_unresolved",
+        "minimum_history_requirement_unresolved",
+        "chronological_validation_incomplete"
+      ],
+      "series_notes": [
+        "specification_and_risk_adjustment_segment_required",
+        "scheduled_risk_adjustment_update_2027"
+      ],
+      "evidence": {
+        "project_measure_crosswalk": "config/benchmark_crosswalk.json",
+        "project_comparability": "docs/CMS_MEASURE_COMPARABILITY.md",
+        "cms_measure_documentation": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures",
+        "cms_quality_measure_interpretation": "https://data.cms.gov/provider-data/topics/nursing-homes/quality-measures",
+        "cms_measure_specifications": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures"
+      }
+    },
+    {
+      "source_family": "mds",
+      "measure_code": "481",
+      "measure_label": "Percentage of long stay residents who received an antipsychotic medication",
+      "resident_type": "Long Stay",
+      "value_unit": "percentage",
+      "specification_reference": "N031.04 legacy MDS-only → N047.01 hybrid",
+      "specification_version": "Legacy-to-hybrid break effective 2026-01-01",
+      "direction": "higher_is_worse",
+      "direction_basis": "An increased share of long-stay residents receiving an antipsychotic medication is treated as adverse utilization; the measure has a legacy-to-hybrid break.",
+      "direction_status": "approved",
+      "meaningful_change_threshold": {
+        "status": "owner_review_required",
+        "value": null,
+        "unit": "percentage_points",
+        "method": null,
+        "rationale": "No approved measure-specific clinically or statistically meaningful-change threshold is established by the current bounded public facility-level history."
+      },
+      "history_requirement": {
+        "status": "owner_review_required",
+        "minimum_independent_periods": null,
+        "unit": "distinct_comparable_reporting_periods",
+        "rationale": "Do not equate publication vintages, overlapping windows, or quarter cells from one rolling source period with independent reporting periods. The minimum must be selected with the evaluation horizon and series design."
+      },
+      "chronological_validation": {
+        "status": "not_started",
+        "method": "walk_forward_or_expanding_window",
+        "rationale": "Forecast validation belongs to later predictive tasks; random splitting is prohibited for longitudinal data."
+      },
+      "forecast_disposition": "suppressed",
+      "reason_codes": [
+        "legacy_to_hybrid_series_break"
+      ],
+      "series_notes": [
+        "legacy_to_hybrid_series_break"
+      ],
+      "evidence": {
+        "project_measure_crosswalk": "config/benchmark_crosswalk.json",
+        "project_comparability": "docs/CMS_MEASURE_COMPARABILITY.md",
+        "cms_measure_documentation": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures",
+        "cms_quality_measure_interpretation": "https://data.cms.gov/provider-data/topics/nursing-homes/quality-measures",
+        "cms_measure_specifications": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures"
+      },
+      "measure_lifecycle": {
+        "status": "hybrid_respecification_effective",
+        "effective_date": "2026-01-01",
+        "effect": "Keep legacy MDS-only and hybrid claims/MDS definitions separate; new hybrid forecasts require their own comparable post-effective-date history."
+      }
+    },
+    {
+      "source_family": "claims",
+      "measure_code": "521",
+      "measure_label": "Percentage of short stay residents who were rehospitalized after a nursing home admission",
+      "resident_type": "Short Stay",
+      "value_unit": "percentage",
+      "specification_reference": "Claims-based Quality Measure Technical Specifications (June 2025 update)",
+      "specification_version": "June 2025 technical specification; model lineage retained",
+      "direction": "higher_is_worse",
+      "direction_basis": "A higher short-stay rehospitalization rate is an adverse utilization outcome.",
+      "direction_status": "approved",
+      "meaningful_change_threshold": {
+        "status": "owner_review_required",
+        "value": null,
+        "unit": "percentage_points",
+        "method": null,
+        "rationale": "No approved measure-specific clinically or statistically meaningful-change threshold is established by the current bounded public facility-level history."
+      },
+      "history_requirement": {
+        "status": "owner_review_required",
+        "minimum_independent_periods": null,
+        "unit": "distinct_comparable_reporting_periods",
+        "rationale": "Do not equate publication vintages, overlapping windows, or quarter cells from one rolling source period with independent reporting periods. The minimum must be selected with the evaluation horizon and series design."
+      },
+      "chronological_validation": {
+        "status": "not_started",
+        "method": "walk_forward_or_expanding_window",
+        "rationale": "Forecast validation belongs to later predictive tasks; random splitting is prohibited for longitudinal data."
+      },
+      "forecast_disposition": "descriptive_only",
+      "reason_codes": [
+        "overlapping_claims_periods_not_independent",
+        "meaningful_change_threshold_unresolved",
+        "minimum_history_requirement_unresolved",
+        "chronological_validation_incomplete"
+      ],
+      "series_notes": [
+        "overlapping_claims_periods_not_independent"
+      ],
+      "evidence": {
+        "project_measure_crosswalk": "config/benchmark_crosswalk.json",
+        "project_comparability": "docs/CMS_MEASURE_COMPARABILITY.md",
+        "cms_measure_documentation": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures",
+        "cms_quality_measure_interpretation": "https://data.cms.gov/provider-data/topics/nursing-homes/quality-measures",
+        "cms_measure_specifications": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures"
+      }
+    },
+    {
+      "source_family": "claims",
+      "measure_code": "522",
+      "measure_label": "Percentage of short stay residents who had an outpatient emergency department visit",
+      "resident_type": "Short Stay",
+      "value_unit": "percentage",
+      "specification_reference": "Claims-based Quality Measure Technical Specifications (June 2025 update)",
+      "specification_version": "June 2025 technical specification; ED measure lineage retained",
+      "direction": "higher_is_worse",
+      "direction_basis": "A higher short-stay outpatient emergency-department use rate is an adverse utilization outcome.",
+      "direction_status": "approved",
+      "meaningful_change_threshold": {
+        "status": "owner_review_required",
+        "value": null,
+        "unit": "percentage_points",
+        "method": null,
+        "rationale": "No approved measure-specific clinically or statistically meaningful-change threshold is established by the current bounded public facility-level history."
+      },
+      "history_requirement": {
+        "status": "owner_review_required",
+        "minimum_independent_periods": null,
+        "unit": "distinct_comparable_reporting_periods",
+        "rationale": "Do not equate publication vintages, overlapping windows, or quarter cells from one rolling source period with independent reporting periods. The minimum must be selected with the evaluation horizon and series design."
+      },
+      "chronological_validation": {
+        "status": "not_started",
+        "method": "walk_forward_or_expanding_window",
+        "rationale": "Forecast validation belongs to later predictive tasks; random splitting is prohibited for longitudinal data."
+      },
+      "forecast_disposition": "descriptive_only",
+      "reason_codes": [
+        "overlapping_claims_periods_not_independent",
+        "meaningful_change_threshold_unresolved",
+        "minimum_history_requirement_unresolved",
+        "chronological_validation_incomplete"
+      ],
+      "series_notes": [
+        "overlapping_claims_periods_not_independent"
+      ],
+      "evidence": {
+        "project_measure_crosswalk": "config/benchmark_crosswalk.json",
+        "project_comparability": "docs/CMS_MEASURE_COMPARABILITY.md",
+        "cms_measure_documentation": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures",
+        "cms_quality_measure_interpretation": "https://data.cms.gov/provider-data/topics/nursing-homes/quality-measures",
+        "cms_measure_specifications": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures"
+      }
+    },
+    {
+      "source_family": "claims",
+      "measure_code": "551",
+      "measure_label": "Number of hospitalizations per 1000 long-stay resident days",
+      "resident_type": "Long Stay",
+      "value_unit": "rate_per_1000_long_stay_resident_days",
+      "specification_reference": "Claims-based Quality Measure Technical Specifications (June 2025 update)",
+      "specification_version": "June 2025 technical specification; negative-binomial model",
+      "direction": "higher_is_worse",
+      "direction_basis": "A higher long-stay hospitalization rate per 1,000 resident days is an adverse utilization outcome.",
+      "direction_status": "approved",
+      "meaningful_change_threshold": {
+        "status": "owner_review_required",
+        "value": null,
+        "unit": "events_per_1000_long_stay_resident_days",
+        "method": null,
+        "rationale": "No approved measure-specific clinically or statistically meaningful-change threshold is established by the current bounded public facility-level history."
+      },
+      "history_requirement": {
+        "status": "owner_review_required",
+        "minimum_independent_periods": null,
+        "unit": "distinct_comparable_reporting_periods",
+        "rationale": "Do not equate publication vintages, overlapping windows, or quarter cells from one rolling source period with independent reporting periods. The minimum must be selected with the evaluation horizon and series design."
+      },
+      "chronological_validation": {
+        "status": "not_started",
+        "method": "walk_forward_or_expanding_window",
+        "rationale": "Forecast validation belongs to later predictive tasks; random splitting is prohibited for longitudinal data."
+      },
+      "forecast_disposition": "descriptive_only",
+      "reason_codes": [
+        "overlapping_claims_periods_not_independent",
+        "meaningful_change_threshold_unresolved",
+        "minimum_history_requirement_unresolved",
+        "chronological_validation_incomplete"
+      ],
+      "series_notes": [
+        "overlapping_claims_periods_not_independent"
+      ],
+      "evidence": {
+        "project_measure_crosswalk": "config/benchmark_crosswalk.json",
+        "project_comparability": "docs/CMS_MEASURE_COMPARABILITY.md",
+        "cms_measure_documentation": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures",
+        "cms_quality_measure_interpretation": "https://data.cms.gov/provider-data/topics/nursing-homes/quality-measures",
+        "cms_measure_specifications": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures"
+      }
+    },
+    {
+      "source_family": "claims",
+      "measure_code": "552",
+      "measure_label": "Number of outpatient emergency department visits per 1000 long-stay resident days",
+      "resident_type": "Long Stay",
+      "value_unit": "rate_per_1000_long_stay_resident_days",
+      "specification_reference": "Claims-based Quality Measure Technical Specifications (June 2025 update)",
+      "specification_version": "June 2025 technical specification; ED measure and negative-binomial model",
+      "direction": "higher_is_worse",
+      "direction_basis": "A higher long-stay outpatient emergency-department use rate per 1,000 resident days is an adverse utilization outcome.",
+      "direction_status": "approved",
+      "meaningful_change_threshold": {
+        "status": "owner_review_required",
+        "value": null,
+        "unit": "events_per_1000_long_stay_resident_days",
+        "method": null,
+        "rationale": "No approved measure-specific clinically or statistically meaningful-change threshold is established by the current bounded public facility-level history."
+      },
+      "history_requirement": {
+        "status": "owner_review_required",
+        "minimum_independent_periods": null,
+        "unit": "distinct_comparable_reporting_periods",
+        "rationale": "Do not equate publication vintages, overlapping windows, or quarter cells from one rolling source period with independent reporting periods. The minimum must be selected with the evaluation horizon and series design."
+      },
+      "chronological_validation": {
+        "status": "not_started",
+        "method": "walk_forward_or_expanding_window",
+        "rationale": "Forecast validation belongs to later predictive tasks; random splitting is prohibited for longitudinal data."
+      },
+      "forecast_disposition": "descriptive_only",
+      "reason_codes": [
+        "overlapping_claims_periods_not_independent",
+        "meaningful_change_threshold_unresolved",
+        "minimum_history_requirement_unresolved",
+        "chronological_validation_incomplete"
+      ],
+      "series_notes": [
+        "overlapping_claims_periods_not_independent"
+      ],
+      "evidence": {
+        "project_measure_crosswalk": "config/benchmark_crosswalk.json",
+        "project_comparability": "docs/CMS_MEASURE_COMPARABILITY.md",
+        "cms_measure_documentation": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures",
+        "cms_quality_measure_interpretation": "https://data.cms.gov/provider-data/topics/nursing-homes/quality-measures",
+        "cms_measure_specifications": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures"
+      }
+    }
+  ],
+  "owner_decision_record": {
+    "direction_mapping": {
+      "status": "approved",
+      "approved_on": "2026-12-13",
+      "scope": "Source-score adverse direction for all 21 measure records; direction approval does not approve thresholds, history requirements, chronological validation, forecast eligibility, or TASK-0021.",
+      "higher_is_worse": {
+        "mds": [
+          "401",
+          "404",
+          "406",
+          "407",
+          "408",
+          "409",
+          "410",
+          "434",
+          "451",
+          "452",
+          "479",
+          "480",
+          "481"
+        ],
+        "claims": [
+          "521",
+          "522",
+          "551",
+          "552"
+        ]
+      },
+      "lower_is_worse": {
+        "mds": [
+          "415",
+          "430",
+          "454",
+          "472"
+        ],
+        "claims": []
+      },
+      "evidence_path": "docs/superpowers/evidence/2026-12-13-task-0020-owner-direction-approval.md"
+    }
+  }
+}
