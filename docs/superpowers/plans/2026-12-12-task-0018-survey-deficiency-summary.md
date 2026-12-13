@@ -90,12 +90,12 @@
 
 - Implementation branch: `phase-0/task-0018-survey-deficiency-reconciled`.
 - Reconciled base: `phase-0/task-0017-quality-measures-reconciled` at `0a6c367742b6c6d100835beffac28068af5ead56`.
-- Exact code/test head verified by The reconciled branch CI [run 49040281433](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49040281433) passed all 251 tests and Ruff on code head `e4ecc3f94aefdda31f21468e6508899c5a88e072`.
+- Exact code/test head verified by The reconciled branch CI [run 49066396803](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49040281433) passed all 252 tests and Ruff on final head `912299518371d75d8e514a26ea845ad4da255e02`.
 - CI used Python 3.12.16 and `uv sync --dev`.
 - No source, dependency, lockfile, database schema, or data artifact changed. `uv.lock` and `pyproject.toml` are unchanged; no lock regeneration was required.
-- The loader uses `duckdb.connect(..., read_only=True)` and closes in a `finally` block. Synthetic DuckDB coverage verifies hash invariance.
+- The loader uses `duckdb.connect(..., read_only=True)` and closes in a `finally` block. Synthetic DuckDB coverage verifies hash invariance. The final increment returns optional existing lineage/hash metadata and renders it in a restrained expander.
 - The accepted external TASK-0014 database was not mounted in this execution; actual retained values and its live before/after hash were not rechecked here.
-- The UI test uses the declared field contract with synthetic data. Live rendering against the actual database, browser navigation, keyboard behavior, and viewport checks remain open.
+- The UI test uses the declared field contract with synthetic data, including the source-lineage expander. Live rendering against the actual database, browser navigation, keyboard behavior, and viewport checks remain open.
 - No new CMS source was acquired. This is not citation-level analysis; the page uses only retained P0 Provider Information fields.
 - No merge or deployment occurred. PR review remains draft; owner acceptance is not implied by CI.
 

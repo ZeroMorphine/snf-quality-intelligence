@@ -3,7 +3,7 @@
 **Date:** 2026-12-12
 **Repository:** `ZeroMorphine/snf-quality-intelligence`
 **Branch:** `phase-0/task-0018-survey-deficiency-reconciled`
-**Code head:** `e4ecc3f94aefdda31f21468e6508899c5a88e072`
+**Code head:** `c3d54adf740a7a8e1b7670528d4d39f94ee7ecfa` (lineage implementation); final test head `912299518371d75d8e514a26ea845ad4da255e02`
 **Base:** `phase-0/task-0017-quality-measures-reconciled` at `0a6c367742b6c6d100835beffac28068af5ead56`
 **Reconciled base:** `phase-0/task-0017-quality-measures-reconciled` at `0a6c367742b6c6d100835beffac28068af5ead56`
 
@@ -30,8 +30,8 @@ CMS describes Provider Information as one row per nursing home and documents the
 
 ## Implementation
 
-- `src/snf_quality_intelligence/survey_deficiency_data.py`: strict read-only provider row loader; required schema and dataset ID validation; JSON object validation; exactly-one-provider guard; source values returned without numeric conversion.
-- `pages/3_Survey_Deficiencies.py`: cycle 1, cycle 2/3, and three-year summary tables; processing date distinguished from survey date; summary-only disclosure.
+- `src/snf_quality_intelligence/survey_deficiency_data.py`: strict read-only provider row loader; required schema and dataset ID validation; JSON object validation; exactly-one-provider guard; source values returned without numeric conversion. Optional existing `lineage` JSON and `source_record_sha256` are returned when present.
+- `pages/3_Survey_Deficiencies.py`: cycle 1, cycle 2/3, and three-year summary tables; processing date distinguished from survey date; summary-only disclosure; restrained source-lineage expander for Bronze snapshot, page, record index, and source-record hash.
 - `app.py`: unchanged; Streamlit's built-in pages/ discovery exposes the page without custom navigation wiring.
 - `tests/unit/test_survey_deficiency_data.py`: schema, source identity, duplicate, malformed/non-object JSON, missing/null/blank/zero state and read-only hash tests.
 - `tests/unit/test_survey_deficiencies_app.py`: page configuration, successful rendering, cycle scope caveats, error handling and value-state presentation.
@@ -40,11 +40,11 @@ No new dependency, CMS source acquisition, schema, ETL, database, benchmark cros
 
 ## Automated verification
 
-GitHub Actions [run 49040281433](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49040281433) passed on reconciled code head `e4ecc3f94aefdda31f21468e6508899c5a88e072`:
+GitHub Actions [run 49066396803](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49066396803) passed on final head `912299518371d75d8e514a26ea845ad4da255e02`:
 
 - Python 3.12.16
 - `uv sync --dev`: succeeded
-- `uv run pytest`: **251 passed in 9.31 seconds**
+- `uv run pytest`: **252 passed in 6.67 seconds**
 - `uv run ruff check .`: **All checks passed**
 
 No dependency declaration or lockfile change is part of TASK-0018.
@@ -53,10 +53,10 @@ A local `git diff --check` was not run because implementation used the GitHub re
 
 ## Data integrity and limitations
 
-- The loader requires exactly one provider row for the target CCN, and source dataset ID `4pq5-n9py`.
+- The loader requires exactly one provider row for the target CCN, and source dataset ID `4pq5-n9py`. It reads optional `lineage` and `source_record_sha256` columns only when they exist; absence remains non-fatal.
 - It opens DuckDB in read-only mode and closes the connection in `finally`.
 - Source field values remain raw. Missing keys, explicit nulls, blank strings and numeric zero are separate states. Zero is never converted to missing.
-- The accepted external TASK-0014 database was not mounted in this execution. Its live before/after hash and actual Bethel values were not re-measured.
+- The accepted external TASK-0014 database was not mounted in this execution. Its live before/after hash, retained lineage values, and actual Bethel values were not re-measured.
 - Live Codespaces rendering, page navigation, keyboard and responsive viewport checks remain unverified.
 - The page does not calculate totals, changes, severity, rankings, compliance conclusions, forecasts or recommendations.
 - No PHI or resident-level data was accessed.
