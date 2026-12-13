@@ -99,7 +99,7 @@ The database was independently hashed immediately before and after the complete 
 
 The owner reported that `diff -u /tmp/snf-dashboard-db-before.sha256 /tmp/snf-dashboard-db-after.sha256` produced no output. The browser session therefore left the accepted DuckDB artifact unchanged.
 
-**Still unverified:** keyboard-navigation acceptance was not separately reported. No claim is made that keyboard navigation, browser-console cleanliness, or network-request inspection passed.
+**Keyboard-navigation status:** source inspection found Streamlit-native multipage navigation, four native selectboxes on Quality Measures, and seven expander sections across the five views. Existing AppTests exercise the selectboxes' programmatic state, but do not simulate real keyboard events. Manual browser keyboard-navigation acceptance remains unverified. Browser-console cleanliness and network-request inspection were not assessed.
 
 ## Remaining acceptance and governance
 
