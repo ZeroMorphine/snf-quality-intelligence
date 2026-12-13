@@ -82,7 +82,7 @@ def _measure(family: str, code: str, *, empty: bool = False) -> dict:
         "forecast_disposition": (
             "suppressed" if code in {"409", "410", "472", "481"} else "descriptive_only"
         ),
-        "direction_status": "proposed_from_measure_definition",
+        "direction_status": "approved",
         "meaningful_change_threshold": {"status": "owner_review_required", "value": None},
         "history_requirement": {
             "status": "owner_review_required",
@@ -244,6 +244,7 @@ def test_keeps_native_observation_grains_and_policy_gates_separate(monkeypatch) 
     assert row["Annual MDS results"] == 0
     assert row["Claims reporting periods"] == 0
     assert row["Forecast use"] == "Descriptive only"
+    assert row["Direction approval"] == "Owner approved"
     assert row["Meaningful-change threshold"] == "Owner review needed"
     assert row["Minimum history rule"] == "Owner review needed"
     assert row["Time-ordered forecast testing"] == "Not started"
@@ -253,6 +254,7 @@ def test_keeps_native_observation_grains_and_policy_gates_separate(monkeypatch) 
     assert catheter["Quarters crossing recalibration date"] == 0
     assert any(
         "no measures are approved for forecasting" in item.value.lower()
+        and "source-score directions are owner-approved" in item.value.lower()
         for item in app.info
     )
 
