@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "target_ccn": "525554",
-  "policy_date": "2026-12-12",
-  "policy_status": "initial_owner_review",
-  "scope_note": "21 currently crosswalked MDS and Medicare claims measures; no measure is forecast eligible at initial policy creation.",
+  "policy_date": "2026-12-13",
+  "policy_status": "owner_direction_approved_remaining_gates_open",
+  "scope_note": "Owner-approved source-score adverse direction mapping for all 21 currently crosswalked MDS and Medicare claims measures. Numeric meaningful-change thresholds, minimum independent reporting-period requirements, and chronological validation remain unresolved; no measure is forecast eligible.",
   "direction_semantics": {
     "higher_is_worse": "Increase in the source measure value represents deterioration.",
     "lower_is_worse": "Decrease in the source measure value represents deterioration.",
@@ -31,7 +31,7 @@
       "specification_version": "V18",
       "direction": "higher_is_worse",
       "direction_basis": "An increased share of long-stay residents needing more help with daily activities is an adverse outcome.",
-      "direction_status": "proposed_from_measure_definition",
+      "direction_status": "approved",
       "meaningful_change_threshold": {
         "status": "owner_review_required",
         "value": null,
@@ -53,7 +53,6 @@
       "forecast_disposition": "descriptive_only",
       "reason_codes": [
         "specification_segment_required",
-        "direction_owner_review_required",
         "meaningful_change_threshold_unresolved",
         "minimum_history_requirement_unresolved",
         "chronological_validation_incomplete"
@@ -79,7 +78,7 @@
       "specification_version": "V16/V18",
       "direction": "higher_is_worse",
       "direction_basis": "An increased share of long-stay residents with excessive weight loss is an adverse outcome.",
-      "direction_status": "proposed_from_measure_definition",
+      "direction_status": "approved",
       "meaningful_change_threshold": {
         "status": "owner_review_required",
         "value": null,
@@ -100,7 +99,6 @@
       },
       "forecast_disposition": "descriptive_only",
       "reason_codes": [
-        "direction_owner_review_required",
         "meaningful_change_threshold_unresolved",
         "minimum_history_requirement_unresolved",
         "chronological_validation_incomplete"
@@ -124,7 +122,7 @@
       "specification_version": "V16/V18",
       "direction": "higher_is_worse",
       "direction_basis": "An increased share of long-stay residents with a catheter left in the bladder is an adverse outcome.",
-      "direction_status": "proposed_from_measure_definition",
+      "direction_status": "approved",
       "meaningful_change_threshold": {
         "status": "owner_review_required",
         "value": null,
@@ -147,7 +145,6 @@
       "reason_codes": [
         "scheduled_risk_adjustment_update_2027",
         "specification_and_risk_adjustment_segment_required",
-        "direction_owner_review_required",
         "meaningful_change_threshold_unresolved",
         "minimum_history_requirement_unresolved",
         "chronological_validation_incomplete"
@@ -174,7 +171,7 @@
       "specification_version": "V16/V18",
       "direction": "higher_is_worse",
       "direction_basis": "An increased share of long-stay residents with a urinary tract infection is an adverse outcome.",
-      "direction_status": "proposed_from_measure_definition",
+      "direction_status": "approved",
       "meaningful_change_threshold": {
         "status": "owner_review_required",
         "value": null,
@@ -195,7 +192,6 @@
       },
       "forecast_disposition": "descriptive_only",
       "reason_codes": [
-        "direction_owner_review_required",
         "meaningful_change_threshold_unresolved",
         "minimum_history_requirement_unresolved",
         "chronological_validation_incomplete"
@@ -219,7 +215,7 @@
       "specification_version": "V16/V18",
       "direction": "higher_is_worse",
       "direction_basis": "An increased share of long-stay residents with depressive symptoms is an adverse outcome.",
-      "direction_status": "proposed_from_measure_definition",
+      "direction_status": "approved",
       "meaningful_change_threshold": {
         "status": "owner_review_required",
         "value": null,
@@ -240,7 +236,6 @@
       },
       "forecast_disposition": "descriptive_only",
       "reason_codes": [
-        "direction_owner_review_required",
         "meaningful_change_threshold_unresolved",
         "minimum_history_requirement_unresolved",
         "chronological_validation_incomplete"
@@ -264,7 +259,7 @@
       "specification_version": "V18; pre-removal snapshot",
       "direction": "higher_is_worse",
       "direction_basis": "An increased share of long-stay residents physically restrained is an adverse outcome; the NHQI measure is scheduled for removal.",
-      "direction_status": "proposed_from_measure_definition",
+      "direction_status": "approved",
       "meaningful_change_threshold": {
         "status": "owner_review_required",
         "value": null,
@@ -311,7 +306,7 @@
       "specification_version": "V18 legacy",
       "direction": "higher_is_worse",
       "direction_basis": "An increased share of long-stay residents experiencing a fall with major injury is an adverse outcome; the definition changes to a hybrid measure.",
-      "direction_status": "proposed_from_measure_definition",
+      "direction_status": "approved",
       "meaningful_change_threshold": {
         "status": "owner_review_required",
         "value": null,
@@ -358,7 +353,7 @@
       "specification_version": "V16/V18",
       "direction": "lower_is_worse",
       "direction_basis": "A decreased share of long-stay residents assessed and appropriately given pneumococcal vaccine indicates worse preventive-care performance.",
-      "direction_status": "proposed_from_measure_definition",
+      "direction_status": "approved",
       "meaningful_change_threshold": {
         "status": "owner_review_required",
         "value": null,
@@ -379,7 +374,6 @@
       },
       "forecast_disposition": "descriptive_only",
       "reason_codes": [
-        "direction_owner_review_required",
         "meaningful_change_threshold_unresolved",
         "minimum_history_requirement_unresolved",
         "chronological_validation_incomplete"
@@ -403,7 +397,7 @@
       "specification_version": "V16/V18",
       "direction": "lower_is_worse",
       "direction_basis": "A decreased share of short-stay residents assessed and appropriately given pneumococcal vaccine indicates worse preventive-care performance.",
-      "direction_status": "proposed_from_measure_definition",
+      "direction_status": "approved",
       "meaningful_change_threshold": {
         "status": "owner_review_required",
         "value": null,
@@ -424,7 +418,6 @@
       },
       "forecast_disposition": "descriptive_only",
       "reason_codes": [
-        "direction_owner_review_required",
         "meaningful_change_threshold_unresolved",
         "minimum_history_requirement_unresolved",
         "chronological_validation_incomplete"
@@ -448,7 +441,7 @@
       "specification_version": "V16/V18",
       "direction": "higher_is_worse",
       "direction_basis": "An increased share of short-stay residents newly receiving an antipsychotic medication is an adverse outcome.",
-      "direction_status": "proposed_from_measure_definition",
+      "direction_status": "approved",
       "meaningful_change_threshold": {
         "status": "owner_review_required",
         "value": null,
@@ -469,7 +462,6 @@
       },
       "forecast_disposition": "descriptive_only",
       "reason_codes": [
-        "direction_owner_review_required",
         "meaningful_change_threshold_unresolved",
         "minimum_history_requirement_unresolved",
         "chronological_validation_incomplete"
@@ -493,7 +485,7 @@
       "specification_version": "V16/V18 risk-adjustment transition",
       "direction": "higher_is_worse",
       "direction_basis": "An increased share of long-stay residents whose ability to walk independently worsened is an adverse outcome.",
-      "direction_status": "proposed_from_measure_definition",
+      "direction_status": "approved",
       "meaningful_change_threshold": {
         "status": "owner_review_required",
         "value": null,
@@ -516,7 +508,6 @@
       "reason_codes": [
         "specification_and_risk_adjustment_segment_required",
         "scheduled_risk_adjustment_update_2027",
-        "direction_owner_review_required",
         "meaningful_change_threshold_unresolved",
         "minimum_history_requirement_unresolved",
         "chronological_validation_incomplete"
@@ -543,7 +534,7 @@
       "specification_version": "V16/V18",
       "direction": "higher_is_worse",
       "direction_basis": "An increased share of long-stay residents receiving an antianxiety or hypnotic medication is treated as adverse utilization in the CMS measure definition.",
-      "direction_status": "proposed_from_measure_definition",
+      "direction_status": "approved",
       "meaningful_change_threshold": {
         "status": "owner_review_required",
         "value": null,
@@ -564,7 +555,6 @@
       },
       "forecast_disposition": "descriptive_only",
       "reason_codes": [
-        "direction_owner_review_required",
         "meaningful_change_threshold_unresolved",
         "minimum_history_requirement_unresolved",
         "chronological_validation_incomplete"
@@ -588,7 +578,7 @@
       "specification_version": "V16/V18; annual seasonal measure",
       "direction": "lower_is_worse",
       "direction_basis": "A decreased share of long-stay residents assessed and appropriately given seasonal influenza vaccine indicates worse preventive-care performance.",
-      "direction_status": "proposed_from_measure_definition",
+      "direction_status": "approved",
       "meaningful_change_threshold": {
         "status": "owner_review_required",
         "value": null,
@@ -610,7 +600,6 @@
       "forecast_disposition": "descriptive_only",
       "reason_codes": [
         "annual_only",
-        "direction_owner_review_required",
         "meaningful_change_threshold_unresolved",
         "minimum_history_requirement_unresolved",
         "chronological_validation_incomplete"
@@ -636,7 +625,7 @@
       "specification_version": "V18; pre-removal snapshot; annual seasonal measure",
       "direction": "lower_is_worse",
       "direction_basis": "A decreased share of short-stay residents assessed and appropriately given seasonal influenza vaccine indicates worse preventive-care performance; the NHQI measure is scheduled for removal.",
-      "direction_status": "proposed_from_measure_definition",
+      "direction_status": "approved",
       "meaningful_change_threshold": {
         "status": "owner_review_required",
         "value": null,
@@ -686,7 +675,7 @@
       "specification_version": "V16/V18 specification and risk-adjustment transition",
       "direction": "higher_is_worse",
       "direction_basis": "An increased share of long-stay residents with pressure ulcers is an adverse outcome.",
-      "direction_status": "proposed_from_measure_definition",
+      "direction_status": "approved",
       "meaningful_change_threshold": {
         "status": "owner_review_required",
         "value": null,
@@ -709,7 +698,6 @@
       "reason_codes": [
         "specification_and_risk_adjustment_segment_required",
         "scheduled_risk_adjustment_update_2027",
-        "direction_owner_review_required",
         "meaningful_change_threshold_unresolved",
         "minimum_history_requirement_unresolved",
         "chronological_validation_incomplete"
@@ -736,7 +724,7 @@
       "specification_version": "V16/V18 specification and risk-adjustment transition",
       "direction": "higher_is_worse",
       "direction_basis": "An increased share of long-stay residents with new or worsened bowel/bladder incontinence is an adverse outcome.",
-      "direction_status": "proposed_from_measure_definition",
+      "direction_status": "approved",
       "meaningful_change_threshold": {
         "status": "owner_review_required",
         "value": null,
@@ -759,7 +747,6 @@
       "reason_codes": [
         "specification_and_risk_adjustment_segment_required",
         "scheduled_risk_adjustment_update_2027",
-        "direction_owner_review_required",
         "meaningful_change_threshold_unresolved",
         "minimum_history_requirement_unresolved",
         "chronological_validation_incomplete"
@@ -786,7 +773,7 @@
       "specification_version": "Legacy-to-hybrid break effective 2026-01-01",
       "direction": "higher_is_worse",
       "direction_basis": "An increased share of long-stay residents receiving an antipsychotic medication is treated as adverse utilization; the measure has a legacy-to-hybrid break.",
-      "direction_status": "proposed_from_measure_definition",
+      "direction_status": "approved",
       "meaningful_change_threshold": {
         "status": "owner_review_required",
         "value": null,
@@ -835,7 +822,7 @@
       "specification_version": "June 2025 technical specification; model lineage retained",
       "direction": "higher_is_worse",
       "direction_basis": "A higher short-stay rehospitalization rate is an adverse utilization outcome.",
-      "direction_status": "proposed_from_measure_definition",
+      "direction_status": "approved",
       "meaningful_change_threshold": {
         "status": "owner_review_required",
         "value": null,
@@ -857,7 +844,6 @@
       "forecast_disposition": "descriptive_only",
       "reason_codes": [
         "overlapping_claims_periods_not_independent",
-        "direction_owner_review_required",
         "meaningful_change_threshold_unresolved",
         "minimum_history_requirement_unresolved",
         "chronological_validation_incomplete"
@@ -883,7 +869,7 @@
       "specification_version": "June 2025 technical specification; ED measure lineage retained",
       "direction": "higher_is_worse",
       "direction_basis": "A higher short-stay outpatient emergency-department use rate is an adverse utilization outcome.",
-      "direction_status": "proposed_from_measure_definition",
+      "direction_status": "approved",
       "meaningful_change_threshold": {
         "status": "owner_review_required",
         "value": null,
@@ -905,7 +891,6 @@
       "forecast_disposition": "descriptive_only",
       "reason_codes": [
         "overlapping_claims_periods_not_independent",
-        "direction_owner_review_required",
         "meaningful_change_threshold_unresolved",
         "minimum_history_requirement_unresolved",
         "chronological_validation_incomplete"
@@ -931,7 +916,7 @@
       "specification_version": "June 2025 technical specification; negative-binomial model",
       "direction": "higher_is_worse",
       "direction_basis": "A higher long-stay hospitalization rate per 1,000 resident days is an adverse utilization outcome.",
-      "direction_status": "proposed_from_measure_definition",
+      "direction_status": "approved",
       "meaningful_change_threshold": {
         "status": "owner_review_required",
         "value": null,
@@ -953,7 +938,6 @@
       "forecast_disposition": "descriptive_only",
       "reason_codes": [
         "overlapping_claims_periods_not_independent",
-        "direction_owner_review_required",
         "meaningful_change_threshold_unresolved",
         "minimum_history_requirement_unresolved",
         "chronological_validation_incomplete"
@@ -979,7 +963,7 @@
       "specification_version": "June 2025 technical specification; ED measure and negative-binomial model",
       "direction": "higher_is_worse",
       "direction_basis": "A higher long-stay outpatient emergency-department use rate per 1,000 resident days is an adverse utilization outcome.",
-      "direction_status": "proposed_from_measure_definition",
+      "direction_status": "approved",
       "meaningful_change_threshold": {
         "status": "owner_review_required",
         "value": null,
@@ -1001,7 +985,6 @@
       "forecast_disposition": "descriptive_only",
       "reason_codes": [
         "overlapping_claims_periods_not_independent",
-        "direction_owner_review_required",
         "meaningful_change_threshold_unresolved",
         "minimum_history_requirement_unresolved",
         "chronological_validation_incomplete"
@@ -1017,5 +1000,45 @@
         "cms_measure_specifications": "https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures"
       }
     }
-  ]
+  ],
+  "owner_decision_record": {
+    "direction_mapping": {
+      "status": "approved",
+      "approved_on": "2026-12-13",
+      "scope": "Source-score adverse direction for all 21 measure records; direction approval does not approve thresholds, history requirements, chronological validation, forecast eligibility, or TASK-0021.",
+      "higher_is_worse": {
+        "mds": [
+          "401",
+          "404",
+          "406",
+          "407",
+          "408",
+          "409",
+          "410",
+          "434",
+          "451",
+          "452",
+          "479",
+          "480",
+          "481"
+        ],
+        "claims": [
+          "521",
+          "522",
+          "551",
+          "552"
+        ]
+      },
+      "lower_is_worse": {
+        "mds": [
+          "415",
+          "430",
+          "454",
+          "472"
+        ],
+        "claims": []
+      },
+      "evidence_path": "docs/superpowers/evidence/2026-12-13-task-0020-owner-direction-approval.md"
+    }
+  }
 }
