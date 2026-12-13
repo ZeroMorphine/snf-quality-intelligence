@@ -41,7 +41,7 @@ The other listed staffing fields have state and national values in the State US 
 Sources:
 - CMS Provider Information catalog: https://data.cms.gov/provider-data/dataset/4pq5-n9py
 - CMS State US Averages catalog: https://data.cms.gov/provider-data/dataset/xcdc-v8bm
-- CMS Nursing Home Consolidated Data Dictionary, November 2026: https://data.cms.gov/provider-data/sites/default/files/data_dictionaries/nursing_home/NH_Data_Dictionary.pdf
+- CMS Nursing Home Consolidated Data Dictionary, Table 3 (State and US Averages file variables): https://data.cms.gov/provider-data/sites/default/files/data_dictionaries/nursing_home/NH_Data_Dictionary.pdf
 - Existing accepted P1 capture and hash record: `docs/superpowers/evidence/2026-12-12-task-0013-state-us-benchmarks.md`.
 
 ## 4. Required crosswalk contract
