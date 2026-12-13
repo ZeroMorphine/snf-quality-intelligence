@@ -72,6 +72,7 @@ TASK-0020 defines the policy and fail-closed rules for the 21 currently crosswal
 - [TASK-0020 implementation plan](docs/superpowers/plans/2026-12-12-task-0020-measure-eligibility.md).
 - [Eligibility implementation](src/snf_quality_intelligence/measure_eligibility.py) and [tests](tests/unit/test_measure_eligibility.py).
 - [Technical evidence and limitations](docs/superpowers/evidence/2026-12-12-task-0020-measure-eligibility.md).
+- [Owner policy review matrix](docs/superpowers/reviews/2026-12-13-task-0020-owner-policy-review-matrix.md).
 - [Draft review PR #20](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/20) — open and unmerged; technical completion does not imply owner policy approval.
 
 Initial policy state:
@@ -84,7 +85,7 @@ Initial policy state:
 - PDC 409 and 472 are scheduled for removal from the NHQI measure set effective 2027-01-01; PDC 410 is scheduled for a hybrid Falls with Major Injury specification effective 2027-01-01; PDC 481 has a legacy-to-hybrid series boundary effective 2026-01-01.
 - Annual influenza measures remain annual; claims reporting periods remain exact source date ranges and are not converted to quarters or treated as independent when overlapping.
 
-TASK-0020 technical implementation and CI verification are complete on the feature branch; owner review of the proposed direction policy and meaningful-change thresholds remains pending. The code/policy verification run 49073243507 passed 308 tests and Ruff; the consolidated feature-branch head also passed 308 tests and Ruff in run 49073741398. TASK-0007's owner review of historical feasibility remains open. Forecast implementation (TASK-0021 onward) remains gated on that review, approved policy, sufficient independent history, and measure-specific evaluation design. TASK-0020 did not train models, acquire data, modify accepted databases, or introduce statistical dependencies.
+TASK-0020 technical implementation and CI verification are complete on the feature branch; owner review of the proposed direction policy and meaningful-change thresholds remains pending. The code/policy verification run 49073243507 passed 308 tests and Ruff; the consolidated feature-branch head also passed 308 tests and Ruff in run 49073741398. TASK-0007's bounded historical-comparability assessment was owner-accepted on 2026-12-13, so that review gate is satisfied within its documented limits. This acceptance does not approve TASK-0020 directions, thresholds, minimum-history rules, forecast eligibility, or model validation. TASK-0021 remains gated on separate TASK-0020 owner policy decisions, sufficient independent comparable history after all specification/lifecycle boundaries, and a measure-specific chronological evaluation design. TASK-0020 did not train models, acquire data, modify accepted databases, or introduce statistical dependencies.
 
 ### Prior accepted milestones
 
