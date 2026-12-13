@@ -1,6 +1,6 @@
 # TASK-0007 — CMS Measure-Level Comparability Assessment
 
-**Status:** TASK-0007 evidence assessment complete within the bounded three-vintage scope; owner review remains required before predictive development. The comparator and synthetic tests are implemented, and the three-vintage comparison and measure-level specification review were completed on 2026-12-11. This assessment does not establish forecast eligibility or authorize ingestion.
+**Status:** Owner-accepted 2026-12-13 for the bounded three-vintage feasibility/comparability assessment only. The comparator and synthetic tests are implemented, and the three-vintage comparison and measure-level specification review were completed on 2026-12-11. This acceptance does not establish forecast eligibility, approve TASK-0020 policy, or authorize new acquisition.
 
 **Research date:** December 9, 2026  
 **Target facility:** Bethel Home — Miravida Living, CCN \`525554\`
@@ -226,7 +226,9 @@ This summary does not replace the per-measure crosswalk above. Do not treat roll
 - [x] All 21 observed PDC codes crosswalked to the reviewed MDS/claims specifications and material lifecycle/version boundaries.
 - [x] Per-measure descriptive evidence disposition recorded, including insufficient-evidence and series-break states.
 
-**TASK-0007 is complete for the bounded three-vintage feasibility assessment.** It does not approve any forecast, establish adequate history for modeling, authorize bulk ingestion, or approve the source registry. The owner must review the findings before predictive development. TASK-0008 remains gated on owner approval of the P0 source registry.
+**TASK-0007 was owner-accepted on 2026-12-13 for the bounded three-vintage feasibility assessment only.** The acceptance covers the archive comparison, exact-period findings, collection-interval interpretation, and measure-level specification/lifecycle dispositions documented in this report, with all stated limitations intact. It does not approve any forecast, establish adequate history for modeling, approve TASK-0020 directions/thresholds/minimum-history rules, authorize bulk ingestion, or approve the source registry. TASK-0008 remains gated on the separate owner approval of the P0 source registry. TASK-0021 remains blocked until TASK-0020 policy decisions, sufficient independent comparable history, and chronological evaluation requirements are separately satisfied.
+
+See [TASK-0007 owner-acceptance evidence](superpowers/evidence/2026-12-13-task-0007-owner-acceptance.md).
 
 ## Official references
 

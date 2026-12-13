@@ -30,6 +30,14 @@ This is a portfolio and decision-support prototype, not a clinical product, regu
 - Keep the application local-first and intentionally small. No microservices, Kubernetes, hosted database, mandatory LLM, LangChain, React frontend, or resident-level prediction in the MVP.
 - External integrations or data transmission require separate approval. Do not send database artifacts or project data to a cloud analytics/LLM service merely because a plugin is available.
 
+### Leadership-facing usability standard
+
+- Design leadership-facing pages and briefings for their actual users, including Directors of Nursing (DONs), Administrators, and QAPI/clinical quality leaders—not only developers or analysts.
+- Define technical terms in plain language at the point of use. Explain what counts represent, the reporting period and unit, and whether periods overlap or are comparable.
+- Distinguish data availability, definition comparability, descriptive chartability, policy status, and forecast eligibility; never collapse these into a single readiness or risk label.
+- Explain what a status means, why it appears, what the user can and cannot conclude, and what evidence or approval remains necessary.
+- Validate usability with representative user tasks and comprehension checks, not visual rendering alone. Keep human decision authority and avoid unsupported clinical, causal, regulatory, or predictive claims.
+
 ### Approved CMS source scope
 
 - Four P0 datasets were owner-approved for initial source acquisition and data foundation work.
@@ -84,7 +92,13 @@ Initial policy state:
 - PDC 409 and 472 are scheduled for removal from the NHQI measure set effective 2027-01-01; PDC 410 is scheduled for a hybrid Falls with Major Injury specification effective 2027-01-01; PDC 481 has a legacy-to-hybrid series boundary effective 2026-01-01.
 - Annual influenza measures remain annual; claims reporting periods remain exact source date ranges and are not converted to quarters or treated as independent when overlapping.
 
-TASK-0020 technical implementation and CI verification are complete on the feature branch; owner review of the proposed direction policy and meaningful-change thresholds remains pending. The code/policy verification run 49073243507 passed 308 tests and Ruff; the consolidated feature-branch head also passed 308 tests and Ruff in run 49073741398. TASK-0007's owner review of historical feasibility remains open. Forecast implementation (TASK-0021 onward) remains gated on that review, approved policy, sufficient independent history, and measure-specific evaluation design. TASK-0020 did not train models, acquire data, modify accepted databases, or introduce statistical dependencies.
+TASK-0020 technical implementation and CI verification are complete on the feature branch; owner review of the proposed direction policy and meaningful-change thresholds remains pending. The code/policy verification run 49073243507 passed 308 tests and Ruff; the consolidated feature-branch head also passed 308 tests and Ruff in run 49073741398. TASK-0007's bounded three-vintage historical-feasibility assessment was owner-accepted on 2026-12-13; that acceptance does not approve TASK-0020 policy. Forecast implementation (TASK-0021 onward) remains gated on separate policy approval, sufficient independent comparable history, and measure-specific evaluation design. TASK-0020 did not train models, acquire data, modify accepted databases, or introduce statistical dependencies.
+
+### Owner-reviewed milestone — TASK-0007 historical feasibility
+
+TASK-0007's bounded three-vintage comparability assessment was **owner-accepted on 2026-12-13**, limited to the June 24, August 26, and October 28, 2026 CMS archive samples and the findings/limitations recorded in [CMS_MEASURE_COMPARABILITY.md](docs/CMS_MEASURE_COMPARABILITY.md). Only codes 454 and 472 had one exact repeated MDS reporting period between June and August, with compared score/footnote/description/Five-Star fields unchanged; no exact claims reporting periods repeated. The three-vintage sample does not establish sufficient independent history or forecasting eligibility.
+
+The [owner acceptance evidence](docs/superpowers/evidence/2026-12-13-task-0007-owner-acceptance.md) records the exact approval and exclusions. TASK-0020 still requires separate owner decisions on per-measure directions, meaningful-change thresholds, and minimum independent-period rules. TASK-0021 remains gated; no forecasting is authorized.
 
 ### Prior accepted milestones
 
@@ -108,11 +122,25 @@ The per-measure review found:
 - Annual measures 454 and 472 each have two annual periods and no quarterly points.
 - Claims measures 521, 522, 551, and 552 each have three exact reporting periods; all are overlapping and are not independent quarterly observations.
 
-All 21 policy records retain their TASK-0020 states: 17 descriptive-only, four suppressed, and zero forecast-eligible. Proposed direction, owner-review-required threshold/history, and not-started chronological-validation states remain unchanged. The scheduled 2027-01-01 removals, hybrid respecification, and V19 risk-adjustment events for measures 406, 451, 479, and 480 remain explicit in the audit timeline. The audit keeps post-recalibration quarterly points in separate display runs.
+All 21 policy records retain their TASK-0020 states: 17 descriptive-only, four suppressed, and zero forecast-eligible. Proposed direction, owner-review-required threshold/history, and not-started chronological-validation states remain unchanged. The scheduled 2027-01-01 removals, hybrid respecification, and V19 risk-adjustment events for 406, 451, 479, and 480 remain explicit in the audit timeline. The audit keeps post-recalibration quarterly points in separate display runs. The current accepted history ends at 2026Q2, before V19 takes effect.
 
 GitHub Actions run [49141294948](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49141294948) passed 316 tests and Ruff on Python 3.12.16. The Codespaces Python 3.12.16 full-suite rerun also passed **316 tests**. One standalone invocation of the dashboard AppTest timed out after three seconds, but the same test passed in the immediately following full suite; its trigger remains unisolated, so no timeout increase or test weakening was made. [Live evidence](docs/superpowers/evidence/2026-12-13-task-0014a-codespaces-coverage-audit.md) · [Draft PR #21](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/21).
 
 TASK-0014A remains descriptive-only. It does not set a minimum history count, change TASK-0020 gate states, approve deterioration classifications or forecasts, alter the accepted database, acquire data, or transmit data to Hex. TASK-0007's bounded historical review is accepted; TASK-0020 policy approvals remain open and TASK-0021 is still gated. PR #21 remains draft and unmerged pending owner review.
+
+### Descriptive dashboard follow-up: TASK-0014B — Measure Readiness
+
+The **Measure Readiness** Streamlit page presents the TASK-0014A coverage audit as a per-measure matrix and specification/lifecycle timeline. It calls the existing `audit_measure_coverage()` function against the explicitly configured `SNF_QUALITY_DATABASE`; the audit remains the sole source of coverage counts and policy-gate states.
+
+The updated page has a DON-facing at-a-glance summary, a plain-language interpretation guide, four explained summary metrics, and a collapsed detailed audit matrix. It distinguishes quarterly MDS results, rolling four-quarter windows, annual MDS results, and claims date ranges; explains when measure-definition or risk-adjustment changes split quarterly runs; and clarifies that descriptive-only/suppressed are forecast-policy statuses, not quality ratings. The new view does not change the canonical TASK-0020 policy or any analytical calculation.
+
+The existing **Quality Measures** page remains the place to inspect source-reported values, selectable quarterly trajectories, annual/rolling/claims observations, and source lineage. TASK-0014B adds no duplicate chart logic, SQL, caching, dependency, or data abstraction.
+
+Final leadership-summary branch-head GitHub Actions run [#640](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49146227974), against `40565ad15dd4e8d927019782ef789d6fe883f4cb`, passed on Python 3.12.16: **325 tests passed in 12.74 seconds**, and Ruff passed. The earlier page version passed Codespaces startup, user visual review, full-suite verification, and an unchanged before/after database SHA-256 of `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`. Because the at-a-glance layout was added after that visual review, fresh Codespaces visual review of the new layout remains pending.
+
+The user reinforced the product-wide leadership-usability standard for DONs, Administrators, and QAPI/clinical quality leaders. The new page includes the first plain-language summary and interpretation guide. Representative DON/QAPI comprehension checks remain a separate validation need; visual rendering alone does not establish usability.
+
+TASK-0014B remains presentation-only. It does not alter the accepted database, acquire or refresh CMS data, change TASK-0020 policy, authorize forecasts, or transmit project data to Hex. TASK-0007's bounded three-vintage historical-comparability assessment was owner-accepted 2026-12-13. TASK-0020 direction/threshold/history approvals remain open. TASK-0014B owner acceptance remains pending. Implementation branch: `phase-0/task-0014b-measure-readiness-presentation`; [design](docs/superpowers/specs/2026-12-13-task-0014b-measure-readiness-presentation-design.md) · [plan](docs/superpowers/plans/2026-12-13-task-0014b-measure-readiness-presentation.md) · [evidence](docs/superpowers/evidence/2026-12-13-task-0014b-measure-readiness-presentation.md) · [Draft PR #22](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/22), stacked on PR #21 and still open/unmerged.
 
 TASK-0011's remote feature-branch/evidence integration and owner-acceptance status remains separately recorded as unresolved in the task checklist. Do not silently close it.
 
