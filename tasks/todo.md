@@ -20,7 +20,7 @@
 - [x] TASK-0008: Immutable acquisition and manifests for four owner-approved P0 sources.
 - [x] TASK-0009: Offline schema and data-quality validation; Codespaces verification, lint, full tests, zero-error snapshot validation, and raw-file hash immutability evidence accepted.
 - [x] TASK-0010: Silver implementation, retained-snapshot verification, and owner acceptance complete; 22 focused tests, 65 full-suite tests, Ruff, and diff check passed. See [acceptance record](../docs/superpowers/plans/2026-12-11-task-0010-silver-layer-contract.md).
-- [ ] TASK-0011: DuckDB analytical-store implementation committed on its remote branch; CI run [48938184446](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/48938184446) passed. Live double-build/logical reproducibility, Silver immutability evidence, and explicit owner acceptance remain outstanding. See [implementation plan](../docs/superpowers/plans/2026-12-11-task-0011-duckdb-analytical-store.md).
+- [ ] TASK-0011: DuckDB analytical-store implementation committed on its remote branch and surfaced for owner review in [draft PR #15](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/15); CI run [48938184446](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/48938184446) passed. Live double-build/logical reproducibility, Silver immutability evidence, and explicit owner acceptance remain outstanding. See [implementation plan](../docs/superpowers/plans/2026-12-11-task-0011-duckdb-analytical-store.md).
 
 ## Phase 4 — Descriptive analytics
 - [x] TASK-0012: Facility-profile verification owner-accepted 2026-12-12; evidence commit `8b53339` is local and must be pushed/integrated before remote checklist closure.
