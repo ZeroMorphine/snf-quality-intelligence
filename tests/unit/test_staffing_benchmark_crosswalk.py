@@ -97,3 +97,139 @@ def test_footnotes_are_retained_as_provider_annotations() -> None:
         "registered_nurse_turnover_footnote",
         "administrator_turnover_footnote",
     }
+
+
+def test_context_mappings_match_the_exact_cms_field_contract() -> None:
+    expected = {
+        "staffing_rating": (
+            "staffing_rating", "Staffing Rating", "WI_AND_NATION", "provider_column"
+        ),
+        "nurse_aide_hours": (
+            "reported_nurse_aide_staffing_hours_per_resident_per_day",
+            "Reported Nurse Aide Staffing Hours per Resident per Day",
+            "WI_AND_NATION",
+            "source_attributes",
+        ),
+        "lpn_hours": (
+            "reported_lpn_staffing_hours_per_resident_per_day",
+            "Reported LPN Staffing Hours per Resident per Day",
+            "WI_AND_NATION",
+            "source_attributes",
+        ),
+        "rn_hours": (
+            "reported_rn_staffing_hours_per_resident_per_day",
+            "Reported RN Staffing Hours per Resident per Day",
+            "NATION_ONLY",
+            "source_attributes",
+        ),
+        "licensed_hours": (
+            "reported_licensed_staffing_hours_per_resident_per_day",
+            "Reported Licensed Staffing Hours per Resident per Day",
+            "WI_AND_NATION",
+            "source_attributes",
+        ),
+        "total_nurse_hours": (
+            "reported_total_nurse_staffing_hours_per_resident_per_day",
+            "Reported Total Nurse Staffing Hours per Resident per Day",
+            "NATION_ONLY",
+            "source_attributes",
+        ),
+        "weekend_total_nurse_hours": (
+            "total_number_of_nurse_staff_hours_per_resident_per_day_on_the_weekend",
+            "Total number of nurse staff hours per resident per day on the weekend",
+            "NATION_ONLY",
+            "source_attributes",
+        ),
+        "weekend_rn_hours": (
+            "registered_nurse_hours_per_resident_per_day_on_the_weekend",
+            "Registered Nurse hours per resident per day on the weekend",
+            "WI_AND_NATION",
+            "source_attributes",
+        ),
+        "physical_therapist_hours": (
+            "reported_physical_therapist_staffing_hours_per_resident_per_day",
+            "Reported Physical Therapist Staffing Hours per Resident Per Day",
+            "WI_AND_NATION",
+            "source_attributes",
+        ),
+        "total_nurse_turnover": (
+            "total_nursing_staff_turnover",
+            "Total nursing staff turnover",
+            "WI_AND_NATION",
+            "source_attributes",
+        ),
+        "rn_turnover": (
+            "registered_nurse_turnover",
+            "Registered Nurse turnover",
+            "WI_AND_NATION",
+            "source_attributes",
+        ),
+        "administrator_leavers": (
+            "number_of_administrators_who_have_left_the_nursing_home",
+            "Number of administrators who have left the nursing home",
+            "WI_AND_NATION",
+            "source_attributes",
+        ),
+        "nursing_case_mix_index": (
+            "nursing_case_mix_index",
+            "Nursing Case-Mix Index",
+            "NATION_ONLY",
+            "source_attributes",
+        ),
+        "case_mix_rn_hours": (
+            "case_mix_rn_staffing_hours_per_resident_per_day",
+            "Case-Mix RN Staffing Hours per Resident per Day",
+            "NATION_ONLY",
+            "source_attributes",
+        ),
+        "case_mix_total_nurse_hours": (
+            "case_mix_total_nurse_staffing_hours_per_resident_per_day",
+            "Case-Mix Total Nurse Staffing Hours per Resident per Day",
+            "NATION_ONLY",
+            "source_attributes",
+        ),
+        "case_mix_weekend_total_nurse_hours": (
+            "case_mix_weekend_total_nurse_staffing_hours_per_resident_per_day",
+            "Case-Mix Weekend Total Nurse Staffing Hours per Resident per Day",
+            "NATION_ONLY",
+            "source_attributes",
+        ),
+    }
+    actual = {
+        entry["key"]: (
+            entry["p0_field"],
+            entry["p1_column"],
+            entry["geography_policy"],
+            entry["p0_storage"],
+        )
+        for entry in _crosswalk()["entries"]
+        if entry["status"] == "context_only"
+    }
+
+    assert actual == expected
+
+
+def test_facility_only_fields_match_the_exact_provider_contract() -> None:
+    expected = {
+        "nursing_case_mix_index_ratio",
+        "case_mix_nurse_aide_staffing_hours_per_resident_per_day",
+        "case_mix_lpn_staffing_hours_per_resident_per_day",
+        "adjusted_nurse_aide_staffing_hours_per_resident_per_day",
+        "adjusted_lpn_staffing_hours_per_resident_per_day",
+        "adjusted_rn_staffing_hours_per_resident_per_day",
+        "adjusted_total_nurse_staffing_hours_per_resident_per_day",
+        "adjusted_weekend_total_nurse_staffing_hours_per_resident_per_day",
+    }
+    actual = [
+        entry
+        for entry in _crosswalk()["entries"]
+        if entry["status"] == "facility_only"
+    ]
+
+    assert {entry["p0_field"] for entry in actual} == expected
+    assert all(
+        entry["p0_storage"] == "source_attributes"
+        and entry["p1_column"] is None
+        and entry["geography_policy"] == "FACILITY_ONLY"
+        for entry in actual
+    )
