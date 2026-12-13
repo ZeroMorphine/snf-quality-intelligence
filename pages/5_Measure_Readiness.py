@@ -133,7 +133,7 @@ def _readiness_rows(report: dict[str, Any]) -> list[dict[str, Any]]:
                     measure.get("direction_status"),
                     {
                         "proposed_from_measure_definition": "Proposed — owner review needed",
-                        "owner_approved": "Owner approved",
+                        "approved": "Owner approved",
                     },
                 ),
                 "Meaningful-change threshold": _policy_label(
@@ -301,10 +301,10 @@ periods before discussing a measure in QAPI review.
     if summary["forecast_eligible_count"] == 0:
         st.info(
             "No measures are approved for forecasting. This is an "
-            "evidence and policy safeguard—not a performance rating. Proposed "
-            "directions still need owner review; meaningful-change thresholds and "
-            "minimum history rules need approval; time-ordered forecast testing "
-            "has not started."
+            "evidence and policy safeguard—not a performance rating. The "
+            "source-score directions are owner-approved; meaningful-change "
+            "thresholds and minimum independent-period rules remain unresolved; "
+            "time-ordered forecast testing has not started."
         )
 
     unmapped = summary.get("unmapped_observation_keys", [])
