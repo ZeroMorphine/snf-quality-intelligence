@@ -2,7 +2,7 @@
 
 **Branch:** phase-0/task-0014a-measure-coverage-audit  
 **Base:** phase-0/task-0020-measure-eligibility  
-**Status:** Implementation in progress; actual Codespaces source audit pending
+**Status:** Implementation and CI verification complete (316 tests and Ruff passed in run 49131928868); actual Codespaces source audit pending
 
 ## Objective
 
@@ -26,14 +26,14 @@ Create a DuckDB read-only audit that produces a machine-readable coverage/readin
 
 - [x] Add synthetic DuckDB tests for 21-measure coverage, zero-observation measures, specification splits, footnotes, conflicts/missing values, annual/rolling/claims grain behavior, hash invariance, and required-table failures.
 - [x] Add the minimal audit module and CLI.
-- [ ] Correct any type/lint/test issues from CI and retain tests for every discovered defect.
+- [x] Correct CI lint issues and retain the synthetic regression tests.
 
 ### Slice 2 — Evidence lineage and dated event coverage
 
 - [x] Include run ID, observation/version counts, source table invariance, and audit file SHA-256 before/after.
 - [x] Validate the TASK-0013 source database hash invariance recorded by TASK-0014 run metadata.
 - [x] Add the scheduled 2027-01-01 V19 risk-adjustment events to the specification timeline from policy reason codes.
-- [ ] Complete CI verification.
+- [x] Complete CI verification; GitHub Actions run 49131928868 passed 316 tests and Ruff.
 
 ### Slice 3 — Codespaces read-only execution
 
