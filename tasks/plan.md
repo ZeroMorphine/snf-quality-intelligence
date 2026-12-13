@@ -37,8 +37,8 @@ Tasks are maintained in [todo.md](todo.md).
   5. Interpret claims adjusted/observed/expected scores against their source date-range period; do not convert overlapping claims windows into quarterly observations.
   6. Map every observed MDS and claims PDC code to its applicable technical specification, effective date, and material lifecycle/version boundary.
   7. Review CMS Data Collection Interval date ranges while keeping them distinct from published Measure Periods and claims reporting periods.
-  8. Classify per-measure descriptive evidence, including annual-only, retired, series-break, and insufficient-temporal-evidence states. This bounded feasibility report does not approve numeric thresholds, minimum independent-period requirements, or forecast eligibility. TASK-0020 documents proposed source-based directions and fail-closed eligibility; TASK-0007 owner review remains required before TASK-0021 forecast implementation.
-- **Checkpoint:** historical feasibility evidence is documented. Owner approved the four P0 sources for TASK-0008 on 2026-12-11. TASK-0007 owner review remains open before TASK-0021 forecast implementation; TASK-0020 is the foundational policy/eligibility task and does not fit a model.
+  8. Classify per-measure descriptive evidence, including annual-only, retired, series-break, and insufficient-temporal-evidence states. This bounded feasibility report does not approve numeric thresholds, minimum independent-period requirements, or forecast eligibility. TASK-0020 documents proposed source-based directions and fail-closed eligibility; TASK-0007 owner accepted the bounded feasibility assessment on 2026-12-13, without approving TASK-0020 policy or TASK-0021.
+- **Checkpoint:** historical feasibility evidence is documented and the TASK-0007 bounded review was owner-accepted on 2026-12-13. TASK-0008 source-registry/P0 approval remains separate. TASK-0020 policy decisions and TASK-0021 model fitting remain gated; TASK-0007 acceptance does not approve either.
 
 ### Phase 3 — Data foundation
 - [x] TASK-0008: Implemented and live-verified immutable acquisition and manifests for the four owner-approved P0 sources only. Preserve exact raw metadata/page responses, hashes, request URLs, release metadata, row counts, schema, CCN filter results, processing dates, and validation warnings. Store snapshots outside Git. Evidence: [CMS_INGESTION.md](../docs/CMS_INGESTION.md).
@@ -51,7 +51,7 @@ Tasks are maintained in [todo.md](todo.md).
 - [x] TASK-0012: Facility-profile verification owner-accepted 2026-12-12; evidence commit `8b53339` is local and must be pushed/integrated before remote checklist closure.
 - [x] TASK-0013: Owner-accepted 2026-12-12. Live CMS State US Averages (`xcdc-v8bm`) capture, 21-field crosswalk, benchmark-enriched DuckDB copy, and evidence verification complete (20 context-only, one suppressed, zero comparable). [Evidence](../docs/superpowers/evidence/2026-12-12-task-0013-state-us-benchmarks.md) · [Approved design](../docs/superpowers/specs/2026-12-12-task-0013-state-us-benchmarks-design.md) · [Implementation plan](../docs/superpowers/plans/2026-12-12-task-0013-state-us-benchmarks.md).
 - [x] TASK-0014: Owner-accepted 2026-12-12 after technical implementation and live validation on its dedicated feature branch. The corrected three-vintage CMS history derivative, 243 source versions, 151 resolved observations, immutable 8-table base, 62 focused/200 full passing tests, Ruff, and diff check are recorded. **This acceptance closes TASK-0014 only.** TASK-0015 dashboard tasks and TASK-0020 were separately authorized; TASK-0021 model fitting and merging to `main` remain separately gated. [Evidence](../docs/superpowers/evidence/2026-12-12-task-0014-measure-trends.md) · [Approved design](../docs/superpowers/specs/2026-12-12-task-0014-measure-trend-engine-design.md) · [Implementation plan](../docs/superpowers/plans/2026-12-12-task-0014-measure-trend-engine.md).
-- **Checkpoint:** descriptive outputs remain source-linked and separately validated. TASK-0014 is owner-accepted; downstream tasks require separate authorization. TASK-0020 is now separately authorized and active; TASK-0021 remains gated on owner review of TASK-0007, approved policy, and sufficient comparable history.
+- **Checkpoint:** descriptive outputs remain source-linked and separately validated. TASK-0014 is owner-accepted; downstream tasks require separate authorization. TASK-0020 is separately authorized and technically implemented; TASK-0007 bounded review was owner-accepted 2026-12-13. TASK-0021 remains gated on TASK-0020 owner policy decisions, sufficient comparable independent history after all boundaries, chronological evaluation design, and separate authorization.
 
 ### Phase 5 — Dashboard
 
@@ -69,7 +69,7 @@ Tasks are maintained in [todo.md](todo.md).
 - TASK-0022: Test candidate models only where sufficient independent and comparable history exists.
 - TASK-0023: Evaluate calibration and feature explanations.
 - TASK-0024: Implement measure-specific status and suppression logic.
-- **Checkpoint:** TASK-0007 owner review and owner approval of per-measure direction/threshold/history policy, adequate comparable history, and per-measure chronological evaluation must precede forecasts or model promotion. TASK-0020 technical completion does not authorize TASK-0021.
+- **Checkpoint:** TASK-0007's bounded owner review is satisfied. TASK-0020 owner approval of per-measure direction/threshold/history policy, adequate comparable history after all boundaries, and per-measure chronological evaluation must precede forecasts or model promotion. TASK-0020 technical completion does not authorize TASK-0021.
 
 ### Phase 7 — Portfolio release
 
@@ -93,6 +93,6 @@ See [risk_register.md](../docs/risk_register.md). Highest risks are source/schem
 ## Open decisions
 - Confirm whether repository visibility should remain public (currently public).
 - Owner-approved P0 acquisition only; no P1/P2 source expansion without separate approval.
-- TASK-0007 historical feasibility findings still require owner review before TASK-0021 forecast implementation.
+- TASK-0007 bounded historical-feasibility findings were owner-accepted 2026-12-13; all TASK-0020 policy approvals and forecasting gates remain open.
 - Numeric meaningful-change thresholds and minimum independent-history requirements remain unresolved per measure; no prediction threshold or model promotion is pre-approved.
 - Phase 8 is an approved roadmap direction only; external LLM integration/data transmission remains separately gated.
