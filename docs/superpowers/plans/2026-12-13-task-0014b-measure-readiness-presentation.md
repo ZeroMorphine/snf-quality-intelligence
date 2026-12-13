@@ -1,113 +1,110 @@
 # TASK-0014B — Measure Readiness Presentation Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+**Branch:** `phase-0/task-0014b-measure-readiness-presentation`  
+**Base:** `phase-0/task-0014a-measure-coverage-audit` at `a5019ad08eef9f34acb1f7ed51664d18d887dd63`  
+**Draft PR:** [#22](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/22), stacked on PR #21  
+**Status:** Page, tests, and GitHub CI verification complete; live Codespaces verification and owner acceptance pending.
 
-**Goal:** Add a read-only Streamlit page that presents the TASK-0014A 21-measure coverage matrix and dated specification/lifecycle timeline without changing forecast policy.
+## Goal and implementation decision
 
-**Architecture:** Add one thin page that calls the existing `audit_measure_coverage(database_path)` function and renders its returned report with native Streamlit components. Reuse the audit as the sole source of coverage calculations; leave the existing Quality Measures page and chart preparation untouched.
+Present the existing TASK-0014A per-measure coverage audit in a fifth Streamlit page. Do not reimplement its query, coverage, lifecycle, or policy logic. The existing **Quality Measures** page continues to render the selectable source-value charts and observation lineage.
 
-**Tech Stack:** Python 3.12+, Streamlit 1.68, DuckDB read-only audit module, pytest AppTest, Ruff. No new dependency.
+## Constraints
 
-**Spec:** `docs/superpowers/specs/2026-12-13-task-0014b-measure-readiness-presentation-design.md`
+- Require the explicit `SNF_QUALITY_DATABASE`; do not scan for a “latest” file.
+- Call the existing `audit_measure_coverage()` function; no SQL or analytical calculations in the new page.
+- Keep all 21 measure rows, including zero-observation rows.
+- Keep MDS quarter, rolling four-quarter, annual MDS, and claims reporting-period counts distinct.
+- Display TASK-0020 gate states exactly as returned; do not modify owner approvals or forecast logic.
+- Preserve all specification/lifecycle events, including multiple events on the same effective date.
+- If the audit reports `database.unchanged == false`, show an error and suppress the matrix and metrics.
+- No new CMS acquisition/refresh, source transfer, accepted database mutation, schema change, dependency, cache, external data transfer, raw-data commit, deployment, or merge.
+- Do not alter `pages/2_Quality_Measures.py`.
 
-## Global Constraints
+## Task 1 — TDD and page implementation
 
-- Read only the explicitly configured `SNF_QUALITY_DATABASE`; never scan for a latest artifact.
-- Reuse `audit_measure_coverage()`; no new SQL or parallel coverage/eligibility calculation.
-- Display all 21 policy rows, including zero-observation rows.
-- Keep MDS quarter, rolling four-quarter, annual MDS, and claims reporting periods in separate columns.
-- Display policy-gate states as returned; do not change TASK-0007 or TASK-0020.
-- Do not introduce a dependency, cache, database write, CMS acquisition/refresh, external transmission, or raw-data commit.
-- Do not change the existing `pages/2_Quality_Measures.py` chart implementation.
+### Test-first evidence
 
-## Review Focus
+- [x] Added synthetic AppTests before the page implementation.
+- [x] Confirmed RED in GitHub Actions run [49142892263](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49142892263): the six initial readiness tests failed because the page did not yet exist; the existing test suite passed.
+- [x] Implemented `pages/5_Measure_Readiness.py` and the initial six AppTests.
+- [x] Corrected a test assertion to match the page’s accurate no-forecast-eligible message.
+- [x] Added an explicit empty-timeline test and checked that the configured database path is passed to the audit function.
+- [x] Added a fail-closed database-integrity check and regression test: if the audit reports a changed SHA-256, no metrics or dataframes render.
+- [x] Tightened the timeline fixture so specification and lifecycle events share the same effective date, proving both event rows remain distinct.
+- [x] Wrapped test lines to satisfy Ruff without changing the assertions.
 
-1. **No-observation policy row:** zero counts remain visible; no missing score is manufactured. Test in Task 1.
-2. **Mixed observation grains:** quarterly, rolling, annual, and claims counts remain separate. Test in Task 1.
-3. **Same-date specification/lifecycle events:** distinct event rows are all retained, including optional before/after/status fields. Test in Task 1.
-4. **Unmapped observation key:** exact key appears in a visible warning. Test in Task 1.
-5. **Unavailable or invalid audit input:** page displays the error and does not expose a Streamlit traceback. Test in Task 1.
+### Page behavior
 
----
+- [x] Requires explicit `SNF_QUALITY_DATABASE`; shows an actionable error when it is absent.
+- [x] Uses the existing audit function as the sole source of counts, statuses, and dated timeline data.
+- [x] Displays four summary metrics: configured measures, measures with quarter points, connected descriptive segments, and forecast-eligible measures.
+- [x] Displays the 21-row readiness matrix with native-grain counts, quarterly display state, descriptive segment metadata, and all policy-gate statuses.
+- [x] Displays unmapped observation keys as a visible integrity warning.
+- [x] Displays specification and lifecycle/risk-adjustment timeline events without deduplicating same-date events.
+- [x] Displays an explicit empty-timeline message.
+- [x] Displays an actionable audit error instead of a Streamlit traceback for expected file/config/database failures.
+- [x] Fails closed if the database SHA-256 check does not remain unchanged.
+- [x] Leaves the existing Quality Measures charts and source-level observation explorer unchanged.
 
-### Task 1: Read-only Measure Readiness page
+### AppTests
 
-**Files:**
-- Create: `pages/5_Measure_Readiness.py`
-- Create: `tests/unit/test_measure_readiness_app.py`
+Eight synthetic AppTests cover:
+1. Missing explicit database configuration.
+2. All 21 policy rows and summary metrics, including a zero-observation row.
+3. Native-grain separation and unchanged policy-gate fields.
+4. Separate specification and lifecycle events sharing one effective date.
+5. Unmapped observation key warning.
+6. Audit error display without a traceback.
+7. Empty timeline state.
+8. Database hash change fails closed and hides results.
 
-**Interfaces:**
-- Consumes: `snf_quality_intelligence.measure_coverage_audit.audit_measure_coverage(database_path: str | Path) -> dict[str, Any]`.
-- Produces: Streamlit page with summary metrics, 21-row readiness table, unmapped-key warning, and dated timeline.
-- Page-local formatting helpers:
-  - `_readiness_rows(report: dict[str, Any]) -> list[dict[str, Any]]`
-  - `_timeline_rows(report: dict[str, Any]) -> list[dict[str, str]]`
+The final GitHub Actions test run also exercises the prior audit, dashboard, explorer, eligibility, data, and project smoke tests.
 
-- [ ] **Step 1: Write failing AppTests first.**
+## Task 2 — Ponytail, Data, and verification
 
-Create a synthetic report fixture with 21 policy entries, including one zero-observation measure; distinct counts for all four grains; policy gate fields; two separate events with the same effective date; and one optional unmapped key. Mock `audit_measure_coverage` through the imported module so no real database is required in tests.
+### Ponytail review
 
-Add tests:
-- `test_requires_explicit_database_configuration`: no environment variable produces an actionable error and does not call the audit.
-- `test_renders_all_policy_rows_and_summary_metrics`: summary metrics render; readiness dataframe has all 21 rows including the zero-observation row.
-- `test_keeps_native_observation_grains_and_policy_gates_separate`: table exposes distinct quarterly, rolling, annual, claims, disposition, direction, threshold, history, and chronological columns/values.
-- `test_renders_each_specification_and_lifecycle_event`: both same-date events remain distinct in the timeline.
-- `test_warns_for_unmapped_observation_keys`: exact source-family/code/resident-type identity is visible.
-- `test_shows_audit_error_without_traceback`: a mocked `ValueError` is rendered as an error message.
+- [x] Reused the existing audit contract rather than introducing a second query or coverage engine.
+- [x] Reused Streamlit’s built-in multipage navigation.
+- [x] Did not add a chart library, cache, dependency, reusable abstraction layer, or duplicate chart logic.
+- [x] Kept data access out of the page; page helpers only flatten existing report fields for display.
+- [x] Kept the implementation limited to one page and its AppTests.
+- [x] No further obvious over-engineering was identified in the scoped page/test diff.
 
-- [ ] **Step 2: Run the new tests and verify RED.**
+### Data integrity
 
-Run: `uv run pytest tests/unit/test_measure_readiness_app.py -q`  
-Expected: FAIL because `pages/5_Measure_Readiness.py` does not exist.
+- [x] Preserved quarterly, rolling, annual, and claims grains as separate columns.
+- [x] Preserved the audit's policy fields and timeline values; no thresholds, history rules, forecast gates, or lifecycle configuration were changed.
+- [x] The page uses the report's database hash result and refuses to display results if it is not unchanged.
+- [x] No CMS data was fetched, no accepted DuckDB was written, and no data was transmitted to Hex or another external provider.
 
-- [ ] **Step 3: Implement the minimal page.**
+### Verification
 
-Create `pages/5_Measure_Readiness.py`:
-- Set the page title/layout and require `SNF_QUALITY_DATABASE`.
-- Call `audit_measure_coverage(database_path)` once per page execution.
-- On expected local file/config/database errors, show `st.error` and return.
-- Render four summary metrics: configured measures, measures with quarter points, connected descriptive segments, and forecast-eligible measures.
-- Build the readiness dataframe from the audit's nested fields without recalculating counts.
-- Keep native grain columns distinct and include `quarter_trajectory.display_state`.
-- Render an explicit no-forecast-eligible note where the report says zero.
-- Build timeline rows with `effective_date`, `measure_code`, `event_type`, before/after specification, status, and description; do not deduplicate same-date events.
-- Render unmapped keys with their exact identities when present.
-- Add a short caption directing users to the existing Quality Measures page for score charts and source lineage.
+- [x] GitHub Actions run [49143354228](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49143354228), Python 3.12.16: **324 passed in 12.17 seconds**; Ruff: **All checks passed**. This run covered the first eight-test version before the final test-only refinement proving same-date events.
+- [ ] GitHub Actions verification for the same-date test refinement and documentation-updated branch head (record the exact run once complete).
+- [ ] Codespaces full-suite run against the current branch.
+- [ ] Live Streamlit page launch using the existing accepted TASK-0014 database, with database SHA-256 before/after unchanged.
+- [ ] `uv lock --check` and `git diff --check` in Codespaces.
+- [ ] Owner review and acceptance.
 
-Use only Streamlit native metrics, tables, captions, warnings, and errors. Do not add chart or caching code.
-
-- [ ] **Step 4: Run focused AppTests and verify GREEN.**
-
-Run: `uv run pytest tests/unit/test_measure_readiness_app.py -q`  
-Expected: all six tests pass.
-
-- [ ] **Step 5: Run focused regression tests.**
-
-Run: `uv run pytest tests/unit/test_measure_coverage_audit.py tests/unit/test_measure_explorer_charts.py tests/unit/test_quality_measures_app.py -q`  
-Expected: all existing audit and explorer tests pass unchanged.
-
-- [ ] **Step 6: Apply Ponytail review.**
-
-Check that the page has no duplicate SQL/calculations, unnecessary abstractions, new dependencies, caching, or redundant chart logic. Remove any complexity not required by the spec, then rerun the focused AppTests.
-
-- [ ] **Step 7: Commit the implementation slice.**
+Commands for the Codespaces live check:
 
 ```bash
-git add -- pages/5_Measure_Readiness.py tests/unit/test_measure_readiness_app.py
-git commit -m "feat: add read-only measure readiness page" -- pages/5_Measure_Readiness.py tests/unit/test_measure_readiness_app.py
+git fetch origin
+git switch phase-0/task-0014b-measure-readiness-presentation
+git pull --ff-only
+uv sync --dev --python 3.12
+export PYTHONPATH=src
+DB="/workspaces/snf-quality-intelligence-data/duckdb/task-0014-trends/20261212T184652.440074Z/snf_quality_trends.duckdb"
+test -f "$DB"
+sha256sum "$DB"
+SNF_QUALITY_DATABASE="$DB" uv run streamlit run app.py
 ```
 
-### Task 2: Project records and verification
+Then navigate to **Measure Readiness** in the Streamlit multipage sidebar and verify all 21 rows, the four native observation grains, policy gates, and dated timeline. Capture the database hash again after closing the app.
 
-**Files:**
-- Modify: `README.md`
-- Modify: `tasks/plan.md`
-- Modify: `tasks/todo.md`
-- Create: `docs/superpowers/evidence/2026-12-13-task-0014b-measure-readiness-presentation.md`
-
-- [ ] **Step 1: Update project records** to link TASK-0014B as a descriptive dashboard follow-up and state that interactive score charts remain on the existing Quality Measures page.
-- [ ] **Step 2: Record only observed CI/local results**, the exact branch/base/head, and remaining live Codespaces verification. Keep the accepted database/report outside Git.
-- [ ] **Step 3: Run the final verification suite.**
+Full verification:
 
 ```bash
 uv run --python 3.12 pytest -q
@@ -116,8 +113,6 @@ uv lock --check
 git diff --check
 ```
 
-Expected: full suite passes, Ruff passes, lockfile is unchanged/valid, diff check is clean.
+## Review and owner gates
 
-- [ ] **Step 4: Review final branch changes and open a draft PR stacked on PR #21.**
-
-No merge, PR promotion, deployment, TASK-0007 closure, TASK-0020 policy approval, or TASK-0021 start is included.
+TASK-0014B remains a descriptive presentation task. TASK-0007 historical feasibility review and TASK-0020 direction/threshold/history approvals remain pending. TASK-0021 forecasting remains gated. PR #22 stays open/draft/unmerged, based on PR #21; no PR merge, `main` promotion, or deployment is authorized.
