@@ -102,4 +102,4 @@ The current CMS Provider Information record reconciles with the retained facilit
 
 **TASK-0012 owner acceptance: ACCEPTED on 2026-12-12.**
 
-TASK-0013 must not begin until TASK-0012 is accepted and closed. Acquisition of the P1 State/US Averages source (`xcdc-v8bm`) requires separate explicit owner authorization.
+TASK-0012 is owner-accepted and closed. TASK-0013 remains a separate task with its own scope and authorization; acquisition of the P1 State/US Averages source (`xcdc-v8bm`) still requires separate explicit owner authorization.
