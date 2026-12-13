@@ -66,3 +66,40 @@ A local `git diff --check` was not run because implementation used the GitHub re
 - This reconciled branch is intended to target `phase-0/task-0017-quality-measures-reconciled`. The original PR #6 remains unchanged and draft; owner acceptance remains separate.
 - No merge, deployment, main-branch change or change to the existing accepted data artifacts occurred.
 - Technical CI completion does not constitute owner acceptance.
+
+## Owner live-verification and acceptance addendum — 2026-12-13
+
+The earlier execution-time statements above that live verification and owner acceptance remained open are historical and are superseded by this addendum.
+
+### Codespaces verification supplied by the repository owner
+
+On the reconciled TASK-0018 branch, the owner ran:
+
+- `uv lock --check` — passed.
+- `uv run pytest -q` — **252 passed in 14.47 seconds**.
+- `uv run ruff check .` — all checks passed.
+- `git diff --check` — passed.
+- `uv run streamlit run app.py` — Streamlit server started successfully; owner stopped it normally with Ctrl-C.
+- `sha256sum "$SNF_QUALITY_DATABASE"` before and after the application session — both returned `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead` for the accepted TASK-0014 trend database.
+
+The owner confirmed that the live Survey Deficiencies page displayed the reviewed CMS values and that the Source lineage expander displayed. The reviewed states included present values, blank footnote, and missing Cycle 2/3 fields. Missing combined-period values were not interpreted as zero or as evidence of no deficiencies. This remains an aggregate Provider Information summary, not a citation-level deficiency register.
+
+### Owner acceptance
+
+**Owner acceptance: ACCEPTED — 2026-12-13.** The owner explicitly accepted TASK-0018 after confirming the live display and source-lineage expander. This closes TASK-0018 only. It does not authorize merging PR #11, merging to `main`, deployment, new CMS source acquisition, predictive development, or expansion of task scope.
+
+### Final evidence status
+
+| Verification | Result |
+|---|---|
+| CI on final implementation head | 252 tests and Ruff passed |
+| Owner Codespaces test suite | 252 tests passed |
+| Lockfile | `uv lock --check` passed |
+| Diff whitespace check | Passed |
+| Streamlit startup | Successful |
+| CMS values and value-state distinctions | Owner confirmed |
+| Source-lineage expander | Owner confirmed displayed |
+| TASK-0014 database before/after SHA-256 | Identical; hash recorded above |
+| Owner acceptance | Accepted |
+
+PR #11 remains open and unmerged. The owner has not authorized a merge or deployment.
