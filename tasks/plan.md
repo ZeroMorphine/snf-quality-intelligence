@@ -54,12 +54,12 @@ Tasks are maintained in [todo.md](todo.md).
 - **Checkpoint:** descriptive outputs remain source-linked and separately validated. TASK-0014 is owner-accepted; separate owner authorization is required before downstream dashboard or predictive tasks begin.
 
 ### Phase 5 — Dashboard
-- [x] TASK-0015: Executive Overview — technically complete on `phase-0/task-0015-executive-overview`; live Codespaces database load and Streamlit launch verified, selected database hash unchanged, `uv.lock` committed, 211 local/CI tests passed, Ruff and diff checks passed. Owner acceptance remains separate and unrecorded. [Live evidence](../docs/superpowers/evidence/2026-12-12-task-0015-executive-overview.md) · [Design](../docs/superpowers/specs/2026-12-12-task-0015-executive-overview-design.md) · [Implementation plan](../docs/superpowers/plans/2026-12-12-task-0015-executive-overview.md).
-- TASK-0016: Facility Profile.
-- TASK-0017: Quality Measures.
+- [x] TASK-0015: Executive Overview — owner-accepted 2026-12-12. Codespaces live-data load and Streamlit launch verified, selected database hash unchanged, `uv.lock` committed, 211 local/CI tests passed, Ruff and diff checks passed. [Live evidence](../docs/superpowers/evidence/2026-12-12-task-0015-executive-overview.md) · [Design](../docs/superpowers/specs/2026-12-12-task-0015-executive-overview-design.md) · [Implementation plan](../docs/superpowers/plans/2026-12-12-task-0015-executive-overview.md).
+- [x] TASK-0016: Visual Foundation / Facility Profile — owner-accepted 2026-12-12 after CI passed and owner-confirmed live interactivity review. [Acceptance evidence](../docs/superpowers/evidence/2026-12-12-task-0016-facility-profile.md).
+- [x] TASK-0017: Interactive Quality Measures — owner-accepted 2026-12-12; 234 CI tests and Ruff passed, Codespaces verification passed, database hash unchanged, and owner-confirmed live interactivity review. [Acceptance evidence](../docs/superpowers/evidence/2026-12-12-task-0017-quality-measures.md).
 - TASK-0018: Survey & Deficiency Intelligence.
 - TASK-0019: Staffing & Benchmark Analytics.
-- **Checkpoint:** TASK-0015 technical implementation and live verification are complete. Remaining dashboard pages and predictive tasks require separate owner authorization; no merge to `main` is implied.
+- **Checkpoint:** TASK-0015 through TASK-0017 are owner-accepted. TASK-0018/0019 and predictive development remain separately gated; acceptance does not authorize a merge to `main`.
 
 ### Phase 6 — Predictive decision support
 - TASK-0020: Define measure-level deterioration direction, thresholds, and eligibility.

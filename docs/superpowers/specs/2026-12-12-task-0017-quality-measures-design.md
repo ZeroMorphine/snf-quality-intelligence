@@ -2,7 +2,7 @@
 
 **Status:** Owner-approved for implementation on 2026-12-12.
 **Repository:** `ZeroMorphine/snf-quality-intelligence`
-**Base:** TASK-0015 Executive Overview branch, `9372bde8ee37e1618ff1f0f72d0e641db1def743`
+**Base:** TASK-0015 Executive Overview branch, `ef1e031b4489042a565f09964cf27ff8527645f8`
 **Target facility:** Bethel Home — Miravida Living, Oshkosh, Wisconsin (CCN `525554`)
 
 ## 1. Intent
@@ -58,6 +58,11 @@ Plotly would introduce a separate package for standard 2D charts that Streamlit 
 
 The page inherits TASK-0016's shared theme and navigation. The user explores one source family and one measure at a time to avoid mixing incompatible values or scales.
 
+Owner-directed readability refinements:
+
+- Display measure labels without the `long-stay` or `short-stay` qualifier. The resident-type selector remains the explicit qualifier, and the unmodified CMS description stays in the source record and chart tooltip for traceability.
+- Continue using TASK-0016's shared light theme and native Streamlit components. A Figma-specific implementation is not a dependency or a gate for this screen.
+
 Proposed control sequence:
 
 1. **Source family:** MDS or Medicare claims.
@@ -100,10 +105,10 @@ Rules for all charts:
 
 ## 7. Interaction and accessibility requirements
 
-- ECharts zoom slider and inside zoom/pan for chronological series.
+- Show an ECharts zoom slider only when the selected history contains more than 12 categories. Do not capture the mouse wheel for inside zoom, which can interfere with normal page scrolling.
 - Hover tooltip containing measure, source family, resident type, exact period label/range, value, footnote, resolution state, and specification segment where applicable.
-- Point or brush selection using Streamlit's `on_select` interface; selected rows are shown in a separate detail table or detail section.
-- A visible, filter-synchronized data table remains available even when no chart point is selected.
+- Single-point selection using Streamlit's `on_select` interface; selection opens a concise detail section. Brush selection is intentionally omitted to keep the default interaction simple.
+- A visible, filter-synchronized data table remains available even when no chart point is selected; chart interaction is optional and never the only way to access values.
 - Provide a meaningful `alt` description for each chart. Do not rely on color or hover alone to convey a result.
 - Use ECharts' JSON-compatible configuration only; custom JavaScript formatter callbacks and `renderItem` are unsupported by `st.echarts_chart` and are out of scope.
 - Preserve keyboard navigation for Streamlit filters and selection controls. Provide table-based access to exact values and footnotes.
