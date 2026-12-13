@@ -1,6 +1,6 @@
 # TASK-0020 — Owner Policy Review Matrix
 
-**Review status:** Prepared for owner decision; no TASK-0020 policy approvals recorded.  
+**Review status:** Source-score direction mapping approved by the owner on 2026-12-13; thresholds, minimum-history requirements, and chronological validation remain pending.  
 **Date prepared:** 2026-12-13 (America/Chicago)  
 **Repository:** ZeroMorphine/snf-quality-intelligence  
 **Target:** Bethel Home — Miravida Living, Oshkosh, Wisconsin (CCN 525554)  
@@ -12,9 +12,9 @@
 
 TASK-0007's bounded three-vintage comparability assessment was owner-accepted on 2026-12-13 within that assessment's stated scope and limitations. That acceptance satisfies the historical-assessment review checkpoint; it does not approve any TASK-0020 direction, threshold, minimum-history rule, forecast disposition, model, or validation result.
 
-This matrix is an owner review aid. It is not a policy change or approval record. The canonical JSON remains unchanged by this document:
+This matrix now records the owner's direction decision and the remaining open policy gates. The canonical JSON and this matrix are synchronized to that decision:
 
-- Proposed directions remain proposed_from_measure_definition.
+- All 21 source-score directions are owner-approved (`direction_status: approved`).
 - All 21 numeric meaningful-change thresholds remain null and owner_review_required.
 - All 21 minimum independent reporting-period requirements remain null and owner_review_required.
 - All 21 chronological validation states remain not_started.
@@ -22,31 +22,31 @@ This matrix is an owner review aid. It is not a policy change or approval record
 
 ## 2. Per-measure direction and comparability review
 
-“Higher score = adverse” and “Lower score = adverse” describe the proposed interpretation of the source-reported score, not the CMS star rating. Every direction remains proposed pending explicit owner decision.
+“Higher score = adverse” and “Lower score = adverse” describe the approved interpretation of the source-reported score, not the CMS star rating. The owner approved the exact 21-code mapping on 2026-12-13.
 
-| Measure | CMS measure | Resident group | Proposed adverse direction | Score unit / threshold unit | Current disposition | Definition, lifecycle, or history note | Owner direction decision |
+| Measure | CMS measure | Resident group | Approved adverse direction | Score unit / threshold unit | Current disposition | Definition, lifecycle, or history note | Owner direction decision |
 |---|---|---|---|---|---|---|---|
-| MDS 401 | Percentage of long stay residents whose need for help with daily activities has increased | Long Stay | Higher score = adverse *(proposed)* | percentage / percentage_points | Descriptive only | V16→V18 specification segment; do not join across boundary without explicit comparability evidence. | [ ] Accept / [ ] Revise |
-| MDS 404 | Percentage of long stay residents who lose too much weight | Long Stay | Higher score = adverse *(proposed)* | percentage / percentage_points | Descriptive only | V16/V18 lineage; reviewed numerator/exclusions were materially consistent, but repeated-period history remains inadequate. | [ ] Accept / [ ] Revise |
-| MDS 406 | Percentage of long stay residents with a catheter inserted and left in their bladder | Long Stay | Higher score = adverse *(proposed)* | percentage / percentage_points | Descriptive only | CMS V19 Appendix confirms catheter risk-adjustment Update ID 5 (specification 19.0), effective 2027-01-01; N026.03 remains unchanged. This is a risk-adjustment boundary, not a measure-definition transition. Historical crosswalk version remains V16/V18. | [ ] Accept / [ ] Revise |
-| MDS 407 | Percentage of long stay residents with a urinary tract infection | Long Stay | Higher score = adverse *(proposed)* | percentage / percentage_points | Descriptive only | No material lifecycle boundary identified in the reviewed project crosswalk; source-history evidence remains insufficient. | [ ] Accept / [ ] Revise |
-| MDS 408 | Percentage of long stay residents who have depressive symptoms | Long Stay | Higher score = adverse *(proposed)* | percentage / percentage_points | Descriptive only | No material lifecycle boundary identified in the reviewed project crosswalk; source-history evidence remains insufficient. | [ ] Accept / [ ] Revise |
-| MDS 409 | Percentage of long stay residents who were physically restrained | Long Stay | Higher score = adverse *(proposed)* | percentage / percentage_points | Suppressed | Scheduled NHQI removal effective 2027-01-01; historical-only after removal. | [ ] Accept / [ ] Revise |
-| MDS 410 | Percentage of long stay residents experiencing one or more falls with major injury | Long Stay | Higher score = adverse *(proposed)* | percentage / percentage_points | Suppressed | Legacy assessment-only measure transitions to hybrid Falls with Major Injury effective 2027-01-01; do not stitch legacy and hybrid series. Public reporting expected October 2027. | [ ] Accept / [ ] Revise |
-| MDS 415 | Percentage of long stay residents assessed and appropriately given the pneumococcal vaccine | Long Stay | Lower score = adverse *(proposed)* | percentage / percentage_points | Descriptive only | Long-stay pneumococcal main measure; do not confuse with the distinct vaccine component measure. | [ ] Accept / [ ] Revise |
-| MDS 430 | Percentage of short stay residents assessed and appropriately given the pneumococcal vaccine | Short Stay | Lower score = adverse *(proposed)* | percentage / percentage_points | Descriptive only | Short-stay pneumococcal main measure; do not confuse with the distinct component measure. | [ ] Accept / [ ] Revise |
-| MDS 434 | Percentage of short stay residents who newly received an antipsychotic medication | Short Stay | Higher score = adverse *(proposed)* | percentage / percentage_points | Descriptive only | Short-stay newly received antipsychotic medication; no material lifecycle break identified in reviewed crosswalk. | [ ] Accept / [ ] Revise |
-| MDS 451 | Percentage of long stay residents whose ability to walk independently worsened | Long Stay | Higher score = adverse *(proposed)* | percentage / percentage_points | Descriptive only | V16→V18 specification/risk-adjustment segment; V19 recalibration effective 2027-01-01. | [ ] Accept / [ ] Revise |
-| MDS 452 | Percentage of long stay residents who received an antianxiety or hypnotic medication | Long Stay | Higher score = adverse *(proposed)* | percentage / percentage_points | Descriptive only | Long-stay antianxiety/hypnotic medication; no material lifecycle break identified in reviewed crosswalk. | [ ] Accept / [ ] Revise |
-| MDS 454 | Percentage of long stay residents assessed and appropriately given the seasonal influenza vaccine | Long Stay | Lower score = adverse *(proposed)* | percentage / percentage_points | Descriptive only | Annual seasonal long-stay influenza measure. Keep annual; one repeated annual reporting-period check is not a trend history. | [ ] Accept / [ ] Revise |
-| MDS 472 | Percentage of short stay residents who were assessed and appropriately given the seasonal influenza vaccine | Short Stay | Lower score = adverse *(proposed)* | percentage / percentage_points | Suppressed | Annual seasonal short-stay influenza measure; scheduled NHQI removal effective 2027-01-01; keep historical-only. | [ ] Accept / [ ] Revise |
-| MDS 479 | Percentage of long stay residents with pressure ulcers | Long Stay | Higher score = adverse *(proposed)* | percentage / percentage_points | Descriptive only | V16→V18 specification/risk-adjustment segment; V19 recalibration effective 2027-01-01. | [ ] Accept / [ ] Revise |
-| MDS 480 | Percentage of long stay residents with new or worsened bowel or bladder incontinence | Long Stay | Higher score = adverse *(proposed)* | percentage / percentage_points | Descriptive only | V16→V18 specification/risk-adjustment segment; V19 recalibration effective 2027-01-01. | [ ] Accept / [ ] Revise |
-| MDS 481 | Percentage of long stay residents who received an antipsychotic medication | Long Stay | Higher score = adverse *(proposed)* | percentage / percentage_points | Suppressed | Legacy MDS-only to hybrid series boundary effective 2026-01-01; do not backcast or stitch the series. | [ ] Accept / [ ] Revise |
-| CLAIMS 521 | Percentage of short stay residents who were rehospitalized after a nursing home admission | Short Stay | Higher score = adverse *(proposed)* | percentage / percentage_points | Descriptive only | Claims family; reporting windows overlap and are not independent periods. Retain June 2025 claims specification lineage. | [ ] Accept / [ ] Revise |
-| CLAIMS 522 | Percentage of short stay residents who had an outpatient emergency department visit | Short Stay | Higher score = adverse *(proposed)* | percentage / percentage_points | Descriptive only | Claims family; reporting windows overlap and are not independent periods. Retain June 2025 ED-measure specification lineage. | [ ] Accept / [ ] Revise |
-| CLAIMS 551 | Number of hospitalizations per 1000 long-stay resident days | Long Stay | Higher score = adverse *(proposed)* | rate_per_1000_long_stay_resident_days / events_per_1000_long_stay_resident_days | Descriptive only | Claims rate per 1,000 long-stay resident days; overlapping windows are not independent. Published risk-standardized rate is not a raw count/exposure pair. | [ ] Accept / [ ] Revise |
-| CLAIMS 552 | Number of outpatient emergency department visits per 1000 long-stay resident days | Long Stay | Higher score = adverse *(proposed)* | rate_per_1000_long_stay_resident_days / events_per_1000_long_stay_resident_days | Descriptive only | Claims rate per 1,000 long-stay resident days; overlapping windows are not independent. Published risk-standardized rate is not a raw count/exposure pair. | [ ] Accept / [ ] Revise |
+| MDS 401 | Percentage of long stay residents whose need for help with daily activities has increased | Long Stay | Higher score = adverse *(approved 2026-12-13)* | percentage / percentage_points | Descriptive only | V16→V18 specification segment; do not join across boundary without explicit comparability evidence. | Approved by grouped owner decision (2026-12-13) |
+| MDS 404 | Percentage of long stay residents who lose too much weight | Long Stay | Higher score = adverse *(approved 2026-12-13)* | percentage / percentage_points | Descriptive only | V16/V18 lineage; reviewed numerator/exclusions were materially consistent, but repeated-period history remains inadequate. | Approved by grouped owner decision (2026-12-13) |
+| MDS 406 | Percentage of long stay residents with a catheter inserted and left in their bladder | Long Stay | Higher score = adverse *(approved 2026-12-13)* | percentage / percentage_points | Descriptive only | CMS V19 Appendix confirms catheter risk-adjustment Update ID 5 (specification 19.0), effective 2027-01-01; N026.03 remains unchanged. This is a risk-adjustment boundary, not a measure-definition transition. Historical crosswalk version remains V16/V18. | Approved by grouped owner decision (2026-12-13) |
+| MDS 407 | Percentage of long stay residents with a urinary tract infection | Long Stay | Higher score = adverse *(approved 2026-12-13)* | percentage / percentage_points | Descriptive only | No material lifecycle boundary identified in the reviewed project crosswalk; source-history evidence remains insufficient. | Approved by grouped owner decision (2026-12-13) |
+| MDS 408 | Percentage of long stay residents who have depressive symptoms | Long Stay | Higher score = adverse *(approved 2026-12-13)* | percentage / percentage_points | Descriptive only | No material lifecycle boundary identified in the reviewed project crosswalk; source-history evidence remains insufficient. | Approved by grouped owner decision (2026-12-13) |
+| MDS 409 | Percentage of long stay residents who were physically restrained | Long Stay | Higher score = adverse *(approved 2026-12-13)* | percentage / percentage_points | Suppressed | Scheduled NHQI removal effective 2027-01-01; historical-only after removal. | Approved by grouped owner decision (2026-12-13) |
+| MDS 410 | Percentage of long stay residents experiencing one or more falls with major injury | Long Stay | Higher score = adverse *(approved 2026-12-13)* | percentage / percentage_points | Suppressed | Legacy assessment-only measure transitions to hybrid Falls with Major Injury effective 2027-01-01; do not stitch legacy and hybrid series. Public reporting expected October 2027. | Approved by grouped owner decision (2026-12-13) |
+| MDS 415 | Percentage of long stay residents assessed and appropriately given the pneumococcal vaccine | Long Stay | Lower score = adverse *(approved 2026-12-13)* | percentage / percentage_points | Descriptive only | Long-stay pneumococcal main measure; do not confuse with the distinct vaccine component measure. | Approved by grouped owner decision (2026-12-13) |
+| MDS 430 | Percentage of short stay residents assessed and appropriately given the pneumococcal vaccine | Short Stay | Lower score = adverse *(approved 2026-12-13)* | percentage / percentage_points | Descriptive only | Short-stay pneumococcal main measure; do not confuse with the distinct component measure. | Approved by grouped owner decision (2026-12-13) |
+| MDS 434 | Percentage of short stay residents who newly received an antipsychotic medication | Short Stay | Higher score = adverse *(approved 2026-12-13)* | percentage / percentage_points | Descriptive only | Short-stay newly received antipsychotic medication; no material lifecycle break identified in reviewed crosswalk. | Approved by grouped owner decision (2026-12-13) |
+| MDS 451 | Percentage of long stay residents whose ability to walk independently worsened | Long Stay | Higher score = adverse *(approved 2026-12-13)* | percentage / percentage_points | Descriptive only | V16→V18 specification/risk-adjustment segment; V19 recalibration effective 2027-01-01. | Approved by grouped owner decision (2026-12-13) |
+| MDS 452 | Percentage of long stay residents who received an antianxiety or hypnotic medication | Long Stay | Higher score = adverse *(approved 2026-12-13)* | percentage / percentage_points | Descriptive only | Long-stay antianxiety/hypnotic medication; no material lifecycle break identified in reviewed crosswalk. | Approved by grouped owner decision (2026-12-13) |
+| MDS 454 | Percentage of long stay residents assessed and appropriately given the seasonal influenza vaccine | Long Stay | Lower score = adverse *(approved 2026-12-13)* | percentage / percentage_points | Descriptive only | Annual seasonal long-stay influenza measure. Keep annual; one repeated annual reporting-period check is not a trend history. | Approved by grouped owner decision (2026-12-13) |
+| MDS 472 | Percentage of short stay residents who were assessed and appropriately given the seasonal influenza vaccine | Short Stay | Lower score = adverse *(approved 2026-12-13)* | percentage / percentage_points | Suppressed | Annual seasonal short-stay influenza measure; scheduled NHQI removal effective 2027-01-01; keep historical-only. | Approved by grouped owner decision (2026-12-13) |
+| MDS 479 | Percentage of long stay residents with pressure ulcers | Long Stay | Higher score = adverse *(approved 2026-12-13)* | percentage / percentage_points | Descriptive only | V16→V18 specification/risk-adjustment segment; V19 recalibration effective 2027-01-01. | Approved by grouped owner decision (2026-12-13) |
+| MDS 480 | Percentage of long stay residents with new or worsened bowel or bladder incontinence | Long Stay | Higher score = adverse *(approved 2026-12-13)* | percentage / percentage_points | Descriptive only | V16→V18 specification/risk-adjustment segment; V19 recalibration effective 2027-01-01. | Approved by grouped owner decision (2026-12-13) |
+| MDS 481 | Percentage of long stay residents who received an antipsychotic medication | Long Stay | Higher score = adverse *(approved 2026-12-13)* | percentage / percentage_points | Suppressed | Legacy MDS-only to hybrid series boundary effective 2026-01-01; do not backcast or stitch the series. | Approved by grouped owner decision (2026-12-13) |
+| CLAIMS 521 | Percentage of short stay residents who were rehospitalized after a nursing home admission | Short Stay | Higher score = adverse *(approved 2026-12-13)* | percentage / percentage_points | Descriptive only | Claims family; reporting windows overlap and are not independent periods. Retain June 2025 claims specification lineage. | Approved by grouped owner decision (2026-12-13) |
+| CLAIMS 522 | Percentage of short stay residents who had an outpatient emergency department visit | Short Stay | Higher score = adverse *(approved 2026-12-13)* | percentage / percentage_points | Descriptive only | Claims family; reporting windows overlap and are not independent periods. Retain June 2025 ED-measure specification lineage. | Approved by grouped owner decision (2026-12-13) |
+| CLAIMS 551 | Number of hospitalizations per 1000 long-stay resident days | Long Stay | Higher score = adverse *(approved 2026-12-13)* | rate_per_1000_long_stay_resident_days / events_per_1000_long_stay_resident_days | Descriptive only | Claims rate per 1,000 long-stay resident days; overlapping windows are not independent. Published risk-standardized rate is not a raw count/exposure pair. | Approved by grouped owner decision (2026-12-13) |
+| CLAIMS 552 | Number of outpatient emergency department visits per 1000 long-stay resident days | Long Stay | Higher score = adverse *(approved 2026-12-13)* | rate_per_1000_long_stay_resident_days / events_per_1000_long_stay_resident_days | Descriptive only | Claims rate per 1,000 long-stay resident days; overlapping windows are not independent. Published risk-standardized rate is not a raw count/exposure pair. | Approved by grouped owner decision (2026-12-13) |
 
 ## 3. Decisions requested from the owner
 
@@ -54,7 +54,7 @@ This matrix is an owner review aid. It is not a policy change or approval record
 
 For each row, decide whether the proposed source-score orientation is accepted or requires correction. The source measure definition supports a direction interpretation, but CMS does not publish a universal direction field for this project-specific forecasting policy. Direction approval must be recorded per measure or as an explicitly scoped group decision that names every included code.
 
-**Proposed interpretation groups, not yet approved:**
+**Owner-approved interpretation groups (2026-12-13):**
 
 - Higher score is adverse: MDS 401, 404, 406, 407, 408, 409, 410, 434, 451, 452, 479, 480, 481; claims 521, 522, 551, 552.
 - Lower score is adverse: MDS 415, 430, 454, 472.
@@ -107,26 +107,26 @@ CMS announced MDS V19.0 on 2026-12-01 with an effective date of 2027-01-01. The 
 
 ## 4. Recommended review sequence
 
-1. Confirm/revise the proposed adverse direction for the 21 measures.
+1. **Complete:** the owner approved the exact adverse-direction mapping for all 21 measures on 2026-12-13.
 2. Resolve the PDC 406 V19 risk-adjustment mapping against CMS source documentation and synchronize the policy, boundary registry, tests, and evidence as needed.
 3. Keep numeric thresholds and minimum independent-period counts unresolved until their evidence method and validation design are demonstrably supportable.
 4. Retain 409, 410, 472, and 481 suppression/series separation unless authoritative lifecycle evidence changes.
-5. Only after separate owner approval of these policy choices should the project design a measure-specific chronological validation plan. TASK-0021 baseline forecasts remain a separate authorization and must not begin automatically when this review is completed.
+5. The direction decision is complete, but thresholds and minimum independent-period requirements remain unresolved. A measure-specific chronological validation plan and separate TASK-0021 authorization are still required before any forecast work.
 
 ## 4A. Independent reviewer synthesis (2026-12-13)
 
-This section records a technical recommendation, not an owner decision or a policy change.
+This subsection preserves the technical reviewer's recommendation; the subsequent owner decision is recorded in Section 5 and the linked acceptance evidence.
 
 ### Direction mapping
 
 The existing proposed orientation is consistent with the current CMS Provider Data Catalog descriptions reviewed for this handoff:
 
-- **Higher score is adverse (proposed):** MDS 401, 404, 406, 407, 408, 409, 410, 434, 451, 452, 479, 480, 481; claims 521, 522, 551, 552.
-- **Lower score is adverse (proposed):** MDS 415, 430, 454, 472.
+- **Higher score is adverse (approved):** MDS 401, 404, 406, 407, 408, 409, 410, 434, 451, 452, 479, 480, 481; claims 521, 522, 551, 552.
+- **Lower score is adverse (approved):** MDS 415, 430, 454, 472.
 
-CMS provides measure-specific interpretive text. The proposed source-score orientation is supported as a direction recommendation, not an owner-approved forecasting policy, quality rating, or clinical standard. See the [CMS Nursing Home Quality Measures PDC guidance](https://data.cms.gov/provider-data/topics/nursing-homes/quality-measures).
+CMS provides measure-specific interpretive text. The technical review supports the source-score direction interpretation. The owner has separately approved only the enumerated directions; this is not a quality rating, clinical standard, or forecast authorization. See the [CMS Nursing Home Quality Measures PDC guidance](https://data.cms.gov/provider-data/topics/nursing-homes/quality-measures).
 
-**Recommendation:** approve the exact enumerated mapping above, or revise individual codes. Until the owner records that decision, all direction_status values stay proposed_from_measure_definition.
+**Owner decision (2026-12-13):** approved the exact enumerated mapping above without code revisions. All 21 canonical `direction_status` values are now `approved`; see the linked owner acceptance evidence.
 
 ### Threshold method and values
 
@@ -155,12 +155,12 @@ See the [CMS V19.0 announcement](https://www.cms.gov/medicare/quality/nursing-ho
 
 ### Handoff disposition
 
-The technical reviewer finds the current direction proposal supportable, but finds no evidence to approve a numeric threshold, universal minimum independent-period count, or forecast eligibility. The canonical JSON remains unchanged: 17 descriptive_only, four suppressed, zero eligible. The owner decision table below remains pending. TASK-0021 is not authorized by this review.
+The technical reviewer found the direction mapping supportable. The owner has now approved that mapping, but no evidence supports a numeric threshold, universal minimum independent-period count, or forecast eligibility. The canonical policy records 21 approved directions, 17 descriptive_only, four suppressed, and zero eligible. TASK-0021 remains unauthorized.
 ## 5. Owner decision record (to be completed explicitly)
 
 | Decision | Owner disposition | Date / evidence |
 |---|---|---|
-| Proposed direction mapping | Pending — approve/revise by measure or explicit group | |
+| Source-score adverse direction mapping | **Approved** — exact grouped mapping accepted without revisions | 2026-12-13 · [owner acceptance evidence](../evidence/2026-12-13-task-0020-owner-direction-approval.md) |
 | PDC 406 V19 risk-adjustment discrepancy | Evidence verified and reconciled 2026-12-13; this does not approve direction, thresholds, history requirements, or forecast eligibility | CMS V19 Risk Adjustment Appendix; archive SHA-256 recorded in TASK-0020 evidence |
 | Meaningful-change threshold method(s) | Pending — no threshold values approved | |
 | Numeric meaningful-change thresholds | Pending — all 21 remain null | |
@@ -178,4 +178,4 @@ The technical reviewer finds the current direction proposal supportable, but fin
 - [CMS quality measure definitions](https://data.cms.gov/provider-data/topics/nursing-homes/quality-measures).
 - [CMS MDS Quality Measures and User Manuals](https://www.cms.gov/medicare/quality/nursing-home-improvement/quality-measures).
 
-This document does not alter source data, accepted DuckDB artifacts, runtime behavior, forecast eligibility, or any owner decision. No data acquisition, external transmission, model fitting, merge, promotion, deployment, or release is authorized.
+This document records the owner's source-score direction decision only. It does not alter source data or accepted DuckDB artifacts, or approve thresholds, history requirements, forecast eligibility, TASK-0021, data acquisition, external transmission, merge, promotion, deployment, or release.
