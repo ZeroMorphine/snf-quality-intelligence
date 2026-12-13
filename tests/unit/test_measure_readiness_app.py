@@ -1,0 +1,229 @@
+import sys
+from pathlib import Path
+from types import ModuleType
+
+import pytest
+from streamlit.testing.v1 import AppTest
+
+PAGE_PATH = Path(__file__).resolve().parents[2] / "pages" / "5_Measure_Readiness.py"
+AUDIT_MODULE = "snf_quality_intelligence.measure_coverage_audit"
+
+MDS_CODES = ("401", "404", "406", "407", "408", "409", "410", "415", "430", "434", "451", "452", "454", "472", "479", "480", "481")
+CLAIMS_CODES = ("521", "522", "551", "552")
+
+
+def _measure(family: str, code: str, *, empty: bool = False) -> dict:
+    resident_type = (
+        {"521": "Short Stay", "522": "Short Stay", "551": "Long Stay", "552": "Long Stay"}[code]
+        if family == "claims"
+        else ("Long Stay" if code not in {"430", "434"} else "Short Stay")
+    )
+    grains = (
+        {}
+        if empty
+        else (
+            {"claims_reporting_period": 3}
+            if family == "claims"
+            else (
+                {"mds_annual_period": 2}
+                if code in {"454", "472"}
+                else {
+                    "mds_quarter": 6,
+                    "mds_four_quarter_window": 3,
+                }
+            )
+        )
+    )
+    has_quarters = family == "mds" and code not in {"454", "472"} and not empty
+    return {
+        "source_family": family,
+        "measure_code": code,
+        "measure_label": f"Measure {code}",
+        "resident_type": resident_type,
+        "observation_summary": {
+            "total": sum(grains.values()),
+            "by_grain": grains,
+        },
+        "quarter_trajectory": {
+            "displayable_points": 6 if has_quarters else 0,
+            "connected_segments": 1 if has_quarters else 0,
+            "longest_consecutive_points": 6 if has_quarters else 0,
+            "specification_segments": 1 if has_quarters else 0,
+            "first_displayable_quarter": "2025Q1" if has_quarters else None,
+            "latest_displayable_quarter": "2026Q2" if has_quarters else None,
+            "display_state": (
+                "consecutive_quarter_segments_available"
+                if has_quarters
+                else "no_displayable_points"
+            ),
+        },
+        "forecast_disposition": "suppressed" if code in {"409", "410", "472", "481"} else "descriptive_only",
+        "direction_status": "proposed_from_measure_definition",
+        "meaningful_change_threshold": {"status": "owner_review_required", "value": None},
+        "history_requirement": {"status": "owner_review_required", "minimum_independent_periods": None},
+        "chronological_validation": {"status": "not_started"},
+    }
+
+
+def _report(*, unmapped: bool = False) -> dict:
+    measures = [_measure("mds", code) for code in MDS_CODES]
+    measures.extend(
+        _measure("claims", code, empty=(code == "552")) for code in CLAIMS_CODES
+    )
+    return {
+        "audit_status": "passed",
+        "database": {"unchanged": True},
+        "source_run": {"run_id": "test-run"},
+        "summary": {
+            "policy_measure_count": 21,
+            "measures_with_displayable_quarter_points": 15,
+            "connected_quarter_segments": 15,
+            "forecast_eligible_count": 0,
+            "unmapped_observation_keys": (
+                [{"source_family": "claims", "measure_code": "552", "resident_type": "Long Stay"}]
+                if unmapped
+                else []
+            ),
+        },
+        "measures": measures,
+        "specification_timeline": [
+            {
+                "event_type": "specification_boundary",
+                "measure_code": "401",
+                "effective_date": "2026-01-01",
+                "before": {"reference": "N028.03", "version": "V16"},
+                "after": {"reference": "N028.04", "version": "V18"},
+                "description": "Retain V16 and V18 segments separately.",
+                "source": "config/measure_specification_boundaries.json",
+            },
+            {
+                "event_type": "measure_lifecycle",
+                "measure_code": "410",
+                "effective_date": "2027-01-01",
+                "status": "scheduled_hybrid_respecification",
+                "description": "Do not carry legacy series into the hybrid measure.",
+                "source": "config/measure_deterioration_policy.json",
+            },
+        ],
+    }
+
+
+def _install_audit(monkeypatch, report: dict | None = None, *, error: Exception | None = None) -> list:
+    calls = []
+    module = ModuleType(AUDIT_MODULE)
+
+    def audit(database_path: str) -> dict:
+        calls.append(database_path)
+        if error is not None:
+            raise error
+        return report if report is not None else _report()
+
+    module.audit_measure_coverage = audit
+    monkeypatch.setitem(sys.modules, AUDIT_MODULE, module)
+    return calls
+
+
+def _render_page() -> AppTest:
+    if not PAGE_PATH.is_file():
+        pytest.fail("Measure Readiness page has not been implemented")
+    return AppTest.from_file(PAGE_PATH).run()
+
+
+def test_requires_explicit_database_configuration(monkeypatch) -> None:
+    monkeypatch.delenv("SNF_QUALITY_DATABASE", raising=False)
+    calls = _install_audit(monkeypatch)
+
+    app = _render_page()
+
+    assert not app.exception
+    assert any("SNF_QUALITY_DATABASE" in item.value for item in app.error)
+    assert calls == []
+
+
+def test_renders_all_policy_rows_and_summary_metrics(monkeypatch) -> None:
+    monkeypatch.setenv("SNF_QUALITY_DATABASE", "/tmp/accepted-trends.duckdb")
+    _install_audit(monkeypatch)
+
+    app = _render_page()
+
+    assert not app.exception
+    assert app.title[0].value == "Measure Readiness"
+    metrics = {item.label: item.value for item in app.metric}
+    assert metrics == {
+        "Configured measures": "21",
+        "Measures with quarter points": "15",
+        "Connected descriptive segments": "15",
+        "Forecast-eligible measures": "0",
+    }
+    matrix = app.dataframe[0].value
+    assert len(matrix) == 21
+    assert "552" in set(matrix["Measure code"])
+    empty_row = matrix.loc[matrix["Measure code"] == "552"].iloc[0]
+    assert empty_row["Canonical observations"] == 0
+    assert empty_row["Claims reporting periods"] == 0
+
+
+def test_keeps_native_observation_grains_and_policy_gates_separate(monkeypatch) -> None:
+    monkeypatch.setenv("SNF_QUALITY_DATABASE", "/tmp/accepted-trends.duckdb")
+    _install_audit(monkeypatch)
+
+    app = _render_page()
+
+    assert not app.exception
+    matrix = app.dataframe[0].value
+    assert {
+        "MDS quarter observations",
+        "Rolling four-quarter windows",
+        "Annual MDS periods",
+        "Claims reporting periods",
+        "Quarter display state",
+        "Forecast disposition",
+        "Direction status",
+        "Threshold status",
+        "History status",
+        "Chronological validation",
+    } <= set(matrix.columns)
+    row = matrix.loc[matrix["Measure code"] == "401"].iloc[0]
+    assert row["MDS quarter observations"] == 6
+    assert row["Rolling four-quarter windows"] == 3
+    assert row["Annual MDS periods"] == 0
+    assert row["Claims reporting periods"] == 0
+    assert row["Forecast disposition"] == "descriptive_only"
+    assert row["Threshold status"] == "owner_review_required"
+    assert row["History status"] == "owner_review_required"
+    assert row["Chronological validation"] == "not_started"
+    assert any("not currently forecast-eligible" in item.value.lower() for item in app.info)
+
+
+def test_renders_each_specification_and_lifecycle_event(monkeypatch) -> None:
+    monkeypatch.setenv("SNF_QUALITY_DATABASE", "/tmp/accepted-trends.duckdb")
+    _install_audit(monkeypatch)
+
+    app = _render_page()
+
+    assert not app.exception
+    timeline = app.dataframe[1].value
+    assert len(timeline) == 2
+    assert set(timeline["Effective date"]) == {"2026-01-01", "2027-01-01"}
+    assert any("N028.03 (V16) → N028.04 (V18)" == value for value in timeline["Specification change"])
+    assert "scheduled_hybrid_respecification" in set(timeline["Status"])
+
+
+def test_warns_for_unmapped_observation_keys(monkeypatch) -> None:
+    monkeypatch.setenv("SNF_QUALITY_DATABASE", "/tmp/accepted-trends.duckdb")
+    _install_audit(monkeypatch, _report(unmapped=True))
+
+    app = _render_page()
+
+    assert not app.exception
+    assert any("claims / 552 / Long Stay" in item.value for item in app.warning)
+
+
+def test_shows_audit_error_without_traceback(monkeypatch) -> None:
+    monkeypatch.setenv("SNF_QUALITY_DATABASE", "/tmp/invalid.duckdb")
+    _install_audit(monkeypatch, error=ValueError("TASK-0014 metadata validation failed"))
+
+    app = _render_page()
+
+    assert not app.exception
+    assert any("TASK-0014 metadata validation failed" in item.value for item in app.error)
