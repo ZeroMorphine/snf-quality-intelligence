@@ -3,7 +3,7 @@
 **Branch:** `phase-0/task-0014b-measure-readiness-presentation`  
 **Base:** `phase-0/task-0014a-measure-coverage-audit` at `a5019ad08eef9f34acb1f7ed51664d18d887dd63`  
 **Draft PR:** [#22](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/22), stacked on PR #21  
-**Status:** Page, tests, and GitHub CI verification complete; live Codespaces verification and owner acceptance pending.
+**Status:** Page, tests, GitHub CI, Codespaces Streamlit startup, full suite, Ruff, lock check, and diff check complete; visual content review, post-launch database hash, and owner acceptance pending.
 
 ## Goal and implementation decision
 
@@ -83,9 +83,12 @@ The final GitHub Actions test run also exercises the prior audit, dashboard, exp
 
 - [x] GitHub Actions run [49143354228](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49143354228), Python 3.12.16: **324 passed in 12.17 seconds**; Ruff: **All checks passed**. This run covered the first eight-test version before the final test-only refinement proving same-date events.
 - [x] GitHub Actions run [49143783961](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49143783961) verified the documentation-updated branch head `a40323edbf838478d72f6b2851dc26888e398ffa`: Python 3.12.16, 324 passed in 12.04 seconds, Ruff all checks passed.
-- [ ] Codespaces full-suite run against the current branch.
-- [ ] Live Streamlit page launch using the existing accepted TASK-0014 database, with database SHA-256 before/after unchanged.
-- [ ] `uv lock --check` and `git diff --check` in Codespaces.
+- [x] Codespaces full suite on Python 3.12: **324 passed in 13.41 seconds**.
+- [x] Streamlit app startup in Codespaces using the accepted external TASK-0014 database; Uvicorn started on port 8501 and was stopped cleanly. The pasted console output does not demonstrate browser navigation or visual verification of the matrix/timeline.
+- [x] `uv lock --check` completed successfully (42 packages resolved; 40 checked during sync).
+- [x] `git diff --check` completed with no output/errors.
+- [ ] Visually inspect the Measure Readiness page and confirm all 21 rows, native-grain columns, policy gates, and specification/lifecycle timeline.
+- [ ] Record the post-launch DuckDB SHA-256 and compare it with the pre-launch hash `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`.
 - [ ] Owner review and acceptance.
 
 Commands for the Codespaces live check:
