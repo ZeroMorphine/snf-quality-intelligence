@@ -114,6 +114,16 @@ GitHub Actions run [49141294948](https://github.com/ZeroMorphine/snf-quality-int
 
 TASK-0014A remains descriptive-only. It does not set a minimum history count, change TASK-0020 gate states, approve deterioration classifications or forecasts, alter the accepted database, acquire data, or transmit data to Hex. TASK-0007 owner review and TASK-0020 policy approvals remain open; TASK-0021 is still gated. PR #21 remains draft and unmerged pending owner review.
 
+### Descriptive dashboard follow-up: TASK-0014B — Measure Readiness
+
+The new **Measure Readiness** Streamlit page presents the TASK-0014A coverage audit as a per-measure matrix and specification/lifecycle timeline. It calls the existing `audit_measure_coverage()` function against the explicitly configured `SNF_QUALITY_DATABASE`; the audit remains the sole source of coverage counts and policy-gate states. The page includes all 21 measure policies, distinct native-grain counts (quarterly, rolling four-quarter, annual, and claims), descriptive segment metadata, forecast-gate fields, unmapped-key warnings, timeline events, and a fail-closed error if the database SHA-256 changes during the audit.
+
+The existing **Quality Measures** page remains the place to inspect source-reported values, selectable quarterly trajectories, annual/rolling/claims observations, and source lineage. TASK-0014B adds no duplicate chart logic, SQL, caching, dependency, or data abstraction.
+
+GitHub Actions run [49143354228](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49143354228) passed the Python 3.12.16 full suite (**324 tests**) and Ruff. A follow-up regression tightened the timeline test to retain separate specification and lifecycle events sharing an effective date; the latest head verification is tracked in the TASK-0014B evidence and PR. Live Codespaces rendering against the accepted external TASK-0014 DuckDB, `uv lock --check`, and `git diff --check` remain pending.
+
+TASK-0014B is presentation-only. It does not alter the accepted database, acquire or refresh CMS data, change TASK-0020 policy, authorize forecasts, or transmit project data to Hex. TASK-0007 and TASK-0020 owner gates remain unchanged. Implementation branch: `phase-0/task-0014b-measure-readiness-presentation`; [design](docs/superpowers/specs/2026-12-13-task-0014b-measure-readiness-presentation-design.md) · [plan](docs/superpowers/plans/2026-12-13-task-0014b-measure-readiness-presentation.md) · [evidence](docs/superpowers/evidence/2026-12-13-task-0014b-measure-readiness-presentation.md) · [Draft PR #22](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/22), stacked on PR #21 and still open/unmerged.
+
 TASK-0011's remote feature-branch/evidence integration and owner-acceptance status remains separately recorded as unresolved in the task checklist. Do not silently close it.
 
 ## Forward roadmap
