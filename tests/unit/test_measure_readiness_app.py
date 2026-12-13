@@ -307,7 +307,7 @@ def test_leadership_summary_explains_history_and_forecast_gates(monkeypatch) -> 
         "6 quarterly MDS results; 3 rolling four-quarter windows"
     )
     assert row["Quarterly display"] == (
-        "6 quarterly results in 2 separate runs (2025Q1–2026Q2)"
+        "6 quarterly results; 2 continuous runs (2025Q1–2026Q2)"
     )
     assert row["Forecast use"] == "Descriptive only"
 
@@ -336,6 +336,36 @@ def test_leadership_summary_explains_history_and_forecast_gates(monkeypatch) -> 
     assert "not independent reporting periods" in guide
     assert "annual results stay annual" in guide
     assert "claims date ranges may overlap" in guide
+
+
+def test_leadership_summary_handles_isolated_quarterly_points(monkeypatch) -> None:
+    monkeypatch.setenv("SNF_QUALITY_DATABASE", "/tmp/accepted-trends.duckdb")
+    report = _report()
+    isolated = next(
+        item for item in report["measures"] if item["measure_code"] == "401"
+    )
+    isolated["observation_summary"]["by_grain"]["mds_quarter"] = 1
+    isolated["observation_summary"]["total"] = 4
+    isolated["quarter_trajectory"].update(
+        {
+            "displayable_points": 1,
+            "connected_segments": 0,
+            "longest_consecutive_points": 1,
+            "first_displayable_quarter": "2026Q2",
+            "latest_displayable_quarter": "2026Q2",
+            "display_state": "single_point_only",
+        }
+    )
+    _install_audit(monkeypatch, report)
+
+    app = _render_page()
+
+    assert not app.exception
+    leadership = app.dataframe[0].value
+    row = leadership.loc[leadership["Measure code"] == "401"].iloc[0]
+    assert row["Quarterly display"] == (
+        "1 quarterly result; no continuous run (2026Q2)"
+    )
 
 
 def test_warns_for_unmapped_observation_keys(monkeypatch) -> None:
