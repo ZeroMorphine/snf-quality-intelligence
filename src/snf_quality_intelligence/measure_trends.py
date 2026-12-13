@@ -219,6 +219,9 @@ def build_measure_trend_report(
                 )
             )
             overlaps = _overlapping_periods(observations)
+            for observation in observations:
+                observation["period_start"] = observation["period_start"].isoformat()
+                observation["period_end"] = observation["period_end"].isoformat()
             measure_series[family].append(
                 {
                     "source_family": family,
@@ -243,11 +246,26 @@ def build_measure_trend_report(
         "archive_inventory": archive_inventory,
         "measure_series": measure_series,
         "interpretation_limits": [
-            "Archive vintages and processing dates are publication metadata, not independent measure observations.",
-            "Only exact reporting-period keys are grouped; collection intervals are never substituted for published Measure Period.",
-            "Overlapping reporting windows are flagged and must not be treated as independent observations.",
-            "A stable value means only that the selected published score is nonblank and unchanged across the captured snapshots.",
-            "No score direction, deterioration threshold, statistical trend, forecast, or forecast eligibility is inferred.",
+            (
+                "Archive vintages and processing dates are publication metadata, "
+                "not independent measure observations."
+            ),
+            (
+                "Only exact reporting-period keys are grouped; collection intervals "
+                "are never substituted for published Measure Period."
+            ),
+            (
+                "Overlapping reporting windows are flagged and must not be treated "
+                "as independent observations."
+            ),
+            (
+                "A stable value means only that the selected published score is "
+                "nonblank and unchanged across the captured snapshots."
+            ),
+            (
+                "No score direction, deterioration threshold, statistical trend, "
+                "forecast, or forecast eligibility is inferred."
+            ),
         ],
     }
 

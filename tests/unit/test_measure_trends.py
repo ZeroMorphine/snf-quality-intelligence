@@ -172,6 +172,7 @@ def test_same_period_publications_form_one_stable_observation(
     observation = series["observations"][0]
     assert observation["primary_value"] == "11.5"
     assert observation["value_status"] == "stable"
+    assert json.loads(json.dumps(report, sort_keys=True))["target_ccn"] == CCN
     assert [item["vintage"] for item in observation["publication_snapshots"]] == [
         "2026-06-24",
         "2026-08-26",
