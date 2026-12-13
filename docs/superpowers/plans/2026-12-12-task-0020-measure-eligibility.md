@@ -72,6 +72,7 @@ TASK-0020 is technically complete only when the 21-policy contract is validated,
 
 - Final code/policy verification head: `dd08aad36e768a713aeb6d772d986b230442ce22`.
 - GitHub Actions run [49073243507](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49073243507): `uv sync --dev` passed; `uv run pytest`: **308 passed**; `uv run ruff check .`: **All checks passed**.
+- Consolidated branch-head verification after the two-commit history cleanup and README review-PR link: [run 49073741398](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49073741398), head `ed277eeb4ab4844c1fa8fca1ac17de65d056411e`, **308 passed** and Ruff passed.
 - The current branch has subsequent documentation-only commits for the statistical-method guidance and TASK-0020 evidence report. No Python, test, config, dependency, or data files changed after the verified code/policy head.
 - No dedicated focused-only test invocation was performed; the full CI suite collected and executed `tests/unit/test_measure_eligibility.py`.
 - Local `git diff --check` was not available in this connector-only execution. Changed file contents were inspected; this limitation is recorded rather than implying that command ran.
