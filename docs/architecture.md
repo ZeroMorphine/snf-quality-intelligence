@@ -6,7 +6,7 @@ The data foundation and descriptive analytics phases have task-specific completi
 
 **TASK-0020 technical implementation is complete** on `phase-0/task-0020-measure-eligibility`; owner review of proposed directions/thresholds remains pending. The 21-policy contract includes 17 descriptive-only and four suppressed measures, zero forecast-eligible. All numeric thresholds and minimum independent-history counts remain unresolved; chronological validation is not started. GitHub Actions run 49073243507 passed 308 tests and Ruff. The canonical policy is `config/measure_deterioration_policy.json`; evidence is in `docs/superpowers/evidence/2026-12-12-task-0020-measure-eligibility.md`.
 
-TASK-0007 historical feasibility findings and per-measure direction/threshold policy still require owner review before TASK-0021 forecast implementation. TASK-0011 owner acceptance/evidence integration remains separately unresolved. See README.md, tasks/plan.md, and tasks/todo.md for the project-wide roadmap and gates.
+The bounded TASK-0007 three-vintage historical-feasibility assessment was owner-accepted on 2026-12-13 for its sampled archives and documented limitations only. TASK-0020 policy approval remains separate and pending. TASK-0021 remains gated on owner-approved per-measure direction/threshold/history decisions, sufficient independent comparable history after definition, lifecycle, and risk-adjustment boundaries, and measure-specific chronological evaluation design. TASK-0011 owner acceptance/evidence integration remains separately unresolved. See README.md, tasks/plan.md, and tasks/todo.md for the project-wide roadmap and gates.
 
 ## Architectural principles
 
