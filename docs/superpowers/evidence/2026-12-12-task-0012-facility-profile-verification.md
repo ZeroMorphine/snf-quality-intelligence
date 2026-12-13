@@ -100,6 +100,6 @@ No P1 or P2 datasets were acquired. No application code, schema, ingestion path,
 
 The current CMS Provider Information record reconciles with the retained facility profile for all approved mapped fields. Evidence files passed SHA-256 integrity checks and record-identity validation.
 
-**TASK-0012 owner acceptance remains pending.**
+**TASK-0012 owner acceptance: ACCEPTED on 2026-12-12.**
 
 TASK-0013 must not begin until TASK-0012 is accepted and closed. Acquisition of the P1 State/US Averages source (`xcdc-v8bm`) requires separate explicit owner authorization.
