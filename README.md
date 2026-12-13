@@ -74,7 +74,7 @@ TASK-0020 defines the policy and fail-closed rules for the 21 currently crosswal
 - [Technical evidence and limitations](docs/superpowers/evidence/2026-12-12-task-0020-measure-eligibility.md).
 - [Owner policy review matrix](docs/superpowers/reviews/2026-12-13-task-0020-owner-policy-review-matrix.md) — records owner approval of the exact 21-measure source-score direction mapping on 2026-12-13; threshold, history, and validation gates remain open.
 - [Owner direction approval evidence](docs/superpowers/evidence/2026-12-13-task-0020-owner-direction-approval.md) — exact grouped decision and exclusions.
-- [Draft review PR #20](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/20) — open and unmerged; technical completion does not imply owner policy approval.
+- [TASK-0020 feature-branch PR #20](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/20) — owner-approved source-score directions are recorded in the canonical policy; thresholds, minimum-history requirements, chronological validation, and TASK-0021 authorization remain open. Any merge is limited to the existing TASK-0019 feature-branch base, not `main`.
 
 Current policy state after the owner's direction decision:
 
