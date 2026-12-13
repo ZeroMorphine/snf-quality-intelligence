@@ -8,7 +8,25 @@ from streamlit.testing.v1 import AppTest
 PAGE_PATH = Path(__file__).resolve().parents[2] / "pages" / "5_Measure_Readiness.py"
 AUDIT_MODULE = "snf_quality_intelligence.measure_coverage_audit"
 
-MDS_CODES = ("401", "404", "406", "407", "408", "409", "410", "415", "430", "434", "451", "452", "454", "472", "479", "480", "481")
+MDS_CODES = (
+    "401",
+    "404",
+    "406",
+    "407",
+    "408",
+    "409",
+    "410",
+    "415",
+    "430",
+    "434",
+    "451",
+    "452",
+    "454",
+    "472",
+    "479",
+    "480",
+    "481",
+)
 CLAIMS_CODES = ("521", "522", "551", "552")
 
 
@@ -57,10 +75,15 @@ def _measure(family: str, code: str, *, empty: bool = False) -> dict:
                 else "no_displayable_points"
             ),
         },
-        "forecast_disposition": "suppressed" if code in {"409", "410", "472", "481"} else "descriptive_only",
+        "forecast_disposition": (
+            "suppressed" if code in {"409", "410", "472", "481"} else "descriptive_only"
+        ),
         "direction_status": "proposed_from_measure_definition",
         "meaningful_change_threshold": {"status": "owner_review_required", "value": None},
-        "history_requirement": {"status": "owner_review_required", "minimum_independent_periods": None},
+        "history_requirement": {
+            "status": "owner_review_required",
+            "minimum_independent_periods": None,
+        },
         "chronological_validation": {"status": "not_started"},
     }
 
@@ -108,7 +131,12 @@ def _report(*, unmapped: bool = False) -> dict:
     }
 
 
-def _install_audit(monkeypatch, report: dict | None = None, *, error: Exception | None = None) -> list:
+def _install_audit(
+    monkeypatch,
+    report: dict | None = None,
+    *,
+    error: Exception | None = None,
+) -> list:
     calls = []
     module = ModuleType(AUDIT_MODULE)
 
@@ -193,7 +221,10 @@ def test_keeps_native_observation_grains_and_policy_gates_separate(monkeypatch) 
     assert row["Threshold status"] == "owner_review_required"
     assert row["History status"] == "owner_review_required"
     assert row["Chronological validation"] == "not_started"
-    assert any("no measures are currently forecast-eligible" in item.value.lower() for item in app.info)
+    assert any(
+        "no measures are currently forecast-eligible" in item.value.lower()
+        for item in app.info
+    )
 
 
 def test_renders_each_specification_and_lifecycle_event(monkeypatch) -> None:
@@ -206,7 +237,10 @@ def test_renders_each_specification_and_lifecycle_event(monkeypatch) -> None:
     timeline = app.dataframe[1].value
     assert len(timeline) == 2
     assert set(timeline["Effective date"]) == {"2026-01-01", "2027-01-01"}
-    assert any("N028.03 (V16) → N028.04 (V18)" == value for value in timeline["Specification change"])
+    assert any(
+        "N028.03 (V16) → N028.04 (V18)" == value
+        for value in timeline["Specification change"]
+    )
     assert "scheduled_hybrid_respecification" in set(timeline["Status"])
 
 
