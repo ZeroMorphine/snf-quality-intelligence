@@ -1,6 +1,6 @@
 # TASK-0012 — Facility Profile Verification Evidence
 
-**Status:** Verification passed; owner acceptance pending
+**Status:** Technical verification passed; owner accepted on 2026-12-12
 **Verification date:** 2026-12-12
 **Facility:** Bethel Home — Miravida Living
 **CMS Certification Number (CCN):** `525554`
