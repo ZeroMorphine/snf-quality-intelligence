@@ -3,19 +3,19 @@
 **Prepared:** 2026-12-13 (America/Chicago)  
 **Repository:** `ZeroMorphine/snf-quality-intelligence`  
 **Target:** Bethel Home — Miravida Living, Oshkosh, Wisconsin (CCN `525554`)  
-**Status:** Owner acceptance recorded 2026-12-13 for TASK-0007's bounded three-vintage historical-feasibility assessment only. TASK-0020 policy approvals and TASK-0021 forecasting remain gated.
+**Status:** TASK-0007's bounded three-vintage historical-feasibility assessment was owner-accepted on 2026-12-13. The owner subsequently approved TASK-0020's exact source-score direction mapping for all 21 measures on 2026-12-13. Numeric thresholds, minimum independent-period requirements, chronological validation, and TASK-0021 authorization remain gated. See the [direction approval evidence](../evidence/2026-12-13-task-0020-owner-direction-approval.md).
 
 ## Purpose and decision order
 
-TASK-0007's bounded historical-feasibility review is complete. On 2026-12-13, the owner accepted the assessment for the three-vintage scope and stated limitations only. The next governance gate is separate owner review of the TASK-0020 measure-level policy.
+TASK-0007's bounded historical-feasibility review is complete and accepted within its three-vintage scope and limitations. The owner has separately approved the exact TASK-0020 source-score direction mapping for all 21 measures. The remaining TASK-0020 governance work is evidence-supported numeric thresholds and minimum independent-period requirements; chronological validation and TASK-0021 authorization are subsequent gates.
 
 TASK-0007 and TASK-0020 are separate decisions:
 
 1. **TASK-0007:** Is the historical-comparability assessment accurate and complete for the stated three-vintage sample?
-2. **TASK-0020:** Are the proposed per-measure adverse directions, meaningful-change thresholds, and minimum independent-period rules approved?
+2. **TASK-0020:** The adverse-direction mapping is approved. Are the evidence-supported meaningful-change thresholds and minimum independent-period rules supportable and approvable?
 3. **TASK-0021:** Baseline forecasting may be designed only after the required owner decisions, enough comparable independent history, and a measure-specific chronological evaluation plan exist.
 
-Accepting TASK-0007 does not approve TASK-0020 policy, establish forecast eligibility, or authorize TASK-0021.
+Accepting TASK-0007 did not itself approve TASK-0020 policy. The separate source-score direction approval is recorded in the owner decision evidence. Neither acceptance nor direction approval establishes forecast eligibility or authorizes TASK-0021.
 
 ## Gate 1 — TASK-0007 bounded comparability review
 
@@ -89,7 +89,7 @@ An acceptance would mean:
 
 This closes the TASK-0007 owner-review checkpoint for the documented evidence scope. It does not approve or imply any TASK-0020 policy choices, forecast eligibility, model work, new data acquisition, or ingestion.
 
-## Gate 2 — TASK-0020 per-measure policy review (after Gate 1)
+## Gate 2 — TASK-0020 per-measure policy review and subsequent owner decision
 
 The canonical source is [config/measure_deterioration_policy.json](../../config/measure_deterioration_policy.json), not this summary.
 
@@ -98,23 +98,23 @@ Current technical state:
 | Policy dimension | Current state |
 |---|---|
 | Measure policies | 21: 17 `descriptive_only`, 4 `suppressed` |
-| Proposed adverse direction | 17 `higher_is_worse`; 4 `lower_is_worse` |
-| Direction approval | All remain proposed from CMS measure meaning; none owner-approved |
+| Owner-approved adverse direction | 17 `higher_is_worse`; 4 `lower_is_worse` |
+| Direction approval | All 21 approved by the owner on 2026-12-13; see [decision evidence](../evidence/2026-12-13-task-0020-owner-direction-approval.md) |
 | Meaningful-change thresholds | 0 numeric thresholds approved; all remain unresolved |
 | Minimum independent history | 0 requirements approved; all remain unresolved |
 | Chronological validation | `not_started` for all |
 | Forecast eligibility | 0 measures |
 
-Proposed direction mapping for owner review:
+Owner-approved source-score direction mapping (2026-12-13):
 
 - **Higher is worse:** MDS 401, 404, 406, 407, 408, 409, 410, 434, 451, 452, 479, 480, 481; claims 521, 522, 551, 552.
 - **Lower is worse:** MDS vaccination measures 415, 430, 454, 472.
 
-Direction remains a proposal, including for lifecycle-suppressed measures. It is not a forecast approval or a statement about an individual resident.
+The mapping is an owner-approved source-score interpretation, including for lifecycle-suppressed measures. It is not a forecast approval or a statement about an individual resident.
 
 The owner review should consider these items separately:
 
-1. **Direction:** approve or revise each measure's proposed adverse direction against its CMS definition and resident population.
+1. **Direction (complete):** the owner approved the exact grouped mapping enumerated above against the source measure definitions and resident populations. No code revisions were requested.
 2. **Meaningful change:** determine an evidence-based, measure-specific method and threshold in the correct unit. Percentage measures use percentage points; claims 551 and 552 use events per 1,000 long-stay resident days. Do not insert arbitrary values solely to make a model eligible.
 3. **Minimum history:** define a minimum number of *distinct, comparable reporting periods* tied to forecast horizon and intended use. Do not count archive vintages, overlapping rolling windows, or multiple quarter cells derived from one four-quarter period as independent periods.
 4. **Chronological validation:** approve a walk-forward or expanding-window design with a measure-appropriate baseline and chronological holdouts before fitting or evaluating any candidate.
