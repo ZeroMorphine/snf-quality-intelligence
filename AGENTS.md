@@ -32,4 +32,4 @@
 
 ## Current phase gate
 
-**Phase 3 — data foundation is active.** TASK-0007's bounded historical feasibility assessment, TASK-0008's immutable acquisition, and TASK-0009's offline validation are complete. TASK-0010 Silver implementation and live verification were owner-accepted on 2026-12-11. TASK-0011 DuckDB analytical storage is owner-authorized on its dedicated feature branch. Work remains limited to the four approved P0 sources and public facility-level data. Predictive work, P1/P2 source expansion, and dashboards remain separately gated.
+**Phase 3 — data foundation is active.** TASK-0007's bounded historical feasibility assessment, TASK-0008's immutable acquisition, and TASK-0009's offline validation are complete. TASK-0010 Silver implementation and live verification were owner-accepted on 2026-12-11. TASK-0011 DuckDB analytical storage was owner-accepted on 2026-12-12 after CI and four-build live reproducibility verification. The four approved P0 sources and public facility-level data remain the only data scope for the completed data-foundation work. Predictive work, P1/P2 source expansion, and dashboards remain separately gated.

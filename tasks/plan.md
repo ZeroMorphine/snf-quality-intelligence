@@ -44,11 +44,11 @@ Tasks are maintained in [todo.md](todo.md).
 - [x] TASK-0008: Implemented and live-verified immutable acquisition and manifests for the four owner-approved P0 sources only. Preserve exact raw metadata/page responses, hashes, request URLs, release metadata, row counts, schema, CCN filter results, processing dates, and validation warnings. Store snapshots outside Git. Evidence: [CMS_INGESTION.md](../docs/CMS_INGESTION.md).
 - [x] TASK-0009: Completed offline validation of the four owner-approved P0 snapshots before normalization. Owner-authorized implementation and Codespaces verification passed; 17 focused tests, 43 full-suite tests, Ruff, zero-error snapshot validation, and before/after SHA-256 immutability comparison are recorded. Additional CMS fields remain visible warnings. See [CMS snapshot validation](../docs/superpowers/plans/2026-12-11-task-0009-cms-snapshot-validation.md) and [CMS ingestion evidence](../docs/CMS_INGESTION.md).
 - [x] TASK-0010: Owner-accepted Silver implementation and live verification for the four approved P0 sources; 69 records, verified lineage/integrity, deterministic outputs, immutable Bronze, 22 focused tests, and 65 full-suite tests. [Acceptance record](../docs/superpowers/plans/2026-12-11-task-0010-silver-layer-contract.md).
-- [ ] TASK-0011: Owner-authorized DuckDB analytical store, Silver ingestion, schema and key constraints, Provider join integrity, interval coverage diagnostics, and atomic publication. Plan: [TASK-0011 implementation plan](../docs/superpowers/plans/2026-12-11-task-0011-duckdb-analytical-store.md).
-- **Checkpoint:** TASK-0010 is owner-accepted. TASK-0011 proceeds on its dedicated feature branch; predictive development and P1/P2 expansion remain gated.
+- [x] TASK-0011: Owner-accepted DuckDB analytical store, four-source Silver ingestion, schema/key constraints, Provider integrity, interval diagnostics, atomic publication, and four-build live logical reproducibility. [Acceptance record](../docs/superpowers/plans/2026-12-11-task-0011-duckdb-analytical-store.md).
+- **Checkpoint:** TASK-0010 and TASK-0011 are owner-accepted. TASK-0011's four-source analytical store is complete; descriptive analytics tasks proceed under their own task scope. Predictive development and P1/P2 expansion remain gated.
 
 ### Phase 4 — Descriptive analytics
-- TASK-0012: Verify facility profile.
+- [x] TASK-0012: Owner-accepted facility profile verification; 12 mapped CMS Provider Information fields matched (12/12), zero differences, and evidence integrity checks passed. [Verification evidence](../docs/superpowers/evidence/2026-12-12-task-0012-facility-profile-verification.md).
 - TASK-0013: Build Wisconsin and U.S. benchmark calculations.
 - TASK-0014: Build measure-specific descriptive trend engine.
 - **Checkpoint:** analytical outputs independently tested and source-linked.

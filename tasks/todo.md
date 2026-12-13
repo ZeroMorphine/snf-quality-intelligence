@@ -20,10 +20,10 @@
 - [x] TASK-0008: Immutable acquisition and manifests for four owner-approved P0 sources.
 - [x] TASK-0009: Offline schema and data-quality validation; Codespaces verification, lint, full tests, zero-error snapshot validation, and raw-file hash immutability evidence accepted.
 - [x] TASK-0010: Silver implementation, retained-snapshot verification, and owner acceptance complete; 22 focused tests, 65 full-suite tests, Ruff, and diff check passed. See [acceptance record](../docs/superpowers/plans/2026-12-11-task-0010-silver-layer-contract.md).
-- [ ] TASK-0011: Owner-authorized — implement DuckDB analytical store and join-integrity checks. See [implementation plan](../docs/superpowers/plans/2026-12-11-task-0011-duckdb-analytical-store.md).
+- [x] TASK-0011: Owner-accepted — DuckDB analytical store, join-integrity checks, and four-build live logical reproducibility complete. See [acceptance record](../docs/superpowers/plans/2026-12-11-task-0011-duckdb-analytical-store.md).
 
 ## Phase 4 — Descriptive analytics
-- [ ] TASK-0012: Verify facility profile.
+- [x] TASK-0012: Owner-accepted facility profile verification; 12 mapped CMS Provider Information fields matched (12/12), zero differences, source-record identity and SHA-256 integrity checks passed. [Evidence](../docs/superpowers/evidence/2026-12-12-task-0012-facility-profile-verification.md).
 - [ ] TASK-0013: Wisconsin and U.S. benchmarks.
 - [ ] TASK-0014: Measure-specific descriptive trend engine.
 
