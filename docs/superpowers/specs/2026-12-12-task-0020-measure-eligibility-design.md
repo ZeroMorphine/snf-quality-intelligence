@@ -119,7 +119,7 @@ CMS announced the MDS v19.0 manual on 2026-12-01 with an effective date of 2027-
 
 ## Owner boundary
 
-This task defines policy and eligibility only. It does not authorize TASK-0021 model training, additional data acquisition, data-store schema changes, external statistical services, deployment, or merging to `main`. TASK-0007 owner review remains a gate before predictive implementation.
+This task defines policy and eligibility only. TASK-0007's bounded three-vintage assessment was owner-accepted on 2026-12-13 within its documented scope and limitations. That acceptance does not approve any TASK-0020 policy item. This task does not authorize TASK-0021 model training, additional data acquisition, data-store schema changes, external statistical services, deployment, or merging to `main`; TASK-0021 remains separately gated on owner-approved policy, sufficient comparable independent history, chronological evaluation design, and explicit authorization. See the [owner policy review matrix](../reviews/2026-12-13-task-0020-owner-policy-review-matrix.md).
 
 
 ## Statistical modeling readiness and method selection for downstream tasks

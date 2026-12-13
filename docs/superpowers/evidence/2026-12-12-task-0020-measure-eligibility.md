@@ -33,7 +33,7 @@ The per-measure record is maintained in `config/measure_deterioration_policy.jso
 |---|---:|---|---|---|---|---|---|---|
 | MDS | 401 | Percentage of long stay residents whose need for help with daily activities has increased | Long Stay | higher_is_worse | percentage | V18 | descriptive_only | specification_segment_required, direction_owner_review_required, meaningful_change_threshold_unresolved, minimum_history_requirement_unresolved, chronological_validation_incomplete |
 | MDS | 404 | Percentage of long stay residents who lose too much weight | Long Stay | higher_is_worse | percentage | V16/V18 | descriptive_only | direction_owner_review_required, meaningful_change_threshold_unresolved, minimum_history_requirement_unresolved, chronological_validation_incomplete |
-| MDS | 406 | Percentage of long stay residents with a catheter inserted and left in their bladder | Long Stay | higher_is_worse | percentage | V16/V18 | descriptive_only | direction_owner_review_required, meaningful_change_threshold_unresolved, minimum_history_requirement_unresolved, chronological_validation_incomplete |
+| MDS | 406 | Percentage of long stay residents with a catheter inserted and left in their bladder | Long Stay | higher_is_worse | percentage | V16/V18; V18 Update ID 4 → V19 Update ID 5 risk-adjustment boundary effective 2027-01-01 | descriptive_only | specification_and_risk_adjustment_segment_required, scheduled_risk_adjustment_update_2027, direction_owner_review_required, meaningful_change_threshold_unresolved, minimum_history_requirement_unresolved, chronological_validation_incomplete |
 | MDS | 407 | Percentage of long stay residents with a urinary tract infection | Long Stay | higher_is_worse | percentage | V16/V18 | descriptive_only | direction_owner_review_required, meaningful_change_threshold_unresolved, minimum_history_requirement_unresolved, chronological_validation_incomplete |
 | MDS | 408 | Percentage of long stay residents who have depressive symptoms | Long Stay | higher_is_worse | percentage | V16/V18 | descriptive_only | direction_owner_review_required, meaningful_change_threshold_unresolved, minimum_history_requirement_unresolved, chronological_validation_incomplete |
 | MDS | 409 | Percentage of long stay residents who were physically restrained | Long Stay | higher_is_worse | percentage | V18; pre-removal snapshot | suppressed | measure_retirement_scheduled_2027_01_01 |
@@ -91,9 +91,26 @@ The accepted TASK-0014 trend derivative contains 243 source-occurrence versions 
 - **PDC 409 and 472:** scheduled for removal from the NHQI measure set effective 2027-01-01. Keep historical records descriptive; suppress future NHQI forecasts after removal.
 - **PDC 410:** legacy assessment-only falls measure changes to hybrid Falls with Major Injury effective 2027-01-01. Do not carry the legacy series forward; CMS public reporting for the hybrid measure is scheduled to begin in October 2027.
 - **PDC 481:** legacy MDS-only antipsychotic series transitions to the hybrid measure effective 2026-01-01. Do not backcast the hybrid definition into the legacy series.
-- **PDC 401, 451, 479, and 480:** preserve documented specification/risk-adjustment boundaries. V19 recalibration effective 2027-01-01 is a new version boundary for applicable measures.
+- **PDC 401:** preserve the documented V16→V18 specification boundary.
+- **PDC 406, 451, 479, and 480:** preserve documented V19 risk-adjustment recalibration boundaries effective 2027-01-01. PDC 406 retains N026.03; the V19 update does not establish a measure-definition change.
 - **PDC 454:** annual long-stay influenza measure; it remains distinct from the vaccine component measure. The one repeated annual reporting period in the sample is not enough for a forecast trajectory.
 - **Claims 521/522/551/552:** preserve the June 2025 claims technical-specification lineage; claims family remains separate from MDS. The sample's rolling reporting windows overlap.
+
+### CMS V19 Appendix verification — PDC 406
+
+The owner inspected the CMS V19-associated-manuals ZIP in Codespaces without extracting or modifying the archive. Its SHA-256 was verified in the terminal as:
+
+`9331e89ea8bc7014e2384adc902800ddc6a6cdcb794434827a7eb1eba0721b2a`
+
+- Archive member: `risk_adjustment_appendix_file_mds_v19_effective_1_1_27.xlsx`.
+- Worksheet: `Schedule for Risk-Adjustment`, LS Catheter rows 2–6. Update ID 4 is associated with manual specification 18.0 and the January 2026 update; Update ID 5 is associated with specification 19.0, effective January 2027, with calculation application dates `01/01/2027 - Present`.
+- CMS states that Update ID 5 uses assessment data received for `2024Q4 - 2025Q3`. This is CMS model-development input metadata, not additional Bethel facility observations and not an independent-history count.
+- Worksheet `LS Catheter` shows coefficient changes from Update ID 4 to Update ID 5: intercept `-4.4683 → -4.6472`; Bowel Incontinence `0.3637 → 0.3582`; Pressure Ulcer `2.0323 → 1.9955`.
+- The project crosswalk's measure reference remains `N026.03`. The historical `specification_version` remains `V16/V18` because it describes the accepted historical source period and must continue to match the crosswalk. The V19 recalibration is represented separately with the existing `specification_and_risk_adjustment_segment_required` and `scheduled_risk_adjustment_update_2027` reason markers in PDC 406's `reason_codes` and `series_notes`.
+- No PDC 406 entry is added to `config/measure_specification_boundaries.json`: the inspected evidence establishes a risk-adjustment update, not a new N026.03 measure-definition boundary. The dashboard audit's scheduled-risk-adjustment timeline mechanism already derives this event from the policy marker.
+- The ZIP remains outside the repository. No raw archive or workbook was committed; no accepted DuckDB/source data was read or modified.
+
+This evidence resolves the technical mapping discrepancy only. It does not approve the proposed direction, meaningful-change threshold, minimum independent-period requirement, forecast eligibility, or TASK-0021.
 
 ## 5. Implementation and validation
 
@@ -141,7 +158,7 @@ Forecast comparison must use chronological rolling-origin/expanding-window evalu
 
 ## 7. Owner decisions that remain open
 
-- Owner review of the TASK-0007 historical comparability findings remains required before TASK-0021 baseline forecasting.
+- TASK-0007's bounded three-vintage historical-comparability assessment was owner-accepted 2026-12-13 within its documented scope and limitations. That acceptance does not approve TASK-0020 policy or authorize TASK-0021.
 - Direction assignments in the policy remain proposed and require owner review before model use.
 - Numeric meaningful-change thresholds remain null until a defensible measure-specific method and evidence are approved.
 - Minimum independent reporting-period requirements remain unresolved; no universal minimum has been invented.
@@ -160,4 +177,4 @@ Forecast comparison must use chronological rolling-origin/expanding-window evalu
 - statsmodels GLM families: https://www.statsmodels.org/stable/glm.html
 - SciPy statistical tests and resampling: https://docs.scipy.org/doc/scipy/reference/stats.html
 
-**Conclusion:** TASK-0020 is technically implemented and CI-verified on its feature branch. It establishes a transparent per-measure policy and prevents forecasts when evidence gates are open. It does not approve model fitting, resolve thresholds/history by assumption, or replace the repository owner's explicit review.
+**Conclusion:** TASK-0020 is technically implemented and CI-verified on its feature branch. It establishes a transparent per-measure policy and prevents forecasts when evidence gates are open. TASK-0007's bounded historical-comparability review was owner-accepted on 2026-12-13, but all TASK-0020 policy decisions remain open. It does not approve model fitting, resolve thresholds/history by assumption, or replace the repository owner's explicit review. See the [owner policy review matrix](../reviews/2026-12-13-task-0020-owner-policy-review-matrix.md).

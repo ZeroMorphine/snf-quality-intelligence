@@ -72,6 +72,7 @@ TASK-0020 defines the policy and fail-closed rules for the 21 currently crosswal
 - [TASK-0020 implementation plan](docs/superpowers/plans/2026-12-12-task-0020-measure-eligibility.md).
 - [Eligibility implementation](src/snf_quality_intelligence/measure_eligibility.py) and [tests](tests/unit/test_measure_eligibility.py).
 - [Technical evidence and limitations](docs/superpowers/evidence/2026-12-12-task-0020-measure-eligibility.md).
+- [Owner policy review matrix](docs/superpowers/reviews/2026-12-13-task-0020-owner-policy-review-matrix.md) — evidence-based recommendations and explicit owner decision prompts; not an approval record.
 - [Draft review PR #20](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/20) — open and unmerged; technical completion does not imply owner policy approval.
 
 Initial policy state:
@@ -84,9 +85,16 @@ Initial policy state:
 - PDC 409 and 472 are scheduled for removal from the NHQI measure set effective 2027-01-01; PDC 410 is scheduled for a hybrid Falls with Major Injury specification effective 2027-01-01; PDC 481 has a legacy-to-hybrid series boundary effective 2026-01-01.
 - Annual influenza measures remain annual; claims reporting periods remain exact source date ranges and are not converted to quarters or treated as independent when overlapping.
 
-TASK-0020 technical implementation and CI verification are complete on the feature branch; owner review of the proposed direction policy and meaningful-change thresholds remains pending. The code/policy verification run 49073243507 passed 308 tests and Ruff; the consolidated feature-branch head also passed 308 tests and Ruff in run 49073741398. TASK-0007's owner review of historical feasibility remains open. Forecast implementation (TASK-0021 onward) remains gated on that review, approved policy, sufficient independent history, and measure-specific evaluation design. TASK-0020 did not train models, acquire data, modify accepted databases, or introduce statistical dependencies.
+TASK-0020 technical implementation and CI verification are complete on the feature branch. The 21-measure policy remains unapproved: directions are proposed, thresholds and minimum independent-period counts remain null, chronological validation remains not started, and no measure is forecast-eligible. Code/policy run 49073243507 and consolidated-head run 49073741398 each passed 308 tests and Ruff. TASK-0007's bounded three-vintage historical-feasibility assessment was owner-accepted on 2026-12-13 for its sampled archives and documented limitations only; that acceptance does not approve TASK-0020 policy. Forecast implementation (TASK-0021 onward) remains gated on explicit per-measure policy decisions, sufficient independent comparable history after all definition/lifecycle/risk-adjustment boundaries, and measure-specific chronological evaluation design. TASK-0020 did not train models, acquire data, modify accepted databases, or introduce statistical dependencies.
+
+### Owner-reviewed milestone — TASK-0007 historical feasibility
+
+TASK-0007's bounded three-vintage comparability assessment was **owner-accepted on 2026-12-13**, limited to the CMS archive vintages dated June 24, August 26, and October 28, 2026 and the findings/limitations recorded in [CMS_MEASURE_COMPARABILITY.md](docs/CMS_MEASURE_COMPARABILITY.md). Only codes 454 and 472 had one exact repeated MDS reporting period between the June and August archives; their compared score, footnote, description, and Five-Star inclusion fields were unchanged. No exact claims reporting periods repeated. This sample does not establish sufficient independent forecast history.
+
+The [owner acceptance evidence](docs/superpowers/evidence/2026-12-13-task-0007-owner-acceptance.md) records the exact approval and exclusions. TASK-0020 direction, meaningful-change threshold, and minimum-history decisions remain separate and pending. TASK-0021 remains gated.
 
 ### Prior accepted milestones
+
 
 - **TASK-0012:** Facility-profile verification owner-accepted 2026-12-12.
 - **TASK-0013:** State/U.S. benchmark enrichment owner-accepted 2026-12-12; 21-field crosswalk, with contextual/suppressed handling rather than unsupported deltas.
@@ -110,9 +118,9 @@ The per-measure review found:
 
 All 21 policy records retain their TASK-0020 states: 17 descriptive-only, four suppressed, and zero forecast-eligible. Proposed direction, owner-review-required threshold/history, and not-started chronological-validation states remain unchanged. The scheduled 2027-01-01 removals, hybrid respecification, and V19 risk-adjustment events for measures 406, 451, 479, and 480 remain explicit in the audit timeline. The audit keeps post-recalibration quarterly points in separate display runs.
 
-GitHub Actions run [49141294948](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49141294948) passed 316 tests and Ruff on Python 3.12.16. The Codespaces Python 3.12.16 full-suite rerun also passed **316 tests**. One standalone invocation of the dashboard AppTest timed out after three seconds, but the same test passed in the immediately following full suite; its trigger remains unisolated, so no timeout increase or test weakening was made. [Live evidence](docs/superpowers/evidence/2026-12-13-task-0014a-codespaces-coverage-audit.md) · [Draft PR #21](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/21).
+The earlier Python 3.12.16 full-suite rerun passed **316 tests**; one standalone dashboard AppTest timed out after three seconds but passed in the full suite, so no timeout increase or test weakening was made. The reconciled TASK-0014A head 0974ebe02b3d86f734432341de542fa4cef1ceac passed GitHub Actions [run 49151919958](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49151919958): Python 3.12.16, **317 tests passed in 11.36 seconds**, and Ruff **All checks passed**. [Live evidence](docs/superpowers/evidence/2026-12-13-task-0014a-codespaces-coverage-audit.md) · [Draft PR #21](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/21).
 
-TASK-0014A remains descriptive-only. It does not set a minimum history count, change TASK-0020 gate states, approve deterioration classifications or forecasts, alter the accepted database, acquire data, or transmit data to Hex. TASK-0007's bounded historical review is accepted; TASK-0020 policy approvals remain open and TASK-0021 is still gated. PR #21 remains draft and unmerged pending owner review.
+TASK-0014A remains a read-only descriptive audit. It does not set a minimum history count, change TASK-0020 gate states, approve deterioration classifications or forecasts, alter the accepted database, acquire data, or transmit data to Hex. TASK-0007's bounded historical review is accepted; TASK-0020 policy approvals remain open and TASK-0021 is still gated. PR #21 remains open/draft/unmerged pending integration and owner review.
 
 TASK-0011's remote feature-branch/evidence integration and owner-acceptance status remains separately recorded as unresolved in the task checklist. Do not silently close it.
 
