@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-from typing import Any
 
 
 DERIVATIVE_SHA = "b" * 64
@@ -14,7 +13,7 @@ def _policy_measure(
     code: str,
     label: str,
     disposition: str,
-) -> dict[str, Any]:
+) -> dict[str, object]:
     return {
         "source_family": "mds",
         "measure_code": code,
