@@ -15,8 +15,9 @@ SUPPORTED_GRAINS = {
     ("claims", "claims_reporting_period"),
 }
 LIMITATION = (
-    "This observed difference is descriptive only. It is not a meaningful-deterioration "
-    "threshold or alert, clinical conclusion, causal explanation, quality rating, or forecast."
+    "Meaningful-change thresholds remain unresolved; this observed difference is descriptive "
+    "only. It is not a meaningful-deterioration finding or alert, clinical conclusion, causal "
+    "explanation, quality rating, or forecast."
 )
 QUARTER_LABEL = re.compile(r"(\d{4})Q([1-4])\Z")
 
@@ -178,8 +179,14 @@ def _quarter_comparison(
         for reason, effective_date in RISK_ADJUSTMENT_UPDATES.items()
         if reason in policy.get("reason_codes", [])
     ]
-    previous_risk_segment = risk_adjustment_segment(previous, effective_dates)
-    current_risk_segment = risk_adjustment_segment(current, effective_dates)
+    try:
+        previous_risk_segment = risk_adjustment_segment(previous, effective_dates)
+        current_risk_segment = risk_adjustment_segment(current, effective_dates)
+    except ValueError:
+        return _withheld(
+            "A reporting quarter has invalid dates for risk-adjustment comparison.",
+            current=current,
+        )
     if previous_risk_segment is None or current_risk_segment is None:
         return _withheld(
             "A reporting quarter crosses a risk-adjustment recalibration boundary.",
