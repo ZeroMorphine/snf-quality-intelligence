@@ -136,6 +136,22 @@ def _latest_observation_state(
     return _observation_state(latest_rows[0])
 
 
+def _specification_segment_problem(
+    previous: dict[str, Any],
+    current: dict[str, Any],
+) -> str | None:
+    previous_segment = previous.get("specification_segment")
+    current_segment = current.get("specification_segment")
+    if not all(
+        isinstance(segment, str) and segment.strip()
+        for segment in (previous_segment, current_segment)
+    ):
+        return "Cannot compare because the CMS specification segment is missing or invalid."
+    if previous_segment != current_segment:
+        return "Cannot compare across a CMS specification boundary."
+    return None
+
+
 def _comparison(
     previous: dict[str, Any],
     current: dict[str, Any],
@@ -227,9 +243,23 @@ def _quarter_comparison(
     previous_problem = _row_problem(previous, "preceding")
     if previous_problem:
         return _withheld(previous_problem, current=current)
-    if previous.get("specification_segment") != current.get("specification_segment"):
+    segment_problem = _specification_segment_problem(previous, current)
+    if segment_problem:
+        return _withheld(segment_problem, current=current)
+
+    try:
+        previous_start = _iso_date(previous, "period_start")
+        previous_end = _iso_date(previous, "period_end")
+        current_start = _iso_date(current, "period_start")
+        current_end = _iso_date(current, "period_end")
+    except ValueError:
         return _withheld(
-            "Cannot compare across a CMS specification boundary.",
+            "A reporting quarter has invalid dates for comparison.",
+            current=current,
+        )
+    if previous_start > previous_end or current_start > current_end:
+        return _withheld(
+            "A reporting quarter has a start date after its end date.",
             current=current,
         )
 
@@ -322,9 +352,10 @@ def _annual_comparison(
             "Annual reporting periods are not in chronological order.",
             current=current,
         )
-    if previous.get("specification_segment") != current.get("specification_segment"):
+    segment_problem = _specification_segment_problem(previous, current)
+    if segment_problem:
         return _withheld(
-            "Cannot compare annual values across a CMS specification boundary.",
+            segment_problem.replace("compare", "compare annual values"),
             current=current,
         )
 
