@@ -63,7 +63,8 @@ _NUMBER_WORD = (
 _WRITTEN_NUMERIC_CLAIM = re.compile(
     rf"\b{_NUMBER_WORD}(?:[\s-]+(?:and[\s-]+)?{_NUMBER_WORD})*\s+"
     r"(?:percent(?:age)?(?:\s+points?)?|points?|quarters?|years?|months?|weeks?|"
-    r"days?|observations?|measures?|periods?|facilities?|residents?|scores?|cases?|rates?|times?)\b",
+    r"days?|observations?|measures?|periods?|facilities?|residents?|scores?|"
+    r"cases?|rates?|times?)\b",
     re.IGNORECASE,
 )
 
@@ -342,7 +343,9 @@ def _resolve_comparison(
 
         if status == "comparison_available":
             if any(comparison.get(field) is None for field in numeric_fields):
-                raise ValueError(f"{label} available comparison is missing finite numeric values")
+                raise ValueError(
+                    f"{label} available comparison is missing finite numeric values"
+                )
         elif any(comparison.get(field) is not None for field in numeric_fields):
             raise ValueError(f"{label} withheld comparison contains numeric values")
 
@@ -448,8 +451,10 @@ def validate_briefing_draft(
                 label=f"{ref_label}.period_label",
             )
             ref_key = (grain, period_label)
-            if ref_key in resolved_observations:
-                raise ValueError(f"{section_label} has duplicate observation reference: {ref_key}")
+            if ref_key in resolved_observation_refs:
+                raise ValueError(
+                    f"{section_label} has duplicate observation reference: {ref_key}"
+                )
             _resolve_observation(
                 measure,
                 grain=grain,
