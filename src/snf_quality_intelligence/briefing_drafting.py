@@ -234,6 +234,52 @@ def _require_complete_measure_coverage(
             "Provider draft must contain exactly one section for every included measure"
         )
 
+    measures_by_key = {
+        (
+            measure["identity"]["source_family"],
+            measure["identity"]["measure_code"],
+            measure["identity"]["resident_type"],
+        ): measure
+        for measure in payload["measures"]
+    }
+    for section in draft["measure_sections"]:
+        key = (
+            section["measure_key"]["source_family"],
+            section["measure_key"]["measure_code"],
+            section["measure_key"]["resident_type"],
+        )
+        measure = measures_by_key[key]
+        expected_observations = {
+            (item["grain"], item["period"]["label"])
+            for item in measure["observations"]
+        }
+        observation_refs = section["observation_refs"]
+        actual_observations = {
+            (item["grain"], item["period_label"]) for item in observation_refs
+        }
+        if (
+            len(observation_refs) != len(expected_observations)
+            or actual_observations != expected_observations
+        ):
+            raise BriefingDraftError(
+                "Provider draft must include all observation references for each measure"
+            )
+
+        expected_comparisons = {
+            item["grain"]
+            for item in measure["comparisons"]
+            if item["status"] == "comparison_available"
+        }
+        comparison_refs = section["comparison_refs"]
+        actual_comparisons = {item["grain"] for item in comparison_refs}
+        if (
+            len(comparison_refs) != len(expected_comparisons)
+            or actual_comparisons != expected_comparisons
+        ):
+            raise BriefingDraftError(
+                "Provider draft must include all available comparison references"
+            )
+
 
 def draft_briefing(
     payload: Mapping[str, Any],
@@ -318,3 +364,176 @@ def draft_briefing(
 
     _require_complete_measure_coverage(payload, draft)
     return draft
+
+
+def _format_distribution(counts: Mapping[str, int]) -> str:
+    return ", ".join(f"{key}: {counts[key]}" for key in sorted(counts))
+
+
+def _render_source_lineage(observation: Mapping[str, Any]) -> str:
+    lineage = observation["source_lineage"]
+    parts = [f"vintage {vintage}" for vintage in lineage["source_vintages"]]
+    parts.extend(f"archive SHA-256 {digest}" for digest in lineage["archive_hashes"])
+    parts.extend(f"file {path}" for path in lineage["source_files"])
+    parts.extend(
+        f"row {row['row_number']} ({row['vintage']})"
+        for row in lineage["source_row_numbers"]
+    )
+    return "; ".join(parts)
+
+
+def _render_observation(observation: Mapping[str, Any]) -> list[str]:
+    period = observation["period"]
+    specification = observation["specification"]
+    quality = observation["quality"]
+    value = observation["value"]
+    lines = [
+        f"### {period['label']} — {observation['grain']}",
+        f"- Reporting period: {period['start_date']} through {period['end_date']}.",
+        (
+            f"- Specification: {specification['reference']} "
+            f"({specification['version']}; {specification['boundary_status']})."
+        ),
+        (
+            f"- Data quality: {quality['resolution_status']}; "
+            f"value state {quality['value_state']}."
+        ),
+    ]
+    if value["display_status"] == "displayable" and value["decimal"] is not None:
+        lines.append(f"- Source-reported value: {value['decimal']} {value['unit']}.")
+    else:
+        lines.append(
+            f"- Source-reported value: not displayable ({value['display_status']})."
+        )
+    if quality["source_footnote"]:
+        lines.append(f"- Source footnote: {quality['source_footnote']}.")
+    if observation["overlapping_period_labels"]:
+        overlaps = ", ".join(observation["overlapping_period_labels"])
+        lines.append(f"- Overlapping reporting periods: {overlaps}.")
+    lines.append(f"- Source lineage: {_render_source_lineage(observation)}.")
+    return lines
+
+
+def _render_comparison(comparison: Mapping[str, Any]) -> list[str]:
+    lines = [f"### Comparison — {comparison['grain']}"]
+    if comparison["status"] == "comparison_available":
+        lines.append(
+            f"- Periods: {comparison['previous_period']} to "
+            f"{comparison['current_period']}."
+        )
+        lines.append(
+            f"- Source values: {comparison['previous_score']} to "
+            f"{comparison['current_score']}."
+        )
+        lines.append(
+            f"- Source-reported change: {comparison['source_change']} "
+            f"{comparison['change_unit']}."
+        )
+        if comparison["direction_basis"]:
+            lines.append(f"- Direction basis: {comparison['direction_basis']}")
+    else:
+        lines.append(f"- Status: {comparison['status']}.")
+        lines.append(f"- Context: {comparison['message']}")
+    if comparison["limitation"]:
+        lines.append(f"- Limitation: {comparison['limitation']}")
+    return lines
+
+
+def render_briefing_markdown(
+    payload: Mapping[str, Any],
+    draft: Mapping[str, Any],
+) -> str:
+    """Render a local briefing using payload facts and lineage, never model-authored facts."""
+    try:
+        validate_briefing_draft(payload, draft)
+        _require_complete_measure_coverage(payload, draft)
+    except (TypeError, ValueError, KeyError) as exc:
+        raise BriefingDraftError(
+            f"Briefing draft failed publication validation: {exc}"
+        ) from exc
+
+    sections = {
+        (
+            section["measure_key"]["source_family"],
+            section["measure_key"]["measure_code"],
+            section["measure_key"]["resident_type"],
+        ): section
+        for section in draft["measure_sections"]
+    }
+    lines = [
+        f"# {draft['title']}",
+        "",
+        "> **DRAFT — NOT APPROVED FOR DISTRIBUTION**",
+        "",
+        f"**Facility:** {payload['facility']['name']} "
+        f"(CCN {payload['facility']['ccn']})",
+        "",
+        draft["executive_summary"],
+        "",
+    ]
+
+    for measure in payload["measures"]:
+        identity = measure["identity"]
+        key = (
+            identity["source_family"],
+            identity["measure_code"],
+            identity["resident_type"],
+        )
+        section = sections[key]
+        lines.extend(
+            [
+                f"## {identity['label']} "
+                f"({identity['source_family']} / {identity['measure_code']} — "
+                f"{identity['resident_type']})",
+                "",
+                section["wording"],
+                "",
+                (
+                    f"**Source-score direction:** "
+                    f"{measure['source_score_direction']['value']} "
+                    f"({measure['source_score_direction']['status']})."
+                ),
+                f"**Direction basis:** {measure['source_score_direction']['basis']}",
+                "",
+                (
+                    f"**Coverage:** {measure['coverage']['observation_count']} "
+                    "observations."
+                ),
+                (
+                    f"- By grain: "
+                    f"{_format_distribution(measure['coverage']['by_grain'])}"
+                ),
+                (
+                    f"- By resolution: "
+                    f"{_format_distribution(measure['coverage']['by_resolution_status'])}"
+                ),
+                (
+                    f"- By value state: "
+                    f"{_format_distribution(measure['coverage']['by_value_state'])}"
+                ),
+                "",
+                "### Observations",
+                "",
+            ]
+        )
+        for observation in measure["observations"]:
+            lines.extend(_render_observation(observation))
+            lines.append("")
+
+        if measure["comparisons"]:
+            lines.extend(["### Comparisons", ""])
+            for comparison in measure["comparisons"]:
+                lines.extend(_render_comparison(comparison))
+                lines.append("")
+        else:
+            lines.extend(["No comparison records are available.", ""])
+
+        if measure["limitations"]:
+            lines.extend(["**Measure limitations:**", ""])
+            lines.extend(f"- {item}" for item in measure["limitations"])
+            lines.append("")
+
+    lines.extend(["## Overall limitations", ""])
+    lines.extend(f"- {item}" for item in payload["limitations"])
+    lines.extend(["", draft["closing_note"], ""])
+    return "\n".join(lines)
