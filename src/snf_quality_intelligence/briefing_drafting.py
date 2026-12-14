@@ -294,7 +294,7 @@ def draft_briefing(
     )
 
     if _contains_refusal(response):
-        raise BriefingDraftError("OpenAI refused the briefing draft request")
+        raise BriefingDraftError("OpenAI refusal prevented briefing draft generation")
     if getattr(response, "status", None) != "completed":
         raise BriefingDraftError("OpenAI briefing response was incomplete")
 
