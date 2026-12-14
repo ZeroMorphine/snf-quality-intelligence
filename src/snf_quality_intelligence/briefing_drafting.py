@@ -179,7 +179,7 @@ def draft_briefing(payload: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _aggregate_limitations(payload: Mapping[str, Any]) -> list[str]:
-    """Collect root-level and per-measure limitations in stable, unique order."""
+    """Collect root-level and genuinely shared measure limitations in stable order."""
     limitations: list[str] = []
     root_limitations = payload.get("limitations", [])
     if not isinstance(root_limitations, list):
@@ -190,17 +190,24 @@ def _aggregate_limitations(payload: Mapping[str, Any]) -> list[str]:
         if limitation not in limitations:
             limitations.append(limitation)
 
+    measure_limitations: list[list[str]] = []
     for measure in payload["measures"]:
-        measure_limitations = measure["limitations"]
-        if not isinstance(measure_limitations, list) or any(
+        items = measure["limitations"]
+        if not isinstance(items, list) or any(
             not isinstance(item, str) or not item.strip()
-            for item in measure_limitations
+            for item in items
         ):
             raise BriefingDraftError(
                 "Measure limitations must be a list of non-empty text values"
             )
-        for limitation in measure_limitations:
-            if limitation not in limitations:
+        measure_limitations.append(items)
+
+    if measure_limitations:
+        shared = set(measure_limitations[0]).intersection(
+            *(set(items) for items in measure_limitations[1:])
+        )
+        for limitation in measure_limitations[0]:
+            if limitation in shared and limitation not in limitations:
                 limitations.append(limitation)
     return limitations
 
@@ -328,6 +335,8 @@ def render_briefing_markdown(
         ): section
         for section in draft["measure_sections"]
     }
+    overall_limitations = _aggregate_limitations(payload)
+    overall_limitation_set = set(overall_limitations)
     lines = [
         f"# {_safe_prose(draft['title'])}",
         "",
@@ -396,12 +405,15 @@ def render_briefing_markdown(
         else:
             lines.extend(["No comparison records are available.", ""])
 
-        if measure["limitations"]:
-            lines.extend(["**Measure limitations:**", ""])
-            lines.extend(f"- {item}" for item in measure["limitations"])
+        measure_specific_limitations = [
+            item for item in measure["limitations"] if item not in overall_limitation_set
+        ]
+        if measure_specific_limitations:
+            lines.extend(["**Measure-specific limitations:**", ""])
+            lines.extend(f"- {item}" for item in measure_specific_limitations)
             lines.append("")
 
     lines.extend(["## Overall limitations", ""])
-    lines.extend(f"- {item}" for item in _aggregate_limitations(payload))
+    lines.extend(f"- {item}" for item in overall_limitations)
     lines.extend(["", _safe_prose(draft["closing_note"]), ""])
     return "\n".join(lines)
