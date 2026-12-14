@@ -8,7 +8,7 @@
 - **Renderer review fix commit:** `118dd26db54707740203d78ff2431b8f9b73cc26`
 - **Source-row wording fix commit:** `d93b9c417f541b966b4f510da2abca81150e3c53`
 - **CI lock-check workflow commit:** `e2920d8f0903fc01981927b20a6a9c1c696919d0`
-- **Latest CI run:** [49388224135](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49388224135)
+- **Implementation CI run:** [49388224135](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49388224135)
 
 ## Scope and implementation
 
