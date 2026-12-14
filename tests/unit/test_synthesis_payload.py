@@ -90,7 +90,7 @@ def _observation(
         "source_vintages": ["2026-08-26"],
         "archive_hashes": [UPSTREAM_SHA],
         "source_files": [source_file],
-        "source_row_numbers": [2],
+        "source_row_numbers": [{"vintage": "2026-08-26", "row_number": 2}],
         "within_publication_duplicate": False,
         "has_cross_publication_conflict": False,
         "quarter_value_state": "present",
@@ -334,7 +334,7 @@ def test_projects_source_lineage_and_value_states() -> None:
             "source_vintages": ["2026-08-26"],
             "archive_hashes": [UPSTREAM_SHA],
             "source_files": ["mds-2026.csv"],
-            "source_row_numbers": [2],
+            "source_row_numbers": [{"vintage": "2026-08-26", "row_number": 2}],
         },
         "overlapping_period_labels": [],
     }
@@ -566,3 +566,179 @@ def test_preserves_zero_and_unavailable_states_without_conflation() -> None:
     assert by_period["2026Q1"]["value"]["decimal"] == "0"
     assert by_period["2025Q4"]["value"]["display_status"] == "not_displayable"
     assert by_period["2025Q4"]["value"]["decimal"] is None
+
+
+
+@pytest.mark.parametrize(
+    ("vintage", "row_number"),
+    [
+        ("", 2),
+        (None, 2),
+        ("2026-08-26", 0),
+        ("2026-08-26", True),
+        ("2026-08-26", "2"),
+    ],
+)
+def test_rejects_malformed_source_row_number_lineage(
+    vintage: object,
+    row_number: object,
+) -> None:
+    from snf_quality_intelligence.synthesis_payload import build_synthesis_payload
+
+    audit_report, explorer_data, policy_document = _verified_inputs()
+    explorer_data["observations"][0]["source_row_numbers"] = [
+        {"vintage": vintage, "row_number": row_number}
+    ]
+
+    with pytest.raises(ValueError, match="row-number"):
+        build_synthesis_payload(audit_report, explorer_data, policy_document)
+
+
+def test_decimal_serialization_preserves_precision_beyond_context_precision() -> None:
+    from snf_quality_intelligence.synthesis_payload import build_synthesis_payload
+
+    audit_report, explorer_data, policy_document = _verified_inputs()
+    precise_score = "0.123456789123456789123456789123456789"
+    explorer_data["observations"][0]["canonical_score"] = precise_score
+
+    payload = build_synthesis_payload(audit_report, explorer_data, policy_document)
+
+    assert payload["measures"][0]["observations"][0]["value"]["decimal"] == precise_score
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "message"),
+    [
+        ("audit_status", "failed", "did not pass"),
+        ("audit_mode", "read_write", "read-only"),
+        ("target_ccn", "000000", "target CCN"),
+    ],
+)
+def test_rejects_invalid_audit_state(
+    field: str,
+    value: str,
+    message: str,
+) -> None:
+    from snf_quality_intelligence.synthesis_payload import build_synthesis_payload
+
+    audit_report, explorer_data, policy_document = _verified_inputs()
+    audit_report[field] = value
+
+    with pytest.raises(ValueError, match=message):
+        build_synthesis_payload(audit_report, explorer_data, policy_document)
+
+
+def test_rejects_database_hash_mismatch() -> None:
+    from snf_quality_intelligence.synthesis_payload import build_synthesis_payload
+
+    audit_report, explorer_data, policy_document = _verified_inputs()
+    audit_report["database"]["sha256_after"] = "c" * 64
+
+    with pytest.raises(ValueError, match="SHA-256 changed"):
+        build_synthesis_payload(audit_report, explorer_data, policy_document)
+
+
+def test_rejects_source_run_identity_and_hash_mismatch() -> None:
+    from snf_quality_intelligence.synthesis_payload import build_synthesis_payload
+
+    audit_report, explorer_data, policy_document = _verified_inputs()
+    explorer_data["run_metadata"]["run_id"] = "different-run"
+
+    with pytest.raises(ValueError, match="run IDs"):
+        build_synthesis_payload(audit_report, explorer_data, policy_document)
+
+    audit_report, explorer_data, policy_document = _verified_inputs()
+    explorer_data["run_metadata"]["source_database_sha256_after"] = "c" * 64
+
+    with pytest.raises(ValueError, match="source hashes"):
+        build_synthesis_payload(audit_report, explorer_data, policy_document)
+
+
+def test_rejects_source_processing_timestamp_without_timezone() -> None:
+    from snf_quality_intelligence.synthesis_payload import build_synthesis_payload
+
+    audit_report, explorer_data, policy_document = _verified_inputs()
+    audit_report["source_run"]["created_at_utc"] = "2026-12-12T18:46:52"
+    explorer_data["run_metadata"]["created_at_utc"] = "2026-12-12T18:46:52"
+
+    with pytest.raises(ValueError, match="timezone"):
+        build_synthesis_payload(audit_report, explorer_data, policy_document)
+
+
+def test_rejects_duplicate_policy_keys_and_unsupported_disposition() -> None:
+    from snf_quality_intelligence.synthesis_payload import build_synthesis_payload
+
+    audit_report, explorer_data, policy_document = _verified_inputs()
+    policy_document["measures"].append(dict(policy_document["measures"][0]))
+
+    with pytest.raises(ValueError, match="duplicate measure key"):
+        build_synthesis_payload(audit_report, explorer_data, policy_document)
+
+    audit_report, explorer_data, policy_document = _verified_inputs()
+    audit_report["measures"][0]["forecast_disposition"] = "eligible"
+    policy_document["measures"][0]["forecast_disposition"] = "eligible"
+
+    with pytest.raises(ValueError, match="unsupported policy disposition"):
+        build_synthesis_payload(audit_report, explorer_data, policy_document)
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "message"),
+    [
+        ("canonical_score", True, "exact finite decimal"),
+        ("canonical_score", 1.25, "exact finite decimal"),
+        ("canonical_score", "NaN", "finite"),
+        ("canonical_score", "Infinity", "finite"),
+        ("canonical_score", "not-a-number", "valid decimal"),
+    ],
+)
+def test_rejects_invalid_numeric_source_scores(
+    field: str,
+    value: object,
+    message: str,
+) -> None:
+    from snf_quality_intelligence.synthesis_payload import build_synthesis_payload
+
+    audit_report, explorer_data, policy_document = _verified_inputs()
+    explorer_data["observations"][0][field] = value
+
+    with pytest.raises(ValueError, match=message):
+        build_synthesis_payload(audit_report, explorer_data, policy_document)
+
+
+def test_rejects_invalid_period_dates_and_archive_hashes() -> None:
+    from snf_quality_intelligence.synthesis_payload import build_synthesis_payload
+
+    audit_report, explorer_data, policy_document = _verified_inputs()
+    explorer_data["observations"][0]["period_start"] = "2026-02-30"
+
+    with pytest.raises(ValueError, match="ISO-8601 date"):
+        build_synthesis_payload(audit_report, explorer_data, policy_document)
+
+    audit_report, explorer_data, policy_document = _verified_inputs()
+    explorer_data["observations"][0]["archive_hashes"] = ["not-a-sha256"]
+
+    with pytest.raises(ValueError, match="SHA-256"):
+        build_synthesis_payload(audit_report, explorer_data, policy_document)
+
+
+def test_payload_is_deterministic_and_serializes_without_nan_or_internal_metadata() -> None:
+    from snf_quality_intelligence.synthesis_payload import build_synthesis_payload
+
+    inputs = _verified_inputs()
+    first = build_synthesis_payload(*inputs)
+    second = build_synthesis_payload(*inputs)
+    serialized = json.dumps(first, sort_keys=True, allow_nan=False)
+
+    assert first == second
+    assert "/private/local/path/accepted.duckdb" not in serialized
+    assert "2099-01-01T00:00:00+00:00" not in serialized
+    for forbidden_key in (
+        '"path"',
+        '"created_at_utc"',
+        '"forecast_disposition"',
+        '"meaningful_change_threshold"',
+        '"history_requirement"',
+        '"chronological_validation"',
+    ):
+        assert forbidden_key not in serialized
