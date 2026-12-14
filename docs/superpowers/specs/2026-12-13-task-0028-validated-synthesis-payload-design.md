@@ -1,6 +1,6 @@
 # TASK-0028 — Validated Synthesis Payload Design
 
-**Status:** Proposed for owner design approval  
+**Status:** Owner-approved design  
 **Date:** 2026-12-13  
 **Selected approach:** A — thin, deterministic Python payload adapter  
 **Implementation branch:** `phase-0/task-0028-synthesis-payload`  
