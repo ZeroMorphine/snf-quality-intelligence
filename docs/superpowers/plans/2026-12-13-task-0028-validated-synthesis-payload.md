@@ -46,31 +46,31 @@
 - Produces: `build_synthesis_payload(audit_report: Mapping[str, Any], explorer_data: Mapping[str, Any], policy_document: Mapping[str, Any]) -> dict[str, Any]`.
 - Raises: `ValueError` for malformed, inconsistent, unsupported, or unverified input contracts.
 
-- [ ] **Step 1: Write synthetic fixture helpers and the first valid-contract test**
+- [x] **Step 1: Write synthetic fixture helpers and the first valid-contract test**
 
   Create small, explicit fixtures for one descriptive-only MDS measure and one suppressed measure. Include audit run metadata, explorer run metadata, canonical policy keys, one or more observation rows, and audit measure summaries. Keep fixtures independent of DuckDB and filesystem reads.
 
   Add `test_builds_payload_envelope_from_verified_inputs` asserting schema version, payload type, facility identity, stable source snapshot metadata, included counts, and that the result is a newly constructed object.
 
-- [ ] **Step 2: Run the focused test to verify RED**
+- [x] **Step 2: Run the focused test to verify RED**
 
   Run: `uv run pytest tests/unit/test_synthesis_payload.py::test_builds_payload_envelope_from_verified_inputs -q`
 
   Expected: FAIL because `synthesis_payload.py` and `build_synthesis_payload` do not yet exist.
 
-- [ ] **Step 3: Implement the public function and top-level validation**
+- [x] **Step 3: Implement the public function and top-level validation**
 
   Add the public function and small private validators for mapping shape, required text, exact CCN, passed read-only audit status, database SHA equality, passed source-run status, upstream SHA equality, and timezone-aware source processing timestamp. Validate explorer metadata against audit run ID, processing timestamp, CCN, validation status, source-table invariance, and source hash.
 
   Do not add loaders or I/O to the module. Do not emit database path or audit wall-clock timestamp.
 
-- [ ] **Step 4: Run the focused test to verify GREEN**
+- [x] **Step 4: Run the focused test to verify GREEN**
 
   Run: `uv run pytest tests/unit/test_synthesis_payload.py::test_builds_payload_envelope_from_verified_inputs -q`
 
   Expected: PASS.
 
-- [ ] **Step 5: Commit the task slice**
+- [x] **Step 5: Commit the task slice**
 
   ```bash
   git add -- src/snf_quality_intelligence/synthesis_payload.py tests/unit/test_synthesis_payload.py
