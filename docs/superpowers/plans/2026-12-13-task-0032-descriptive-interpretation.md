@@ -95,13 +95,13 @@ Observed: [run 49201900447](https://github.com/ZeroMorphine/snf-quality-intellig
 
 `uv lock --check` and `git diff --check` were not run in this session because no repository terminal was available. Do not mark these checks complete.
 
-- [ ] **Step 2: Run the Codespaces preview** against the explicitly accepted TASK-0014 DuckDB path; record the exact path, run ID, and SHA-256 before launch.
-- [ ] **Step 3: Inspect the page** at desktop and narrow widths; verify filter synchronization, period/unit labels, no overlap with charts/tables, neutral presentation, and clear explanation for withheld comparisons.
-- [ ] **Step 4: Recheck the database SHA-256** after the Streamlit session; it must be identical to the pre-launch hash.
+- [x] **Step 2: Run the Codespaces preview** against the explicitly accepted TASK-0014 DuckDB path; the owner launch and visual acceptance are recorded in [review evidence](../evidence/2026-12-14-owner-codespaces-visual-review.md).
+- [x] **Step 3: Inspect the page**; the owner reported that visual inspection showed good results and explicitly accepted the visual review. This records visual acceptance only, not an independent representative DON/QAPI comprehension exercise.
+- [x] **Step 4: Recheck the database SHA-256** after the Streamlit session. The supplied post-review hash matched the established accepted baseline and the shell equality assertion returned PASS. See [review evidence](../evidence/2026-12-14-owner-codespaces-visual-review.md).
 - [ ] **Step 5: Complete a representative DON/QAPI comprehension check** covering what changed, why the direction wording appears, why comparison may be withheld, and what the page cannot conclude.
 - [x] **Step 6a: Record technical implementation and CI evidence.** This record is limited to observed commits, Actions output, and explicit exclusions; it does not claim live data or user acceptance.
 
-- [ ] **Step 6b: Record live review, database hashes, and user acceptance** only after those checks have actually occurred. Do not mark end-user acceptance complete based on AppTests or visual rendering alone.
+- [x] **Step 6b: Record the owner visual review and accepted-database hash result** in [owner review evidence](../evidence/2026-12-14-owner-codespaces-visual-review.md). This does not close the separate representative DON/QAPI comprehension item.
 
 ## Integration boundary
 
