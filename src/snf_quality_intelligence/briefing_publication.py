@@ -226,7 +226,16 @@ def _validated_measures(payload: Mapping[str, Any]) -> dict[
         raise ValueError("Unsupported synthesis payload schema version")
 
     measures = _require_list(payload.get("measures"), label="payload.measures")
+    included_measure_count = payload.get("included_measure_count")
+    if (
+        isinstance(included_measure_count, bool)
+        or not isinstance(included_measure_count, int)
+        or included_measure_count != len(measures)
+    ):
+        raise ValueError("Payload included measure count does not reconcile")
+
     by_key: dict[tuple[str, str, str], Mapping[str, Any]] = {}
+    observation_total = 0
     for index, raw_measure in enumerate(measures):
         measure = _require_mapping(raw_measure, label=f"payload.measures[{index}]")
         identity = _require_mapping(
@@ -240,13 +249,34 @@ def _validated_measures(payload: Mapping[str, Any]) -> dict[
         )
         if key in by_key:
             raise ValueError(f"Payload contains duplicate measure key: {key}")
-        _require_list(measure.get("observations"), label="measure.observations")
-        _require_list(measure.get("comparisons"), label="measure.comparisons")
-        _coverage_has_missingness(
-            measure.get("coverage"),
-            label=f"payload measure {key}.coverage",
+
+        observations = _require_list(
+            measure.get("observations"),
+            label=f"payload.measures[{index}].observations",
         )
+        _require_list(measure.get("comparisons"), label=f"payload.measures[{index}].comparisons")
+        coverage = _require_mapping(
+            measure.get("coverage"),
+            label=f"payload.measures[{index}].coverage",
+        )
+        _coverage_has_missingness(coverage, label=f"payload.measures[{index}].coverage")
+        coverage_count = coverage.get("observation_count")
+        if (
+            isinstance(coverage_count, bool)
+            or not isinstance(coverage_count, int)
+            or coverage_count != len(observations)
+        ):
+            raise ValueError(f"Measure {key} observation count does not match coverage")
+        observation_total += len(observations)
         by_key[key] = measure
+
+    included_observation_count = payload.get("included_observation_count")
+    if (
+        isinstance(included_observation_count, bool)
+        or not isinstance(included_observation_count, int)
+        or included_observation_count != observation_total
+    ):
+        raise ValueError("Payload included observation count does not reconcile")
     return by_key
 
 
