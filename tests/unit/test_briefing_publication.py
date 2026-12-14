@@ -470,3 +470,28 @@ def test_rejects_non_text_source_row_vintage_with_value_error() -> None:
 
     with pytest.raises(ValueError, match="row-number lineage"):
         validate_briefing_draft(payload, draft)
+
+
+
+def test_rejects_payload_observation_total_that_does_not_reconcile() -> None:
+    payload = _payload()
+    payload["included_observation_count"] = 3
+    draft = _draft(payload)
+    draft["payload_sha256"] = compute_payload_sha256(payload)
+
+    with pytest.raises(ValueError, match="observation count"):
+        validate_briefing_draft(payload, draft)
+
+
+def test_rejects_coverage_count_that_does_not_match_observation_rows() -> None:
+    payload = _payload()
+    coverage = payload["measures"][0]["coverage"]
+    coverage["observation_count"] = 1
+    coverage["by_grain"] = {"mds_quarter": 1}
+    coverage["by_resolution_status"] = {"resolved": 1}
+    coverage["by_value_state"] = {"present": 1}
+    draft = _draft(payload)
+    draft["payload_sha256"] = compute_payload_sha256(payload)
+
+    with pytest.raises(ValueError, match="observation count"):
+        validate_briefing_draft(payload, draft)
