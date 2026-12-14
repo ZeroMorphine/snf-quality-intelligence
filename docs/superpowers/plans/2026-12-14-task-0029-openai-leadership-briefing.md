@@ -105,9 +105,9 @@
 
   Expected: FAIL because the provider function/client do not exist.
 
-- [x] **Step 3: Add the optional SDK dependency and update the lockfile**
+- [ ] **Step 3: Add the optional SDK dependency and update the lockfile**
 
-  Add `openai>=2.0,<3.0` under `[project.optional-dependencies]` as extra `llm`; do not add it to base `dependencies`. Run `uv lock` to update `uv.lock`.
+  Add `openai>=2.0,<3.0` under `[project.optional-dependencies]` as extra `llm`; do not add it to base `dependencies`. The dependency is added, but `uv.lock` is not yet updated. Run `uv lock` in Codespaces and commit the resulting lockfile.
 
 - [x] **Step 4: Implement the provider call**
 
