@@ -264,7 +264,7 @@ def _displayable_quarter(row: Mapping[str, Any]) -> bool:
     )
 
 
-def _risk_adjustment_segment(
+def risk_adjustment_segment(
     row: Mapping[str, Any],
     effective_dates: Sequence[str],
 ) -> int | None:
@@ -307,7 +307,7 @@ def _quarter_summary(
     for items in by_period.values():
         if len(items) != 1 or not _displayable_quarter(items[0]):
             continue
-        risk_segment = _risk_adjustment_segment(
+        risk_segment = risk_adjustment_segment(
             items[0], risk_adjustment_effective_dates
         )
         if risk_segment is None:
