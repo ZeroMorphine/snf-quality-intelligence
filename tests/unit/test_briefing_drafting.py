@@ -87,7 +87,7 @@ def _payload() -> dict[str, object]:
                             "archive_hashes": ["a" * 64],
                             "source_files": ["private/2026-08-26.csv"],
                             "source_row_numbers": [
-                                {"vintage": "2026-08-26", "row_number": 2}
+                                {"filename": "private/2026-08-26.csv", "vintage": "2026-08-26", "row_number": 2}
                             ],
                             "source_vintages": ["2026-08-26"],
                             "version_ids": ["private-version-id"],
@@ -126,7 +126,7 @@ def _payload() -> dict[str, object]:
                             "archive_hashes": ["a" * 64],
                             "source_files": ["private/2026-08-26.csv"],
                             "source_row_numbers": [
-                                {"vintage": "2026-08-26", "row_number": 3}
+                                {"filename": "private/2026-08-26.csv", "vintage": "2026-08-26", "row_number": 3}
                             ],
                             "source_vintages": ["2026-08-26"],
                             "version_ids": ["private-version-id-2"],
@@ -418,8 +418,8 @@ def test_renderer_uses_payload_values_and_lineage_not_model_authored_facts() -> 
     assert "2.3 percentage_points" in markdown
     assert "a" * 64 in markdown
     assert "private/2026-08-26.csv" in markdown
-    assert "row 2" in markdown
-    assert "row 3" in markdown
+    assert "row 2 in private/2026-08-26.csv (vintage 2026-08-26)" in markdown
+    assert "row 3 in private/2026-08-26.csv (vintage 2026-08-26)" in markdown
     assert "Synthetic test limitation." in markdown
     assert "The observations are presented with source-definition context." in markdown
     assert "private-run-id" not in markdown

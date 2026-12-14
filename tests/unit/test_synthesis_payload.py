@@ -90,7 +90,7 @@ def _observation(
         "source_vintages": ["2026-08-26"],
         "archive_hashes": [UPSTREAM_SHA],
         "source_files": [source_file],
-        "source_row_numbers": [{"vintage": "2026-08-26", "row_number": 2}],
+        "source_row_numbers": [{"filename": source_file, "vintage": "2026-08-26", "row_number": 2}],
         "within_publication_duplicate": False,
         "has_cross_publication_conflict": False,
         "quarter_value_state": "present",
@@ -334,7 +334,7 @@ def test_projects_source_lineage_and_value_states() -> None:
             "source_vintages": ["2026-08-26"],
             "archive_hashes": [UPSTREAM_SHA],
             "source_files": ["mds-2026.csv"],
-            "source_row_numbers": [{"vintage": "2026-08-26", "row_number": 2}],
+            "source_row_numbers": [{"filename": "mds-2026.csv", "vintage": "2026-08-26", "row_number": 2}],
         },
         "overlapping_period_labels": [],
     }
@@ -358,6 +358,23 @@ def test_rejects_unsafe_source_file_paths(unsafe_path: str) -> None:
     with pytest.raises(ValueError, match="source file"):
         build_synthesis_payload(audit_report, explorer_data, policy_document)
 
+
+
+
+def test_rejects_source_row_filename_not_in_source_files() -> None:
+    from snf_quality_intelligence.synthesis_payload import build_synthesis_payload
+
+    audit_report, explorer_data, policy_document = _verified_inputs()
+    explorer_data["observations"][0]["source_row_numbers"] = [
+        {
+            "filename": "different-source.csv",
+            "vintage": "2026-08-26",
+            "row_number": 2,
+        }
+    ]
+
+    with pytest.raises(ValueError, match="filename"):
+        build_synthesis_payload(audit_report, explorer_data, policy_document)
 
 
 def test_recomputes_and_cross_checks_audit_coverage_counts() -> None:
@@ -587,7 +604,7 @@ def test_rejects_malformed_source_row_number_lineage(
 
     audit_report, explorer_data, policy_document = _verified_inputs()
     explorer_data["observations"][0]["source_row_numbers"] = [
-        {"vintage": vintage, "row_number": row_number}
+        {"filename": "mds-2026.csv", "vintage": vintage, "row_number": row_number}
     ]
 
     with pytest.raises(ValueError, match="row-number"):

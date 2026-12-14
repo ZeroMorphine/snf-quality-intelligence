@@ -55,7 +55,7 @@ def _observation(
             "archive_hashes": [ARCHIVE_SHA],
             "source_files": ["mds/2026-08-26.csv"],
             "source_row_numbers": [
-                {"vintage": "2026-08-26", "row_number": row_number}
+                {"filename": "mds/2026-08-26.csv", "vintage": "2026-08-26", "row_number": row_number}
             ],
         },
         "overlapping_period_labels": [],
@@ -242,6 +242,27 @@ def test_rejects_observation_reference_without_citation_lineage() -> None:
     ]
 
     with pytest.raises(ValueError, match="source lineage"):
+        validate_briefing_draft(payload, draft)
+
+
+
+def test_rejects_row_filename_outside_source_file_lineage() -> None:
+    payload = _payload()
+    payload["measures"][0]["observations"][0]["source_lineage"][
+        "source_row_numbers"
+    ] = [
+        {
+            "filename": "different-source.csv",
+            "vintage": "2026-08-26",
+            "row_number": 2,
+        }
+    ]
+    draft = _draft(payload)
+    draft["measure_sections"][0]["observation_refs"] = [
+        {"grain": "mds_quarter", "period_label": "2025Q4"}
+    ]
+
+    with pytest.raises(ValueError, match="filename"):
         validate_briefing_draft(payload, draft)
 
 
