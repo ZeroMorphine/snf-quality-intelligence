@@ -1,7 +1,7 @@
 # TASK-0032 — Deterministic Descriptive Interpretation: Technical Evidence
 
 **Evidence date:** 2026-12-13 (America/Chicago)  
-**Status:** Product implementation and CI technical verification complete; owner-facing acceptance remains open.  
+**Status:** Product implementation and CI technical verification complete; owner visual review accepted 2026-12-14; hygiene checks and representative DON/QAPI comprehension remain open.  
 **Facility scope:** Bethel Home — Miravida Living, Oshkosh, Wisconsin (CCN `525554`)  
 **Repository:** `ZeroMorphine/snf-quality-intelligence`  
 **Implementation branch:** `phase-0/task-0032-descriptive-interpretation`  
@@ -38,15 +38,14 @@ Final integrated verification: GitHub Actions [run 49201900447](https://github.c
 
 The AppTests use synthetic fixtures and monkeypatched data loading. This CI result does not verify the application against the accepted TASK-0014 DuckDB.
 
-## Not performed / acceptance still pending
+## Remaining validation
 
-- `uv lock --check` was not run.
-- `git diff --check` was not run.
-- No local checkout or terminal-based test run was available in this session; the passing test and lint evidence above is from GitHub Actions.
-- No Codespaces launch or desktop/narrow-width visual review was performed against the accepted TASK-0014 database.
-- No before/after SHA-256 was collected for the accepted TASK-0014 DuckDB; no claim of database immutability verification is made here.
-- No representative DON/QAPI comprehension validation was performed. The page's end-user comprehensibility and workflow value therefore remain unaccepted.
-- TASK-0014B's separate PR #22 usability gate remains open. PR #23 is a draft and must not be merged until the TASK-0014B integration dependency and owner-facing gates are resolved.
+- `uv lock --check` was not evidenced in the owner Codespaces output and remains open.
+- `git diff --check` was not evidenced in the owner Codespaces output and remains open.
+- The owner Codespaces launch and visual review were completed on 2026-12-14; see the addendum below.
+- The supplied post-review accepted-database SHA-256 matched the established baseline; see the addendum below.
+- No separate representative DON/QAPI comprehension validation has been recorded. Do not claim independent end-user comprehensibility or workflow value has been validated.
+- PR #22 and PR #23 remain open/draft/unmerged pending integration and outstanding usability decisions.
 
 ## Scope and safety boundaries maintained
 
