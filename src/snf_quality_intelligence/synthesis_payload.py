@@ -550,7 +550,9 @@ def _reconcile_coverage(
             label=f"coverage {audit_field} for measure {key}",
         )
         if actual != expected:
-            raise ValueError(f"Coverage {audit_field} does not match Explorer observations for {key}")
+            raise ValueError(
+                f"Coverage {audit_field} does not match Explorer observations for {key}"
+            )
 
 
 def _coverage_payload(
@@ -613,7 +615,9 @@ def _comparison_payload(
         if status != "comparison_available" and any(
             result.get(field) is not None for field in numeric_fields
         ):
-            raise ValueError(f"Withheld or context-only comparison contains numeric values for {grain}")
+            raise ValueError(
+                f"Withheld or context-only comparison contains numeric values for {grain}"
+            )
         comparisons.append(
             {
                 "grain": grain,
