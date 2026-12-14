@@ -528,7 +528,7 @@ def test_cli_orchestrates_existing_read_only_loaders_in_order(monkeypatch, tmp_p
 
 
 def test_cli_writes_only_new_output_outside_repository(monkeypatch, tmp_path) -> None:
-    from scripts import draft_leadership_briefing as cli
+    cli = _load_cli()
 
     repository = tmp_path / "repository"
     repository.mkdir()
@@ -550,7 +550,7 @@ def test_cli_writes_only_new_output_outside_repository(monkeypatch, tmp_path) ->
 
 
 def test_cli_writes_rendered_markdown_without_overwriting(monkeypatch, tmp_path) -> None:
-    from scripts import draft_leadership_briefing as cli
+    cli = _load_cli()
 
     database = tmp_path / "accepted.duckdb"
     database.touch()
