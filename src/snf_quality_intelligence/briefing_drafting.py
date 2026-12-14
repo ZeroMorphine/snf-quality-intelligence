@@ -258,7 +258,7 @@ def _render_observation(observation: Mapping[str, Any]) -> list[str]:
             f"- Data quality: resolution {quality['resolution_status']}; "
             f"value {quality['value_state']}; "
             f"quarter value state {quality['quarter_value_state'] or 'not supplied'}; "
-            f"occurrences {quality['occurrence_count']}; "
+            f"source rows contributing to this observation: {quality['occurrence_count']}; "
             f"within-publication duplicate {quality['within_publication_duplicate']}; "
             f"cross-publication conflict {quality['has_cross_publication_conflict']}."
         ),
