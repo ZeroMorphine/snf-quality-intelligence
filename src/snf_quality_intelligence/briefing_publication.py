@@ -331,16 +331,16 @@ def _validate_citation_lineage(observation: Mapping[str, Any], *, label: str) ->
         filename = row_ref.get("filename")
         row_vintage = row_ref.get("vintage")
         row_number = row_ref.get("row_number")
+        if not isinstance(filename, str) or filename not in valid_source_files:
+            raise ValueError(f"{label} has invalid source row-number filename lineage")
         if (
-            not isinstance(filename, str)
-            or filename not in valid_source_files
-            or not isinstance(row_vintage, str)
+            not isinstance(row_vintage, str)
             or row_vintage not in valid_vintages
             or isinstance(row_number, bool)
             or not isinstance(row_number, int)
             or row_number < 1
         ):
-            raise ValueError(f"{label} has invalid source row-number filename or value lineage")
+            raise ValueError(f"{label} has invalid source row-number lineage")
 
 
 def _resolve_observation(
