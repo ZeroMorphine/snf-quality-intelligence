@@ -209,3 +209,188 @@ def test_briefing_draft_schema_matches_publication_contract() -> None:
     assert section["properties"]["measure_key"]["additionalProperties"] is False
     assert section["properties"]["observation_refs"]["items"]["additionalProperties"] is False
     assert section["properties"]["comparison_refs"]["items"]["additionalProperties"] is False
+
+
+import json
+import sys
+from types import SimpleNamespace
+
+import pytest
+
+from snf_quality_intelligence import briefing_drafting
+
+
+def _valid_draft(payload: dict[str, object]) -> dict[str, object]:
+    return {
+        "schema_version": "1.0",
+        "payload_sha256": compute_payload_sha256(payload),
+        "title": "QAPI quality measure briefing",
+        "executive_summary": (
+            "This briefing provides context for reviewing facility-level measures."
+        ),
+        "measure_sections": [
+            {
+                "measure_key": {
+                    "source_family": "mds",
+                    "measure_code": "401",
+                    "resident_type": "Long Stay",
+                },
+                "observation_refs": [
+                    {"grain": "mds_quarter", "period_label": "2025Q4"},
+                    {"grain": "mds_quarter", "period_label": "2026Q1"},
+                ],
+                "comparison_refs": [{"grain": "mds_quarter"}],
+                "wording": "The observations are presented with source-definition context.",
+            }
+        ],
+        "closing_note": "This descriptive material is intended to support human review.",
+    }
+
+
+class _FakeResponses:
+    def __init__(self, response: object = None, error: Exception | None = None) -> None:
+        self.response = response
+        self.error = error
+        self.calls: list[dict[str, object]] = []
+
+    def create(self, **kwargs: object) -> object:
+        self.calls.append(kwargs)
+        if self.error is not None:
+            raise self.error
+        return self.response
+
+
+class _FakeClient:
+    def __init__(self, responses: _FakeResponses) -> None:
+        self.responses = responses
+
+
+def _install_fake_client(monkeypatch, response: object, *, error=None):
+    responses = _FakeResponses(response, error)
+    client = _FakeClient(responses)
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.delenv("SNF_SYNTHESIS_MODEL", raising=False)
+    monkeypatch.setattr(
+        briefing_drafting, "_create_openai_client", lambda api_key: client
+    )
+    return responses
+
+
+def test_uses_openai_responses_with_strict_schema_and_minimized_input(monkeypatch) -> None:
+    payload = _payload()
+    draft = _valid_draft(payload)
+    response = SimpleNamespace(
+        status="completed", output_text=json.dumps(draft), output=[]
+    )
+    calls = _install_fake_client(monkeypatch, response)
+
+    result = briefing_drafting.draft_briefing(payload)
+
+    assert result == draft
+    assert len(calls.calls) == 1
+    request = calls.calls[0]
+    assert request["model"] == "gpt-6.2-sol"
+    assert request["store"] is False
+    assert request["text"]["format"]["type"] == "json_schema"
+    assert request["text"]["format"]["strict"] is True
+    assert request["text"]["format"]["schema"] == BRIEFING_DRAFT_SCHEMA
+    assert "tools" not in request
+    user_content = request["input"][1]["content"]
+    assert "private-run-id" not in user_content
+    assert "private/2026-08-26.csv" not in user_content
+    assert "/private/database.duckdb" not in user_content
+
+
+def test_requires_api_key_and_valid_model_before_client_creation(monkeypatch) -> None:
+    payload = _payload()
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setattr(
+        briefing_drafting,
+        "_create_openai_client",
+        lambda api_key: pytest.fail("client must not be created"),
+    )
+
+    with pytest.raises(briefing_drafting.BriefingDraftError, match="OPENAI_API_KEY"):
+        briefing_drafting.draft_briefing(payload)
+
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("SNF_SYNTHESIS_MODEL", " ")
+    with pytest.raises(briefing_drafting.BriefingDraftError, match="model"):
+        briefing_drafting.draft_briefing(payload)
+
+
+def test_rejects_refusal_and_incomplete_responses(monkeypatch) -> None:
+    payload = _payload()
+    refusal = SimpleNamespace(
+        status="completed",
+        output_text="",
+        output=[SimpleNamespace(content=[SimpleNamespace(type="refusal")])],
+    )
+    _install_fake_client(monkeypatch, refusal)
+    with pytest.raises(briefing_drafting.BriefingDraftError, match="refusal"):
+        briefing_drafting.draft_briefing(payload)
+
+    incomplete = SimpleNamespace(status="incomplete", output_text="{}", output=[])
+    _install_fake_client(monkeypatch, incomplete)
+    with pytest.raises(briefing_drafting.BriefingDraftError, match="incomplete"):
+        briefing_drafting.draft_briefing(payload)
+
+
+def test_rejects_missing_or_invalid_response_text(monkeypatch) -> None:
+    payload = _payload()
+    missing = SimpleNamespace(status="completed", output_text="", output=[])
+    _install_fake_client(monkeypatch, missing)
+    with pytest.raises(briefing_drafting.BriefingDraftError, match="empty"):
+        briefing_drafting.draft_briefing(payload)
+
+    malformed = SimpleNamespace(status="completed", output_text="{", output=[])
+    _install_fake_client(monkeypatch, malformed)
+    with pytest.raises(briefing_drafting.BriefingDraftError, match="JSON"):
+        briefing_drafting.draft_briefing(payload)
+
+
+def test_rejects_digest_and_measure_coverage_drift(monkeypatch) -> None:
+    payload = _payload()
+    draft = _valid_draft(payload)
+    draft["payload_sha256"] = "0" * 64
+    response = SimpleNamespace(
+        status="completed", output_text=json.dumps(draft), output=[]
+    )
+    _install_fake_client(monkeypatch, response)
+    with pytest.raises(briefing_drafting.BriefingDraftError, match="digest"):
+        briefing_drafting.draft_briefing(payload)
+
+    for sections in ([], [_valid_draft(payload)["measure_sections"][0]] * 2):
+        draft = _valid_draft(payload)
+        draft["measure_sections"] = sections
+        response = SimpleNamespace(
+            status="completed", output_text=json.dumps(draft), output=[]
+        )
+        _install_fake_client(monkeypatch, response)
+        with pytest.raises(briefing_drafting.BriefingDraftError):
+            briefing_drafting.draft_briefing(payload)
+
+
+def test_surfaces_provider_api_errors_without_retry(monkeypatch) -> None:
+    payload = _payload()
+    error = RuntimeError("provider unavailable")
+    calls = _install_fake_client(monkeypatch, None, error=error)
+
+    with pytest.raises(RuntimeError, match="provider unavailable"):
+        briefing_drafting.draft_briefing(payload)
+
+    assert len(calls.calls) == 1
+
+
+def test_openai_client_disables_sdk_retries_and_sets_timeout(monkeypatch) -> None:
+    captured: dict[str, object] = {}
+
+    class FakeOpenAI:
+        def __init__(self, **kwargs: object) -> None:
+            captured.update(kwargs)
+
+    monkeypatch.setitem(sys.modules, "openai", SimpleNamespace(OpenAI=FakeOpenAI))
+
+    briefing_drafting._create_openai_client("secret")
+
+    assert captured == {"api_key": "secret", "timeout": 30.0, "max_retries": 0}
