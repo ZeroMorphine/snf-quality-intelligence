@@ -321,3 +321,40 @@ def test_renderer_neutralizes_markup_in_locally_generated_text() -> None:
     assert "[link]" not in markdown
     assert "**bold text**" not in markdown
     assert "&lt;script&gt;" in markdown
+
+
+def test_local_renderer_uses_measure_limitations_when_payload_has_no_root_list() -> None:
+    payload = _payload()
+    payload.pop("limitations")
+
+    markdown = briefing_drafting.render_briefing_markdown(
+        payload,
+        briefing_drafting.draft_briefing(payload),
+    )
+
+    assert "Synthetic test limitation." in markdown
+    assert "Overall limitations" in markdown
+    assert "Public facility-level descriptive data only." not in markdown
+
+
+def test_local_renderer_deduplicates_aggregate_limitations() -> None:
+    payload = _payload()
+    payload["measures"][0]["limitations"].append(payload["limitations"][0])
+
+    markdown = briefing_drafting.render_briefing_markdown(
+        payload,
+        briefing_drafting.draft_briefing(payload),
+    )
+
+    assert markdown.count("- Public facility-level descriptive data only.") == 1
+
+
+def test_local_renderer_rejects_invalid_measure_limitations() -> None:
+    payload = _payload()
+    payload["measures"][0]["limitations"] = [" ", None]
+
+    with pytest.raises(briefing_drafting.BriefingDraftError, match="Measure limitations"):
+        briefing_drafting.render_briefing_markdown(
+            payload,
+            briefing_drafting.draft_briefing(payload),
+        )
