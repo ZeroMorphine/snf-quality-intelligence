@@ -15,7 +15,7 @@ _RANKING_LANGUAGE = re.compile(
     r"highest|lowest|best|worst|better|worse|strongest|weakest|"
     r"superior|inferior|largest|smallest|top(?:[- ]performing)?|bottom(?:[- ]performing)?|"
     r"outperform\w*|underperform\w*|leading|lagging|"
-    r"more concerning|less concerning|most concerning|least concerning)\\b",
+    r"more concerning|less concerning|most concerning|least concerning)\b",
     re.IGNORECASE,
 )
 
