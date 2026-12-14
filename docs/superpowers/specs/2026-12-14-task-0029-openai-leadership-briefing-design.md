@@ -1,6 +1,6 @@
 # TASK-0029 — OpenAI-Grounded Leadership Briefing Design
 
-**Status:** Approved by owner on 2026-12-14; implementation and CI are green; lockfile synchronization and live smoke test remain pending  
+**Status:** Approved by owner on 2026-12-14; implementation, lockfile synchronization, and CI verification are complete; owner-run live smoke test remains pending  
 **Implementation branch:** `phase-0/task-0029-openai-leadership-briefing`  
 **Base:** `phase-0/task-0030-briefing-publication-gate`  
 **Precondition:** TASK-0030 deterministic publication validator  
