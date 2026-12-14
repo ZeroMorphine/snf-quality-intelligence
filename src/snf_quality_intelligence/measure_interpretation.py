@@ -87,7 +87,10 @@ def _comparison(
     previous_score = _score(previous)
     current_score = _score(current)
     if previous_score is None or current_score is None:
-        return _withheld("A comparable pair must contain two finite numeric source scores.", current=current)
+        return _withheld(
+            "A comparable pair must contain two finite numeric source scores.",
+            current=current,
+        )
 
     source_change = current_score - previous_score
     oriented_change = orient_deterioration_change(
@@ -240,7 +243,9 @@ def _annual_comparison(
     previous_start, previous_end = dates[id(previous)]
     current_start, current_end = dates[id(current)]
     if previous_end >= current_start:
-        return _withheld("Annual reporting periods overlap; comparison is withheld.", current=current)
+        return _withheld(
+            "Annual reporting periods overlap; comparison is withheld.", current=current
+        )
     if previous_end + timedelta(days=1) != current_start:
         return _withheld(
             "Annual reporting periods are not consecutive; a gap exists between them.",
@@ -308,12 +313,16 @@ def build_descriptive_interpretation(
             "status": "context_only",
         }
     if not rows:
-        return _withheld("No observations are available for the selected measure and reporting grain.")
+        return _withheld(
+            "No observations are available for the selected measure and reporting grain."
+        )
     if policy.get("direction_status") != "approved" or policy.get("direction") not in {
         "higher_is_worse",
         "lower_is_worse",
     }:
-        return _withheld("An owner-approved source-score direction is not available for this measure.")
+        return _withheld(
+            "An owner-approved source-score direction is not available for this measure."
+        )
     if not isinstance(policy.get("direction_basis"), str) or not policy["direction_basis"].strip():
         return _withheld("The owner-approved source-score direction rationale is unavailable.")
 
