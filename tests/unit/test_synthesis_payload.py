@@ -14,19 +14,27 @@ def _policy_measure(
     code: str,
     label: str,
     disposition: str,
+    family: str = "mds",
+    resident_type: str = "Long Stay",
+    unit: str = "percentage",
 ) -> dict[str, object]:
     return {
-        "source_family": "mds",
+        "source_family": family,
         "measure_code": code,
         "measure_label": label,
-        "resident_type": "Long Stay",
-        "value_unit": "percentage",
+        "resident_type": resident_type,
+        "value_unit": unit,
         "specification_reference": f"N{code}.01",
         "specification_version": "V18",
         "direction": "higher_is_worse",
         "direction_basis": "An increase in this source score is adverse.",
         "direction_status": "approved",
         "forecast_disposition": disposition,
+        "meaningful_change_threshold": {
+            "status": "owner_review_required",
+            "value": None,
+            "unit": "percentage_points",
+        },
         "reason_codes": ["synthetic-policy-fixture"],
     }
 
@@ -36,26 +44,47 @@ def _observation(
     code: str,
     label: str,
     period: str,
-    score: str,
+    score: str | None,
     source_file: str,
     version_id: str,
+    family: str = "mds",
+    resident_type: str = "Long Stay",
+    grain: str = "mds_quarter",
+    period_start: str | None = None,
+    period_end: str | None = None,
+    value_state: str = "present",
 ) -> dict[str, object]:
+    if period_start is None or period_end is None:
+        if grain == "mds_quarter":
+            year = int(period[:4])
+            quarter = int(period[-1])
+            first_month = (quarter - 1) * 3 + 1
+            last_month = first_month + 2
+            month_lengths = (31, 28 + int(year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)),
+                             31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+            period_start = period_start or f"{year:04d}-{first_month:02d}-01"
+            period_end = period_end or (
+                f"{year:04d}-{last_month:02d}-{month_lengths[last_month - 1]:02d}"
+            )
+        else:
+            period_start = period_start or "2024-01-01"
+            period_end = period_end or "2024-12-31"
     return {
-        "source_family": "mds",
+        "source_family": family,
         "ccn": "525554",
         "measure_code": code,
         "measure_description": label,
-        "resident_type": "Long Stay",
-        "observation_grain": "mds_quarter",
+        "resident_type": resident_type,
+        "observation_grain": grain,
         "observation_period_label": period,
-        "period_start": f"{period[:4]}-01-01",
-        "period_end": f"{period[:4]}-03-31",
+        "period_start": period_start,
+        "period_end": period_end,
         "specification_reference": f"N{code}.01",
         "specification_version": "V18",
         "specification_segment": f"N{code}.01|V18",
         "specification_boundary_status": "after",
         "resolution_status": "resolved",
-        "value_state": "present",
+        "value_state": value_state,
         "occurrence_count": 1,
         "version_ids": [version_id],
         "source_vintages": ["2026-08-26"],
@@ -65,9 +94,9 @@ def _observation(
         "within_publication_duplicate": False,
         "has_cross_publication_conflict": False,
         "quarter_value_state": "present",
-        "canonical_score": score,
+        "canonical_score": score if family == "mds" else None,
         "canonical_footnote": None,
-        "canonical_adjusted_score": None,
+        "canonical_adjusted_score": score if family == "claims" else None,
         "canonical_observed_score": None,
         "canonical_expected_score": None,
         "overlapping_period_labels": [],
@@ -96,6 +125,45 @@ def _audit_measure(
             "by_value_state": {"present": 1},
         },
     }
+
+
+
+def _sync_audit_counts(
+    audit_report: dict[str, object],
+    explorer_data: dict[str, object],
+) -> None:
+    observations = explorer_data["observations"]
+    audit_report["source_run"]["observation_count"] = len(observations)
+    audit_report["summary"]["observation_count"] = len(observations)
+    for audit_measure in audit_report["measures"]:
+        key = (
+            audit_measure["source_family"],
+            audit_measure["measure_code"],
+            audit_measure["resident_type"],
+        )
+        rows = [
+            row
+            for row in observations
+            if (
+                row["source_family"],
+                row["measure_code"],
+                row["resident_type"],
+            ) == key
+        ]
+        def counts(field: str) -> dict[str, int]:
+            result: dict[str, int] = {}
+            for row in rows:
+                value = str(row[field])
+                result[value] = result.get(value, 0) + 1
+            return dict(sorted(result.items()))
+
+        audit_measure["observation_summary"] = {
+            "total": len(rows),
+            "coverage_state": "observations_present" if rows else "no_observations",
+            "by_grain": counts("observation_grain"),
+            "by_resolution_status": counts("resolution_status"),
+            "by_value_state": counts("value_state"),
+        }
 
 
 def _verified_inputs():
@@ -179,6 +247,7 @@ def _verified_inputs():
         "policy_status": "owner_direction_approved_remaining_gates_open",
         "measures": policies,
     }
+    _sync_audit_counts(audit_report, explorer_data)
     return audit_report, explorer_data, policy_document
 
 
@@ -287,3 +356,212 @@ def test_rejects_unsafe_source_file_paths(unsafe_path: str) -> None:
 
     with pytest.raises(ValueError, match="source file"):
         build_synthesis_payload(audit_report, explorer_data, policy_document)
+
+
+
+def test_recomputes_and_cross_checks_audit_coverage_counts() -> None:
+    from snf_quality_intelligence.synthesis_payload import build_synthesis_payload
+
+    audit_report, explorer_data, policy_document = _verified_inputs()
+    audit_report["measures"][0]["observation_summary"]["by_value_state"] = {
+        "present": 0
+    }
+
+    with pytest.raises(ValueError, match="coverage"):
+        build_synthesis_payload(audit_report, explorer_data, policy_document)
+
+
+def test_includes_no_observation_measure_without_inventing_zero() -> None:
+    from snf_quality_intelligence.synthesis_payload import build_synthesis_payload
+
+    audit_report, explorer_data, policy_document = _verified_inputs()
+    explorer_data["observations"] = [
+        row
+        for row in explorer_data["observations"]
+        if row["measure_code"] == "481"
+    ]
+    _sync_audit_counts(audit_report, explorer_data)
+
+    payload = build_synthesis_payload(audit_report, explorer_data, policy_document)
+    measure = payload["measures"][0]
+
+    assert measure["coverage"]["state"] == "no_observations"
+    assert measure["coverage"]["observation_count"] == 0
+    assert measure["observations"] == []
+    assert measure["comparisons"] == []
+    assert payload["included_observation_count"] == 0
+
+
+def test_projects_quarterly_and_annual_interpretations() -> None:
+    from snf_quality_intelligence.synthesis_payload import build_synthesis_payload
+
+    audit_report, explorer_data, policy_document = _verified_inputs()
+    quarterly_previous = _observation(
+        code="401",
+        label="Measure 401",
+        period="2025Q4",
+        score="11.90",
+        source_file="mds-2025.csv",
+        version_id="version-quarter-previous",
+    )
+    annual_policy = _policy_measure(
+        code="454",
+        label="Annual measure 454",
+        disposition="descriptive_only",
+    )
+    annual_observations = [
+        _observation(
+            code="454",
+            label="Annual measure 454",
+            period="2024",
+            score="4.25",
+            source_file="mds-annual-2024.csv",
+            version_id="version-annual-2024",
+            grain="mds_annual_period",
+            period_start="2024-01-01",
+            period_end="2024-12-31",
+        ),
+        _observation(
+            code="454",
+            label="Annual measure 454",
+            period="2025",
+            score="4.75",
+            source_file="mds-annual-2025.csv",
+            version_id="version-annual-2025",
+            grain="mds_annual_period",
+            period_start="2025-01-01",
+            period_end="2025-12-31",
+        ),
+    ]
+    policy_document["measures"].append(annual_policy)
+    audit_report["measures"].append(_audit_measure(annual_policy, annual_observations[0]))
+    explorer_data["observations"].extend([quarterly_previous, *annual_observations])
+    _sync_audit_counts(audit_report, explorer_data)
+
+    payload = build_synthesis_payload(audit_report, explorer_data, policy_document)
+    measures = {
+        measure["identity"]["measure_code"]: measure
+        for measure in payload["measures"]
+    }
+    quarterly = measures["401"]["comparisons"][0]
+    annual = measures["454"]["comparisons"][0]
+
+    assert quarterly["status"] == "comparison_available"
+    assert quarterly["previous_period"] == "2025Q4"
+    assert quarterly["current_period"] == "2026Q1"
+    assert quarterly["previous_score"] == "11.9"
+    assert quarterly["current_score"] == "12.3"
+    assert quarterly["source_change"] == "0.4"
+    assert quarterly["change_unit"] == "percentage_points"
+    assert annual["status"] == "comparison_available"
+    assert annual["previous_period"] == "2024"
+    assert annual["current_period"] == "2025"
+    assert annual["source_change"] == "0.5"
+
+
+def test_rolling_and_claims_grains_are_context_only() -> None:
+    from snf_quality_intelligence.synthesis_payload import build_synthesis_payload
+
+    audit_report, explorer_data, policy_document = _verified_inputs()
+    rolling_policy = _policy_measure(
+        code="402",
+        label="Rolling measure 402",
+        disposition="descriptive_only",
+    )
+    claims_policy = _policy_measure(
+        code="521",
+        label="Claims measure 521",
+        disposition="descriptive_only",
+        family="claims",
+        resident_type="Short Stay",
+    )
+    rolling_observation = _observation(
+        code="402",
+        label="Rolling measure 402",
+        period="2025Q3-2026Q2",
+        score="7.5",
+        source_file="mds-rolling.csv",
+        version_id="version-rolling",
+        grain="mds_four_quarter_window",
+        period_start="2025-07-01",
+        period_end="2026-06-30",
+    )
+    claims_observation = _observation(
+        code="521",
+        label="Claims measure 521",
+        period="20250401-20260331",
+        score="8.5",
+        source_file="claims-period.csv",
+        version_id="version-claims",
+        family="claims",
+        resident_type="Short Stay",
+        grain="claims_reporting_period",
+        period_start="2025-04-01",
+        period_end="2026-03-31",
+    )
+    policy_document["measures"].extend([rolling_policy, claims_policy])
+    audit_report["measures"].extend(
+        [
+            _audit_measure(rolling_policy, rolling_observation),
+            _audit_measure(claims_policy, claims_observation),
+        ]
+    )
+    explorer_data["observations"].extend([rolling_observation, claims_observation])
+    _sync_audit_counts(audit_report, explorer_data)
+
+    payload = build_synthesis_payload(audit_report, explorer_data, policy_document)
+    measures = {
+        measure["identity"]["measure_code"]: measure
+        for measure in payload["measures"]
+    }
+
+    for code in ("402", "521"):
+        comparison = measures[code]["comparisons"][0]
+        assert comparison["status"] == "context_only"
+        assert comparison["previous_period"] is None
+        assert comparison["previous_score"] is None
+        assert comparison["current_score"] is None
+        assert comparison["source_change"] is None
+
+
+def test_withheld_comparison_contains_no_numeric_delta() -> None:
+    from snf_quality_intelligence.synthesis_payload import build_synthesis_payload
+
+    payload = build_synthesis_payload(*_verified_inputs())
+    comparison = payload["measures"][0]["comparisons"][0]
+
+    assert comparison["status"] == "comparison_withheld"
+    assert comparison["previous_period"] is None
+    assert comparison["previous_score"] is None
+    assert comparison["current_score"] is None
+    assert comparison["source_change"] is None
+
+
+def test_preserves_zero_and_unavailable_states_without_conflation() -> None:
+    from snf_quality_intelligence.synthesis_payload import build_synthesis_payload
+
+    audit_report, explorer_data, policy_document = _verified_inputs()
+    zero_observation = explorer_data["observations"][0]
+    zero_observation["canonical_score"] = "0.000"
+    unavailable_observation = _observation(
+        code="401",
+        label="Measure 401",
+        period="2025Q4",
+        score=None,
+        source_file="mds-2025.csv",
+        version_id="version-unavailable",
+        value_state="blank/missing",
+    )
+    explorer_data["observations"].append(unavailable_observation)
+    _sync_audit_counts(audit_report, explorer_data)
+
+    payload = build_synthesis_payload(audit_report, explorer_data, policy_document)
+    by_period = {
+        observation["period"]["label"]: observation
+        for observation in payload["measures"][0]["observations"]
+    }
+
+    assert by_period["2026Q1"]["value"]["display_status"] == "displayable"
+    assert by_period["2026Q1"]["value"]["decimal"] == "0"
+    assert by_period["2025Q4"]["value"]["display_status"] == "not_displayable"
+    assert by_period["2025Q4"]["value"]["decimal"] is None
