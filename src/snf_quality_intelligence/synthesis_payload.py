@@ -161,15 +161,30 @@ def _safe_source_files(value: Any) -> list[str]:
     return paths
 
 
-def _source_row_numbers(value: Any) -> list[dict[str, Any]]:
+def _source_row_numbers(
+    value: Any,
+    *,
+    source_files: list[str],
+) -> list[dict[str, Any]]:
     if not isinstance(value, list):
         raise ValueError("source row-number lineage must be a list")
     normalized = []
     for item in value:
-        if not isinstance(item, Mapping) or set(item) != {"vintage", "row_number"}:
-            raise ValueError("source row-number lineage must use vintage and row_number fields")
+        if not isinstance(item, Mapping) or set(item) != {
+            "filename",
+            "vintage",
+            "row_number",
+        }:
+            raise ValueError(
+                "source row-number lineage must use filename, vintage and row_number fields"
+            )
+        filename = item.get("filename")
         vintage = item.get("vintage")
         row_number = item.get("row_number")
+        if not isinstance(filename, str) or not filename.strip():
+            raise ValueError("source row-number filename must be non-empty text")
+        if filename not in source_files:
+            raise ValueError("source row-number filename must match source file lineage")
         if not isinstance(vintage, str) or not vintage.strip():
             raise ValueError("source row-number vintage must be non-empty text")
         if (
@@ -178,8 +193,13 @@ def _source_row_numbers(value: Any) -> list[dict[str, Any]]:
             or row_number < 1
         ):
             raise ValueError("source row-number row_number must be a positive integer")
-        normalized.append({"vintage": vintage, "row_number": row_number})
-    return sorted(normalized, key=lambda item: (item["vintage"], item["row_number"]))
+        normalized.append(
+            {"filename": filename, "vintage": vintage, "row_number": row_number}
+        )
+    return sorted(
+        normalized,
+        key=lambda item: (item["vintage"], item["filename"], item["row_number"]),
+    )
 
 
 def _hash_array(value: Any) -> list[str]:
@@ -307,7 +327,8 @@ def _observation_projection(
             "archive_hashes": _hash_array(observation.get("archive_hashes")),
             "source_files": source_files,
             "source_row_numbers": _source_row_numbers(
-                observation.get("source_row_numbers")
+                observation.get("source_row_numbers"),
+                source_files=source_files,
             ),
         },
         "overlapping_period_labels": _string_array(

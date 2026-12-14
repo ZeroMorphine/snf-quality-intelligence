@@ -323,20 +323,24 @@ def _validate_citation_lineage(observation: Mapping[str, Any], *, label: str) ->
             raise ValueError(f"{label} has an unsafe source-file path")
 
     valid_vintages = set(vintages)
+    valid_source_files = set(source_files)
     for row in row_numbers:
         row_ref = _require_mapping(row, label=f"{label}.source_row_numbers[]")
-        if set(row_ref) != {"vintage", "row_number"}:
+        if set(row_ref) != {"filename", "vintage", "row_number"}:
             raise ValueError(f"{label} has invalid source row-number lineage")
+        filename = row_ref.get("filename")
         row_vintage = row_ref.get("vintage")
         row_number = row_ref.get("row_number")
         if (
-            not isinstance(row_vintage, str)
+            not isinstance(filename, str)
+            or filename not in valid_source_files
+            or not isinstance(row_vintage, str)
             or row_vintage not in valid_vintages
             or isinstance(row_number, bool)
             or not isinstance(row_number, int)
             or row_number < 1
         ):
-            raise ValueError(f"{label} has invalid source row-number lineage")
+            raise ValueError(f"{label} has invalid source row-number filename or value lineage")
 
 
 def _resolve_observation(

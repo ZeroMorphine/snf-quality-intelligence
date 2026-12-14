@@ -423,9 +423,10 @@ def _render_source_lineage(observation: Mapping[str, Any]) -> str:
     lineage = observation["source_lineage"]
     parts = [f"vintage {vintage}" for vintage in lineage["source_vintages"]]
     parts.extend(f"archive SHA-256 {digest}" for digest in lineage["archive_hashes"])
-    parts.extend(f"file {path}" for path in lineage["source_files"])
+    parts.extend(f"file {_safe_prose(path)}" for path in lineage["source_files"])
     parts.extend(
-        f"row {row['row_number']} ({row['vintage']})"
+        f"row {row['row_number']} in {_safe_prose(row['filename'])} "
+        f"(vintage {row['vintage']})"
         for row in lineage["source_row_numbers"]
     )
     return "; ".join(parts)
