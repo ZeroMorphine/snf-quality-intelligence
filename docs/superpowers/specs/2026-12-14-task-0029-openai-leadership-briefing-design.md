@@ -18,7 +18,7 @@ Generate a source-grounded QAPI / clinical-leadership briefing for Bethel Home â
 - Build observation and available-comparison references directly from the payload.
 - Bind the draft to the complete payload using its canonical SHA-256 digest and validate it with TASK-0030 before rendering.
 - Render every value, unit, period, status, comparison, citation, source row, and limitation from the local payload. No narrative template may introduce quantitative facts.
-- Support the actual TASK-0028 limitations contract: per-measure limitations are required; a root-level limitations list is optional. The overall section combines both sources in stable, de-duplicated order.
+- Support the actual TASK-0028 limitations contract: per-measure limitations are required; a root-level limitations list is optional. Shared/root limitations appear once in the overall section; measure-specific items remain with their measure.
 - Keep output local, non-approved for distribution, and subject to human review.
 
 ## Non-goals and anti-goals
@@ -62,7 +62,7 @@ Each observation citation retains the source vintage, archive hash, source filen
 
 ### Limitations handling
 
-TASK-0028 stores its limitations on each measure and does not guarantee a payload-root `limitations` key. The renderer therefore gathers the optional root-level list (when present) and per-measure lists, validates non-empty strings, and de-duplicates the overall list in stable order. Per-measure limitations remain visible under their respective measures.
+TASK-0028 stores limitations on each measure and does not guarantee a payload-root `limitations` key. The renderer validates the optional root list and all per-measure lists, computes the shared set across measures, prints shared/root limitations once in the overall section, and keeps measure-specific items beside their measure. Nothing is discarded.
 
 ## Local invocation
 
