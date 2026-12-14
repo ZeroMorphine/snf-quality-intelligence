@@ -40,7 +40,6 @@ def generate_briefing(
     database_path: str | Path,
     *,
     output_path: str | Path | None = None,
-    model: str | None = None,
 ) -> str:
     """Build and optionally save one locally reviewable, non-approved briefing."""
     database = Path(database_path).expanduser().resolve()
@@ -56,7 +55,7 @@ def generate_briefing(
     explorer_data = load_measure_explorer(database, ccn=TARGET_CCN)
     policy_document = load_measure_deterioration_policy()
     payload = build_synthesis_payload(audit_report, explorer_data, policy_document)
-    draft = draft_briefing(payload, model=model)
+    draft = draft_briefing(payload)
     markdown = render_briefing_markdown(payload, draft)
 
     if output is not None:
@@ -72,14 +71,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("--database", type=Path, required=True)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--model")
     args = parser.parse_args(argv)
 
     try:
         markdown = generate_briefing(
             args.database,
             output_path=args.output,
-            model=args.model,
         )
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
