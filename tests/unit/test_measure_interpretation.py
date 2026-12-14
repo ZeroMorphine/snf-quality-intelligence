@@ -255,8 +255,8 @@ def test_cross_boundary_latest_value_withholds_comparison() -> None:
 def test_quarterly_pair_cannot_cross_risk_adjustment_recalibration() -> None:
     result = _build(
         [
-            _row("2026Q4", "10"),
-            _row("2027Q1", "11"),
+            _row("2026Q4", "10", code="406"),
+            _row("2027Q1", "11", code="406"),
         ],
         _policy(code="406"),
     )
