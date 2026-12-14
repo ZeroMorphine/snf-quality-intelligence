@@ -409,3 +409,20 @@ def test_rejects_non_finite_observation_values() -> None:
 
     with pytest.raises(ValueError, match="finite"):
         validate_briefing_draft(payload, draft)
+
+
+
+@pytest.mark.parametrize(
+    "wording",
+    [
+        "The source score increased by five percentage points.",
+        "The briefing covers two measures.",
+    ],
+)
+def test_rejects_written_numeric_claims_in_authored_wording(wording: str) -> None:
+    payload = _payload()
+    draft = _draft(payload)
+    draft["measure_sections"][0]["wording"] = wording
+
+    with pytest.raises(ValueError, match="numeric"):
+        validate_briefing_draft(payload, draft)
