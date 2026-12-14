@@ -395,3 +395,14 @@ def test_renderer_does_not_print_null_quarter_value_state() -> None:
 
     assert "quarter value None" not in markdown
     assert "quarter value state not supplied" in markdown
+
+
+def test_renderer_labels_occurrence_count_as_contributing_source_rows() -> None:
+    payload = _payload()
+    markdown = briefing_drafting.render_briefing_markdown(
+        payload,
+        briefing_drafting.draft_briefing(payload),
+    )
+
+    assert "source rows contributing to this observation: 1" in markdown
+    assert "occurrences 1" not in markdown
