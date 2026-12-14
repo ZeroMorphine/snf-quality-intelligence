@@ -156,7 +156,10 @@ def _coverage_has_missingness(coverage_value: Any, *, label: str) -> bool:
         raise ValueError(f"{label}.observation_count must be a non-negative integer")
 
     coverage_state = coverage.get("state")
-    if coverage_state not in {"observations_present", "no_observations"}:
+    if (
+        not isinstance(coverage_state, str)
+        or coverage_state not in {"observations_present", "no_observations"}
+    ):
         raise ValueError(f"{label} has an unsupported coverage state")
     if (coverage_state == "no_observations") != (observation_count == 0):
         raise ValueError(f"{label} coverage state and counts do not reconcile")
@@ -297,7 +300,8 @@ def _validate_citation_lineage(observation: Mapping[str, Any], *, label: str) ->
         row_vintage = row_ref.get("vintage")
         row_number = row_ref.get("row_number")
         if (
-            row_vintage not in valid_vintages
+            not isinstance(row_vintage, str)
+            or row_vintage not in valid_vintages
             or isinstance(row_number, bool)
             or not isinstance(row_number, int)
             or row_number < 1
@@ -354,7 +358,10 @@ def _resolve_comparison(
             label=f"{label}.payload_comparison.grain",
         )
         status = comparison.get("status")
-        if status not in {"comparison_available", "comparison_withheld", "context_only"}:
+        if (
+            not isinstance(status, str)
+            or status not in {"comparison_available", "comparison_withheld", "context_only"}
+        ):
             raise ValueError(f"{label} payload contains an unsupported comparison status")
 
         numeric_fields = ("previous_score", "current_score", "source_change")
