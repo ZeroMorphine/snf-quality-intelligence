@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 DERIVATIVE_SHA = "b" * 64
 UPSTREAM_SHA = "a" * 64
 RUN_TIMESTAMP = "2026-12-12T18:46:52.440074+00:00"
@@ -200,3 +202,88 @@ def test_builds_payload_envelope_from_verified_inputs() -> None:
     assert len(payload["measures"]) == 1
     assert payload is not audit_report
     json.dumps(payload, sort_keys=True, allow_nan=False)
+
+
+
+def test_suppressed_measure_data_is_absent_from_payload_and_json() -> None:
+    from snf_quality_intelligence.synthesis_payload import build_synthesis_payload
+
+    payload = build_synthesis_payload(*_verified_inputs())
+    serialized = json.dumps(payload, sort_keys=True, allow_nan=False)
+
+    assert payload["included_measure_count"] == 1
+    assert payload["included_observation_count"] == 1
+    assert len(payload["measures"][0]["observations"]) == 1
+    for forbidden in (
+        "481",
+        "Suppressed Measure 481",
+        "99.99",
+        "suppressed-private-name.csv",
+        "suppressed-version-id",
+    ):
+        assert forbidden not in serialized
+
+
+def test_projects_source_lineage_and_value_states() -> None:
+    from snf_quality_intelligence.synthesis_payload import build_synthesis_payload
+
+    payload = build_synthesis_payload(*_verified_inputs())
+    measure = payload["measures"][0]
+    observation = measure["observations"][0]
+
+    assert observation == {
+        "grain": "mds_quarter",
+        "period": {
+            "label": "2026Q1",
+            "start_date": "2026-01-01",
+            "end_date": "2026-03-31",
+        },
+        "specification": {
+            "reference": "N401.01",
+            "version": "V18",
+            "segment": "N401.01|V18",
+            "boundary_status": "after",
+        },
+        "quality": {
+            "resolution_status": "resolved",
+            "value_state": "present",
+            "quarter_value_state": "present",
+            "occurrence_count": 1,
+            "within_publication_duplicate": False,
+            "has_cross_publication_conflict": False,
+            "source_footnote": None,
+        },
+        "value": {
+            "display_status": "displayable",
+            "decimal": "12.3",
+            "unit": "percentage",
+            "basis": "source_score",
+        },
+        "source_lineage": {
+            "version_ids": ["version-included"],
+            "source_vintages": ["2026-08-26"],
+            "archive_hashes": [UPSTREAM_SHA],
+            "source_files": ["mds-2026.csv"],
+            "source_row_numbers": [2],
+        },
+        "overlapping_period_labels": [],
+    }
+
+
+@pytest.mark.parametrize(
+    "unsafe_path",
+    [
+        "/tmp/cms/private.csv",
+        "C:\\cms\\private.csv",
+        "../private.csv",
+        "archives/../../private.csv",
+    ],
+)
+def test_rejects_unsafe_source_file_paths(unsafe_path: str) -> None:
+    from snf_quality_intelligence.synthesis_payload import build_synthesis_payload
+
+    audit_report, explorer_data, policy_document = _verified_inputs()
+    explorer_data["observations"][0]["source_files"] = [unsafe_path]
+
+    with pytest.raises(ValueError, match="source file"):
+        build_synthesis_payload(audit_report, explorer_data, policy_document)
