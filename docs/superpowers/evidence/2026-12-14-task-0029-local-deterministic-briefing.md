@@ -8,7 +8,7 @@
 - **Renderer review fix commit:** `118dd26db54707740203d78ff2431b8f9b73cc26`
 - **Source-row wording fix commit:** `d93b9c417f541b966b4f510da2abca81150e3c53`
 - **CI lock-check workflow commit:** `e2920d8f0903fc01981927b20a6a9c1c696919d0`
-- **Latest CI run:** [49387600943](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49387600943)
+- **Latest CI run:** [49388224135](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49388224135)
 
 ## Scope and implementation
 
@@ -20,7 +20,7 @@ TASK-0029 replaces the paid-provider wording step with a deterministic local dra
 - The title, executive summary, measure wording, and closing note are deterministic templates. No numbers, clinical recommendations, causal interpretation, ranking, prioritization, prediction, or regulatory determination are generated from outside the payload.
 - The output remains marked `DRAFT — NOT APPROVED FOR DISTRIBUTION`. The page count is not forced by truncating observations or evidence.
 - The CLI uses the existing read-only coverage audit, measure explorer, policy loader, and TASK-0028 builder. It no longer accepts `--model`; `draft_briefing(payload)` does not need an API key.
-- The renderer accounts for TASK-0028's real schema: per-measure limitations are present and a root-level limitations list is optional. The overall limitations section combines both sources and de-duplicates aggregate statements in stable order, while measure-specific statements remain under each measure.
+- The renderer accounts for TASK-0028's real schema: per-measure limitations are present and a root-level limitations list is optional. It prints root-level and limitations shared across all measures once in the overall section, with measure-specific limitations retained beside their measure; stable order and de-duplication are preserved.
 
 ## Provider and dependency removal
 
@@ -38,9 +38,9 @@ The new local-only tests were introduced before changing the implementation.
 - Final CI after provider removal, dependency/lock pruning, and adding an explicit lockfile gate: [49367618553](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49367618553).
   - Python 3.12.16
   - `uv lock --check`: **passed**
-  - **447 tests passed in 8.99 seconds**
+  - **448 tests passed in 10.62 seconds**
   - Ruff: **All checks passed**
-  - Follow-up renderer regression coverage verifies one status line for `context_only` comparisons, renders a null quarter-value state as `not supplied` rather than the Python literal `None`, and labels `occurrence_count` as source rows contributing to the canonical observation (not resident events).
+  - Follow-up renderer regression coverage verifies one status line for `context_only` comparisons, renders a null quarter-value state as `not supplied` rather than the Python literal `None`, labels `occurrence_count` as source rows contributing to the canonical observation (not resident events), and prints shared limitations once while preserving measure-specific limitations.
   - `uv sync --dev` resolved **49 packages**
   - No live provider calls or credentials are used by CI.
 
