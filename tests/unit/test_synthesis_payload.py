@@ -37,7 +37,7 @@ def _observation(
     score: str,
     source_file: str,
     version_id: str,
-) -> dict[str, Any]:
+) -> dict[str, object]:
     return {
         "source_family": "mds",
         "ccn": "525554",
@@ -73,9 +73,9 @@ def _observation(
 
 
 def _audit_measure(
-    policy: dict[str, Any],
-    observation: dict[str, Any],
-) -> dict[str, Any]:
+    policy: dict[str, object],
+    observation: dict[str, object],
+) -> dict[str, object]:
     return {
         "source_family": policy["source_family"],
         "measure_code": policy["measure_code"],
