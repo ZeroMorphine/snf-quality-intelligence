@@ -90,14 +90,14 @@ Before constructing any output:
 
 1. Require `audit_status == "passed"`, `audit_mode == "read_only"`, the exact target CCN, `database.read_only is True`, `database.unchanged is True`, and equal non-empty `database.sha256_before` / `database.sha256_after` values.
 2. Require the source-run validation status to be `passed`, `source_tables_unchanged is True`, and matching non-empty upstream source hashes before and after.
-3. Require explorer run metadata to match the audit's run ID, processing timestamp, validation status, target CCN, upstream source hashes, and observation count. Require the count of explorer observations to match the audit source-run observation count.
+3. Require explorer run metadata to match the audit's run ID, processing timestamp, validation status, target CCN, upstream source hashes, source-table invariance, and target-facility observation count. Require the count of explorer observations to match the audit source-run observation count.
 4. Require the policy and audit measure sets to match exactly, with no duplicate canonical keys. A key is the exact tuple `(source_family, measure_code, resident_type)`.
 5. Require the audit's unmapped-observation-key list to be empty. Any unrecognized observation key is a hard error; it is not silently discarded.
 6. Require every explorer observation to match one exact policy key and the target CCN. Reject unsupported source-family/grain combinations.
 7. Require each audit measure's disposition and key to match the canonical policy entry. Only `descriptive_only` and `suppressed` are currently recognized input dispositions. Reject `eligible`, unknown, or malformed dispositions until a separately reviewed contract explicitly handles them.
 8. For each included measure, cross-check the audit observation total, grain counts, resolution counts, and value-state counts against counts recomputed from that measure's explorer observations. Any mismatch fails closed.
 9. Require included measure identity (label, resident type, source family, code, and unit) to agree with the policy/crosswalk metadata. Do not infer missing identity or silently substitute values.
-10. Validate numeric source values as finite decimals and reject booleans, NaN, infinity, malformed values, or unsupported numeric types. Preserve valid numeric values and arithmetic as canonical decimal strings in the payload.
+10. Validate numeric source values as finite decimals and reject booleans, NaN, infinity, malformed values, or unsupported numeric types. Preserve valid numeric values and arithmetic as canonical decimal strings in the payload. Normalize period dates to ISO-8601 dates and require the source processing timestamp to be timezone-aware before normalizing it to UTC.
 11. Validate lineage arrays as JSON-compatible values of the expected shape. Preserve source identifiers exactly; do not invent missing archive hashes, source files, row numbers, or source versions.
 
 The builder may inspect the full policy/audit key sets to establish consistency, but it must construct output only from non-suppressed policy entries. Suppressed measure codes, labels, reasons, values, source lineage, and counts must not be copied, summarized, or emitted. Do not emit a suppressed-measure count or an aggregate that includes suppressed observations.
@@ -201,7 +201,7 @@ Exclude:
 - current time, random identifiers, or environment-specific values;
 - full raw audit reports, policy records, or database rows.
 
-Sort measures by canonical policy key and observations by native grain, period start, period end, and period label. Sort set-like lineage arrays deterministically while preserving exact source values. Identical validated inputs must produce equal payload dictionaries. The object must serialize with `json.dumps(..., sort_keys=True, allow_nan=False)` without custom encoders.
+Sort measures by canonical policy key and observations by native grain, period start, period end, and period label. Sort set-like lineage arrays deterministically while preserving exact source values. Reject absolute source-file paths and parent-directory traversal in lineage filenames; the payload may contain safe source filenames or relative source paths, but never local machine paths. Identical validated inputs must produce equal payload dictionaries. The object must serialize with `json.dumps(..., sort_keys=True, allow_nan=False)` without custom encoders.
 
 ## 9. Limitations carried in every measure
 
