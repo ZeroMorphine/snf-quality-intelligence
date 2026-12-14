@@ -6,8 +6,9 @@
 - **Latest implementation and dependency-cleanup commit:** `e81602174ae6808c8661f28b749bb35dd6d5260d`
 - **Latest implementation/dependency commit:** `e81602174ae6808c8661f28b749bb35dd6d5260d`
 - **Renderer review fix commit:** `118dd26db54707740203d78ff2431b8f9b73cc26`
+- **Source-row wording fix commit:** `d93b9c417f541b966b4f510da2abca81150e3c53`
 - **CI lock-check workflow commit:** `e2920d8f0903fc01981927b20a6a9c1c696919d0`
-- **Latest CI run:** [49386991441](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49386991441)
+- **Latest CI run:** [49387600943](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49387600943)
 
 ## Scope and implementation
 
@@ -37,9 +38,9 @@ The new local-only tests were introduced before changing the implementation.
 - Final CI after provider removal, dependency/lock pruning, and adding an explicit lockfile gate: [49367618553](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49367618553).
   - Python 3.12.16
   - `uv lock --check`: **passed**
-  - **446 tests passed in 11.83 seconds**
+  - **447 tests passed in 8.99 seconds**
   - Ruff: **All checks passed**
-  - Follow-up renderer regression coverage verifies one status line for `context_only` comparisons and renders a null quarter-value state as `not supplied` rather than the Python literal `None`.
+  - Follow-up renderer regression coverage verifies one status line for `context_only` comparisons, renders a null quarter-value state as `not supplied` rather than the Python literal `None`, and labels `occurrence_count` as source rows contributing to the canonical observation (not resident events).
   - `uv sync --dev` resolved **49 packages**
   - No live provider calls or credentials are used by CI.
 
