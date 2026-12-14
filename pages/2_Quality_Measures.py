@@ -9,12 +9,12 @@ from typing import Any
 import duckdb
 import streamlit as st
 
+from snf_quality_intelligence.measure_eligibility import (
+    load_measure_deterioration_policy,
+)
 from snf_quality_intelligence.measure_explorer_data import (
     load_measure_explorer,
     prepare_chart_data,
-)
-from snf_quality_intelligence.measure_eligibility import (
-    load_measure_deterioration_policy,
 )
 from snf_quality_intelligence.measure_interpretation import (
     build_descriptive_interpretation,
