@@ -468,3 +468,94 @@ def test_renderer_revalidates_digest_wording_and_complete_references() -> None:
     draft["measure_sections"][0]["comparison_refs"] = []
     with pytest.raises(briefing_drafting.BriefingDraftError, match="comparison references"):
         briefing_drafting.render_briefing_markdown(payload, draft)
+
+
+def test_cli_orchestrates_existing_read_only_loaders_in_order(monkeypatch, tmp_path) -> None:
+    from scripts import draft_leadership_briefing as cli
+
+    database = tmp_path / "accepted.duckdb"
+    database.touch()
+    payload = _payload()
+    draft = _valid_draft(payload)
+    calls: list[str] = []
+
+    monkeypatch.setattr(
+        cli,
+        "audit_measure_coverage",
+        lambda path: calls.append("audit") or {"audit": "synthetic"},
+    )
+    monkeypatch.setattr(
+        cli,
+        "load_measure_explorer",
+        lambda path, *, ccn: calls.append("explorer") or {"explorer": "synthetic"},
+    )
+    monkeypatch.setattr(
+        cli,
+        "load_measure_deterioration_policy",
+        lambda: calls.append("policy") or {"policy": "synthetic"},
+    )
+    monkeypatch.setattr(
+        cli,
+        "build_synthesis_payload",
+        lambda audit, explorer, policy: calls.append("payload") or payload,
+    )
+    monkeypatch.setattr(
+        cli,
+        "draft_briefing",
+        lambda value, *, model: calls.append("draft") or draft,
+    )
+    monkeypatch.setattr(
+        cli,
+        "render_briefing_markdown",
+        lambda value, result: calls.append("render") or "DRAFT MARKDOWN",
+    )
+
+    result = cli.generate_briefing(database)
+
+    assert result == "DRAFT MARKDOWN"
+    assert calls == ["audit", "explorer", "policy", "payload", "draft", "render"]
+
+
+def test_cli_writes_only_new_output_outside_repository(monkeypatch, tmp_path) -> None:
+    from scripts import draft_leadership_briefing as cli
+
+    repository = tmp_path / "repository"
+    repository.mkdir()
+    monkeypatch.setattr(cli, "REPOSITORY_ROOT", repository)
+    database = tmp_path / "accepted.duckdb"
+    database.touch()
+
+    assert cli._validate_output_path(database, tmp_path / "briefing.md") == (
+        tmp_path / "briefing.md"
+    )
+    with pytest.raises(ValueError, match="inside the Git repository"):
+        cli._validate_output_path(database, repository / "briefing.md")
+    with pytest.raises(ValueError, match="database"):
+        cli._validate_output_path(database, database)
+    existing = tmp_path / "existing.md"
+    existing.touch()
+    with pytest.raises(FileExistsError, match="already exists"):
+        cli._validate_output_path(database, existing)
+
+
+def test_cli_writes_rendered_markdown_without_overwriting(monkeypatch, tmp_path) -> None:
+    from scripts import draft_leadership_briefing as cli
+
+    database = tmp_path / "accepted.duckdb"
+    database.touch()
+    output = tmp_path / "briefing.md"
+    payload = _payload()
+    draft = _valid_draft(payload)
+    monkeypatch.setattr(cli, "audit_measure_coverage", lambda path: {})
+    monkeypatch.setattr(cli, "load_measure_explorer", lambda path, *, ccn: {})
+    monkeypatch.setattr(cli, "load_measure_deterioration_policy", lambda: {})
+    monkeypatch.setattr(cli, "build_synthesis_payload", lambda *args: payload)
+    monkeypatch.setattr(cli, "draft_briefing", lambda value, *, model: draft)
+    monkeypatch.setattr(cli, "render_briefing_markdown", lambda value, result: "DRAFT")
+
+    result = cli.generate_briefing(database, output_path=output)
+
+    assert result == "DRAFT"
+    assert output.read_text(encoding="utf-8") == "DRAFT"
+    with pytest.raises(FileExistsError, match="already exists"):
+        cli.generate_briefing(database, output_path=output)
