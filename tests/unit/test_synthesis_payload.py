@@ -367,7 +367,7 @@ def test_recomputes_and_cross_checks_audit_coverage_counts() -> None:
         "present": 0
     }
 
-    with pytest.raises(ValueError, match="coverage"):
+    with pytest.raises(ValueError, match="[Cc]overage"):
         build_synthesis_payload(audit_report, explorer_data, policy_document)
 
 
