@@ -300,6 +300,50 @@ def test_invalid_quarter_dates_withhold_instead_of_raising() -> None:
     assert result["source_change"] is None
 
 
+@pytest.mark.parametrize("segment", [None, "", "   "])
+def test_quarter_comparison_withholds_when_specification_segment_is_missing(
+    segment: str | None,
+) -> None:
+    result = _build(
+        [
+            _row("2025Q1", "10", segment=segment),
+            _row("2025Q2", "11", segment=segment),
+        ]
+    )
+
+    assert result["status"] == "comparison_withheld"
+    assert "specification segment" in result["message"].lower()
+    assert result["source_change"] is None
+
+
+def test_annual_comparison_withholds_when_specification_segment_is_missing() -> None:
+    result = _build(
+        [
+            _annual("FY2024", "2024-01-01", "2024-12-31", "10", segment=None),
+            _annual("FY2025", "2025-01-01", "2025-12-31", "11", segment=None),
+        ],
+        grain="mds_annual_period",
+    )
+
+    assert result["status"] == "comparison_withheld"
+    assert "specification segment" in result["message"].lower()
+    assert result["source_change"] is None
+
+
+def test_quarter_date_validation_is_required_without_risk_adjustment_updates() -> None:
+    result = _build(
+        [
+            _row("2025Q1", "10", code="401"),
+            _row("2025Q2", "11", code="401", start="not-a-date"),
+        ],
+        _policy(code="401"),
+    )
+
+    assert result["status"] == "comparison_withheld"
+    assert "date" in result["message"].lower()
+    assert result["source_change"] is None
+
+
 def test_quarter_that_straddles_risk_adjustment_date_is_not_comparable() -> None:
     from snf_quality_intelligence.measure_coverage_audit import risk_adjustment_segment
 
