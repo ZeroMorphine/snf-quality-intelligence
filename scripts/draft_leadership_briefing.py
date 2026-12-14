@@ -1,9 +1,8 @@
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 from collections.abc import Sequence
-from typing import Any
+from pathlib import Path
 
 from snf_quality_intelligence.briefing_drafting import (
     draft_briefing,
