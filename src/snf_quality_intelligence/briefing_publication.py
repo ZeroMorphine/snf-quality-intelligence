@@ -4,6 +4,8 @@ import hashlib
 import json
 import re
 from collections.abc import Mapping
+from decimal import Decimal, InvalidOperation
+from pathlib import PurePosixPath, PureWindowsPath
 from typing import Any
 
 _PAYLOAD_SCHEMA_VERSION = "1.0"
@@ -100,14 +102,25 @@ def _require_exact_keys(
 ) -> None:
     actual = set(value)
     if actual != expected:
-        unexpected = sorted(actual - expected)
-        missing = sorted(expected - actual)
+        unexpected = sorted(actual - expected, key=str)
+        missing = sorted(expected - actual, key=str)
         detail = []
         if unexpected:
-            detail.append(f"unexpected keys: {', '.join(unexpected)}")
+            detail.append(f"unexpected keys: {', '.join(map(str, unexpected))}")
         if missing:
-            detail.append(f"missing keys: {', '.join(missing)}")
+            detail.append(f"missing keys: {', '.join(map(str, missing))}")
         raise ValueError(f"{label} has invalid fields ({'; '.join(detail)})")
+
+
+def _require_finite_decimal(value: Any, *, label: str) -> None:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{label} must be a finite decimal string")
+    try:
+        number = Decimal(value)
+    except InvalidOperation as exc:
+        raise ValueError(f"{label} must be a finite decimal string") from exc
+    if not number.is_finite():
+        raise ValueError(f"{label} must be finite")
 
 
 def _measure_key(value: Any, *, label: str) -> tuple[str, str, str]:
@@ -229,8 +242,19 @@ def _validate_citation_lineage(observation: Mapping[str, Any], *, label: str) ->
         raise ValueError(f"{label} has invalid source vintage lineage")
     if any(not isinstance(digest, str) or _SHA256.fullmatch(digest) is None for digest in hashes):
         raise ValueError(f"{label} has invalid archive hash lineage")
-    if any(not isinstance(path, str) or not path.strip() for path in source_files):
-        raise ValueError(f"{label} has invalid source-file lineage")
+    for source_file in source_files:
+        if not isinstance(source_file, str) or not source_file.strip():
+            raise ValueError(f"{label} has invalid source-file lineage")
+        posix_path = PurePosixPath(source_file)
+        windows_path = PureWindowsPath(source_file)
+        parts = set(posix_path.parts) | set(windows_path.parts)
+        if (
+            posix_path.is_absolute()
+            or windows_path.is_absolute()
+            or bool(windows_path.drive)
+            or ".." in parts
+        ):
+            raise ValueError(f"{label} has an unsafe source-file path")
 
     valid_vintages = set(vintages)
     for row in row_numbers:
@@ -275,6 +299,7 @@ def _resolve_observation(
     if quality.get("resolution_status") == "resolved" and quality.get("value_state") == "present":
         if value.get("display_status") != "displayable" or value.get("decimal") is None:
             raise ValueError(f"{label} has inconsistent displayable-value state")
+        _require_finite_decimal(value.get("decimal"), label=f"{label}.value.decimal")
     elif value.get("display_status") != "not_displayable" or value.get("decimal") is not None:
         raise ValueError(f"{label} has inconsistent missing-value state")
     return observation
@@ -286,19 +311,40 @@ def _resolve_comparison(
     grain: str,
     label: str,
 ) -> Mapping[str, Any]:
-    comparisons = [
-        _require_mapping(item, label=f"{label}.payload_comparison")
-        for item in measure["comparisons"]
-        if isinstance(item, Mapping) and item.get("grain") == grain
-    ]
+    comparisons = []
+    for index, raw_comparison in enumerate(measure["comparisons"]):
+        comparison = _require_mapping(
+            raw_comparison,
+            label=f"{label}.payload_comparisons[{index}]",
+        )
+        comparison_grain = _require_text(
+            comparison.get("grain"),
+            label=f"{label}.payload_comparison.grain",
+        )
+        status = comparison.get("status")
+        if status not in {"comparison_available", "comparison_withheld", "context_only"}:
+            raise ValueError(f"{label} payload contains an unsupported comparison status")
+
+        numeric_fields = ("previous_score", "current_score", "source_change")
+        for field in numeric_fields:
+            value = comparison.get(field)
+            if value is not None:
+                _require_finite_decimal(value, label=f"{label}.comparison.{field}")
+
+        if status == "comparison_available":
+            if any(comparison.get(field) is None for field in numeric_fields):
+                raise ValueError(f"{label} available comparison is missing finite numeric values")
+        elif any(comparison.get(field) is not None for field in numeric_fields):
+            raise ValueError(f"{label} withheld comparison contains numeric values")
+
+        if comparison_grain == grain:
+            comparisons.append(comparison)
+
     if len(comparisons) != 1:
-        raise ValueError(f"{label} is unknown or ambiguous in the synthesis payload")
+        raise ValueError(f"{label} is an unknown or ambiguous comparison reference")
 
     comparison = comparisons[0]
-    if comparison.get("status") != "comparison_available" or any(
-        comparison.get(field) is None
-        for field in ("previous_score", "current_score", "source_change")
-    ):
+    if comparison.get("status") != "comparison_available":
         raise ValueError(f"{label} comparison is not available")
     return comparison
 
@@ -360,7 +406,9 @@ def validate_briefing_draft(
 
         measure = payload_measures.get(key)
         if measure is None:
-            raise ValueError(f"{section_label} measure reference is absent from the synthesis payload")
+            raise ValueError(
+                f"{section_label} measure reference is absent from the synthesis payload"
+            )
 
         coverage = measure.get("coverage")
         has_missingness = _coverage_has_missingness(
