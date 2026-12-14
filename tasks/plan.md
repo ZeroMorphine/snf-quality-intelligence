@@ -84,11 +84,11 @@ Tasks are maintained in [todo.md](todo.md).
 
 This is a separate optional workstream, not part of the predictive modeling path.
 
-- TASK-0028: Define a validated synthesis payload containing verified, non-suppressed DuckDB summaries, citations, comparability and missingness context. Implementation and adversarial CI verification complete on dedicated branch; Codespaces `uv lock --check`, `git diff --check`, accepted DB hash check, and clean final-state verification remain. See [evidence](../docs/superpowers/evidence/2026-12-14-task-0028-validated-synthesis-payload.md).
-- TASK-0029: Generate a one-page QAPI/clinical leadership briefing; the LLM drafts wording only and does not invent findings or prescribe actions.
-- TASK-0030: Add a deterministic pytest publication gate for suppressed-measure leakage, non-comparable deltas, unsupported values/citations, causal/compliance claims, and missingness errors.
+- TASK-0028: Define a validated synthesis payload containing verified, non-suppressed DuckDB summaries, citations, comparability and missingness context. Dedicated-branch CI passed 400 tests and Ruff. Codespaces focused test and Ruff passed, the accepted DB hash matched, but the full local suite reported one unrelated dashboard AppTest timeout. The pasted lock command appears as `uv lock --checkk`; rerun `uv lock --check` and retest the timeout before technical closure. Representative DON/QAPI comprehension remains deferred. See [evidence](../docs/superpowers/evidence/2026-12-14-task-0028-validated-synthesis-payload.md).
+- TASK-0029: Generate a one-page QAPI/clinical leadership briefing; the LLM drafts wording only and does not invent findings or prescribe actions. External provider/LLM transmission requires separate explicit owner approval.
+- TASK-0030: Implemented on `phase-0/task-0030-briefing-publication-gate`; final branch CI passed 432 tests and Ruff. Local Codespaces `uv lock --check`, `git diff --check`, and clean-state verification remain. See [evidence](../docs/superpowers/evidence/2026-12-14-task-0030-briefing-publication-gate.md).
 - TASK-0031: Record source and payload hashes, model/provider and prompt versions, evaluation results, human approval, and final briefing hash.
-- **Checkpoint:** no external transmission, distribution, or operational action without separate provider/data-sharing approval; deterministic analytics remain authoritative.
+- **Execution order:** TASK-0030 was built before TASK-0029 as a publication-safety prerequisite. No external transmission, distribution, or operational action without separate provider/data-sharing approval; deterministic analytics remain authoritative.
 
 ## Key risks
 See [risk_register.md](../docs/risk_register.md). Highest risks are source/schema drift, temporal comparability, definition changes, insufficient history, temporal leakage, and overstating model maturity.
