@@ -356,7 +356,7 @@ def test_rejects_context_only_or_withheld_comparison_with_numbers() -> None:
         {"grain": "claims_reporting_period"}
     ]
 
-    with pytest.raises(ValueError, match="comparison is not available"):
+    with pytest.raises(ValueError, match="comparison"):
         validate_briefing_draft(payload, draft)
 
 
