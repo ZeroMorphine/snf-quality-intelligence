@@ -25,6 +25,7 @@ def _policy(
         "direction": direction,
         "direction_status": direction_status,
         "direction_basis": "An increase in this source score is adverse.",
+        "reason_codes": ["scheduled_risk_adjustment_update_2027"] if code == "406" else [],
         "forecast_disposition": disposition,
         "meaningful_change_threshold": {
             "status": "owner_review_required",
