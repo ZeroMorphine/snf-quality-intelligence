@@ -1,6 +1,6 @@
 # TASK-0029 — Local Deterministic Leadership Briefing Design
 
-- **Status:** Local deterministic implementation and SDK/lock cleanup complete; CI passed 444 tests and Ruff; owner Codespaces smoke test and human review pending
+- **Status:** Local deterministic implementation and SDK/lock cleanup complete; CI passed `uv lock --check`, 444 tests, and Ruff; owner Codespaces smoke test and human review pending
 - **Implementation branch:** `phase-0/task-0029-local-deterministic-briefing`
 - **Base:** `4a880f6ddddb781e0b0a19063d60f6e9d22d5a04` (`phase-0/task-0029-openai-leadership-briefing`)
 - **Precondition:** TASK-0028 validated synthesis payload and TASK-0030 deterministic publication validator
