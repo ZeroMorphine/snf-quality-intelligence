@@ -218,7 +218,7 @@ def _contains_refusal(response: Any) -> bool:
     return False
 
 
-def _require_complete_measure_coverage(
+def _require_complete_draft_coverage(
     payload: Mapping[str, Any],
     draft: Mapping[str, Any],
 ) -> None:
@@ -388,7 +388,7 @@ def draft_briefing(
             f"OpenAI briefing draft failed publication validation: {exc}"
         ) from exc
 
-    _require_complete_measure_coverage(payload, draft)
+    _require_complete_draft_coverage(payload, draft)
     _require_nonranking_prose(draft)
     return draft
 
@@ -501,7 +501,7 @@ def render_briefing_markdown(
     """Render a local briefing using payload facts and lineage, never model-authored facts."""
     try:
         validate_briefing_draft(payload, draft)
-        _require_complete_measure_coverage(payload, draft)
+        _require_complete_draft_coverage(payload, draft)
         _require_nonranking_prose(draft)
     except (TypeError, ValueError, KeyError) as exc:
         raise BriefingDraftError(
