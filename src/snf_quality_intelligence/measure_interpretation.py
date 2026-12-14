@@ -22,7 +22,12 @@ LIMITATION = (
 QUARTER_LABEL = re.compile(r"(\d{4})Q([1-4])\Z")
 
 
-def _withheld(message: str, *, current: dict[str, Any] | None = None) -> dict[str, Any]:
+def _withheld(
+    message: str,
+    *,
+    current: dict[str, Any] | None = None,
+    latest_observation_state: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     return {
         "status": "comparison_withheld",
         "message": message,
@@ -34,6 +39,9 @@ def _withheld(message: str, *, current: dict[str, Any] | None = None) -> dict[st
         "source_change": None,
         "change_unit": None,
         "direction_basis": None,
+        "latest_observation_state": (
+            _observation_state(current) if current else latest_observation_state
+        ),
     }
 
 
@@ -78,6 +86,56 @@ def _iso_date(row: dict[str, Any], field: str) -> date:
         raise ValueError(f"Invalid {field} for reporting period") from exc
 
 
+def _observation_state(row: dict[str, Any]) -> dict[str, Any]:
+    footnote = row.get("canonical_footnote")
+    return {
+        "reporting_period": row.get("observation_period_label"),
+        "resolution_status": row.get("resolution_status") or "not recorded",
+        "value_state": row.get("value_state") or "not recorded",
+        "has_finite_numeric_source_score": _score(row) is not None,
+        "source_footnote": footnote if footnote is not None and str(footnote).strip() else None,
+    }
+
+
+def _latest_observation_state(
+    rows: list[dict[str, Any]],
+    observation_grain: str,
+) -> dict[str, Any] | None:
+    if not rows:
+        return None
+    try:
+        if observation_grain == "mds_quarter":
+            keyed_rows = [
+                (_quarter_ordinal(row.get("observation_period_label")), row)
+                for row in rows
+            ]
+        else:
+            keyed_rows = [(_iso_date(row, "period_end"), row) for row in rows]
+    except ValueError:
+        return {
+            "reporting_period": "Not determinable from invalid period metadata",
+            "resolution_status": "latest period undetermined",
+            "value_state": "not determined",
+            "has_finite_numeric_source_score": False,
+            "source_footnote": None,
+        }
+
+    latest_key = max(key for key, _ in keyed_rows)
+    latest_rows = [row for key, row in keyed_rows if key == latest_key]
+    if len(latest_rows) > 1:
+        labels = sorted(
+            {str(row.get("observation_period_label") or "Not labeled") for row in latest_rows}
+        )
+        return {
+            "reporting_period": "; ".join(labels),
+            "resolution_status": "duplicate or ambiguous",
+            "value_state": "ambiguous",
+            "has_finite_numeric_source_score": False,
+            "source_footnote": None,
+        }
+    return _observation_state(latest_rows[0])
+
+
 def _comparison(
     previous: dict[str, Any],
     current: dict[str, Any],
@@ -117,6 +175,7 @@ def _comparison(
         "source_change": source_change,
         "change_unit": change_unit,
         "direction_basis": policy["direction_basis"],
+        "latest_observation_state": _observation_state(current),
     }
 
 
@@ -295,27 +354,29 @@ def build_descriptive_interpretation(
     if any(row.get("observation_grain") != observation_grain for row in rows):
         return _withheld("The selected observations contain more than one reporting grain.")
 
-    expected_family = {
-        "mds_quarter": "mds",
-        "mds_annual_period": "mds",
-        "mds_four_quarter_window": "mds",
-        "claims_reporting_period": "claims",
-    }.get(observation_grain)
-    if expected_family != key[0]:
+    if (key[0], observation_grain) not in SUPPORTED_GRAINS:
         return _withheld("The source family and reporting grain are not a supported combination.")
+    latest_state = _latest_observation_state(rows, observation_grain)
     if policy.get("forecast_disposition") == "suppressed":
         return {
-            **_withheld("This measure is suppressed by its lifecycle or series policy."),
+            **_withheld(
+                "This measure is suppressed by its lifecycle or series policy.",
+                latest_observation_state=latest_state,
+            ),
             "status": "suppressed",
         }
     if policy.get("forecast_disposition") != "descriptive_only":
-        return _withheld("The measure policy disposition is missing or invalid.")
+        return _withheld(
+            "The measure policy disposition is missing or invalid.",
+            latest_observation_state=latest_state,
+        )
 
     if observation_grain in {"mds_four_quarter_window", "claims_reporting_period"}:
         return {
             **_withheld(
                 "This reporting grain is context only: rolling four-quarter windows and claims "
-                "reporting periods are not treated as sequential independent observations."
+                "reporting periods are not treated as sequential independent observations.",
+                latest_observation_state=latest_state,
             ),
             "status": "context_only",
         }
@@ -328,18 +389,32 @@ def build_descriptive_interpretation(
         "lower_is_worse",
     }:
         return _withheld(
-            "An owner-approved source-score direction is not available for this measure."
+            "An owner-approved source-score direction is not available for this measure.",
+            latest_observation_state=latest_state,
         )
     if not isinstance(policy.get("direction_basis"), str) or not policy["direction_basis"].strip():
-        return _withheld("The owner-approved source-score direction rationale is unavailable.")
+        return _withheld(
+            "The owner-approved source-score direction rationale is unavailable.",
+            latest_observation_state=latest_state,
+        )
 
     threshold = policy.get("meaningful_change_threshold")
     change_unit = threshold.get("unit") if isinstance(threshold, dict) else None
     if not isinstance(change_unit, str) or not change_unit.strip():
-        return _withheld("The configured source-score difference unit is unavailable.")
+        return _withheld(
+            "The configured source-score difference unit is unavailable.",
+            latest_observation_state=latest_state,
+        )
 
     if observation_grain == "mds_quarter":
-        return _quarter_comparison(rows, policy, change_unit=change_unit)
-    if observation_grain == "mds_annual_period":
-        return _annual_comparison(rows, policy, change_unit=change_unit)
-    return _withheld("The selected reporting grain is not supported.")
+        result = _quarter_comparison(rows, policy, change_unit=change_unit)
+    elif observation_grain == "mds_annual_period":
+        result = _annual_comparison(rows, policy, change_unit=change_unit)
+    else:
+        return _withheld(
+            "The selected reporting grain is not supported.",
+            latest_observation_state=latest_state,
+        )
+    if result.get("latest_observation_state") is None:
+        result["latest_observation_state"] = latest_state
+    return result
