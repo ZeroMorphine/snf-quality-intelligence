@@ -16,7 +16,7 @@ DEFAULT_MODEL = "gpt-6.2-sol"
 REQUEST_TIMEOUT_SECONDS = 30.0
 _RANKING_LANGUAGE = re.compile(
     r"\b(?:rank(?:ed|ing)?|priorit(?:y|ies|ize|ized|izing|ization)|"
-    r"highest|lowest|best|worst|top(?:[- ]performing)?|bottom(?:[- ]performing)?|"
+    r"highest|lowest|best|worst|better|worse|strongest|weakest|superior|inferior|largest|smallest|top(?:[- ]performing)?|bottom(?:[- ]performing)?|"
     r"outperform\w*|underperform\w*|leading|lagging|"
     r"more concerning|less concerning|most concerning|least concerning)\b",
     re.IGNORECASE,
