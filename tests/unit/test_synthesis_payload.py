@@ -128,6 +128,14 @@ def _audit_measure(
 
 
 
+def _fixture_count_values(rows: list[dict[str, object]], field: str) -> dict[str, int]:
+    result: dict[str, int] = {}
+    for row in rows:
+        value = str(row[field])
+        result[value] = result.get(value, 0) + 1
+    return dict(sorted(result.items()))
+
+
 def _sync_audit_counts(
     audit_report: dict[str, object],
     explorer_data: dict[str, object],
@@ -150,19 +158,12 @@ def _sync_audit_counts(
                 row["resident_type"],
             ) == key
         ]
-        def counts(field: str) -> dict[str, int]:
-            result: dict[str, int] = {}
-            for row in rows:
-                value = str(row[field])
-                result[value] = result.get(value, 0) + 1
-            return dict(sorted(result.items()))
-
         audit_measure["observation_summary"] = {
             "total": len(rows),
             "coverage_state": "observations_present" if rows else "no_observations",
-            "by_grain": counts("observation_grain"),
-            "by_resolution_status": counts("resolution_status"),
-            "by_value_state": counts("value_state"),
+            "by_grain": _fixture_count_values(rows, "observation_grain"),
+            "by_resolution_status": _fixture_count_values(rows, "resolution_status"),
+            "by_value_state": _fixture_count_values(rows, "value_state"),
         }
 
 
