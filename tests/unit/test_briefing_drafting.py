@@ -182,7 +182,10 @@ def test_provider_projection_contains_only_approved_facility_facts() -> None:
     assert projection["measures"][0]["coverage"]["by_grain"] == {"mds_quarter": 2}
     assert projection["measures"][0]["observations"][0]["value"]["decimal"] == "10.0"
     assert projection["measures"][0]["comparisons"][0]["source_change"] == "2.3"
-    assert projection["limitations"] == payload["limitations"]
+    assert projection["limitations"] == [
+        *payload["limitations"],
+        *payload["measures"][0]["limitations"],
+    ]
 
     serialized = str(projection)
     for forbidden in (
@@ -199,6 +202,15 @@ def test_provider_projection_contains_only_approved_facility_facts() -> None:
         "upstream_source_sha256",
     ):
         assert forbidden not in serialized
+
+
+def test_provider_projection_uses_measure_limitations_without_top_level_field() -> None:
+    payload = _payload()
+    payload.pop("limitations")
+
+    projection = _provider_projection(payload)
+
+    assert projection["limitations"] == payload["measures"][0]["limitations"]
 
 
 def test_briefing_draft_schema_matches_publication_contract() -> None:
