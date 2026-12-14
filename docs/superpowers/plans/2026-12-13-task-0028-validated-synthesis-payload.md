@@ -87,7 +87,7 @@
 - Consumes: Task 1 public builder and synthetic fixture helpers.
 - Produces: sorted `measures` records, each with `identity`, `source_score_direction`, `coverage`, `observations`, `comparisons`, and `limitations`.
 
-- [ ] **Step 1: Write failing policy, leakage, and observation-projection tests**
+- [x] **Step 1: Write failing policy, leakage, and observation-projection tests**
 
   Add tests asserting:
   - canonical policy and audit measure key sets match exactly, with no duplicate `(source_family, measure_code, resident_type)` keys;
@@ -99,13 +99,13 @@
 
   Use exact test names from the Review Focus section where applicable; add `test_rejects_duplicate_or_mismatched_policy_keys`, `test_rejects_unmapped_observation_keys`, and `test_projects_source_lineage_and_value_states`.
 
-- [ ] **Step 2: Run the new focused tests to verify RED**
+- [x] **Step 2: Run the new focused tests to verify RED**
 
   Run: `uv run pytest tests/unit/test_synthesis_payload.py -q`
 
   Expected: new assertions fail because projection and suppression enforcement are not implemented.
 
-- [ ] **Step 3: Implement policy validation and explicit observation projection**
+- [x] **Step 3: Implement policy validation and explicit observation projection**
 
   Add canonical key validation, exact policy/audit-set reconciliation, observation-to-policy membership validation, supported family/grain validation, and hard failure for non-empty unmapped keys or unsupported dispositions.
 
@@ -113,13 +113,13 @@
 
   Preserve source version IDs, vintages, archive hashes, safe source filenames, row numbers, overlap labels, footnotes, duplicates, conflicts, and quarter value state. Normalize dates to ISO-8601 or null where the source explicitly lacks them. Sort measures, observations, and set-like lineage arrays deterministically.
 
-- [ ] **Step 4: Run the focused tests to verify GREEN**
+- [x] **Step 4: Run the focused tests to verify GREEN**
 
   Run: `uv run pytest tests/unit/test_synthesis_payload.py -q`
 
   Expected: policy validation, leakage, and observation-projection tests PASS.
 
-- [ ] **Step 5: Commit the task slice**
+- [x] **Step 5: Commit the task slice**
 
   ```bash
   git add -- src/snf_quality_intelligence/synthesis_payload.py tests/unit/test_synthesis_payload.py
@@ -136,7 +136,7 @@
 - Consumes: projected observations from Task 2 and `build_descriptive_interpretation` from `measure_interpretation.py`.
 - Produces: verified per-measure coverage counts and comparisons keyed by native observation grain.
 
-- [ ] **Step 1: Write failing coverage and comparison tests**
+- [x] **Step 1: Write failing coverage and comparison tests**
 
   Add:
   - `test_recomputes_and_cross_checks_audit_coverage_counts` — compare total, by-grain, resolution, and value-state counts with the audit record; mismatch raises `ValueError`.
@@ -146,25 +146,25 @@
   - `test_withheld_comparison_contains_no_numeric_delta` — gaps, boundary changes, footnotes, duplicates, and unresolvable rows do not yield a delta.
   - `test_preserves_zero_and_unavailable_states_without_conflation`.
 
-- [ ] **Step 2: Run the new focused tests to verify RED**
+- [x] **Step 2: Run the new focused tests to verify RED**
 
   Run: `uv run pytest tests/unit/test_synthesis_payload.py -q`
 
   Expected: new coverage/comparison assertions fail because the builder does not yet derive these sections.
 
-- [ ] **Step 3: Implement coverage reconciliation and helper projection**
+- [x] **Step 3: Implement coverage reconciliation and helper projection**
 
   Recompute per-measure observation totals and counts by grain, resolution status, and value state from explorer rows; require exact agreement with audit summaries. Add grain-level counts for total, resolved, displayable, footnoted, and specification-boundary-crossing observations.
 
   Call `build_descriptive_interpretation` for each present native grain using only that measure's rows and exact canonical policy record. Project its output to the approved comparison allowlist. Keep rolling-window and claims results context-only. Convert Decimal values to canonical strings and do not expose thresholds or forecast dispositions.
 
-- [ ] **Step 4: Run the focused tests to verify GREEN**
+- [x] **Step 4: Run the focused tests to verify GREEN**
 
   Run: `uv run pytest tests/unit/test_synthesis_payload.py -q`
 
   Expected: coverage and descriptive-comparison tests PASS.
 
-- [ ] **Step 5: Commit the task slice**
+- [x] **Step 5: Commit the task slice**
 
   ```bash
   git add -- src/snf_quality_intelligence/synthesis_payload.py tests/unit/test_synthesis_payload.py
