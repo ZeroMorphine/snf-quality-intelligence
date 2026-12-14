@@ -256,7 +256,8 @@ def _render_observation(observation: Mapping[str, Any]) -> list[str]:
         ),
         (
             f"- Data quality: resolution {quality['resolution_status']}; "
-            f"value {quality['value_state']}; quarter value {quality['quarter_value_state']}; "
+            f"value {quality['value_state']}; "
+            f"quarter value state {quality['quarter_value_state'] or 'not supplied'}; "
             f"occurrences {quality['occurrence_count']}; "
             f"within-publication duplicate {quality['within_publication_duplicate']}; "
             f"cross-publication conflict {quality['has_cross_publication_conflict']}."
@@ -299,7 +300,6 @@ def _render_comparison(comparison: Mapping[str, Any]) -> list[str]:
         if comparison["direction_basis"]:
             lines.append(f"- Direction basis: {comparison['direction_basis']}")
     else:
-        lines.append(f"- Status: {comparison['status']}.")
         lines.append(f"- Context: {comparison['message']}")
     if comparison["limitation"]:
         lines.append(f"- Limitation: {comparison['limitation']}")
