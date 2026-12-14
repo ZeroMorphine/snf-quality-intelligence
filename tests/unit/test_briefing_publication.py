@@ -426,3 +426,14 @@ def test_rejects_written_numeric_claims_in_authored_wording(wording: str) -> Non
 
     with pytest.raises(ValueError, match="numeric"):
         validate_briefing_draft(payload, draft)
+
+
+
+def test_rejects_coverage_counts_that_do_not_reconcile() -> None:
+    payload = _payload()
+    payload["measures"][0]["coverage"]["observation_count"] = 3
+    draft = _draft(payload)
+    draft["payload_sha256"] = compute_payload_sha256(payload)
+
+    with pytest.raises(ValueError, match="coverage counts"):
+        validate_briefing_draft(payload, draft)
