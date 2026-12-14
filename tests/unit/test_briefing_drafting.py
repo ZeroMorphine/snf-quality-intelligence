@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import json
 import sys
 from types import SimpleNamespace
@@ -358,7 +359,12 @@ def test_rejects_digest_and_measure_coverage_drift(monkeypatch) -> None:
     with pytest.raises(briefing_drafting.BriefingDraftError, match="digest"):
         briefing_drafting.draft_briefing(payload)
 
-    for sections in ([], [_valid_draft(payload)["measure_sections"][0]] * 2):
+    valid_section = _valid_draft(payload)["measure_sections"][0]
+    duplicate_sections = [copy.deepcopy(valid_section), copy.deepcopy(valid_section)]
+    extra_section = copy.deepcopy(valid_section)
+    extra_section["measure_key"]["measure_code"] = "481"
+
+    for sections in ([], duplicate_sections, [extra_section]):
         draft = _valid_draft(payload)
         draft["measure_sections"] = sections
         response = SimpleNamespace(
