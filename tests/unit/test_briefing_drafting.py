@@ -1,5 +1,12 @@
 from __future__ import annotations
 
+import json
+import sys
+from types import SimpleNamespace
+
+import pytest
+
+from snf_quality_intelligence import briefing_drafting
 from snf_quality_intelligence.briefing_drafting import (
     BRIEFING_DRAFT_SCHEMA,
     _provider_projection,
@@ -209,15 +216,6 @@ def test_briefing_draft_schema_matches_publication_contract() -> None:
     assert section["properties"]["measure_key"]["additionalProperties"] is False
     assert section["properties"]["observation_refs"]["items"]["additionalProperties"] is False
     assert section["properties"]["comparison_refs"]["items"]["additionalProperties"] is False
-
-
-import json
-import sys
-from types import SimpleNamespace
-
-import pytest
-
-from snf_quality_intelligence import briefing_drafting
 
 
 def _valid_draft(payload: dict[str, object]) -> dict[str, object]:
