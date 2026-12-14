@@ -398,3 +398,72 @@ def test_openai_client_disables_sdk_retries_and_sets_timeout(monkeypatch) -> Non
     briefing_drafting._create_openai_client("secret")
 
     assert captured == {"api_key": "secret", "timeout": 30.0, "max_retries": 0}
+
+
+def test_renderer_uses_payload_values_and_lineage_not_model_authored_facts() -> None:
+    payload = _payload()
+    draft = _valid_draft(payload)
+
+    markdown = briefing_drafting.render_briefing_markdown(payload, draft)
+
+    assert "DRAFT — NOT APPROVED FOR DISTRIBUTION" in markdown
+    assert "Bethel Home — Miravida Living" in markdown
+    assert "Measure 401" in markdown
+    assert "2025Q4" in markdown
+    assert "2026Q1" in markdown
+    assert "10.0 percentage" in markdown
+    assert "12.3 percentage" in markdown
+    assert "2.3 percentage_points" in markdown
+    assert "a" * 64 in markdown
+    assert "private/2026-08-26.csv" in markdown
+    assert "row 2" in markdown
+    assert "row 3" in markdown
+    assert "Synthetic test limitation." in markdown
+    assert "The observations are presented with source-definition context." in markdown
+    assert "private-run-id" not in markdown
+    assert "/private/database.duckdb" not in markdown
+
+
+def test_renderer_preserves_payload_measure_order_and_renders_each_once() -> None:
+    payload = _payload()
+    second_measure = copy.deepcopy(payload["measures"][0])
+    second_measure["identity"]["measure_code"] = "402"
+    second_measure["identity"]["label"] = "Measure 402"
+    second_measure["identity"]["specification_reference"] = "N402.01"
+    payload["measures"].append(second_measure)
+    payload["included_measure_count"] = 2
+
+    draft = _valid_draft(payload)
+    second_section = copy.deepcopy(draft["measure_sections"][0])
+    second_section["measure_key"]["measure_code"] = "402"
+    draft["measure_sections"].append(second_section)
+    draft["payload_sha256"] = compute_payload_sha256(payload)
+
+    markdown = briefing_drafting.render_briefing_markdown(payload, draft)
+
+    assert markdown.index("Measure 401") < markdown.index("Measure 402")
+    assert markdown.count("## Measure 401") == 1
+    assert markdown.count("## Measure 402") == 1
+
+
+def test_renderer_revalidates_digest_wording_and_complete_references() -> None:
+    payload = _payload()
+    draft = _valid_draft(payload)
+    draft["payload_sha256"] = "0" * 64
+    with pytest.raises(briefing_drafting.BriefingDraftError, match="digest"):
+        briefing_drafting.render_briefing_markdown(payload, draft)
+
+    draft = _valid_draft(payload)
+    draft["measure_sections"][0]["wording"] = "The result is 999."
+    with pytest.raises(briefing_drafting.BriefingDraftError, match="numeric claims"):
+        briefing_drafting.render_briefing_markdown(payload, draft)
+
+    draft = _valid_draft(payload)
+    draft["measure_sections"][0]["observation_refs"].pop()
+    with pytest.raises(briefing_drafting.BriefingDraftError, match="observation references"):
+        briefing_drafting.render_briefing_markdown(payload, draft)
+
+    draft = _valid_draft(payload)
+    draft["measure_sections"][0]["comparison_refs"] = []
+    with pytest.raises(briefing_drafting.BriefingDraftError, match="comparison references"):
+        briefing_drafting.render_briefing_markdown(payload, draft)
