@@ -181,7 +181,7 @@
 
 **Interfaces:**
 - Consumes: `audit_measure_coverage(database_path, config_dir=None)`; `load_measure_explorer(database_path, ccn="525554")`; `load_measure_deterioration_policy()`; `build_synthesis_payload(audit_report, explorer_data, policy_document)`; `draft_briefing(payload, model=None)`; `render_briefing_markdown(payload, draft)`.
-- Produces: command `uv run --extra llm python scripts/draft_leadership_briefing.py --database PATH [--output PATH] [--model MODEL]`. Without `--output`, print Markdown to stdout. With `--output`, write one new local file outside the repository; refuse to overwrite existing files or the database.
+- Produces: command `PYTHONPATH=src uv run --extra llm python scripts/draft_leadership_briefing.py --database PATH [--output PATH] [--model MODEL]`. Without `--output`, print Markdown to stdout. With `--output`, write one new local file outside the repository; refuse to overwrite existing files or the database.
 
 - [ ] **Step 1: Write failing CLI orchestration tests or an importable orchestration-helper test**
 
