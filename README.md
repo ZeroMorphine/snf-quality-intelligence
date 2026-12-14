@@ -159,7 +159,7 @@ TASK-0011's remote feature-branch/evidence integration and owner-acceptance stat
 
 ### Descriptive interpretation follow-up (pre-forecast)
 
-- **TASK-0032:** Deterministic Descriptive Interpretation — implementation and CI technical verification are complete (362 tests and Ruff); draft PR #23 targets the TASK-0014B branch. Codespaces/database-hash verification and DON/QAPI comprehension remain open. This extends the existing Quality Measures page and does not open the forecasting gate.
+- **TASK-0032:** Deterministic Descriptive Interpretation — implementation and CI technical verification are complete (367 tests and Ruff; latest branch-head run 49202089227); draft PR #23 targets the TASK-0014B branch. Codespaces/database-hash verification and DON/QAPI comprehension remain open. This extends the existing Quality Measures page and does not open the forecasting gate.
 
 ### Phase 6 — Predictive decision support
 
