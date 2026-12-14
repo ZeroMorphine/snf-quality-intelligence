@@ -1,62 +1,48 @@
-# TASK-0029 — OpenAI Leadership Briefing Evidence
+# TASK-0029 — Historical OpenAI Provider Evaluation Evidence
 
 - **Date:** 2026-12-14
-- **Branch:** `phase-0/task-0029-openai-leadership-briefing`
-- **Base:** `9527d32776817053fa481be1a91058e3c8a2fd1f` (`phase-0/task-0030-briefing-publication-gate`)
-- **Lockfile commit:** `e554854a18111d25d2f5c28e721d023e974585b2` (`build: lock optional OpenAI SDK`)
-- **Latest code head verified by CI:** `cc6f8937fec0de6187036f6af5d71079d7d5f9f6`
-- **Latest CI run:** [49359764844](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49359764844)
+- **Status:** Superseded; preserved as historical provider evaluation only
+- **Historical implementation branch:** `phase-0/task-0029-openai-leadership-briefing`
+- **Historical code head verified by CI:** `cc6f8937fec0de6187036f6af5d71079d7d5f9f6`
+- **Historical CI run:** [49359764844](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49359764844) — 452 tests passed and Ruff passed
 
-## Scope and authorization
+## Authorization and actual API outcome
 
-The owner approved sending only a minimized projection of the validated public facility-level TASK-0028 synthesis payload to OpenAI for wording-only drafting. The owner-run CLI attempts stopped during local payload construction / provider-projection construction, before the OpenAI client was called. **No live OpenAI request or external payload transmission has occurred.** CI uses fake clients only, and no API key is stored in the repository.
+The owner initially approved sending only a minimized projection of the validated public facility-level TASK-0028 synthesis payload to OpenAI for wording-only drafting. This authorization was later superseded by the owner's decision to discontinue paid-provider drafting and use a deterministic local renderer.
 
-The provider receives facility identity, the canonical payload digest, included measure identity, owner-approved source-score direction, coverage/missingness, observation period/grain/specification/quality/value, descriptive comparison facts, and existing limitation statements. It does not receive raw CMS archives, DuckDB files, source-lineage hashes, source file paths, source row numbers, run IDs, or database metadata.
+The final owner-initiated Codespaces execution reached `client.responses.create(...)`. OpenAI returned HTTP 429 with error code `credit_balance_exhausted` and type `insufficient_quota`. This establishes that an API request was attempted; it corrects earlier status statements that said all attempts stopped before provider invocation. No completed Responses API result, structured draft, or model-authored briefing text was returned by that attempt. The traceback alone does not establish the exact amount charged.
 
-OpenAI's API data is not used for model training by default. Standard abuse-monitoring logs may retain prompts and responses for up to 30 days; `store=False` does not mean zero retention.
+The API attempt did not generate a briefing artifact in the repository. No API key was committed or pasted into source control.
 
-## Implementation
+## Preserved request design and data boundary
 
-- `src/snf_quality_intelligence/briefing_drafting.py`: strict Structured Outputs schema, allowlisted provider projection, lazy optional SDK client, 30-second timeout, zero SDK retries, `store=False`, refusal/incomplete/malformed-response handling, TASK-0030 validation, exact measure/observation/comparison reference coverage, deterministic renderer, plain-text sanitization, and a fail-closed guard against model-authored rankings/prioritization.
-- `src/snf_quality_intelligence/synthesis_payload.py`: preserves each CMS source-row reference as `filename`, `vintage`, and `row_number`, and requires its filename to match the observation's validated source-file lineage.
-- `src/snf_quality_intelligence/briefing_publication.py`: publication validation requires row filename/vintage/number references and verifies that the filename belongs to the source-file set and the vintage/row number remain valid.
-- `src/snf_quality_intelligence/briefing_drafting.py`: provider-level aggregate limitations are built from the optional payload-root list plus unique per-measure limitation statements. This matches the actual TASK-0028 schema, which stores limitations on each included measure and does not guarantee a root-level `limitations` key. Invalid limitation values fail closed.
-- `scripts/draft_leadership_briefing.py`: local orchestration through the existing read-only coverage audit, Explorer loader, policy loader, and synthesis payload builder. Output paths must be outside the repository and cannot overwrite the source database or an existing file.
-- `pyproject.toml`: optional `llm` extra with `openai>=2.0,<3.0`; default project dependencies remain unchanged.
-- Tests cover source filename/vintage/row association, rejection of row filenames absent from source-file lineage, measure-level limitation aggregation without a root field, optional root-level limitation compatibility, provider projection exclusions, provider/schema behavior, refusal/error handling, digest/coverage validation, deterministic rendering, markup neutralization, CLI orchestration, and output-path safety.
+The prior implementation used the official OpenAI Python SDK and the Responses API with:
+- A strict JSON Schema response contract: schema version, original payload SHA-256, title, executive summary, one section per included measure, observation references, available-comparison references, and closing note.
+- A minimal allowlisted projection of the validated facility payload: facility identifier/name, payload digest, measure identity, owner-approved source-score direction, coverage/missingness context, observation periods/grain/specification/quality/value, descriptive comparison fields, and limitations.
+- Explicit exclusions: raw CMS archives, DuckDB files, audit/Explorer source objects, local paths, source archive hashes, source row references, run IDs, database metadata, credentials, and unknown/private fields.
+- No tools, web retrieval, or database access for the provider. Payload values and citations remained local and were rendered from the original validated payload.
+- `store=False`, a finite 30-second timeout, and SDK automatic retries disabled. The historical default model setting was `gpt-6.2-sol`, with optional environment override. These settings did not make API use free and `store=False` was not a zero-retention guarantee.
 
-The Markdown renderer prints each source row with its originating filename and vintage. Row-level lineage remains local and is not included in the provider projection.
+The prior data-handling assessment recorded that API inputs/outputs were not used for model training by default, while standard abuse-monitoring logs could retain prompts/responses for up to 30 days. This was not treated as Zero Data Retention.
 
-## Verification observed
+## Engineering lessons retained
 
-| Check | Result |
-|---|---|
-| Full GitHub Actions pytest suite | **452 passed** |
-| Ruff | **All checks passed** |
-| Codespaces `uv lock` / `uv lock --check` | Passed; the lockfile was already committed, so no additional lockfile commit was needed |
-| Provider network requests in CI | None; fake clients only |
-| Owner CLI attempts | Both stopped in local validation/projection before provider invocation; no external transmission |
-| Accepted TASK-0014 database | Exact expected SHA-256 confirmed by owner; no database mutation |
-| API key in repository | None |
-| Automatic distribution or operational action | None |
+- The actual TASK-0028 contract stores limitations on each measure and does not guarantee a root-level `limitations` field. The projection was corrected to aggregate optional root limitations plus measure-level limitations while retaining the individual measure limitations.
+- Source row lineage consists of `filename`, `vintage`, and `row_number`. The renderer preserves those values locally; the earlier provider projection intentionally excluded them.
+- Strict structured output and schema validation can constrain response shape, but cannot prove semantic entailment of generated prose.
+- A deterministic publication validator can verify digest, structure, references, numeric claims, prohibited wording, and missingness consistency; human review is still necessary.
+- A one-page target cannot justify truncating observations or source lineage. The renderer preserves included evidence; downstream layout determines printed page count.
+- The user does not want recurring API spend for a narrative transform that can be performed locally. The paid provider path has therefore been removed from the active CLI.
 
-The latest code CI run is attached to `cc6f8937fec0de6187036f6af5d71079d7d5f9f6`. It passed **452 tests** and Ruff. The test-first commits reproduced both real data-contract mismatches before the corresponding corrections. The first corrected the three-field source-row lineage; the second corrected provider limitation aggregation to match TASK-0028's measure-level schema.
+## Historical implementation evidence
 
-## Outstanding verification
+The provider-oriented implementation passed GitHub Actions run [49359764844](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49359764844): 452 tests and Ruff. CI used fake clients only. The later live attempt failed with insufficient quota and returned no structured draft.
 
-- Pull the latest branch head (including the documentation hygiene fix) into the owner's Codespaces checkout.
-- Run `git show --check --oneline HEAD`, `git diff --check`, and `uv lock --check`; the prior `git show --check` output exposed trailing whitespace in this evidence/design header, now removed.
-- Rerun the CLI against the same accepted TASK-0014 database SHA-256, `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`. A successful live request is still pending; do not substitute another database.
-- Review the complete Markdown output manually before any use. The deterministic validator checks structure, digest, references, numeric claims, missingness contradictions, causal/compliance/prescriptive language, and ranking language. It cannot prove semantic entailment of every generated sentence.
-- Representative DON/QAPI comprehension remains deferred; this implementation does not claim that review has occurred.
-- TASK-0031 audit/versioning and human approval recording remain separate work.
+The original design history is preserved at [OpenAI provider reference archive](../research/2026-12-14-task-0029-openai-provider-reference-archive.md). The active design is now [Local Deterministic Leadership Briefing](../specs/2026-12-14-task-0029-openai-leadership-briefing-design.md).
 
-The Markdown renderer preserves every included observation and complete source lineage; it does not enforce a one-page print layout or omit facts to force one.
+## Security and cleanup
 
-## Local invocation
-
-```bash
-PYTHONPATH=src uv run --extra llm python scripts/draft_leadership_briefing.py --database PATH
-```
-
-To save instead of printing, add `--output PATH` where the destination is outside the repository and does not already exist. Optionally select a model with `--model MODEL`; otherwise `SNF_SYNTHESIS_MODEL` or the configured default is used.
+- Never commit or paste an API key.
+- The active task no longer reads `OPENAI_API_KEY`, selects a model, imports the SDK, or sends data externally.
+- Remove the unused `OPENAI_API_KEY` Codespaces secret through Codespaces settings after confirming no other project task depends on it.
+- Do not reuse the former provider projection or authorization as blanket approval for future external data transmission. Any future provider experiment requires a new owner decision, documented cost controls, and an explicit data-handling review.
