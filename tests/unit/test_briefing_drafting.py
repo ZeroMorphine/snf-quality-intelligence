@@ -432,6 +432,7 @@ def test_renderer_preserves_payload_measure_order_and_renders_each_once() -> Non
     second_measure["identity"]["specification_reference"] = "N402.01"
     payload["measures"].append(second_measure)
     payload["included_measure_count"] = 2
+    payload["included_observation_count"] = 4
 
     draft = _valid_draft(payload)
     second_section = copy.deepcopy(draft["measure_sections"][0])
