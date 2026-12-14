@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import re
 from collections.abc import Mapping
 from datetime import UTC, date, datetime
@@ -160,35 +159,6 @@ def _safe_source_files(value: Any) -> list[str]:
         ):
             raise ValueError("source file lineage must use safe relative paths")
     return paths
-
-
-def _json_value(value: Any, *, label: str) -> Any:
-    if value is None or isinstance(value, (str, bool, int)):
-        return value
-    if isinstance(value, float):
-        if not (float("-inf") < value < float("inf")):
-            raise ValueError(f"{label} contains a non-finite number")
-        return value
-    if isinstance(value, list):
-        return [_json_value(item, label=label) for item in value]
-    if isinstance(value, Mapping):
-        if any(not isinstance(key, str) for key in value):
-            raise ValueError(f"{label} contains a non-string object key")
-        return {
-            key: _json_value(item, label=label)
-            for key, item in value.items()
-        }
-    raise ValueError(f"{label} contains a non-JSON value")
-
-
-def _json_array(value: Any, *, label: str) -> list[Any]:
-    if not isinstance(value, list):
-        raise ValueError(f"{label} must be a list")
-    normalized = [_json_value(item, label=label) for item in value]
-    return sorted(
-        normalized,
-        key=lambda item: json.dumps(item, sort_keys=True, ensure_ascii=False, allow_nan=False),
-    )
 
 
 def _source_row_numbers(value: Any) -> list[dict[str, Any]]:
