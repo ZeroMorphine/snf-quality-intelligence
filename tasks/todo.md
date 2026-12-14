@@ -53,9 +53,9 @@
 
 ## Phase 8 — Grounded Intelligence and Leadership Synthesis
 
-- [ ] TASK-0028: Validated synthesis payload — implementation and adversarial CI verification complete on dedicated branch (400 tests passed; Ruff passed). Pending Codespaces `uv lock --check`, `git diff --check`, accepted database hash verification, and clean final-state check before technical closure. Representative DON/QAPI comprehension remains deferred/unperformed. [Evidence](../docs/superpowers/evidence/2026-12-14-task-0028-validated-synthesis-payload.md).
-- [ ] TASK-0029: Generate one-page QAPI / clinical leadership briefing; LLM drafts language only, with no invented findings, clinical prescriptions, or compliance determinations.
-- [ ] TASK-0030: Add deterministic pytest publication gate for suppressed-measure leakage, non-comparable deltas, unsupported values/citations, causal/compliance claims, and missingness errors.
+- [ ] TASK-0028: Validated synthesis payload — dedicated-branch CI passed (400 tests and Ruff). Codespaces focused test and Ruff passed; accepted DuckDB SHA-256 matched `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`; local full suite reported 367 passed and one unrelated dashboard AppTest timeout. Rerun exact `uv lock --check` (pasted command shows `uv lock --checkk`) and retest the dashboard AppTest before technical closure. Representative DON/QAPI comprehension remains deferred. [Evidence](../docs/superpowers/evidence/2026-12-14-task-0028-validated-synthesis-payload.md).
+- [ ] TASK-0029: Generate one-page QAPI / clinical leadership briefing; LLM drafts wording only. No external provider transmission until separate explicit owner approval for data sharing; no invented findings, clinical prescriptions, or compliance determinations.
+- [ ] TASK-0030: Deterministic publication gate implemented on `phase-0/task-0030-briefing-publication-gate`; final branch CI passed 432 tests and Ruff (run [49336139860](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49336139860)). Pending Codespaces `uv lock --check`, `git diff --check`, and clean final-state verification. [Evidence](../docs/superpowers/evidence/2026-12-14-task-0030-briefing-publication-gate.md).
 - [ ] TASK-0031: Audit source/payload hashes, provider/model and prompt versions, evaluation results, human approval, and final briefing hash.
 
 Phase 8 is an approved roadmap direction separate from predictive modeling. It does not authorize external LLM integration, data transmission, automated distribution, or operational actions.
