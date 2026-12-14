@@ -15,10 +15,10 @@ from .briefing_publication import (
 DEFAULT_MODEL = "gpt-6.2-sol"
 REQUEST_TIMEOUT_SECONDS = 30.0
 _RANKING_LANGUAGE = re.compile(
-    r"\\b(?:rank(?:ed|ing)?|priorit(?:y|ies|ize|ized|izing|ization)|"
+    r"\b(?:rank(?:ed|ing)?|priorit(?:y|ies|ize|ized|izing|ization)|"
     r"highest|lowest|best|worst|top(?:[- ]performing)?|bottom(?:[- ]performing)?|"
-    r"outperform\\w*|underperform\\w*|leading|lagging|"
-    r"more concerning|less concerning|most concerning|least concerning)\\b",
+    r"outperform\w*|underperform\w*|leading|lagging|"
+    r"more concerning|less concerning|most concerning|least concerning)\b",
     re.IGNORECASE,
 )
 
