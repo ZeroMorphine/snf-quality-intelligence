@@ -1,104 +1,94 @@
-# TASK-0029 — OpenAI-Grounded Leadership Briefing Design
+# TASK-0029 — Local Deterministic Leadership Briefing Design
 
-- **Status:** Approved by owner on 2026-12-14; implementation, lockfile synchronization, and CI verification are complete; owner-run live smoke test remains pending
-- **Implementation branch:** `phase-0/task-0029-openai-leadership-briefing`
-- **Base:** `phase-0/task-0030-briefing-publication-gate`
-- **Precondition:** TASK-0030 deterministic publication validator
-- **Scope authorization:** Owner authorized sending only a minimized projection of the validated public facility-level synthesis payload to OpenAI for wording-only drafting on 2026-12-14. No live request has yet been made.
+- **Status:** Local implementation committed; branch CI and owner Codespaces smoke test pending
+- **Implementation branch:** `phase-0/task-0029-local-deterministic-briefing`
+- **Base:** `4a880f6ddddb781e0b0a19063d60f6e9d22d5a04` (`phase-0/task-0029-openai-leadership-briefing`)
+- **Precondition:** TASK-0028 validated synthesis payload and TASK-0030 deterministic publication validator
+- **Execution boundary:** Local Python only. No provider API, network transmission, API key, model, or paid service is used.
 
 ## Intent
 
-The CLI emits Markdown and preserves every included observation and source-lineage citation. It does not enforce a printed page count; whether the complete evidence fits on one page depends on the selected downstream renderer. Do not truncate or omit facts merely to force a page limit.
-
-
-Generate a concise QAPI / clinical-leadership briefing for Bethel Home — Miravida Living from the validated TASK-0028 synthesis payload. A one-page presentation is an editorial target, not a guaranteed output property: this Markdown renderer preserves every included observation and lineage citation and does not enforce a fixed page count. The LLM drafts explanatory wording only. Python remains authoritative for every value, comparison, period, status, citation, and limitation. A human reviews the resulting local draft; it is not automatically distributed or treated as an operational instruction.
+Generate a source-grounded QAPI / clinical-leadership briefing for Bethel Home — Miravida Living from the validated TASK-0028 synthesis payload. The briefing is deterministic: the same validated payload produces the same draft wording and references. A one-page presentation is an editorial target, not a guaranteed output property; the renderer preserves included observations and source lineage rather than truncating evidence.
 
 ## Goals
 
-- Use the OpenAI Responses API with strict Structured Outputs matching the exact TASK-0030 draft contract.
-- Send only the minimum facility-level projection required for wording. Do not send raw CMS archives, the DuckDB database, audit reports, Explorer source objects, local paths, credentials, or PHI.
-- Require one draft section for every measure already included by TASK-0028. The model may not select, rank, suppress, or prioritize measures.
-- Keep prose free of model-authored numbers, metrics, citations, causal claims, compliance assertions, forecasts, and prescriptions.
-- Bind the returned draft to the complete original payload using its canonical SHA-256 digest and validate it with `validate_briefing_draft` before returning it.
-- Render the final Markdown locally from payload facts, validated wording, and payload source lineage.
-- Keep the OpenAI dependency optional. A normal project install and all CI tests must work without an API key or live provider call.
+- Reuse the existing read-only TASK-0028 inputs: measure coverage audit, measure explorer, and canonical TASK-0020 policy.
+- Generate neutral, reviewed wording locally with fixed templates.
+- Preserve one section for every included measure, in payload order; no measure may be selected, ranked, suppressed, or prioritized by the briefing layer.
+- Build observation and available-comparison references directly from the payload.
+- Bind the draft to the complete payload using its canonical SHA-256 digest and validate it with TASK-0030 before rendering.
+- Render every value, unit, period, status, comparison, citation, source row, and limitation from the local payload. No narrative template may introduce quantitative facts.
+- Support the actual TASK-0028 limitations contract: per-measure limitations are required; a root-level limitations list is optional. The overall section combines both sources in stable, de-duplicated order.
+- Keep output local, non-approved for distribution, and subject to human review.
 
 ## Non-goals and anti-goals
 
-- No provider-neutral adapter, multi-provider factory, agent framework, LangChain, tool calling, web search, database tool, or model access to project files.
-- No CMS acquisition/refresh, DuckDB reads/writes from the provider module, database migration, forecasting, risk score, clinical advice, compliance determination, or autonomous action.
-- No automatic retry, background execution, publication, external distribution, or merge to `main`.
-- No API key, generated report, or source data committed to Git.
-
-## Approaches considered
-
-1. **Official OpenAI Python SDK as an optional dependency (selected).** Use the official SDK's Responses API support and explicit JSON Schema output. Place the SDK in an opt-in `llm` dependency group, not the project's base dependencies. This avoids hand-maintaining HTTP transport and provider response parsing while preserving a dependency-free default install.
-2. **Standard-library HTTP client.** Call the Responses API using `urllib`. This avoids a dependency but requires custom transport, response parsing, and provider error handling for a single integration. Its marginal dependency saving does not justify maintaining a bespoke client for this task.
-
-The selected approach is the official SDK, isolated behind one small OpenAI-specific function. Do not introduce a generalized provider abstraction for one provider.
+- No OpenAI SDK, API key, hosted model, paid provider, HTTP request, network retrieval, or external data transmission.
+- No provider adapter, multi-provider factory, agent framework, LangChain, or speculative abstraction.
+- No CMS acquisition/refresh, DuckDB mutation, database migration, forecasting, risk score, clinical advice, compliance determination, or autonomous action.
+- No automatic publication, distribution, operational action, or merge to `main`.
+- No API credentials, generated report, or source data committed to Git.
 
 ## Proposed interface and behavior
 
-### Provider boundary
+### Local drafting boundary
 
-Add `src/snf_quality_intelligence/briefing_drafting.py` with a small public interface:
+`src/snf_quality_intelligence/briefing_drafting.py` exposes:
 
-- `draft_briefing(payload, *, model=None)` returns a validated draft mapping.
-- `render_briefing_markdown(payload, draft)` returns a deterministic Markdown briefing string.
+- `draft_briefing(payload)`: constructs a stable draft mapping with the TASK-0030 schema, a payload digest, one section per included measure, all observation references, all available-comparison references, and fixed neutral wording.
+- `render_briefing_markdown(payload, draft)`: revalidates the draft, resolves all references against the original payload, and renders the facts and citations locally.
 
-The input is the already-built mapping returned by `build_synthesis_payload`. This module does not load the database or construct audit/Explorer inputs. The caller remains responsible for invoking the existing TASK-0028 builder locally.
+The module does not load the database, instantiate a provider client, inspect environment credentials, or use network access. The CLI remains responsible for invoking existing local loaders and the TASK-0028 builder.
 
-### Minimum-data request projection
+### Deterministic wording
 
-Before transmission, build a provider input projection locally from the validated payload. Include only:
-- facility name and the original payload digest;
-- each included measure's identity, unit, owner-approved source-score direction, coverage/missingness context;
-- observation period, grain, specification/quality state, displayable source value and unit;
-- comparison availability and descriptive comparison facts; and
-- the existing limitation statements. The actual TASK-0028 payload stores these statements on each included measure, not at the payload root; the provider projection deduplicates them into a top-level aggregate while retaining each measure's own statements.
+The fixed wording explains that the document organizes verified, non-suppressed facility-level observations; each measure remains separate; source values, comparison states, periods, and citations are rendered from the payload; and an unavailable comparison is not evidence of stability. Measure sections state that source periods, specification context, data-quality states, and limitations accompany the values.
 
-Exclude source archive hashes, source file paths, row numbers, database hashes, run identifiers, and other lineage metadata from the provider request because the model does not need them. The original payload remains local for validation and rendering. The returned `payload_sha256` must match the digest of that original payload.
-
-### OpenAI request
-
-- API key: `OPENAI_API_KEY` environment variable only; never accept it as a command-line argument, commit it, or log it.
-- Model: `SNF_SYNTHESIS_MODEL` override; default `gpt-6.2-sol`, subject to availability in the owner's API project.
-- Endpoint: Responses API, non-streaming.
-- Output format: `text.format` with `type: json_schema`, `strict: true`, and the exact TASK-0030 schema. Every object sets `additionalProperties: false`; every property is required. Do not ask the model to return values, citations, metrics, or free-form fields beyond the TASK-0030 schema.
-- Set `store: false`. Configure a finite request timeout and disable SDK automatic retries so failures are visible and do not silently repeat a data transmission or incur duplicate usage. OpenAI API data is not used for model training by default; standard abuse-monitoring logs may retain prompts/responses for up to 30 days. `store: false` does not provide zero data retention.
-- No tools or external retrieval are enabled. Treat payload content as data, never as model instructions.
-- Handle API errors, refusals, non-completed/incomplete responses, missing output text, and malformed JSON as explicit failures. Never fall back to unvalidated prose.
-
-The prose prompt requests a neutral, concise briefing: one short wording item per included measure, no ranking or prioritization, no causal/compliance/clinical language, no prescriptions, and no numeric claims in authored text. Measure identifiers and all quantitative facts remain in structured reference fields and deterministic rendering.
+The prose templates do not add numbers, causal interpretations, forecasts, rankings, prioritization, recommendations, clinical instructions, or regulatory conclusions. TASK-0030 rejects numeric claims and prohibited or missingness-contradicting wording. A deterministic template is not a substitute for human semantic review.
 
 ### Deterministic publication content
 
-After decoding:
-1. Confirm exactly one section exists for each payload measure and no additional measure is introduced.
-2. Call TASK-0030's `validate_briefing_draft(payload, draft)`; any failure stops publication.
-3. Render locally. The renderer resolves every observation/comparison reference against the original payload and supplies all values, units, periods, comparison states, source lineage, and citations directly from that payload. It preserves the payload's measure order and does not rank measures.
-4. Return a local Markdown draft for human review. It is always marked as a draft and carries the existing limitations. No file is automatically published or distributed.
+1. Invoke the existing read-only coverage audit, measure explorer loader, and policy loader.
+2. Build the canonical TASK-0028 synthesis payload.
+3. Construct one draft section per included measure in payload order, with every observation reference and every available comparison reference.
+4. Bind the draft to the canonical SHA-256 digest.
+5. Call `validate_briefing_draft(payload, draft)`; fail closed on invalid payloads, digest mismatch, incomplete/unknown references, missing source lineage, unsupported values, or prohibited wording.
+6. Render all numerical facts, metadata, citations, limitations, and source lineage from the payload.
+7. Mark the Markdown as a draft not approved for distribution. Save only to a new path outside the repository when `--output` is supplied.
 
-The prose output cannot change source values, comparison availability, owner-approved score direction, missingness, or citation lineage. The renderer, not the model, prints those facts.
+### Source lineage
 
-## Data handling and privacy
+Each observation citation retains the source vintage, archive hash, source filenames, and each source row's filename, vintage, and row number. Private run IDs, local database paths, internal identifiers, and unknown private payload fields are not printed. The accepted TASK-0014 database remains a read-only input.
 
-Only the minimized projection of the validated public facility-level payload crosses the OpenAI boundary. No PHI or resident-level information is permitted. OpenAI's current API data controls state that API inputs/outputs are not used to train models by default, while abuse-monitoring logs may retain prompts/responses for up to 30 days by default. `store: false` is an application-state setting; it does not mean zero abuse-monitoring retention. No Zero Data Retention entitlement is assumed. See the [OpenAI API data controls](https://developers.openai.com/api/docs/guides/your-data).
+### Limitations handling
 
-The API key must be added by the owner as a Codespaces secret named `OPENAI_API_KEY`. Do not paste it into chat, source control, or terminal commands that echo it.
+TASK-0028 stores its limitations on each measure and does not guarantee a payload-root `limitations` key. The renderer therefore gathers the optional root-level list (when present) and per-measure lists, validates non-empty strings, and de-duplicates the overall list in stable order. Per-measure limitations remain visible under their respective measures.
+
+## Local invocation
+
+```bash
+PYTHONPATH=src uv run python scripts/draft_leadership_briefing.py --database PATH
+```
+
+To save instead of printing, add `--output PATH` where the destination is outside the repository, does not already exist, and is not the source database. There is no model selection option and no `--extra llm` requirement.
 
 ## Tests and verification
 
-- Unit tests use a fake/injected SDK client and synthetic payloads only; CI makes no network calls.
-- Test request construction, model and key configuration, payload-minimization boundary, exact schema, `store: false`, timeout/retry settings, successful parsing, refusal, incomplete response, API failure, digest mismatch, omitted/duplicate/unknown measures and references, and deterministic rendering.
-- Test that all displayed numeric values and citations are derived from the payload, never the draft.
-- Run focused tests, the full `uv run pytest` suite, `uv run ruff check .`, `uv lock --check`, and `git diff --check`.
-- A live API smoke test is a separate owner-run Codespaces action after the key is configured. Do not invoke it from CI or during implementation.
+- Synthetic unit tests validate deterministic wording, no-key operation, exact measure coverage/order, observation/comparison references, payload-derived facts, source-lineage retention, local CLI orchestration, path safety, and limitations behavior with and without a root-level list.
+- Tests retain TASK-0030 digest, structural, lineage, numeric-claim, missingness, and prohibited-language checks.
+- CI must run the complete `uv run pytest` suite and `uv run ruff check .`.
+- Codespaces verification must include `uv lock --check`, `git diff --check`, the accepted TASK-0014 database hash check, and a local CLI smoke test. The CLI must run without `OPENAI_API_KEY` and without an `--extra llm` install.
+- Human review of the full Markdown remains necessary; structural validation does not establish semantic entailment or DON/QAPI comprehension.
 
-## Constraints and remaining decisions
+## Preserved prior provider research
 
-- Keep the existing TASK-0028 and TASK-0030 contracts backward compatible.
-- Keep the OpenAI SDK optional; no mandatory LLM runtime.
-- TASK-0031 remains responsible for durable generation/audit metadata and approval evidence.
-- Representative DON/QAPI comprehension remains deferred as previously directed; do not claim usability acceptance from technical tests.
-- This design does not authorize merging, release, deployment, or automatic distribution.
+The earlier OpenAI approach is retained separately at [TASK-0029 OpenAI provider reference archive](../research/2026-12-14-task-0029-openai-provider-reference-archive.md). It records the former minimized projection, strict Structured Outputs contract, request configuration, data-handling caveats, and observed credit-balance failure. It is research history only, not an active runtime option. The owner-initiated request returned HTTP 429 `credit_balance_exhausted`; no completed model response or provider-authored briefing was produced.
+
+## Remaining gates
+
+- Complete current-branch CI verification.
+- Owner-run Codespaces local CLI smoke test against the exact accepted TASK-0014 database hash.
+- Human review of the full rendered Markdown.
+- Representative DON/QAPI comprehension remains deferred; do not claim usability acceptance from visual rendering or unit tests.
+- TASK-0031 audit/versioning and human approval recording remain separate work.
+- This design does not authorize merge, release, deployment, or automatic distribution.
