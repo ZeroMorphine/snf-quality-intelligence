@@ -66,30 +66,34 @@ def _data() -> dict:
     return {
         "observations": [
             _row(
-                "mds", "401", "Long-stay measure example", "Long-Stay",
+                "mds", "401", "Long-stay measure example", "Long Stay",
                 "mds_quarter", "2025Q1", "2025-01-01", "2025-03-31",
                 score="10.5", footnote="12",
             ),
             _row(
-                "mds", "401", "Long-stay measure example", "Long-Stay",
+                "mds", "401", "Long-stay measure example", "Long Stay",
                 "mds_quarter", "2025Q3", "2025-07-01", "2025-09-30",
                 score="15.5",
             ),
             _row(
-                "mds", "401", "Long-stay measure example", "Long-Stay",
+                "mds", "401", "Long-stay measure example", "Long Stay",
                 "mds_four_quarter_window", "2024Q1-2024Q4",
                 "2024-01-01", "2024-12-31", score="13.0",
             ),
             _row(
-                "mds", "454", "Annual measure example", "Long-Stay",
+                "mds", "454", "Annual measure example", "Long Stay",
                 "mds_annual_period", "2024Q1-2024Q4",
                 "2024-01-01", "2024-12-31", score="88", footnote="28",
             ),
             _row(
-                "claims", "521", "Claims measure example", "All",
+                "claims", "521", "Claims measure example", "Short Stay",
                 "claims_reporting_period", "20250101-20251231",
                 "2025-01-01", "2025-12-31", score="3.4",
                 overlaps=["20250401-20260331"],
+            ),
+            _row(
+                "mds", "409", "Physical restraints measure example", "Long Stay",
+                "mds_quarter", "2025Q2", "2025-04-01", "2025-06-30", score="1.0",
             ),
         ],
         "run_metadata": {
@@ -106,8 +110,9 @@ def _install_loader(
     monkeypatch,
     *,
     measure_description: str = "Long-stay measure example",
+    data: dict | None = None,
 ) -> None:
-    data = _data()
+    data = data or _data()
     for row in data["observations"]:
         if row["measure_code"] == "401":
             row["measure_description"] = measure_description
@@ -172,6 +177,49 @@ def test_displays_concise_measure_name_without_stay_qualifier(
     assert any(item.value.lower() == "measure example" for item in app.subheader)
 
 
+def test_renders_latest_comparable_directional_interpretation(monkeypatch) -> None:
+    monkeypatch.setenv("SNF_QUALITY_DATABASE", "/tmp/accepted-trends.duckdb")
+    data = _data()
+    data["observations"] = [
+        _row(
+            "mds", "401", "Long-stay measure example", "Long Stay",
+            "mds_quarter", "2025Q1", "2025-01-01", "2025-03-31", score="10.25",
+        ),
+        _row(
+            "mds", "401", "Long-stay measure example", "Long Stay",
+            "mds_quarter", "2025Q2", "2025-04-01", "2025-06-30", score="11.00",
+        ),
+    ]
+    _install_loader(monkeypatch, data=data)
+
+    app = AppTest.from_file(PAGE_PATH).run()
+
+    assert not app.exception
+    assert any(item.value == "Descriptive interpretation" for item in app.subheader)
+    metrics = {item.label: item.value for item in app.metric}
+    assert metrics["Previous source score"] == "2025Q1: 10.25"
+    assert metrics["Latest source score"] == "2025Q2: 11.00"
+    assert metrics["Observed change"] == "+0.75 percentage points"
+    assert any("owner-approved adverse direction" in item.value for item in app.info)
+    assert any("Direction basis:" in item.value for item in app.caption)
+    assert any("descriptive only" in item.value.lower() for item in app.caption)
+
+
+def test_suppressed_measure_keeps_chart_but_withholds_interpretation(monkeypatch) -> None:
+    monkeypatch.setenv("SNF_QUALITY_DATABASE", "/tmp/accepted-trends.duckdb")
+    _install_loader(monkeypatch)
+
+    app = AppTest.from_file(PAGE_PATH).run()
+    app.selectbox[1].set_value("409")
+    app.run()
+
+    assert not app.exception
+    assert any("suppressed" in item.value.lower() for item in app.info)
+    assert app.dataframe
+
+
+
+
 def test_claims_selection_exposes_overlap_warning(monkeypatch) -> None:
     monkeypatch.setenv("SNF_QUALITY_DATABASE", "/tmp/accepted-trends.duckdb")
     _install_loader(monkeypatch)
@@ -182,6 +230,7 @@ def test_claims_selection_exposes_overlap_warning(monkeypatch) -> None:
 
     assert not app.exception
     assert any("overlap" in item.value.lower() for item in app.warning)
+    assert any("context only" in item.value.lower() for item in app.info)
     assert app.selectbox[0].value == "claims"
 
 
