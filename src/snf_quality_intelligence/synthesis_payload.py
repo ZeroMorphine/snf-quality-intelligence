@@ -131,7 +131,8 @@ def _decimal_text(value: Any, *, label: str) -> str | None:
         raise ValueError(f"{label} must be finite")
     if number == 0:
         return "0"
-    return format(number.normalize(), "f")
+    formatted = format(number, "f")
+    return formatted.rstrip("0").rstrip(".") if "." in formatted else formatted
 
 
 def _string_array(value: Any, *, label: str) -> list[str]:
@@ -188,6 +189,27 @@ def _json_array(value: Any, *, label: str) -> list[Any]:
         normalized,
         key=lambda item: json.dumps(item, sort_keys=True, ensure_ascii=False, allow_nan=False),
     )
+
+
+def _source_row_numbers(value: Any) -> list[dict[str, Any]]:
+    if not isinstance(value, list):
+        raise ValueError("source row-number lineage must be a list")
+    normalized = []
+    for item in value:
+        if not isinstance(item, Mapping) or set(item) != {"vintage", "row_number"}:
+            raise ValueError("source row-number lineage must use vintage and row_number fields")
+        vintage = item.get("vintage")
+        row_number = item.get("row_number")
+        if not isinstance(vintage, str) or not vintage.strip():
+            raise ValueError("source row-number vintage must be non-empty text")
+        if (
+            isinstance(row_number, bool)
+            or not isinstance(row_number, int)
+            or row_number < 1
+        ):
+            raise ValueError("source row-number row_number must be a positive integer")
+        normalized.append({"vintage": vintage, "row_number": row_number})
+    return sorted(normalized, key=lambda item: (item["vintage"], item["row_number"]))
 
 
 def _hash_array(value: Any) -> list[str]:
@@ -314,9 +336,8 @@ def _observation_projection(
             ),
             "archive_hashes": _hash_array(observation.get("archive_hashes")),
             "source_files": source_files,
-            "source_row_numbers": _json_array(
-                observation.get("source_row_numbers"),
-                label="source row-number lineage",
+            "source_row_numbers": _source_row_numbers(
+                observation.get("source_row_numbers")
             ),
         },
         "overlapping_period_labels": _string_array(
