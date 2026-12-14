@@ -143,9 +143,21 @@ The user reinforced the product-wide leadership-usability standard for DONs, Adm
 
 TASK-0014B remains presentation-only. Its code implementation and CI review are complete for the technical handoff. It does not alter the accepted database, acquire or refresh CMS data, change TASK-0020 policy, authorize forecasts, or transmit project data to Hex. TASK-0007's bounded review is accepted; TASK-0020 source-score directions are owner-approved, while threshold/history and chronological-validation gates remain open. End-user acceptance remains conditional on fresh Codespaces visual review of the enhanced layout and representative DON/QAPI comprehension validation. PR #21 was merged into the TASK-0020 feature branch via `3dd588efb5bcce44e98a416a19dae879fe387b8d`; PR #22 remains open/draft/unmerged against the retained A branch. [Design](docs/superpowers/specs/2026-12-13-task-0014b-measure-readiness-presentation-design.md) · [Plan](docs/superpowers/plans/2026-12-13-task-0014b-measure-readiness-presentation.md) · [Evidence](docs/superpowers/evidence/2026-12-13-task-0014b-measure-readiness-presentation.md) · [Draft PR #22](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/22).
 
+### Approved next task: TASK-0032 — Deterministic Descriptive Interpretation
+
+**Status:** Owner-approved design and implementation plan recorded 2026-12-13; product-code implementation has not started.
+
+TASK-0032 adds a deterministic, measure-specific interpretation panel to the existing Quality Measures page. It will describe the latest valid change only when the latest and immediately preceding observations are comparable, use the owner-approved source-score direction and configured difference unit, and explain why comparisons are withheld. It reuses canonical TASK-0014 observations and TASK-0020 policy; it adds no threshold, severity label, forecast, LLM, dependency, database write, or new data acquisition. TASK-0014B's separate PR #22 visual/DON-QAPI usability gate remains open.
+
+The dedicated implementation branch is based on TASK-0014B head `c2b1a95e66c8532b544b885d1553253948aff13d`; resolve the PR #22 integration dependency before integrating TASK-0032. [Approved design](docs/superpowers/specs/2026-12-13-task-0032-descriptive-interpretation-design.md) · [Implementation plan](docs/superpowers/plans/2026-12-13-task-0032-descriptive-interpretation.md) · [Branch](https://github.com/ZeroMorphine/snf-quality-intelligence/tree/phase-0/task-0032-descriptive-interpretation).
+
 TASK-0011's remote feature-branch/evidence integration and owner-acceptance status remains separately recorded as unresolved in the task checklist. Do not silently close it.
 
 ## Forward roadmap
+
+### Descriptive interpretation follow-up (pre-forecast)
+
+- **TASK-0032:** Deterministic Descriptive Interpretation — owner-approved design and plan are recorded; implementation not started. This extends the existing Quality Measures page and does not open the forecasting gate.
 
 ### Phase 6 — Predictive decision support
 
