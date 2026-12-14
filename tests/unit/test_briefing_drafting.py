@@ -157,7 +157,10 @@ def test_provider_projection_contains_only_approved_facility_facts() -> None:
     assert projection["facility"] == payload["facility"]
     assert projection["payload_sha256"] == compute_payload_sha256(payload)
     assert projection["measures"][0]["identity"] == payload["measures"][0]["identity"]
-    assert projection["measures"][0]["source_score_direction"] == payload["measures"][0]["source_score_direction"]
+    assert (
+        projection["measures"][0]["source_score_direction"]
+        == payload["measures"][0]["source_score_direction"]
+    )
     assert projection["measures"][0]["coverage"]["by_grain"] == {"mds_quarter": 2}
     assert projection["measures"][0]["observations"][0]["value"]["decimal"] == "10.0"
     assert projection["measures"][0]["comparisons"][0]["source_change"] == "2.3"
