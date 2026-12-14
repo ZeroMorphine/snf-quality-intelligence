@@ -147,15 +147,24 @@ def _measure_key(value: Any, *, label: str) -> tuple[str, str, str]:
 
 def _coverage_has_missingness(coverage_value: Any, *, label: str) -> bool:
     coverage = _require_mapping(coverage_value, label=label)
-    if coverage.get("state") != "observations_present":
-        return True
+    observation_count = coverage.get("observation_count")
+    if (
+        isinstance(observation_count, bool)
+        or not isinstance(observation_count, int)
+        or observation_count < 0
+    ):
+        raise ValueError(f"{label}.observation_count must be a non-negative integer")
 
-    dimensions = (
-        ("by_value_state", "present"),
-        ("by_resolution_status", "resolved"),
-    )
-    for field, complete_state in dimensions:
+    coverage_state = coverage.get("state")
+    if coverage_state not in {"observations_present", "no_observations"}:
+        raise ValueError(f"{label} has an unsupported coverage state")
+    if (coverage_state == "no_observations") != (observation_count == 0):
+        raise ValueError(f"{label} coverage state and counts do not reconcile")
+
+    distributions = {}
+    for field in ("by_grain", "by_resolution_status", "by_value_state"):
         counts = _require_mapping(coverage.get(field), label=f"{label}.{field}")
+        total = 0
         for state, count in counts.items():
             if (
                 not isinstance(state, str)
@@ -164,9 +173,22 @@ def _coverage_has_missingness(coverage_value: Any, *, label: str) -> bool:
                 or count < 0
             ):
                 raise ValueError(f"{label}.{field} must contain non-negative integer counts")
-            if count > 0 and state != complete_state:
-                return True
-    return False
+            total += count
+        if total != observation_count:
+            raise ValueError(f"{label} coverage counts do not reconcile")
+        distributions[field] = counts
+
+    if coverage_state == "no_observations":
+        return True
+
+    return any(
+        count > 0 and state != complete_state
+        for field, complete_state in (
+            ("by_value_state", "present"),
+            ("by_resolution_status", "resolved"),
+        )
+        for state, count in distributions[field].items()
+    )
 
 
 def _validate_wording(
