@@ -261,6 +261,24 @@ def main() -> None:
         st.caption(f"Direction basis: {interpretation['direction_basis']}")
     else:
         st.info(interpretation["message"])
+        latest_state = interpretation.get("latest_observation_state")
+        if latest_state:
+            period = latest_state.get("reporting_period") or "Not available"
+            numeric_state = (
+                "finite numeric source score available"
+                if latest_state.get("has_finite_numeric_source_score")
+                else "no finite numeric source score available"
+            )
+            details = [
+                f"Resolution: {latest_state.get('resolution_status', 'not recorded')}",
+                f"Value state: {latest_state.get('value_state', 'not recorded')}",
+                numeric_state,
+            ]
+            if latest_state.get("source_footnote"):
+                details.append(f"Source footnote: {latest_state['source_footnote']}")
+            st.caption(
+                f"Latest source observation: {period} · " + " · ".join(details)
+            )
     st.caption(interpretation["limitation"])
 
     st.divider()
