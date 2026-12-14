@@ -9,9 +9,15 @@ from typing import Any
 import duckdb
 import streamlit as st
 
+from snf_quality_intelligence.measure_eligibility import (
+    load_measure_deterioration_policy,
+)
 from snf_quality_intelligence.measure_explorer_data import (
     load_measure_explorer,
     prepare_chart_data,
+)
+from snf_quality_intelligence.measure_interpretation import (
+    build_descriptive_interpretation,
 )
 
 FAMILY_LABELS = {"mds": "MDS Quality Measures", "claims": "Medicare Claims"}
@@ -96,9 +102,15 @@ def main() -> None:
 
     try:
         data = load_measure_explorer(database_path)
+        policy_document = load_measure_deterioration_policy()
     except (OSError, ValueError, duckdb.Error) as exc:
         st.error(f"Quality Measures data unavailable: {exc}")
         return
+
+    policy_by_key = {
+        (item["source_family"], item["measure_code"], item["resident_type"]): item
+        for item in policy_document["measures"]
+    }
 
     observations = data["observations"]
     if not observations:
@@ -218,6 +230,56 @@ def main() -> None:
             "This view contains a reporting window that crosses a CMS specification boundary. "
             "The window is shown as a separate point; no quarterly line bridges that boundary."
         )
+
+    policy = policy_by_key.get((family, selected_measure_code, resident_type), {})
+    interpretation = build_descriptive_interpretation(
+        selected_rows,
+        policy,
+        observation_grain=grain,
+    )
+
+    st.subheader("Descriptive interpretation")
+    if interpretation["status"] == "comparison_available":
+        change = interpretation["source_change"]
+        previous_score = interpretation["previous_score"]
+        current_score = interpretation["current_score"]
+        change_unit = interpretation["change_unit"].replace("_", " ")
+        interpretation_columns = st.columns(3)
+        interpretation_columns[0].metric(
+            "Previous source score",
+            f"{interpretation['previous_period']}: {previous_score:f}",
+        )
+        interpretation_columns[1].metric(
+            "Latest source score",
+            f"{interpretation['current_period']}: {current_score:f}",
+        )
+        interpretation_columns[2].metric(
+            "Observed change",
+            f"{change:+f} {change_unit}",
+        )
+        st.info(interpretation["message"])
+        st.caption(f"Direction basis: {interpretation['direction_basis']}")
+    else:
+        st.info(interpretation["message"])
+        latest_state = interpretation.get("latest_observation_state")
+        if latest_state:
+            period = latest_state.get("reporting_period") or "Not available"
+            numeric_state = (
+                "finite numeric source score available"
+                if latest_state.get("has_finite_numeric_source_score")
+                else "no finite numeric source score available"
+            )
+            details = [
+                f"Resolution: {latest_state.get('resolution_status', 'not recorded')}",
+                f"Value state: {latest_state.get('value_state', 'not recorded')}",
+                numeric_state,
+            ]
+            if latest_state.get("source_footnote"):
+                details.append(f"Source footnote: {latest_state['source_footnote']}")
+            st.caption(
+                f"Latest source observation: {period} · " + " · ".join(details)
+            )
+    st.caption(interpretation["limitation"])
 
     st.divider()
     st.subheader(display_measure_description)
