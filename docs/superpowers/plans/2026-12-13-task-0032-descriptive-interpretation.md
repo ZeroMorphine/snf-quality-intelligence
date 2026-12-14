@@ -48,17 +48,14 @@
 - Produces: `build_descriptive_interpretation(observations, policy, *, observation_grain) -> dict[str, Any]`.
 - Result fields: `status`, `message`, `limitation`, `previous_period`, `current_period`, `previous_score`, `current_score`, `source_change`, `change_unit`, and `direction_basis`. Pair/value fields are null when comparison is withheld.
 
-- [ ] **Step 1: Write focused failing tests** for higher-is-worse, lower-is-worse, no numeric change, exact decimal difference, exact policy-key match, missing/unapproved direction, suppressed policy, and invalid/non-finite/boolean scores.
+- [ ] **Step 1: Write all focused failing tests before implementation.** Cover higher-is-worse, lower-is-worse, no numeric change, exact decimal precision, exact policy-key match, missing/unapproved direction, suppressed policy, invalid/non-finite/boolean scores, consecutive quarters, a missing quarter, invalid latest period with no backward fallback, duplicate period keys, specification and risk-adjustment boundaries, footnotes, consecutive annual periods, annual gaps/overlaps, and claims/rolling-window context-only behavior.
 - [ ] **Step 2: Run the focused tests and confirm RED.**
 
 Run: `PYTHONPATH=src uv run pytest tests/unit/test_measure_interpretation.py -q`  
 Expected: FAIL because the new module/function is not implemented.
 
-- [ ] **Step 3: Add the minimal pure function** in `measure_interpretation.py`. Reuse `orient_deterioration_change()`; use `Decimal` for the raw source delta. Do not read files, access DuckDB, or call Streamlit from this module.
-- [ ] **Step 4: Add quarter-pair tests** for immediate adjacency, a missing quarter, a non-displayable latest quarter (no backward fallback), duplicate period keys, specification-segment changes, and footnoted/cross-boundary observations.
-- [ ] **Step 5: Reuse the audit's risk-adjustment segmentation semantics.** Expose `_risk_adjustment_segment()` as `risk_adjustment_segment()` without changing its behavior, then use it in both the audit and interpretation path. Add/retain tests proving a quarter that straddles an effective date is not comparable.
-- [ ] **Step 6: Add annual/context tests.** Compare only consecutive, non-overlapping annual periods within one specification segment. Verify four-quarter windows and claims reporting periods return context-only messages with no delta.
-- [ ] **Step 7: Run focused unit tests and confirm GREEN.**
+- [ ] **Step 3: Implement the minimum pure logic.** Expose the existing `_risk_adjustment_segment()` as `risk_adjustment_segment()` without changing its behavior, then add `build_descriptive_interpretation()` in `measure_interpretation.py`. Reuse `orient_deterioration_change()`, the existing risk-adjustment schedule, and `Decimal`. Do not read files, access DuckDB, or call Streamlit from this module.
+- [ ] **Step 4: Run focused unit tests and confirm GREEN.**
 
 Run: `PYTHONPATH=src uv run pytest tests/unit/test_measure_interpretation.py tests/unit/test_measure_coverage_audit.py -q`  
 Expected: PASS; existing audit risk-segmentation results remain unchanged.
