@@ -4,7 +4,9 @@
 - **Branch:** `phase-0/task-0029-local-deterministic-briefing`
 - **Base:** `4a880f6ddddb781e0b0a19063d60f6e9d22d5a04` (`phase-0/task-0029-openai-leadership-briefing`)
 - **Latest implementation and dependency-cleanup commit:** `e81602174ae6808c8661f28b749bb35dd6d5260d`
-- **Latest CI run:** [49367029231](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49367029231)
+- **Latest implementation/dependency commit:** `e81602174ae6808c8661f28b749bb35dd6d5260d`
+- **CI lock-check workflow commit:** `e2920d8f0903fc01981927b20a6a9c1c696919d0`
+- **Latest CI run:** [49367618553](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49367618553)
 
 ## Scope and implementation
 
@@ -31,9 +33,10 @@ The new local-only tests were introduced before changing the implementation.
 
 - Initial RED run [49365870429](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49365870429): **435 passed, 6 failed**. The failures exposed the existing API-key requirement and obsolete CLI model argument.
 - An intermediate test run exposed an assertion that counted a limitation both in its measure-specific section and in the overall section. The assertion was narrowed to the aggregate section; the renderer intentionally retains each measure's own copy.
-- Final branch-head CI after provider removal and dependency/lock pruning: [49367029231](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49367029231).
+- Final CI after provider removal, dependency/lock pruning, and adding an explicit lockfile gate: [49367618553](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49367618553).
   - Python 3.12.16
-  - **444 tests passed in 9.39 seconds**
+  - `uv lock --check`: **passed**
+  - **444 tests passed in 12.44 seconds**
   - Ruff: **All checks passed**
   - `uv sync --dev` resolved **49 packages**
   - No live provider calls or credentials are used by CI.
@@ -48,7 +51,7 @@ The prior experiment's useful engineering research is retained separately: minim
 
 The assistant cannot run commands inside the owner's Codespaces session. The following have **not** been represented as completed:
 
-- Pull the new branch and verify `git show --check --oneline HEAD`, `git diff --check`, and `uv lock --check`.
+- Pull the new branch and verify `git show --check --oneline HEAD` and `git diff --check`. The explicit `uv lock --check` has already passed in CI run 49367618553; repeat it locally as an environment-specific check.
 - Confirm accepted TASK-0014 database SHA-256 remains `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`.
 - Run the local CLI without an API key and without an optional LLM extra, then inspect the full Markdown:
 
