@@ -134,6 +134,13 @@ def test_raw_change_preserves_decimal_precision() -> None:
     assert result["source_change"] == Decimal("0.0045")
 
 
+def test_limitation_states_thresholds_are_unresolved_and_change_is_descriptive_only() -> None:
+    result = _build([_row("2025Q1", "10"), _row("2025Q2", "11")])
+
+    assert "meaningful-change thresholds remain unresolved" in result["limitation"].lower()
+    assert "descriptive only" in result["limitation"].lower()
+
+
 def test_policy_must_match_source_family_measure_and_resident_type() -> None:
     result = _build(
         [_row("2025Q1", "10"), _row("2025Q2", "11")],
@@ -263,6 +270,20 @@ def test_quarterly_pair_cannot_cross_risk_adjustment_recalibration() -> None:
 
     assert result["status"] == "comparison_withheld"
     assert "risk-adjustment" in result["message"].lower()
+    assert result["source_change"] is None
+
+
+def test_invalid_quarter_dates_withhold_instead_of_raising() -> None:
+    result = _build(
+        [
+            _row("2026Q3", "10", code="406"),
+            _row("2026Q4", "11", code="406", start="not-a-date"),
+        ],
+        _policy(code="406"),
+    )
+
+    assert result["status"] == "comparison_withheld"
+    assert "date" in result["message"].lower()
     assert result["source_change"] is None
 
 
