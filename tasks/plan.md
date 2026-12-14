@@ -84,7 +84,7 @@ Tasks are maintained in [todo.md](todo.md).
 
 This is a separate optional workstream, not part of the predictive modeling path.
 
-- TASK-0028: Define a validated synthesis payload containing verified, non-suppressed DuckDB summaries, citations, comparability and missingness context.
+- TASK-0028: Define a validated synthesis payload containing verified, non-suppressed DuckDB summaries, citations, comparability and missingness context. Implementation and adversarial CI verification complete on dedicated branch; Codespaces `uv lock --check`, `git diff --check`, accepted DB hash check, and clean final-state verification remain. See [evidence](../docs/superpowers/evidence/2026-12-14-task-0028-validated-synthesis-payload.md).
 - TASK-0029: Generate a one-page QAPI/clinical leadership briefing; the LLM drafts wording only and does not invent findings or prescribe actions.
 - TASK-0030: Add a deterministic pytest publication gate for suppressed-measure leakage, non-comparable deltas, unsupported values/citations, causal/compliance claims, and missingness errors.
 - TASK-0031: Record source and payload hashes, model/provider and prompt versions, evaluation results, human approval, and final briefing hash.
