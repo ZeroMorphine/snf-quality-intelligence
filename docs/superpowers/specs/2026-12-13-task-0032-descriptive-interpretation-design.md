@@ -53,9 +53,9 @@ Both observations must have:
 - a finite decimal source score;
 - no source footnote;
 - no `specification_boundary_status = "crosses_boundary"`;
-- the same `specification_segment`.
+- both have a non-empty canonical `specification_segment`, and the values match.
 
-For quarterly comparisons, both observations must also resolve to the same risk-adjustment segment using the existing `RISK_ADJUSTMENT_UPDATES` schedule and segmentation semantics. Never rely only on the precomputed `score_change_from_prior_quarter`; it does not fully express the additional interpretation gates.
+For quarterly comparisons, both `period_start` and `period_end` values must parse as dates and each period must have `period_start <= period_end`, even when that measure has no scheduled risk-adjustment update. Both observations must also resolve to the same risk-adjustment segment using the existing `RISK_ADJUSTMENT_UPDATES` schedule and segmentation semantics. Never rely only on the precomputed `score_change_from_prior_quarter`; it does not fully express the additional interpretation gates.
 
 The latest observed period is authoritative for the panel. If it is missing, conflicting, footnoted, malformed, or non-comparable, show the reason and withhold the comparison. Do not present a stale comparison from earlier periods as though it represented the latest state.
 
@@ -113,6 +113,7 @@ Use neutral presentation. Do not add traffic-light statuses, red/amber/green bad
 5. Annual comparisons require consecutive, non-overlapping source date ranges and one specification segment.
 6. Four-quarter windows and claims reporting periods remain context-only; no sequential delta is generated.
 7. Unresolved, blank, conflicting, duplicate-ambiguous, footnoted, non-finite, and boundary-crossing observations withhold comparison with a plain-language reason.
+15. Quarterly and annual comparisons withhold when either observation lacks a non-empty canonical specification segment; quarterly comparisons also withhold unparseable or reversed period date ranges, regardless of risk-adjustment schedule.
 8. Suppressed measures retain chart/table values but do not receive an interpretation.
 9. The difference is displayed in the configured unit and preserves decimal precision; no numeric threshold is applied.
 10. Unit tests cover directional orientation, equality, adjacency, missing/invalid observations, footnotes, definition/recalibration boundaries, annual periods, claims/rolling context, suppression, and malformed values.
@@ -123,7 +124,7 @@ Use neutral presentation. Do not add traffic-light statuses, red/amber/green bad
 
 ## 9. Owner and task boundaries
 
-This design was approved by the repository owner on 2026-12-13. The owner separately authorized Native implementation on 2026-12-13. Product code is committed on the dedicated TASK-0032 branch; GitHub Actions [run 49201235807](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49201235807) passed 362 tests and Ruff. This status is technical verification, not owner-facing acceptance.
+This design was approved by the repository owner on 2026-12-13. The owner separately authorized Native implementation on 2026-12-13. Product code is committed on the dedicated TASK-0032 branch; GitHub Actions [run 49201900447](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49201900447) passed 367 tests and Ruff. This status is technical verification, not owner-facing acceptance.
 
 PR #22 (TASK-0014B) remains open/draft/unmerged. Its fresh visual review and representative DON/QAPI comprehension check remain open and separate; this task does not mark TASK-0014B end-user acceptance complete. Draft PR #23 carries TASK-0032 against the TASK-0014B branch; do not merge until the integration dependency and owner-facing usability gates are resolved. TASK-0032's implementation branch retains that dependency transparently.
 

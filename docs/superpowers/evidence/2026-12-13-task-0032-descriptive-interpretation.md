@@ -6,7 +6,7 @@
 **Repository:** `ZeroMorphine/snf-quality-intelligence`  
 **Implementation branch:** `phase-0/task-0032-descriptive-interpretation`  
 **Base:** `phase-0/task-0014b-measure-readiness-presentation` at `c2b1a95e66c8532b544b885d1553253948aff13d`  
-**Implementation commit verified by CI:** `9e1850ee516a99fa821612f16acd4e4cd92a986e`  
+**Implementation commit verified by CI:** `94f1bb0cc928dfdbc0f294a861a3acc5b420b873`  
 **Draft review:** [PR #23](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/23), against the TASK-0014B feature branch.
 
 ## Implemented
@@ -16,21 +16,23 @@
 - MDS annual comparison requires consecutive, non-overlapping source date ranges and the same specification segment.
 - Four-quarter rolling MDS windows and claims reporting periods remain context-only.
 - Invalid, ambiguous, missing, conflicting, footnoted, non-finite, boolean, and boundary-crossing observations fail closed.
+- Quarterly and annual pairs fail closed when either canonical specification segment is missing or blank, even when both sides have identical missing metadata.
+- Quarterly `period_start` and `period_end` must parse and be chronologically ordered even when no risk-adjustment update applies to the measure.
 - The page reports exact source-score movement and the owner-approved adverse direction only for an eligible pair. For a withheld comparison it separately shows the latest observation's period, resolution state, value state, finite numeric score availability, and any source footnote.
 - The persistent limitation explicitly states that meaningful-change thresholds remain unresolved and the displayed difference is descriptive only.
 - Existing chart, filters, source lineage, and observation table are preserved. The shared risk-adjustment helper is exposed for reuse without changing its segmentation behavior.
 
 ## Test-first and CI evidence
 
-The work followed a test-first sequence. The initial test-only commit `018159ae97be318793294f355816fbecc2498489` preceded the implementation module; GitHub Actions [run 49197644656](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49197644656) failed during collection because that module did not yet exist. Subsequent RED runs exposed the risk-adjustment fixture, page integration, threshold wording, invalid-date handling, and withheld-state presentation cases before the corresponding fixes were committed.
+The work followed a test-first sequence. The initial test-only commit `018159ae97be318793294f355816fbecc2498489` preceded the implementation module; GitHub Actions [run 49197644656](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49197644656) failed during collection because that module did not yet exist. Subsequent RED runs exposed the risk-adjustment fixture, page integration, threshold wording, invalid-date handling, withheld-state presentation, and finally five additional fail-open cases: missing quarterly specification segments (null, empty, and whitespace values), a missing annual segment, and malformed quarterly dates for a measure without a scheduled risk-adjustment update. The latter regression run was [49201806040](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49201806040); the implementation fix was then committed and passed.
 
-Final integrated verification: GitHub Actions [run 49201235807](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49201235807), on commit `9e1850ee516a99fa821612f16acd4e4cd92a986e`:
+Final integrated verification: GitHub Actions [run 49201900447](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49201900447), on commit `94f1bb0cc928dfdbc0f294a861a3acc5b420b873`:
 
 | Check | Observed result |
 |---|---|
 | Runtime | Python 3.12.16 |
 | Test runner | pytest 8.4.2 |
-| Test suite | **362 passed in 13.96 seconds** |
+| Test suite | **367 passed in 12.24 seconds** |
 | Lint | Ruff 0.17.6 — **All checks passed** |
 | Workflow | Completed successfully |
 

@@ -48,16 +48,16 @@
 - Produces: `build_descriptive_interpretation(observations, policy, *, observation_grain) -> dict[str, Any]`.
 - Result fields: `status`, `message`, `limitation`, `previous_period`, `current_period`, `previous_score`, `current_score`, `source_change`, `change_unit`, `direction_basis`, and `latest_observation_state`. Pair/value fields are null when comparison is withheld; latest source-observation state is carried separately so the user can understand why the pair is withheld.
 
-- [x] **Step 1: Write all focused failing tests before implementation.** Cover higher-is-worse, lower-is-worse, no numeric change, exact decimal precision, exact policy-key match, missing/unapproved direction, suppressed policy, invalid/non-finite/boolean scores, consecutive quarters, a missing quarter, invalid latest period with no backward fallback, duplicate period keys, specification and risk-adjustment boundaries, footnotes, consecutive annual periods, annual gaps/overlaps, and claims/rolling-window context-only behavior.
+- [x] **Step 1: Write all focused failing tests before implementation.** Cover higher-is-worse, lower-is-worse, no numeric change, exact decimal precision, exact policy-key match, missing/unapproved direction, suppressed policy, invalid/non-finite/boolean scores, consecutive quarters, a missing quarter, invalid latest period with no backward fallback, duplicate period keys, missing/blank specification segments, specification and risk-adjustment boundaries, malformed quarterly date ranges even without a scheduled risk update, footnotes, consecutive annual periods, annual gaps/overlaps, and claims/rolling-window context-only behavior.
 - [x] **Step 2: Run the focused tests and confirm RED.**
 
-Observed: GitHub Actions [run 49197644656](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49197644656) failed during test collection because the test-first commit preceded the implementation module, establishing the expected RED state.
+Observed: GitHub Actions [run 49197644656](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49197644656) failed during collection because the test-first commit preceded the implementation module. Later RED runs included [run 49201806040](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49201806040), which failed the five new fail-closed regression cases for missing specification metadata and invalid quarterly dates.
 
 - [x] **Step 3: Implement the minimum pure logic.** Expose the existing `_risk_adjustment_segment()` as `risk_adjustment_segment()` without changing its behavior, then add `build_descriptive_interpretation()` in `measure_interpretation.py`. Reuse `orient_deterioration_change()`, the existing risk-adjustment schedule, and `Decimal`. Do not read files, access DuckDB, or call Streamlit from this module.
 - [x] **Step 4: Run focused unit tests and confirm GREEN.**
 
 Run: `PYTHONPATH=src uv run pytest tests/unit/test_measure_interpretation.py tests/unit/test_measure_coverage_audit.py -q`  
-Observed: the full GitHub Actions suite on [run 49201235807](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49201235807) passed 362 tests, including the new interpretation and existing risk-segmentation tests; Ruff also passed.
+Observed: the final implementation passed the full GitHub Actions suite on [run 49201900447](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49201900447): 367 tests, including the new missing-segment and quarterly-date regressions; Ruff also passed.
 
 ### Task 2: Integrate the interpretation into Quality Measures
 
@@ -79,7 +79,7 @@ Observed: GitHub Actions [run 49198200783](https://github.com/ZeroMorphine/snf-q
 - [x] **Step 5: Run the focused AppTest and confirm GREEN.**
 
 Run: `PYTHONPATH=src uv run pytest tests/unit/test_quality_measures_app.py -q`  
-Observed: the integrated page passed the full GitHub Actions test suite, including the AppTests, in [run 49201235807](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49201235807).
+Observed: the integrated page and AppTests passed in the final full-suite [run 49201900447](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49201900447): 367 tests and Ruff.
 
 ### Task 3: Full verification and owner-facing evidence
 
@@ -89,7 +89,7 @@ Observed: the integrated page passed the full GitHub Actions test suite, includi
 
 - [x] **Step 1a: Run the full test suite and Ruff in GitHub Actions.**
 
-Observed: [run 49201235807](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49201235807) ran on Python 3.12.16; **362 tests passed in 13.96 seconds** and Ruff reported **All checks passed**.
+Observed: [run 49201900447](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49201900447) ran on Python 3.12.16; **367 tests passed in 12.24 seconds** and Ruff reported **All checks passed**.
 
 - [ ] **Step 1b: Complete the remaining repository checks.**
 
