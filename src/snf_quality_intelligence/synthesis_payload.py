@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Mapping
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
+from decimal import Decimal, InvalidOperation
+from pathlib import PurePosixPath, PureWindowsPath
 from typing import Any
 
 TARGET_CCN = "525554"
@@ -86,6 +89,258 @@ def _keyed_records(
             raise ValueError(f"{label} contains duplicate measure key: {key}")
         indexed[key] = record
     return indexed
+
+
+def _optional_text(value: Any, *, label: str) -> str | None:
+    if value is None or value == "":
+        return None
+    if not isinstance(value, str):
+        raise ValueError(f"{label} must be text or null")
+    return value
+
+
+def _period_date(value: Any, *, label: str) -> str | None:
+    if value is None or value == "":
+        return None
+    if isinstance(value, datetime):
+        return value.date().isoformat()
+    if isinstance(value, date):
+        return value.isoformat()
+    if not isinstance(value, str):
+        raise ValueError(f"{label} must be an ISO-8601 date or null")
+    try:
+        return date.fromisoformat(value).isoformat()
+    except ValueError as exc:
+        raise ValueError(f"{label} must be an ISO-8601 date or null") from exc
+
+
+def _decimal_text(value: Any, *, label: str) -> str | None:
+    if value is None:
+        return None
+    if isinstance(value, bool) or isinstance(value, float):
+        raise ValueError(f"{label} must be an exact finite decimal value")
+    if not isinstance(value, (str, int, Decimal)):
+        raise ValueError(f"{label} has an unsupported numeric type")
+    try:
+        number = Decimal(str(value))
+    except (InvalidOperation, TypeError, ValueError) as exc:
+        raise ValueError(f"{label} is not a valid decimal value") from exc
+    if not number.is_finite():
+        raise ValueError(f"{label} must be finite")
+    if number == 0:
+        return "0"
+    return format(number.normalize(), "f")
+
+
+def _string_array(value: Any, *, label: str) -> list[str]:
+    if not isinstance(value, list):
+        raise ValueError(f"{label} must be a list of strings")
+    values: list[str] = []
+    for item in value:
+        if not isinstance(item, str) or not item:
+            raise ValueError(f"{label} must contain non-empty strings")
+        values.append(item)
+    return sorted(values)
+
+
+def _safe_source_files(value: Any) -> list[str]:
+    paths = _string_array(value, label="source file lineage")
+    for source_file in paths:
+        posix_path = PurePosixPath(source_file)
+        windows_path = PureWindowsPath(source_file)
+        parts = set(posix_path.parts) | set(windows_path.parts)
+        if (
+            posix_path.is_absolute()
+            or windows_path.is_absolute()
+            or bool(windows_path.drive)
+            or ".." in parts
+        ):
+            raise ValueError("source file lineage must use safe relative paths")
+    return paths
+
+
+def _json_value(value: Any, *, label: str) -> Any:
+    if value is None or isinstance(value, (str, bool, int)):
+        return value
+    if isinstance(value, float):
+        if not (float("-inf") < value < float("inf")):
+            raise ValueError(f"{label} contains a non-finite number")
+        return value
+    if isinstance(value, list):
+        return [_json_value(item, label=label) for item in value]
+    if isinstance(value, Mapping):
+        if any(not isinstance(key, str) for key in value):
+            raise ValueError(f"{label} contains a non-string object key")
+        return {
+            key: _json_value(item, label=label)
+            for key, item in value.items()
+        }
+    raise ValueError(f"{label} contains a non-JSON value")
+
+
+def _json_array(value: Any, *, label: str) -> list[Any]:
+    if not isinstance(value, list):
+        raise ValueError(f"{label} must be a list")
+    normalized = [_json_value(item, label=label) for item in value]
+    return sorted(
+        normalized,
+        key=lambda item: json.dumps(item, sort_keys=True, ensure_ascii=False, allow_nan=False),
+    )
+
+
+def _hash_array(value: Any) -> list[str]:
+    hashes = _string_array(value, label="archive hash lineage")
+    for digest in hashes:
+        if _SHA256.fullmatch(digest) is None:
+            raise ValueError("archive hash lineage must contain lowercase SHA-256 digests")
+    return hashes
+
+
+def _observation_projection(
+    observation: Mapping[str, Any],
+    policy_measure: Mapping[str, Any],
+) -> dict[str, Any]:
+    family = _require_text(observation.get("source_family"), label="observation.source_family")
+    grain = _require_text(
+        observation.get("observation_grain"),
+        label="observation.observation_grain",
+    )
+    period_label = _require_text(
+        observation.get("observation_period_label"),
+        label="observation.observation_period_label",
+    )
+    resolution = _require_text(
+        observation.get("resolution_status"),
+        label="observation.resolution_status",
+    )
+    value_state = _require_text(
+        observation.get("value_state"),
+        label="observation.value_state",
+    )
+    score_field = "canonical_score" if family == "mds" else "canonical_adjusted_score"
+    score = _decimal_text(
+        observation.get(score_field),
+        label=f"observation.{score_field}",
+    )
+    displayable = resolution == "resolved" and value_state == "present" and score is not None
+
+    occurrence_count = observation.get("occurrence_count")
+    if occurrence_count is not None and (
+        isinstance(occurrence_count, bool)
+        or not isinstance(occurrence_count, int)
+        or occurrence_count < 0
+    ):
+        raise ValueError("observation.occurrence_count must be a non-negative integer or null")
+
+    within_duplicate = _require_bool(
+        observation.get("within_publication_duplicate"),
+        label="observation.within_publication_duplicate",
+    )
+    cross_conflict = _require_bool(
+        observation.get("has_cross_publication_conflict"),
+        label="observation.has_cross_publication_conflict",
+    )
+    specification = {
+        "reference": _optional_text(
+            observation.get("specification_reference"),
+            label="observation.specification_reference",
+        ),
+        "version": _optional_text(
+            observation.get("specification_version"),
+            label="observation.specification_version",
+        ),
+        "segment": _optional_text(
+            observation.get("specification_segment"),
+            label="observation.specification_segment",
+        ),
+        "boundary_status": _optional_text(
+            observation.get("specification_boundary_status"),
+            label="observation.specification_boundary_status",
+        ),
+    }
+    footnote = _optional_text(
+        observation.get("canonical_footnote"),
+        label="observation.canonical_footnote",
+    )
+    source_files = _safe_source_files(observation.get("source_files"))
+    value_unit = policy_measure.get("value_unit")
+    if not isinstance(value_unit, str) or not value_unit.strip():
+        raise ValueError("Canonical policy value_unit must be non-empty text")
+
+    return {
+        "grain": grain,
+        "period": {
+            "label": period_label,
+            "start_date": _period_date(
+                observation.get("period_start"),
+                label="observation.period_start",
+            ),
+            "end_date": _period_date(
+                observation.get("period_end"),
+                label="observation.period_end",
+            ),
+        },
+        "specification": specification,
+        "quality": {
+            "resolution_status": resolution,
+            "value_state": value_state,
+            "quarter_value_state": _optional_text(
+                observation.get("quarter_value_state"),
+                label="observation.quarter_value_state",
+            ),
+            "occurrence_count": occurrence_count,
+            "within_publication_duplicate": within_duplicate,
+            "has_cross_publication_conflict": cross_conflict,
+            "source_footnote": footnote,
+        },
+        "value": {
+            "display_status": "displayable" if displayable else "not_displayable",
+            "decimal": score if displayable else None,
+            "unit": value_unit,
+            "basis": (
+                "source_score" if family == "mds" else "risk_adjusted_source_score"
+            ),
+        },
+        "source_lineage": {
+            "version_ids": _string_array(
+                observation.get("version_ids"),
+                label="source version lineage",
+            ),
+            "source_vintages": _string_array(
+                observation.get("source_vintages"),
+                label="source vintage lineage",
+            ),
+            "archive_hashes": _hash_array(observation.get("archive_hashes")),
+            "source_files": source_files,
+            "source_row_numbers": _json_array(
+                observation.get("source_row_numbers"),
+                label="source row-number lineage",
+            ),
+        },
+        "overlapping_period_labels": _string_array(
+            observation.get("overlapping_period_labels"),
+            label="overlapping period labels",
+        ),
+    }
+
+
+def _project_observations(
+    observations: list[Mapping[str, Any]],
+    policy_measure: Mapping[str, Any],
+) -> list[dict[str, Any]]:
+    projected = [
+        _observation_projection(observation, policy_measure)
+        for observation in observations
+    ]
+    return sorted(
+        projected,
+        key=lambda item: (
+            item["grain"],
+            item["period"]["start_date"] or "",
+            item["period"]["end_date"] or "",
+            item["period"]["label"],
+        ),
+    )
 
 
 def _validate_run_contracts(
@@ -314,7 +569,10 @@ def build_synthesis_payload(
                     ),
                     "by_grain_detail": {},
                 },
-                "observations": [],
+                "observations": _project_observations(
+                    measure_observations,
+                    policy_measure,
+                ),
                 "comparisons": [],
                 "limitations": list(_LIMITATIONS),
             }
