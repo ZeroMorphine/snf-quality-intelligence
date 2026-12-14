@@ -8,6 +8,8 @@ from decimal import Decimal, InvalidOperation
 from pathlib import PurePosixPath, PureWindowsPath
 from typing import Any
 
+from .measure_interpretation import build_descriptive_interpretation
+
 TARGET_CCN = "525554"
 FACILITY_NAME = "Bethel Home — Miravida Living"
 PAYLOAD_SCHEMA_VERSION = "1.0"
@@ -497,6 +499,163 @@ def _validate_run_contracts(
     )
 
 
+def _count_by(
+    observations: list[Mapping[str, Any]],
+    field: str,
+) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for observation in observations:
+        value = str(observation.get(field))
+        counts[value] = counts.get(value, 0) + 1
+    return dict(sorted(counts.items()))
+
+
+def _audit_count_map(value: Any, *, label: str) -> dict[str, int]:
+    raw = _require_mapping(value, label=label)
+    normalized: dict[str, int] = {}
+    for key, count in raw.items():
+        if not isinstance(key, str):
+            raise ValueError(f"{label} keys must be strings")
+        if isinstance(count, bool) or not isinstance(count, int) or count < 0:
+            raise ValueError(f"{label} counts must be non-negative integers")
+        normalized[key] = count
+    return dict(sorted(normalized.items()))
+
+
+def _reconcile_coverage(
+    audit_measure: Mapping[str, Any],
+    observations: list[Mapping[str, Any]],
+    *,
+    key: tuple[str, str, str],
+) -> None:
+    summary = _require_mapping(
+        audit_measure.get("observation_summary"),
+        label=f"coverage summary for measure {key}",
+    )
+    total = summary.get("total")
+    if isinstance(total, bool) or not isinstance(total, int) or total != len(observations):
+        raise ValueError(f"Coverage total does not match Explorer observations for {key}")
+    expected_state = "observations_present" if observations else "no_observations"
+    if summary.get("coverage_state") != expected_state:
+        raise ValueError(f"Coverage state does not match Explorer observations for {key}")
+
+    for field, audit_field in (
+        ("observation_grain", "by_grain"),
+        ("resolution_status", "by_resolution_status"),
+        ("value_state", "by_value_state"),
+    ):
+        expected = _count_by(observations, field)
+        actual = _audit_count_map(
+            summary.get(audit_field),
+            label=f"coverage {audit_field} for measure {key}",
+        )
+        if actual != expected:
+            raise ValueError(f"Coverage {audit_field} does not match Explorer observations for {key}")
+
+
+def _coverage_payload(
+    observations: list[Mapping[str, Any]],
+    projected: list[dict[str, Any]],
+) -> dict[str, Any]:
+    detail: dict[str, dict[str, int]] = {}
+    for observation in projected:
+        grain = observation["grain"]
+        counts = detail.setdefault(
+            grain,
+            {
+                "observation_count": 0,
+                "resolved_count": 0,
+                "displayable_value_count": 0,
+                "footnoted_observation_count": 0,
+                "specification_boundary_crossing_count": 0,
+            },
+        )
+        counts["observation_count"] += 1
+        if observation["quality"]["resolution_status"] == "resolved":
+            counts["resolved_count"] += 1
+        if observation["value"]["display_status"] == "displayable":
+            counts["displayable_value_count"] += 1
+        if observation["quality"]["source_footnote"] is not None:
+            counts["footnoted_observation_count"] += 1
+        if observation["specification"]["boundary_status"] == "crosses_boundary":
+            counts["specification_boundary_crossing_count"] += 1
+
+    return {
+        "state": "observations_present" if observations else "no_observations",
+        "observation_count": len(observations),
+        "by_grain": _count_by(observations, "observation_grain"),
+        "by_resolution_status": _count_by(observations, "resolution_status"),
+        "by_value_state": _count_by(observations, "value_state"),
+        "by_grain_detail": dict(sorted(detail.items())),
+    }
+
+
+def _comparison_payload(
+    observations: list[Mapping[str, Any]],
+    policy_measure: Mapping[str, Any],
+) -> list[dict[str, Any]]:
+    by_grain: dict[str, list[dict[str, Any]]] = {}
+    for observation in observations:
+        grain = str(observation["observation_grain"])
+        by_grain.setdefault(grain, []).append(dict(observation))
+
+    comparisons = []
+    for grain in sorted(by_grain):
+        result = build_descriptive_interpretation(
+            by_grain[grain],
+            dict(policy_measure),
+            observation_grain=grain,
+        )
+        status = result.get("status")
+        if status not in {"comparison_available", "comparison_withheld", "context_only"}:
+            raise ValueError(f"Interpretation returned an unsupported status for {grain}")
+        numeric_fields = ("previous_score", "current_score", "source_change")
+        if status != "comparison_available" and any(
+            result.get(field) is not None for field in numeric_fields
+        ):
+            raise ValueError(f"Withheld or context-only comparison contains numeric values for {grain}")
+        comparisons.append(
+            {
+                "grain": grain,
+                "status": status,
+                "message": _require_text(result.get("message"), label="interpretation.message"),
+                "previous_period": _optional_text(
+                    result.get("previous_period"),
+                    label="interpretation.previous_period",
+                ),
+                "current_period": _optional_text(
+                    result.get("current_period"),
+                    label="interpretation.current_period",
+                ),
+                "previous_score": _decimal_text(
+                    result.get("previous_score"),
+                    label="interpretation.previous_score",
+                ),
+                "current_score": _decimal_text(
+                    result.get("current_score"),
+                    label="interpretation.current_score",
+                ),
+                "source_change": _decimal_text(
+                    result.get("source_change"),
+                    label="interpretation.source_change",
+                ),
+                "change_unit": _optional_text(
+                    result.get("change_unit"),
+                    label="interpretation.change_unit",
+                ),
+                "direction_basis": _optional_text(
+                    result.get("direction_basis"),
+                    label="interpretation.direction_basis",
+                ),
+                "limitation": _require_text(
+                    result.get("limitation"),
+                    label="interpretation.limitation",
+                ),
+            }
+        )
+    return comparisons
+
+
 def build_synthesis_payload(
     audit_report: Mapping[str, Any],
     explorer_data: Mapping[str, Any],
@@ -525,9 +684,15 @@ def build_synthesis_payload(
     included_observation_count = 0
     for key in sorted(policy_by_key):
         policy_measure = policy_by_key[key]
+        measure_observations = observations_by_key[key]
+        _reconcile_coverage(audit_by_key[key], measure_observations, key=key)
         if policy_measure["forecast_disposition"] == "suppressed":
             continue
-        measure_observations = observations_by_key[key]
+
+        projected_observations = _project_observations(
+            measure_observations,
+            policy_measure,
+        )
         included_observation_count += len(measure_observations)
         measures.append(
             {
@@ -545,35 +710,15 @@ def build_synthesis_payload(
                     "value": policy_measure["direction"],
                     "basis": policy_measure["direction_basis"],
                 },
-                "coverage": {
-                    "state": (
-                        "observations_present" if measure_observations else "no_observations"
-                    ),
-                    "observation_count": len(measure_observations),
-                    "by_grain": dict(
-                        sorted(
-                            audit_by_key[key]["observation_summary"]["by_grain"].items()
-                        )
-                    ),
-                    "by_resolution_status": dict(
-                        sorted(
-                            audit_by_key[key]["observation_summary"][
-                                "by_resolution_status"
-                            ].items()
-                        )
-                    ),
-                    "by_value_state": dict(
-                        sorted(
-                            audit_by_key[key]["observation_summary"]["by_value_state"].items()
-                        )
-                    ),
-                    "by_grain_detail": {},
-                },
-                "observations": _project_observations(
+                "coverage": _coverage_payload(
+                    measure_observations,
+                    projected_observations,
+                ),
+                "observations": projected_observations,
+                "comparisons": _comparison_payload(
                     measure_observations,
                     policy_measure,
                 ),
-                "comparisons": [],
                 "limitations": list(_LIMITATIONS),
             }
         )
