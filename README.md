@@ -179,7 +179,7 @@ TASK-0011's remote feature-branch/evidence integration and owner-acceptance stat
 
 This is a separate optional path, not part of the predictive model. It may use descriptive findings before any forecast is approved, but it must not make predictions or conclusions beyond the verified analytical payload.
 
-- **TASK-0028:** Define a strictly validated synthesis payload from verified, non-suppressed DuckDB summaries, source lineage, processing dates, comparability status, missingness, and limitations.
+- **TASK-0028:** Define a strictly validated synthesis payload from verified, non-suppressed DuckDB summaries, source lineage, processing dates, comparability status, missingness, and limitations. Implementation and adversarial CI verification are complete on the dedicated branch (400 tests and Ruff passed); Codespaces lock/diff/hash/final-state gates remain to be recorded. See [TASK-0028 evidence](docs/superpowers/evidence/2026-12-14-task-0028-validated-synthesis-payload.md).
 - **TASK-0029:** Generate a one-page QAPI/clinical leadership briefing. The LLM drafts wording only; it does not create findings, prescribe interventions, or make compliance determinations.
 - **TASK-0030:** Add a deterministic evaluation/publication gate for suppressed-measure leakage, non-comparable deltas, unsupported values/citations, causal or compliance claims, and missingness misinterpretation. Semantic checks must be conservative; automated checks do not replace human review.
 - **TASK-0031:** Audit and integrate payload hash, source snapshot identity, model/provider and prompt versions, evaluation result, human approval status, and final artifact hash.
