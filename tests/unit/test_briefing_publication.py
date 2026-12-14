@@ -366,3 +366,46 @@ def test_rejects_invalid_payload_json_values() -> None:
 
     with pytest.raises(ValueError, match="JSON"):
         compute_payload_sha256(payload)
+
+
+
+def test_rejects_unsafe_source_file_paths() -> None:
+    payload = _payload()
+    payload["measures"][0]["observations"][0]["source_lineage"]["source_files"] = [
+        "../private.csv"
+    ]
+    draft = _draft(payload)
+    draft["payload_sha256"] = compute_payload_sha256(payload)
+
+    with pytest.raises(ValueError, match="source-file path"):
+        validate_briefing_draft(payload, draft)
+
+
+def test_rejects_malformed_comparison_records_even_when_unreferenced() -> None:
+    payload = _payload()
+    payload["measures"][0]["comparisons"].append({"unexpected": True})
+    draft = _draft(payload)
+    draft["payload_sha256"] = compute_payload_sha256(payload)
+
+    with pytest.raises(ValueError, match="comparison"):
+        validate_briefing_draft(payload, draft)
+
+
+def test_rejects_non_finite_comparison_values() -> None:
+    payload = _payload()
+    payload["measures"][0]["comparisons"][0]["source_change"] = "NaN"
+    draft = _draft(payload)
+    draft["payload_sha256"] = compute_payload_sha256(payload)
+
+    with pytest.raises(ValueError, match="finite"):
+        validate_briefing_draft(payload, draft)
+
+
+def test_rejects_non_finite_observation_values() -> None:
+    payload = _payload()
+    payload["measures"][0]["observations"][0]["value"]["decimal"] = "Infinity"
+    draft = _draft(payload)
+    draft["payload_sha256"] = compute_payload_sha256(payload)
+
+    with pytest.raises(ValueError, match="finite"):
+        validate_briefing_draft(payload, draft)
