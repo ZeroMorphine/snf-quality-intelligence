@@ -3,8 +3,8 @@
 **Date:** 2026-12-14  
 **Branch:** `phase-0/task-0029-openai-leadership-briefing`  
 **Base:** `9527d32776817053fa481be1a91058e3c8a2fd1f` (`phase-0/task-0030-briefing-publication-gate`)  
-**Implementation head verified by CI:** `6e049266fe1445ec7ae0782b665762884c47199c`  
-**Latest CI run:** [49350417464](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49349532941)
+**Implementation head verified by CI:** `3dabbd50477b6d9393e656ac6ba90af1f3411b1d`  
+**Latest CI run:** [49351103530](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49351103530)
 
 ## Scope and authorization
 
@@ -40,6 +40,7 @@ The latest run is attached to implementation head `1cc1875a04ee8894f6e43ec303ea7
 - `git diff --check` and `git status --short --branch` were not available from the connected GitHub editing session and remain owner-workspace checks.
 - No live OpenAI request has been made. Add `OPENAI_API_KEY` as a Codespaces secret, then the owner may initiate the smoke test using the documented CLI. Do not paste the key into chat or commit it.
 - The Markdown renderer preserves all included observations and lineage; it does not enforce a one-page print layout. Page count depends on downstream rendering, and no facts are truncated to force a page limit.
+- The deterministic validator checks structure, digest, references, numeric claims, missingness contradictions, causal/compliance/prescriptive language, and ranking language. It cannot prove semantic entailment of every generated sentence; a human must review the complete draft before any use.
 - Representative DON/QAPI comprehension remains deferred; this implementation does not claim that review has occurred.
 - TASK-0031 audit/versioning and human approval recording remain separate work.
 

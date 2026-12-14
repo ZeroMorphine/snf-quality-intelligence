@@ -11,7 +11,7 @@
 The CLI emits Markdown and preserves every included observation and source-lineage citation. It does not enforce a printed page count; whether the complete evidence fits on one page depends on the selected downstream renderer. Do not truncate or omit facts merely to force a page limit.
 
 
-Generate a concise, one-page QAPI / clinical-leadership briefing for Bethel Home — Miravida Living from the validated TASK-0028 synthesis payload. The LLM drafts explanatory wording only. Python remains authoritative for every value, comparison, period, status, citation, and limitation. A human reviews the resulting local draft; it is not automatically distributed or treated as an operational instruction.
+Generate a concise QAPI / clinical-leadership briefing for Bethel Home — Miravida Living from the validated TASK-0028 synthesis payload. A one-page presentation is an editorial target, not a guaranteed output property: this Markdown renderer preserves every included observation and lineage citation and does not enforce a fixed page count. The LLM drafts explanatory wording only. Python remains authoritative for every value, comparison, period, status, citation, and limitation. A human reviews the resulting local draft; it is not automatically distributed or treated as an operational instruction.
 
 ## Goals
 
