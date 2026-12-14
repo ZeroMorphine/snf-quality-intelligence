@@ -312,6 +312,7 @@ def test_rejects_false_complete_data_claim_when_missingness_exists() -> None:
     draft["measure_sections"][0]["observation_refs"] = [
         {"grain": "mds_quarter", "period_label": "2025Q4"}
     ]
+    draft["measure_sections"][0]["comparison_refs"] = []
     draft["payload_sha256"] = compute_payload_sha256(payload)
 
     with pytest.raises(ValueError, match="missingness"):
