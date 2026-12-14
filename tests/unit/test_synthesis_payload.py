@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 
-
 DERIVATIVE_SHA = "b" * 64
 UPSTREAM_SHA = "a" * 64
 RUN_TIMESTAMP = "2026-12-12T18:46:52.440074+00:00"
