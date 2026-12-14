@@ -4,7 +4,8 @@
 **Branch:** `phase-0/task-0029-openai-leadership-briefing`  
 **Base:** `9527d32776817053fa481be1a91058e3c8a2fd1f` (`phase-0/task-0030-briefing-publication-gate`)  
 **Implementation head verified by CI:** `3dabbd50477b6d9393e656ac6ba90af1f3411b1d`  
-**Latest CI run:** [49351103530](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49351103530)
+**Documentation/evidence head verified by CI:** `589ab8690c3867afbaa947a32e38ec3dfd9f364d`  
+**Latest CI run:** [49351291781](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49351291781)
 
 ## Scope and authorization
 
