@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import copy
+import importlib.util
 import json
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -470,8 +472,17 @@ def test_renderer_revalidates_digest_wording_and_complete_references() -> None:
         briefing_drafting.render_briefing_markdown(payload, draft)
 
 
+
+def _load_cli():
+    path = Path(__file__).resolve().parents[2] / "scripts" / "draft_leadership_briefing.py"
+    spec = importlib.util.spec_from_file_location("draft_leadership_briefing", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
 def test_cli_orchestrates_existing_read_only_loaders_in_order(monkeypatch, tmp_path) -> None:
-    from scripts import draft_leadership_briefing as cli
+    cli = _load_cli()
 
     database = tmp_path / "accepted.duckdb"
     database.touch()
