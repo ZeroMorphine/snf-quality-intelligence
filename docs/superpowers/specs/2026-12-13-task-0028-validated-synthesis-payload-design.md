@@ -80,7 +80,7 @@ def build_synthesis_payload(
     ...
 ```
 
-The function is pure with respect to external state: it performs no filesystem access, SQL, network operation, clock read, logging side effect, or file write. It returns a newly constructed dictionary and does not mutate any input.
+Raise `ValueError` when any required contract or cross-input check fails. The function is pure with respect to external state: it performs no filesystem access, SQL, network operation, clock read, logging side effect, or file write. It returns a newly constructed dictionary and does not mutate any input.
 
 Use standard-library typing, `Decimal`, and JSON-compatible primitives. Do not add Pydantic models or another dependency for this contract.
 
@@ -176,18 +176,31 @@ For MDS, the displayed source value is `canonical_score`. For claims, it is `can
 
 ### 8.2 Coverage and missingness
 
-For each included measure, derive coverage from its explorer rows and cross-check against the audit's per-measure summary. Preserve native-grain counts, resolution-state counts, and value-state counts. Include per-grain counts for total observations, resolved observations, displayable numeric values, footnoted observations, and specification-boundary-crossing observations.
+For each included measure, derive coverage from its explorer rows and cross-check against the audit's per-measure summary. Preserve native-grain counts, resolution-state counts, and value-state counts. Include per-grain counts with these exact keys: `observation_count`, `resolved_count`, `displayable_value_count`, `footnoted_observation_count`, and `specification_boundary_crossing_count`. `coverage.state` is exactly `observations_present` or `no_observations`.
 
 A measure with no observations remains present in the payload with `coverage.state == "no_observations"`, zero included observations, and empty observation/comparison arrays. Do not express unavailable, blank, unresolved, zero, or absent states as one another.
 
 ### 8.3 Comparability and interpretation
 
-For each native grain with observations, invoke TASK-0032's existing `build_descriptive_interpretation` and project only its bounded result:
+For each native grain with observations, invoke TASK-0032's existing `build_descriptive_interpretation` and project its result to this exact shape:
 
-- MDS quarterly and annual grains may return `comparison_available` or `comparison_withheld`.
-- MDS rolling four-quarter windows and claims reporting periods remain `context_only`; do not calculate deltas, quarterize claims periods, or treat overlapping claims windows as independent.
-- Preserve previous/current period labels, finite source scores, arithmetic source change, difference unit, the owner-approved source-score direction basis, status, message, and limitation only when returned by the existing helper.
-- Convert all Decimal values to canonical decimal strings. A withheld or context-only result must contain no numeric change or fabricated current/previous pair.
+```json
+{
+  "grain": "mds_quarter",
+  "status": "comparison_available",
+  "message": "<helper message>",
+  "previous_period": "2026Q1",
+  "current_period": "2026Q2",
+  "previous_score": "11.8",
+  "current_score": "12.3",
+  "source_change": "0.5",
+  "change_unit": "percentage_points",
+  "direction_basis": "<owner-approved direction rationale>",
+  "limitation": "<helper limitation>"
+}
+```
+
+The allowed status values are `comparison_available`, `comparison_withheld`, and `context_only`. MDS quarterly and annual grains may return `comparison_available` or `comparison_withheld`. MDS rolling four-quarter windows and claims reporting periods remain `context_only`; do not calculate deltas, quarterize claims periods, or treat overlapping claims windows as independent. Preserve previous/current period labels, finite source scores, arithmetic source change, difference unit, owner-approved source-score direction basis, status, message, and limitation only when returned by the existing helper. Convert all Decimal values to canonical decimal strings. A withheld or context-only result must contain no numeric change or fabricated current/previous pair.
 
 A positive or negative source-score movement is descriptive arithmetic, not statistical significance or proof of clinically meaningful deterioration. No numeric threshold is currently approved. The payload must not include threshold or forecast-eligibility fields.
 
