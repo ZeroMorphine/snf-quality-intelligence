@@ -53,7 +53,7 @@
 
 ## Phase 8 — Grounded Intelligence and Leadership Synthesis
 
-- [ ] TASK-0028: Define validated synthesis payload from verified, non-suppressed DuckDB summaries, source lineage, comparability, missingness, and limitations.
+- [ ] TASK-0028: Validated synthesis payload — implementation and adversarial CI verification complete on dedicated branch (400 tests passed; Ruff passed). Pending Codespaces `uv lock --check`, `git diff --check`, accepted database hash verification, and clean final-state check before technical closure. Representative DON/QAPI comprehension remains deferred/unperformed. [Evidence](../docs/superpowers/evidence/2026-12-14-task-0028-validated-synthesis-payload.md).
 - [ ] TASK-0029: Generate one-page QAPI / clinical leadership briefing; LLM drafts language only, with no invented findings, clinical prescriptions, or compliance determinations.
 - [ ] TASK-0030: Add deterministic pytest publication gate for suppressed-measure leakage, non-comparable deltas, unsupported values/citations, causal/compliance claims, and missingness errors.
 - [ ] TASK-0031: Audit source/payload hashes, provider/model and prompt versions, evaluation results, human approval, and final briefing hash.
