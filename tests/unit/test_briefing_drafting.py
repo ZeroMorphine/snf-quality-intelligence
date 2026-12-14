@@ -359,3 +359,39 @@ def test_local_renderer_rejects_invalid_measure_limitations() -> None:
             payload,
             briefing_drafting.draft_briefing(payload),
         )
+
+
+def test_context_only_comparison_renders_status_once() -> None:
+    comparison = {
+        "grain": "mds_four_quarter_window",
+        "status": "context_only",
+        "message": "Rolling windows are context only.",
+        "previous_period": None,
+        "current_period": None,
+        "previous_score": None,
+        "current_score": None,
+        "source_change": None,
+        "change_unit": None,
+        "direction_basis": None,
+        "limitation": "Do not interpret as sequential independent periods.",
+    }
+
+    lines = briefing_drafting._render_comparison(comparison)
+
+    assert [line for line in lines if line.startswith("- Status:")] == [
+        "- Status: context_only."
+    ]
+
+
+def test_renderer_does_not_print_null_quarter_value_state() -> None:
+    payload = _payload()
+    payload["measures"][0]["observations"][0]["quality"][
+        "quarter_value_state"
+    ] = None
+    markdown = briefing_drafting.render_briefing_markdown(
+        payload,
+        briefing_drafting.draft_briefing(payload),
+    )
+
+    assert "quarter value None" not in markdown
+    assert "quarter value state not supplied" in markdown
