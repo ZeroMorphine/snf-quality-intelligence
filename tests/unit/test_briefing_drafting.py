@@ -346,7 +346,8 @@ def test_local_renderer_deduplicates_aggregate_limitations() -> None:
         briefing_drafting.draft_briefing(payload),
     )
 
-    assert markdown.count("- Public facility-level descriptive data only.") == 1
+    overall_limitations = markdown.split("## Overall limitations", 1)[1]
+    assert overall_limitations.count("- Public facility-level descriptive data only.") == 1
 
 
 def test_local_renderer_rejects_invalid_measure_limitations() -> None:
