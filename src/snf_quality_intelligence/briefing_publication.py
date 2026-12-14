@@ -479,7 +479,10 @@ def validate_briefing_draft(
             comparison = _resolve_comparison(measure, grain=grain, label=ref_label)
             for period_field in ("previous_period", "current_period"):
                 period_label = comparison.get(period_field)
-                if not isinstance(period_label, str) or (grain, period_label) not in resolved_observation_refs:
+                if (
+                    not isinstance(period_label, str)
+                    or (grain, period_label) not in resolved_observation_refs
+                ):
                     raise ValueError(
                         f"{ref_label} comparison periods must have cited observation references"
                     )
