@@ -154,6 +154,12 @@ def test_renders_available_filters_chart_summary_and_always_visible_table(monkey
     assert app.dataframe
     assert "2025Q1" in str(app.dataframe[0].value)
     assert any("Select a point" in item.value for item in app.caption)
+    assert any(
+        "Latest source observation: 2025Q3" in item.value
+        and "Resolution: resolved" in item.value
+        and "Value state: present" in item.value
+        for item in app.caption
+    )
 
 
 @pytest.mark.parametrize(
@@ -231,6 +237,10 @@ def test_claims_selection_exposes_overlap_warning(monkeypatch) -> None:
     assert not app.exception
     assert any("overlap" in item.value.lower() for item in app.warning)
     assert any("context only" in item.value.lower() for item in app.info)
+    assert any(
+        "Latest source observation: 20250101-20251231" in item.value
+        for item in app.caption
+    )
     assert app.selectbox[0].value == "claims"
 
 
