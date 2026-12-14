@@ -539,7 +539,7 @@ def test_cli_writes_only_new_output_outside_repository(monkeypatch, tmp_path) ->
     assert cli._validate_output_path(database, tmp_path / "briefing.md") == (
         tmp_path / "briefing.md"
     )
-    with pytest.raises(ValueError, match="inside the Git repository"):
+    with pytest.raises(ValueError, match="outside the Git repository"):
         cli._validate_output_path(database, repository / "briefing.md")
     with pytest.raises(ValueError, match="database"):
         cli._validate_output_path(database, database)
