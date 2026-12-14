@@ -46,19 +46,18 @@
 **Interfaces:**
 - Consumes: canonical observation mappings from `load_measure_explorer()`; one policy mapping selected by exact `(source_family, measure_code, resident_type)`; `orient_deterioration_change(previous, current, direction)`.
 - Produces: `build_descriptive_interpretation(observations, policy, *, observation_grain) -> dict[str, Any]`.
-- Result fields: `status`, `message`, `limitation`, `previous_period`, `current_period`, `previous_score`, `current_score`, `source_change`, `change_unit`, and `direction_basis`. Pair/value fields are null when comparison is withheld.
+- Result fields: `status`, `message`, `limitation`, `previous_period`, `current_period`, `previous_score`, `current_score`, `source_change`, `change_unit`, `direction_basis`, and `latest_observation_state`. Pair/value fields are null when comparison is withheld; latest source-observation state is carried separately so the user can understand why the pair is withheld.
 
-- [ ] **Step 1: Write all focused failing tests before implementation.** Cover higher-is-worse, lower-is-worse, no numeric change, exact decimal precision, exact policy-key match, missing/unapproved direction, suppressed policy, invalid/non-finite/boolean scores, consecutive quarters, a missing quarter, invalid latest period with no backward fallback, duplicate period keys, specification and risk-adjustment boundaries, footnotes, consecutive annual periods, annual gaps/overlaps, and claims/rolling-window context-only behavior.
-- [ ] **Step 2: Run the focused tests and confirm RED.**
+- [x] **Step 1: Write all focused failing tests before implementation.** Cover higher-is-worse, lower-is-worse, no numeric change, exact decimal precision, exact policy-key match, missing/unapproved direction, suppressed policy, invalid/non-finite/boolean scores, consecutive quarters, a missing quarter, invalid latest period with no backward fallback, duplicate period keys, specification and risk-adjustment boundaries, footnotes, consecutive annual periods, annual gaps/overlaps, and claims/rolling-window context-only behavior.
+- [x] **Step 2: Run the focused tests and confirm RED.**
 
-Run: `PYTHONPATH=src uv run pytest tests/unit/test_measure_interpretation.py -q`  
-Expected: FAIL because the new module/function is not implemented.
+Observed: GitHub Actions [run 49197644656](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49197644656) failed during test collection because the test-first commit preceded the implementation module, establishing the expected RED state.
 
-- [ ] **Step 3: Implement the minimum pure logic.** Expose the existing `_risk_adjustment_segment()` as `risk_adjustment_segment()` without changing its behavior, then add `build_descriptive_interpretation()` in `measure_interpretation.py`. Reuse `orient_deterioration_change()`, the existing risk-adjustment schedule, and `Decimal`. Do not read files, access DuckDB, or call Streamlit from this module.
-- [ ] **Step 4: Run focused unit tests and confirm GREEN.**
+- [x] **Step 3: Implement the minimum pure logic.** Expose the existing `_risk_adjustment_segment()` as `risk_adjustment_segment()` without changing its behavior, then add `build_descriptive_interpretation()` in `measure_interpretation.py`. Reuse `orient_deterioration_change()`, the existing risk-adjustment schedule, and `Decimal`. Do not read files, access DuckDB, or call Streamlit from this module.
+- [x] **Step 4: Run focused unit tests and confirm GREEN.**
 
 Run: `PYTHONPATH=src uv run pytest tests/unit/test_measure_interpretation.py tests/unit/test_measure_coverage_audit.py -q`  
-Expected: PASS; existing audit risk-segmentation results remain unchanged.
+Observed: the full GitHub Actions suite on [run 49201235807](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49201235807) passed 362 tests, including the new interpretation and existing risk-segmentation tests; Ruff also passed.
 
 ### Task 2: Integrate the interpretation into Quality Measures
 
@@ -70,43 +69,40 @@ Expected: PASS; existing audit risk-segmentation results remain unchanged.
 - Consumes: `data["observations"]`, current `resident_rows` and selected `grain`, policy records from `load_measure_deterioration_policy()`, and `build_descriptive_interpretation()`.
 - Produces: one filter-synchronized **Descriptive interpretation** section before the chart; no new navigation page or data query.
 
-- [ ] **Step 1: Add AppTest assertions** for the valid comparison panel, period/value/unit presentation, direction rationale, context-only grains, suppressed status, and descriptive-only limitation. Confirm no meaningful-deterioration, severity, traffic-light, alert, or forecast language is introduced.
-- [ ] **Step 2: Run the focused AppTest and confirm RED.**
+- [x] **Step 1: Add AppTest assertions** for the valid comparison panel, period/value/unit presentation, direction rationale, context-only grains, suppressed status, and descriptive-only limitation. Confirm no meaningful-deterioration, severity, traffic-light, alert, or forecast language is introduced.
+- [x] **Step 2: Run the focused AppTest and confirm RED.**
+
+Observed: GitHub Actions [run 49198200783](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49198200783) reported the newly added AppTest cases failing before the page integration was committed.
+
+- [x] **Step 3: Load the validated canonical policy once** and select its exact family/code/resident-type record; fail closed on missing or mismatched policy.
+- [x] **Step 4: Call the pure function for the selected grain** and render its message, previous/current periods and values, raw difference/unit, direction basis, and limitation. Keep the existing chart, filters, lineage, and table behavior unchanged.
+- [x] **Step 5: Run the focused AppTest and confirm GREEN.**
 
 Run: `PYTHONPATH=src uv run pytest tests/unit/test_quality_measures_app.py -q`  
-Expected: FAIL because the interpretation panel is not yet rendered.
-
-- [ ] **Step 3: Load the validated canonical policy once** and select its exact family/code/resident-type record; fail closed on missing or mismatched policy.
-- [ ] **Step 4: Call the pure function for the selected grain** and render its message, previous/current periods and values, raw difference/unit, direction basis, and limitation. Keep the existing chart, filters, lineage, and table behavior unchanged.
-- [ ] **Step 5: Run the focused AppTest and confirm GREEN.**
-
-Run: `PYTHONPATH=src uv run pytest tests/unit/test_quality_measures_app.py -q`  
-Expected: PASS; existing Quality Measures interactions remain available.
+Observed: the integrated page passed the full GitHub Actions test suite, including the AppTests, in [run 49201235807](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49201235807).
 
 ### Task 3: Full verification and owner-facing evidence
 
 **Files:**
-- Modify: `docs/superpowers/evidence/2026-12-13-task-0032-descriptive-interpretation.md` (create after implementation and live review).
+- Create: `docs/superpowers/evidence/2026-12-13-task-0032-descriptive-interpretation.md` (technical implementation and CI evidence; amend only after live/user validation).
 - Modify: `tasks/plan.md`, `tasks/todo.md`, and `README.md` only when implementation/evidence status changes.
 
-- [ ] **Step 1: Run full verification.**
+- [x] **Step 1a: Run the full test suite and Ruff in GitHub Actions.**
 
-Run:
-```bash
-uv lock --check
-PYTHONPATH=src uv run pytest -q
-uv run ruff check .
-git diff --check
-```
+Observed: [run 49201235807](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49201235807) ran on Python 3.12.16; **362 tests passed in 13.96 seconds** and Ruff reported **All checks passed**.
 
-Expected: all tests pass, Ruff reports no issues, lockfile is consistent, and the diff check is clean.
+- [ ] **Step 1b: Complete the remaining repository checks.**
+
+`uv lock --check` and `git diff --check` were not run in this session because no repository terminal was available. Do not mark these checks complete.
 
 - [ ] **Step 2: Run the Codespaces preview** against the explicitly accepted TASK-0014 DuckDB path; record the exact path, run ID, and SHA-256 before launch.
 - [ ] **Step 3: Inspect the page** at desktop and narrow widths; verify filter synchronization, period/unit labels, no overlap with charts/tables, neutral presentation, and clear explanation for withheld comparisons.
 - [ ] **Step 4: Recheck the database SHA-256** after the Streamlit session; it must be identical to the pre-launch hash.
 - [ ] **Step 5: Complete a representative DON/QAPI comprehension check** covering what changed, why the direction wording appears, why comparison may be withheld, and what the page cannot conclude.
-- [ ] **Step 6: Write evidence and update task status** only with observed command output, actual database hashes, live-review results, and user acceptance. Do not mark end-user acceptance complete based on AppTests or visual rendering alone.
+- [x] **Step 6a: Record technical implementation and CI evidence.** This record is limited to observed commits, Actions output, and explicit exclusions; it does not claim live data or user acceptance.
+
+- [ ] **Step 6b: Record live review, database hashes, and user acceptance** only after those checks have actually occurred. Do not mark end-user acceptance complete based on AppTests or visual rendering alone.
 
 ## Integration boundary
 
-This plan is based on the TASK-0014B branch head `c2b1a95e66c8532b544b885d1553253948aff13d`. PR #22 remains open/draft/unmerged and its visual/DON-QAPI usability gate remains open. Keep TASK-0032 on its dedicated branch; do not retarget or expand PR #22. Resolve the TASK-0014B integration dependency before merging TASK-0032. No merge to `main`, release, deployment, new data acquisition, data transmission, or TASK-0021/model-fitting work is authorized by this plan.
+This plan is based on the TASK-0014B branch head `c2b1a95e66c8532b544b885d1553253948aff13d`. PR #22 remains open/draft/unmerged and its visual/DON-QAPI usability gate remains open. Draft [PR #23](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/23) proposes TASK-0032 against the TASK-0014B branch; do not merge it until the PR #22 integration dependency and owner-facing usability gates are resolved. Keep TASK-0032 on its dedicated branch; do not retarget or expand PR #22. No merge to `main`, release, deployment, new data acquisition, data transmission, or TASK-0021/model-fitting work is authorized by this plan.

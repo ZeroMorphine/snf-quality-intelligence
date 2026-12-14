@@ -1,7 +1,7 @@
 # TASK-0032 — Deterministic Descriptive Interpretation
 
 **Date:** 2026-12-13  
-**Status:** Owner-approved design; implementation plan recorded; implementation not started  
+**Status:** Owner-approved design; product implementation committed; CI technical verification passed; live/user-facing validation pending  
 **Target:** Bethel Home — Miravida Living, Oshkosh, Wisconsin (CCN `525554`)  
 **Parent context:** TASK-0017 Quality Measures Explorer; TASK-0020 owner-approved source-score directions  
 **Implementation branch:** `phase-0/task-0032-descriptive-interpretation`, based on TASK-0014B head `c2b1a95e66c8532b544b885d1553253948aff13d`
@@ -123,8 +123,8 @@ Use neutral presentation. Do not add traffic-light statuses, red/amber/green bad
 
 ## 9. Owner and task boundaries
 
-This design was approved by the repository owner on 2026-12-13. It authorizes specification and implementation planning for TASK-0032 only. Product code implementation is the next separate execution step after plan review and selection of an execution method.
+This design was approved by the repository owner on 2026-12-13. The owner separately authorized Native implementation on 2026-12-13. Product code is committed on the dedicated TASK-0032 branch; GitHub Actions [run 49201235807](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49201235807) passed 362 tests and Ruff. This status is technical verification, not owner-facing acceptance.
 
-PR #22 (TASK-0014B) remains open/draft/unmerged. Its fresh visual review and representative DON/QAPI comprehension check remain open and separate; this task does not mark TASK-0014B end-user acceptance complete. TASK-0032's implementation branch is based on the current TASK-0014B head and must retain that dependency transparently.
+PR #22 (TASK-0014B) remains open/draft/unmerged. Its fresh visual review and representative DON/QAPI comprehension check remain open and separate; this task does not mark TASK-0014B end-user acceptance complete. Draft PR #23 carries TASK-0032 against the TASK-0014B branch; do not merge until the integration dependency and owner-facing usability gates are resolved. TASK-0032's implementation branch retains that dependency transparently.
 
 TASK-0021 remains unauthorized and gated. The 21 source-score directions are approved, but numeric meaningful-change thresholds and minimum independent-history requirements remain unresolved, chronological validation has not started, and no measure is forecast-eligible. TASK-0032 does not change those states.
