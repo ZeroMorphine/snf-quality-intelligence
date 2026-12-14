@@ -1,9 +1,9 @@
 # TASK-0029 — OpenAI-Grounded Leadership Briefing Design
 
-**Status:** Approved by owner on 2026-12-14; implementation, lockfile synchronization, and CI verification are complete; owner-run live smoke test remains pending  
-**Implementation branch:** `phase-0/task-0029-openai-leadership-briefing`  
-**Base:** `phase-0/task-0030-briefing-publication-gate`  
-**Precondition:** TASK-0030 deterministic publication validator  
+**Status:** Approved by owner on 2026-12-14; implementation, lockfile synchronization, and CI verification are complete; owner-run live smoke test remains pending
+**Implementation branch:** `phase-0/task-0029-openai-leadership-briefing`
+**Base:** `phase-0/task-0030-briefing-publication-gate`
+**Precondition:** TASK-0030 deterministic publication validator
 **Scope authorization:** Owner authorized sending only a minimized projection of the validated public facility-level synthesis payload to OpenAI for wording-only drafting on 2026-12-14. No live request has yet been made.
 
 ## Intent
@@ -55,7 +55,7 @@ Before transmission, build a provider input projection locally from the validate
 - each included measure's identity, unit, owner-approved source-score direction, coverage/missingness context;
 - observation period, grain, specification/quality state, displayable source value and unit;
 - comparison availability and descriptive comparison facts; and
-- the existing limitation statements.
+- the existing limitation statements. The actual TASK-0028 payload stores these statements on each included measure, not at the payload root; the provider projection deduplicates them into a top-level aggregate while retaining each measure's own statements.
 
 Exclude source archive hashes, source file paths, row numbers, database hashes, run identifiers, and other lineage metadata from the provider request because the model does not need them. The original payload remains local for validation and rendering. The returned `payload_sha256` must match the digest of that original payload.
 
