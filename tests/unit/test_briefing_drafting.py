@@ -406,3 +406,32 @@ def test_renderer_labels_occurrence_count_as_contributing_source_rows() -> None:
 
     assert "source rows contributing to this observation: 1" in markdown
     assert "occurrences 1" not in markdown
+
+
+def test_renderer_emits_shared_limitations_once_and_keeps_measure_specific_items() -> None:
+    payload = _payload()
+    first = payload["measures"][0]
+    first["limitations"] = ["Shared limitation.", "Measure 401-specific limitation."]
+    second = copy.deepcopy(first)
+    second["identity"]["measure_code"] = "402"
+    second["identity"]["label"] = "Measure 402"
+    second["limitations"] = ["Shared limitation.", "Measure 402-specific limitation."]
+    payload["measures"].append(second)
+    payload["included_measure_count"] = 2
+    payload["included_observation_count"] = 4
+    payload.pop("limitations")
+
+    markdown = briefing_drafting.render_briefing_markdown(
+        payload,
+        briefing_drafting.draft_briefing(payload),
+    )
+
+    assert markdown.count("- Shared limitation.") == 1
+    assert markdown.count("- Measure 401-specific limitation.") == 1
+    assert markdown.count("- Measure 402-specific limitation.") == 1
+    assert markdown.index("- Measure 401-specific limitation.") < markdown.index(
+        "## Measure 402"
+    )
+    assert markdown.index("- Measure 402-specific limitation.") < markdown.index(
+        "## Overall limitations"
+    )
