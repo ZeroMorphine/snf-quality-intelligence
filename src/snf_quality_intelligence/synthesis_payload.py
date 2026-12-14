@@ -14,7 +14,7 @@ SUPPORTED_FAMILY_GRAINS = {
     ("mds", "mds_four_quarter_window"),
     ("claims", "claims_reporting_period"),
 }
-_SHA256 = re.compile(r"[0-9a-f]{64}\\Z")
+_SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 
 _LIMITATIONS = [
     "Values and comparisons are descriptive public facility-level source data.",
