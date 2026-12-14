@@ -267,7 +267,7 @@ def _resolve_observation(
             matches.append(observation)
 
     if len(matches) != 1:
-        raise ValueError(f"{label} is unknown or ambiguous in the synthesis payload")
+        raise ValueError(f"{label} is an unknown or ambiguous observation reference")
     observation = matches[0]
     _validate_citation_lineage(observation, label=label)
     quality = _require_mapping(observation.get("quality"), label=f"{label}.quality")
