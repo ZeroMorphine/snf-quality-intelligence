@@ -334,7 +334,13 @@ def test_projects_source_lineage_and_value_states() -> None:
             "source_vintages": ["2026-08-26"],
             "archive_hashes": [UPSTREAM_SHA],
             "source_files": ["mds-2026.csv"],
-            "source_row_numbers": [{"filename": "mds-2026.csv", "vintage": "2026-08-26", "row_number": 2}],
+            "source_row_numbers": [
+                {
+                    "filename": "mds-2026.csv",
+                    "vintage": "2026-08-26",
+                    "row_number": 2,
+                }
+            ],
         },
         "overlapping_period_labels": [],
     }

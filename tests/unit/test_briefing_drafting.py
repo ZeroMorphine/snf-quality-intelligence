@@ -87,7 +87,11 @@ def _payload() -> dict[str, object]:
                             "archive_hashes": ["a" * 64],
                             "source_files": ["private/2026-08-26.csv"],
                             "source_row_numbers": [
-                                {"filename": "private/2026-08-26.csv", "vintage": "2026-08-26", "row_number": 2}
+                                {
+                                    "filename": "private/2026-08-26.csv",
+                                    "vintage": "2026-08-26",
+                                    "row_number": 2,
+                                }
                             ],
                             "source_vintages": ["2026-08-26"],
                             "version_ids": ["private-version-id"],
@@ -126,7 +130,11 @@ def _payload() -> dict[str, object]:
                             "archive_hashes": ["a" * 64],
                             "source_files": ["private/2026-08-26.csv"],
                             "source_row_numbers": [
-                                {"filename": "private/2026-08-26.csv", "vintage": "2026-08-26", "row_number": 3}
+                                {
+                                    "filename": "private/2026-08-26.csv",
+                                    "vintage": "2026-08-26",
+                                    "row_number": 3,
+                                }
                             ],
                             "source_vintages": ["2026-08-26"],
                             "version_ids": ["private-version-id-2"],

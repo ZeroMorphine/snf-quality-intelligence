@@ -55,7 +55,11 @@ def _observation(
             "archive_hashes": [ARCHIVE_SHA],
             "source_files": ["mds/2026-08-26.csv"],
             "source_row_numbers": [
-                {"filename": "mds/2026-08-26.csv", "vintage": "2026-08-26", "row_number": row_number}
+                {
+                    "filename": "mds/2026-08-26.csv",
+                    "vintage": "2026-08-26",
+                    "row_number": row_number,
+                }
             ],
         },
         "overlapping_period_labels": [],
