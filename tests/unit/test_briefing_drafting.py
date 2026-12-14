@@ -570,3 +570,24 @@ def test_cli_writes_rendered_markdown_without_overwriting(monkeypatch, tmp_path)
     assert output.read_text(encoding="utf-8") == "DRAFT"
     with pytest.raises(FileExistsError, match="already exists"):
         cli.generate_briefing(database, output_path=output)
+
+
+def test_renderer_neutralizes_markdown_and_html_in_model_prose() -> None:
+    payload = _payload()
+    draft = _valid_draft(payload)
+    draft["title"] = "QAPI <script>blocked</script>"
+    draft["executive_summary"] = (
+        "[link](https://example.invalid) and "
+        "![image](https://example.invalid/image.png)"
+    )
+    draft["measure_sections"][0]["wording"] = "**bold text**\n# injected heading"
+
+    markdown = briefing_drafting.render_briefing_markdown(payload, draft)
+
+    assert "<script>" not in markdown
+    assert "https://example.invalid" not in markdown
+    assert "[link]" not in markdown
+    assert "![image]" not in markdown
+    assert "**bold text**" not in markdown
+    assert "&lt;script&gt;" in markdown
+    assert "injected heading" in markdown
