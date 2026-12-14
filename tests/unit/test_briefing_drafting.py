@@ -591,3 +591,12 @@ def test_renderer_neutralizes_markdown_and_html_in_model_prose() -> None:
     assert "**bold text**" not in markdown
     assert "&lt;script&gt;" in markdown
     assert "injected heading" in markdown
+
+
+def test_renderer_rejects_ranking_or_prioritization_language() -> None:
+    payload = _payload()
+    draft = _valid_draft(payload)
+    draft["executive_summary"] = "This is the highest priority measure."
+
+    with pytest.raises(briefing_drafting.BriefingDraftError, match="ranking"):
+        briefing_drafting.render_briefing_markdown(payload, draft)
