@@ -181,33 +181,33 @@
 - Consumes: complete Task 3 builder.
 - Produces: stable JSON-compatible payload or a `ValueError` before returning output.
 
-- [ ] **Step 1: Write the remaining fail-closed and serialization tests**
+- [x] **Step 1: Write the remaining fail-closed and serialization tests**
 
   Cover failed audit status, non-read-only audit, unequal/empty hashes, mismatched source run IDs, timestamps, CCNs, source hashes, and observation counts, duplicate policy/audit keys, unsupported disposition or grain, wrong observation CCN, observation key mismatch, malformed lineage JSON-like structures, boolean/non-finite/malformed numeric scores, invalid dates, and non-timezone-aware processing timestamps.
 
   Add `test_payload_is_deterministic_and_serializes_without_nan` to call the builder twice with identical input dictionaries, assert deep equality, and serialize with `json.dumps(payload, sort_keys=True, allow_nan=False)`. Assert no absolute DB path, wall-clock audit timestamp, forecast/threshold fields, suppressed metadata, or forbidden claims occur in output.
 
-- [ ] **Step 2: Run the adversarial tests to verify RED**
+- [x] **Step 2: Run the adversarial tests to verify RED**
 
   Run: `uv run pytest tests/unit/test_synthesis_payload.py -q`
 
   Expected: any uncovered contract violation produces a failing assertion until its validator is implemented.
 
-- [ ] **Step 3: Finish minimal validators and canonical formatting**
+- [x] **Step 3: Finish minimal validators and canonical formatting**
 
   Enforce the approved schema and exact input contracts. Use standard-library date/time parsing and Decimal normalization. Reject unsupported or unsafe lineage values rather than coercing them. Ensure output consists only of JSON-compatible primitives and that identical inputs produce identical dictionaries.
 
-- [ ] **Step 4: Run the focused test suite to verify GREEN**
+- [x] **Step 4: Run the focused test suite to verify GREEN**
 
   Run: `uv run pytest tests/unit/test_synthesis_payload.py -q`
 
   Expected: all synthesis-payload tests PASS.
 
-- [ ] **Step 5: Simplify only the new module without changing behavior**
+- [x] **Step 5: Simplify only the new module without changing behavior**
 
   Review the new code against Ponytail principles: one responsibility, few helpers, no redundant abstraction, no new dependencies, no unrelated refactors. Keep the existing behavior fixed by tests.
 
-- [ ] **Step 6: Commit the task slice**
+- [x] **Step 6: Commit the task slice**
 
   ```bash
   git add -- src/snf_quality_intelligence/synthesis_payload.py tests/unit/test_synthesis_payload.py
