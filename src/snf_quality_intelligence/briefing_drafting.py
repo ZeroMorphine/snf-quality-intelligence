@@ -97,10 +97,31 @@ class BriefingDraftError(ValueError):
 
 def _provider_projection(payload: Mapping[str, Any]) -> dict[str, Any]:
     """Build an allowlisted, facility-level view for wording-only drafting."""
+    limitations = []
+    payload_limitations = payload.get("limitations", [])
+    if not isinstance(payload_limitations, list):
+        raise BriefingDraftError("Payload limitations must be a list")
+    for limitation in payload_limitations:
+        if not isinstance(limitation, str) or not limitation.strip():
+            raise BriefingDraftError("Payload limitations must contain non-empty text")
+        if limitation not in limitations:
+            limitations.append(limitation)
+
     measures = []
     for measure in payload["measures"]:
         identity = measure["identity"]
         coverage = measure["coverage"]
+        measure_limitations = measure["limitations"]
+        if not isinstance(measure_limitations, list) or any(
+            not isinstance(item, str) or not item.strip()
+            for item in measure_limitations
+        ):
+            raise BriefingDraftError(
+                "Measure limitations must be a list of non-empty text values"
+            )
+        for limitation in measure_limitations:
+            if limitation not in limitations:
+                limitations.append(limitation)
         observations = [
             {
                 "grain": observation["grain"],
@@ -185,7 +206,7 @@ def _provider_projection(payload: Mapping[str, Any]) -> dict[str, Any]:
                 },
                 "observations": observations,
                 "comparisons": comparisons,
-                "limitations": list(measure["limitations"]),
+                "limitations": list(measure_limitations),
             }
         )
 
@@ -196,7 +217,7 @@ def _provider_projection(payload: Mapping[str, Any]) -> dict[str, Any]:
         },
         "payload_sha256": compute_payload_sha256(payload),
         "measures": measures,
-        "limitations": list(payload["limitations"]),
+        "limitations": limitations,
     }
 
 
