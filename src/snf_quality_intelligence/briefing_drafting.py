@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import html
 import json
 import os
+import re
 from collections.abc import Mapping
 from typing import Any
 
@@ -366,6 +368,27 @@ def draft_briefing(
     return draft
 
 
+
+def _safe_prose(value: str) -> str:
+    """Keep provider-authored prose plain text inside the Markdown artifact."""
+    text = " ".join(value.split())
+    text = re.sub(r"(?i)\b(?:https?://|www\.)\S+", "[external link omitted]", text)
+    text = html.escape(text, quote=False)
+    for character, entity in (
+        ("\\", "&#92;"),
+        ("\x60", "&#96;"),
+        ("*", "&#42;"),
+        ("_", "&#95;"),
+        ("[", "&#91;"),
+        ("]", "&#93;"),
+        ("!", "&#33;"),
+        ("|", "&#124;"),
+        ("#", "&#35;"),
+        ("~", "&#126;"),
+    ):
+        text = text.replace(character, entity)
+    return text
+
 def _format_distribution(counts: Mapping[str, int]) -> str:
     return ", ".join(f"{key}: {counts[key]}" for key in sorted(counts))
 
@@ -461,14 +484,14 @@ def render_briefing_markdown(
         for section in draft["measure_sections"]
     }
     lines = [
-        f"# {draft['title']}",
+        f"# {_safe_prose(draft['title'])}",
         "",
         "> **DRAFT — NOT APPROVED FOR DISTRIBUTION**",
         "",
         f"**Facility:** {payload['facility']['name']} "
         f"(CCN {payload['facility']['ccn']})",
         "",
-        draft["executive_summary"],
+        _safe_prose(draft["executive_summary"]),
         "",
     ]
 
@@ -486,7 +509,7 @@ def render_briefing_markdown(
                 f"({identity['source_family']} / {identity['measure_code']} — "
                 f"{identity['resident_type']})",
                 "",
-                section["wording"],
+                _safe_prose(section["wording"]),
                 "",
                 (
                     f"**Source-score direction:** "
@@ -535,5 +558,5 @@ def render_briefing_markdown(
 
     lines.extend(["## Overall limitations", ""])
     lines.extend(f"- {item}" for item in payload["limitations"])
-    lines.extend(["", draft["closing_note"], ""])
+    lines.extend(["", _safe_prose(draft["closing_note"]), ""])
     return "\n".join(lines)
