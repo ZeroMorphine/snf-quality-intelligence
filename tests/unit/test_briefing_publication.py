@@ -437,3 +437,36 @@ def test_rejects_coverage_counts_that_do_not_reconcile() -> None:
 
     with pytest.raises(ValueError, match="coverage counts"):
         validate_briefing_draft(payload, draft)
+
+
+
+def test_rejects_non_text_coverage_state_with_value_error() -> None:
+    payload = _payload()
+    payload["measures"][0]["coverage"]["state"] = []
+    draft = _draft(payload)
+    draft["payload_sha256"] = compute_payload_sha256(payload)
+
+    with pytest.raises(ValueError, match="coverage state"):
+        validate_briefing_draft(payload, draft)
+
+
+def test_rejects_non_text_comparison_status_with_value_error() -> None:
+    payload = _payload()
+    payload["measures"][0]["comparisons"][0]["status"] = []
+    draft = _draft(payload)
+    draft["payload_sha256"] = compute_payload_sha256(payload)
+
+    with pytest.raises(ValueError, match="comparison status"):
+        validate_briefing_draft(payload, draft)
+
+
+def test_rejects_non_text_source_row_vintage_with_value_error() -> None:
+    payload = _payload()
+    payload["measures"][0]["observations"][0]["source_lineage"]["source_row_numbers"][0][
+        "vintage"
+    ] = []
+    draft = _draft(payload)
+    draft["payload_sha256"] = compute_payload_sha256(payload)
+
+    with pytest.raises(ValueError, match="row-number lineage"):
+        validate_briefing_draft(payload, draft)
