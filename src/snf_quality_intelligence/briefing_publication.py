@@ -55,6 +55,17 @@ _MISSING_DATA_LANGUAGE = re.compile(
     r"incomplete coverage|unresolved observations)\b",
     re.IGNORECASE,
 )
+_NUMBER_WORD = (
+    r"(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
+    r"thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|"
+    r"thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion)"
+)
+_WRITTEN_NUMERIC_CLAIM = re.compile(
+    rf"\b{_NUMBER_WORD}(?:[\s-]+(?:and[\s-]+)?{_NUMBER_WORD})*\s+"
+    r"(?:percent(?:age)?(?:\s+points?)?|points?|quarters?|years?|months?|weeks?|"
+    r"days?|observations?|measures?|periods?|facilities?|residents?|scores?|cases?|rates?|times?)\b",
+    re.IGNORECASE,
+)
 
 
 def compute_payload_sha256(payload: Mapping[str, Any]) -> str:
@@ -162,11 +173,11 @@ def _validate_wording(
     *,
     label: str,
     has_missingness: bool,
-) -> str:
+) -> None:
     wording = _require_text(value, label=label)
-    if re.search(r"\d", wording):
+    if re.search(r"\d", wording) or _WRITTEN_NUMERIC_CLAIM.search(wording):
         raise ValueError(
-            f"{label} must not contain numeric literals; values are payload-derived"
+            f"{label} must not contain numeric claims; values are payload-derived"
         )
     if _CAUSAL_LANGUAGE.search(wording):
         raise ValueError(f"{label} contains prohibited causal language")
@@ -178,7 +189,6 @@ def _validate_wording(
         raise ValueError(f"{label} contradicts payload missingness")
     if not has_missingness and _MISSING_DATA_LANGUAGE.search(wording):
         raise ValueError(f"{label} contradicts payload missingness")
-    return wording
 
 
 def _validated_measures(payload: Mapping[str, Any]) -> dict[
@@ -278,7 +288,7 @@ def _resolve_observation(
     grain: str,
     period_label: str,
     label: str,
-) -> Mapping[str, Any]:
+) -> None:
     observations = measure["observations"]
     matches = []
     for raw_observation in observations:
@@ -302,7 +312,6 @@ def _resolve_observation(
         _require_finite_decimal(value.get("decimal"), label=f"{label}.value.decimal")
     elif value.get("display_status") != "not_displayable" or value.get("decimal") is not None:
         raise ValueError(f"{label} has inconsistent missing-value state")
-    return observation
 
 
 def _resolve_comparison(
@@ -428,7 +437,7 @@ def validate_briefing_draft(
         if observations and not available_observations:
             raise ValueError(f"{section_label} cannot reference absent observations")
 
-        resolved_observations: dict[tuple[str, str], Mapping[str, Any]] = {}
+        resolved_observation_refs: set[tuple[str, str]] = set()
         for ref_index, raw_ref in enumerate(observations):
             ref_label = f"{section_label}.observation_refs[{ref_index}]"
             ref = _require_mapping(raw_ref, label=ref_label)
@@ -441,12 +450,13 @@ def validate_briefing_draft(
             ref_key = (grain, period_label)
             if ref_key in resolved_observations:
                 raise ValueError(f"{section_label} has duplicate observation reference: {ref_key}")
-            resolved_observations[ref_key] = _resolve_observation(
+            _resolve_observation(
                 measure,
                 grain=grain,
                 period_label=period_label,
                 label=ref_label,
             )
+            resolved_observation_refs.add(ref_key)
 
         comparisons = _require_list(
             section.get("comparison_refs"),
@@ -464,7 +474,7 @@ def validate_briefing_draft(
             comparison = _resolve_comparison(measure, grain=grain, label=ref_label)
             for period_field in ("previous_period", "current_period"):
                 period_label = comparison.get(period_field)
-                if not isinstance(period_label, str) or (grain, period_label) not in resolved_observations:
+                if not isinstance(period_label, str) or (grain, period_label) not in resolved_observation_refs:
                     raise ValueError(
                         f"{ref_label} comparison periods must have cited observation references"
                     )
