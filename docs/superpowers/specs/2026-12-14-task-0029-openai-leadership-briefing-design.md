@@ -1,10 +1,10 @@
 # TASK-0029 — OpenAI-Grounded Leadership Briefing Design
 
-**Status:** Proposed — awaiting owner approval; no TASK-0029 product code is implemented  
+**Status:** Approved by owner on 2026-12-14; implementation and CI are green; lockfile synchronization and live smoke test remain pending  
 **Implementation branch:** `phase-0/task-0029-openai-leadership-briefing`  
 **Base:** `phase-0/task-0030-briefing-publication-gate`  
 **Precondition:** TASK-0030 deterministic publication validator  
-**Scope authorization:** Owner authorized sending the validated public facility-level synthesis payload to an external LLM for wording-only drafting on 2026-12-14 and selected the OpenAI API.
+**Scope authorization:** Owner authorized sending only a minimized projection of the validated public facility-level synthesis payload to OpenAI for wording-only drafting on 2026-12-14. No live request has yet been made.
 
 ## Intent
 
@@ -62,7 +62,7 @@ Exclude source archive hashes, source file paths, row numbers, database hashes, 
 - Model: `SNF_SYNTHESIS_MODEL` override; default `gpt-6.2-sol`, subject to availability in the owner's API project.
 - Endpoint: Responses API, non-streaming.
 - Output format: `text.format` with `type: json_schema`, `strict: true`, and the exact TASK-0030 schema. Every object sets `additionalProperties: false`; every property is required. Do not ask the model to return values, citations, metrics, or free-form fields beyond the TASK-0030 schema.
-- Set `store: false`. Configure a finite request timeout and disable SDK automatic retries so failures are visible and do not silently repeat a data transmission or incur duplicate usage.
+- Set `store: false`. Configure a finite request timeout and disable SDK automatic retries so failures are visible and do not silently repeat a data transmission or incur duplicate usage. OpenAI API data is not used for model training by default; standard abuse-monitoring logs may retain prompts/responses for up to 30 days. `store: false` does not provide zero data retention.
 - No tools or external retrieval are enabled. Treat payload content as data, never as model instructions.
 - Handle API errors, refusals, non-completed/incomplete responses, missing output text, and malformed JSON as explicit failures. Never fall back to unvalidated prose.
 
