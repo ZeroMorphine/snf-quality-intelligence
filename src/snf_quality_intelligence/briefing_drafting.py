@@ -14,6 +14,13 @@ from .briefing_publication import (
 
 DEFAULT_MODEL = "gpt-6.2-sol"
 REQUEST_TIMEOUT_SECONDS = 30.0
+_RANKING_LANGUAGE = re.compile(
+    r"\\b(?:rank(?:ed|ing)?|priorit(?:y|ies|ize|ized|izing|ization)|"
+    r"highest|lowest|best|worst|top(?:[- ]performing)?|bottom(?:[- ]performing)?|"
+    r"outperform\\w*|underperform\\w*|leading|lagging|"
+    r"more concerning|less concerning|most concerning|least concerning)\\b",
+    re.IGNORECASE,
+)
 
 BRIEFING_DRAFT_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -283,6 +290,23 @@ def _require_complete_measure_coverage(
             )
 
 
+def _require_nonranking_prose(draft: Mapping[str, Any]) -> None:
+    wording_fields = [
+        ("title", draft["title"]),
+        ("executive_summary", draft["executive_summary"]),
+        ("closing_note", draft["closing_note"]),
+    ]
+    wording_fields.extend(
+        (f"measure_sections[{index}].wording", section["wording"])
+        for index, section in enumerate(draft["measure_sections"])
+    )
+    for label, wording in wording_fields:
+        if _RANKING_LANGUAGE.search(wording):
+            raise BriefingDraftError(
+                f"Provider draft contains ranking or prioritization language in {label}"
+            )
+
+
 def draft_briefing(
     payload: Mapping[str, Any],
     *,
@@ -365,6 +389,7 @@ def draft_briefing(
         ) from exc
 
     _require_complete_measure_coverage(payload, draft)
+    _require_nonranking_prose(draft)
     return draft
 
 
@@ -418,12 +443,18 @@ def _render_observation(observation: Mapping[str, Any]) -> list[str]:
             f"({specification['version']}; {specification['boundary_status']})."
         ),
         (
-            f"- Data quality: {quality['resolution_status']}; "
-            f"value state {quality['value_state']}."
+            f"- Data quality: resolution {quality['resolution_status']}; "
+            f"value {quality['value_state']}; quarter value {quality['quarter_value_state']}; "
+            f"occurrences {quality['occurrence_count']}; "
+            f"within-publication duplicate {quality['within_publication_duplicate']}; "
+            f"cross-publication conflict {quality['has_cross_publication_conflict']}."
         ),
     ]
     if value["display_status"] == "displayable" and value["decimal"] is not None:
-        lines.append(f"- Source-reported value: {value['decimal']} {value['unit']}.")
+        lines.append(
+            f"- Source-reported value: {value['decimal']} {value['unit']} "
+            f"(basis: {value['basis']})."
+        )
     else:
         lines.append(
             f"- Source-reported value: not displayable ({value['display_status']})."
@@ -439,6 +470,7 @@ def _render_observation(observation: Mapping[str, Any]) -> list[str]:
 
 def _render_comparison(comparison: Mapping[str, Any]) -> list[str]:
     lines = [f"### Comparison — {comparison['grain']}"]
+    lines.append(f"- Status: {comparison['status']}.")
     if comparison["status"] == "comparison_available":
         lines.append(
             f"- Periods: {comparison['previous_period']} to "
@@ -470,6 +502,7 @@ def render_briefing_markdown(
     try:
         validate_briefing_draft(payload, draft)
         _require_complete_measure_coverage(payload, draft)
+        _require_nonranking_prose(draft)
     except (TypeError, ValueError, KeyError) as exc:
         raise BriefingDraftError(
             f"Briefing draft failed publication validation: {exc}"
@@ -519,8 +552,8 @@ def render_briefing_markdown(
                 f"**Direction basis:** {measure['source_score_direction']['basis']}",
                 "",
                 (
-                    f"**Coverage:** {measure['coverage']['observation_count']} "
-                    "observations."
+                    f"**Coverage:** {measure['coverage']['state']}; "
+                    f"{measure['coverage']['observation_count']} observations."
                 ),
                 (
                     f"- By grain: "
