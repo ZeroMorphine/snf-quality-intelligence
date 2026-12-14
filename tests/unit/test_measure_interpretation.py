@@ -209,6 +209,19 @@ def test_invalid_latest_period_does_not_fall_back_to_an_older_valid_pair() -> No
     assert result["source_change"] is None
 
 
+def test_withheld_comparison_preserves_latest_observation_state() -> None:
+    result = _build([_row("2025Q1", "10"), _row("2025Q3", "12")])
+
+    assert result["status"] == "comparison_withheld"
+    assert result["latest_observation_state"] == {
+        "reporting_period": "2025Q3",
+        "resolution_status": "resolved",
+        "value_state": "present",
+        "has_finite_numeric_source_score": True,
+        "source_footnote": None,
+    }
+
+
 def test_duplicate_latest_period_is_not_resolved_by_arbitrary_selection() -> None:
     result = _build(
         [
