@@ -11,10 +11,10 @@ from .briefing_publication import (
 )
 
 _RANKING_LANGUAGE = re.compile(
-    r"\\b(?:rank(?:ed|ing)?|priorit(?:y|ies|ize|ized|izing|ization)|"
+    r"\b(?:rank(?:ed|ing)?|priorit(?:y|ies|ize|ized|izing|ization)|"
     r"highest|lowest|best|worst|better|worse|strongest|weakest|"
     r"superior|inferior|largest|smallest|top(?:[- ]performing)?|bottom(?:[- ]performing)?|"
-    r"outperform\\w*|underperform\\w*|leading|lagging|"
+    r"outperform\w*|underperform\w*|leading|lagging|"
     r"more concerning|less concerning|most concerning|least concerning)\\b",
     re.IGNORECASE,
 )
