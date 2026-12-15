@@ -433,7 +433,7 @@ def _safe_prose(value: str) -> str:
     text = html.escape(text, quote=False)
     markdown_escapes = str.maketrans(
         {
-            "\\\\": "&#92;",
+            "\\": "&#92;",
             "\x60": "&#96;",
             "*": "&#42;",
             "_": "&#95;",
