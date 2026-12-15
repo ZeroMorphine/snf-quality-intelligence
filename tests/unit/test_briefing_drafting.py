@@ -654,3 +654,29 @@ def test_renderer_neutralizes_untrusted_source_text() -> None:
     assert "**untrusted**" not in markdown
     assert "**untrusted limitation**" not in markdown
     assert "[external](" not in markdown
+
+def test_safe_prose_escapes_original_characters_without_remangling_entities() -> None:
+    assert briefing_drafting._safe_prose("a_b | c&d <tag>") == (
+        "a&#95;b &#124; c&amp;d &lt;tag&gt;"
+    )
+
+
+def test_context_only_comparison_renders_status_once() -> None:
+    comparison = {
+        "grain": "claims_reporting_period",
+        "status": "context_only",
+        "message": "Overlapping claims periods are context only.",
+        "limitation": "These periods are not independent observations.",
+        "previous_period": None,
+        "current_period": None,
+        "previous_score": None,
+        "current_score": None,
+        "source_change": None,
+        "change_unit": None,
+        "direction_basis": None,
+    }
+
+    lines = briefing_drafting._render_comparison(comparison)
+
+    assert lines.count("- Status: context_only.") == 1
+    assert "- Context: Overlapping claims periods are context only." in lines
