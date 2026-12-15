@@ -655,6 +655,7 @@ def test_renderer_neutralizes_untrusted_source_text() -> None:
     assert "**untrusted limitation**" not in markdown
     assert "[external](" not in markdown
 
+
 def test_safe_prose_escapes_original_characters_without_remangling_entities() -> None:
     assert briefing_drafting._safe_prose("a_b | c&d <tag>") == (
         "a&#95;b &#124; c&amp;d &lt;tag&gt;"
