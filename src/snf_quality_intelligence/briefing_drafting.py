@@ -110,6 +110,16 @@ def _collect_limitations(payload: Mapping[str, Any]) -> list[str]:
 
     for measure in payload["measures"]:
         measure_limitations = measure["limitations"]
+        if not isinstance(measure_limitations, list) or any(
+            not isinstance(item, str) or not item.strip()
+            for item in measure_limitations
+        ):
+            raise BriefingDraftError(
+                "Measure limitations must be a list of non-empty text values"
+            )
+        for limitation in measure_limitations:
+            if limitation not in limitations:
+                limitations.append(limitation)
 
     return limitations
 
@@ -122,16 +132,6 @@ def _provider_projection(payload: Mapping[str, Any]) -> dict[str, Any]:
         identity = measure["identity"]
         coverage = measure["coverage"]
         measure_limitations = measure["limitations"]
-        if not isinstance(measure_limitations, list) or any(
-            not isinstance(item, str) or not item.strip()
-            for item in measure_limitations
-        ):
-            raise BriefingDraftError(
-                "Measure limitations must be a list of non-empty text values"
-            )
-        for limitation in measure_limitations:
-            if limitation not in limitations:
-                limitations.append(limitation)
         observations = [
             {
                 "grain": observation["grain"],
@@ -493,7 +493,7 @@ def _render_observation(observation: Mapping[str, Any]) -> list[str]:
             f"- Source-reported value: not displayable ({value['display_status']})."
         )
     if quality["source_footnote"]:
-        lines.append(f"- Source footnote: {quality['source_footnote']}.")
+        lines.append(f"- Source footnote: {_safe_prose(quality['source_footnote'])}.")
     if observation["overlapping_period_labels"]:
         overlaps = ", ".join(observation["overlapping_period_labels"])
         lines.append(f"- Overlapping reporting periods: {overlaps}.")
