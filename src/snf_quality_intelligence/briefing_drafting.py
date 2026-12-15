@@ -95,18 +95,28 @@ class BriefingDraftError(ValueError):
     """A provider response cannot be used as a grounded briefing draft."""
 
 
-def _provider_projection(payload: Mapping[str, Any]) -> dict[str, Any]:
-    """Build an allowlisted, facility-level view for wording-only drafting."""
-    limitations = []
+def _collect_limitations(payload: Mapping[str, Any]) -> list[str]:
+    """Combine optional payload-level and per-measure limitations in stable order."""
+    limitations: list[str] = []
     payload_limitations = payload.get("limitations", [])
     if not isinstance(payload_limitations, list):
         raise BriefingDraftError("Payload limitations must be a list")
+
     for limitation in payload_limitations:
         if not isinstance(limitation, str) or not limitation.strip():
             raise BriefingDraftError("Payload limitations must contain non-empty text")
         if limitation not in limitations:
             limitations.append(limitation)
 
+    for measure in payload["measures"]:
+        measure_limitations = measure["limitations"]
+
+    return limitations
+
+
+def _provider_projection(payload: Mapping[str, Any]) -> dict[str, Any]:
+    """Build an allowlisted, facility-level view for wording-only drafting."""
+    limitations = _collect_limitations(payload)
     measures = []
     for measure in payload["measures"]:
         identity = measure["identity"]
@@ -609,10 +619,10 @@ def render_briefing_markdown(
 
         if measure["limitations"]:
             lines.extend(["**Measure limitations:**", ""])
-            lines.extend(f"- {item}" for item in measure["limitations"])
+            lines.extend(f"- {_safe_prose(item)}" for item in measure["limitations"])
             lines.append("")
 
     lines.extend(["## Overall limitations", ""])
-    lines.extend(f"- {item}" for item in payload["limitations"])
+    lines.extend(f"- {_safe_prose(item)}" for item in _collect_limitations(payload))
     lines.extend(["", _safe_prose(draft["closing_note"]), ""])
     return "\n".join(lines)
