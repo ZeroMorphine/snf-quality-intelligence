@@ -70,3 +70,24 @@ A read-only review after implementation CI found that TASK-0028 does not guarant
 - Renderer fix commit: `bc8a09b83f3591027e235a1fae4c6271e9d3db88` introduces a shared, stable limitation collector used by provider projection and rendering; the renderer escapes source footnotes and measure-level limitations before Markdown insertion.
 - This review fix is not part of CI run `49359764844`. The regression tests and full suite, Ruff, and diff checks must be rerun in Codespaces before the live API smoke test. The red/green execution of these new tests has not been independently observed in this session.
 - No API request was made while applying this fix. No database was read or modified by the provider integration in this session, and the accepted TASK-0014 database remains an owner-side read-only input.
+
+
+## Owner Codespaces verification — 2026-12-15
+
+The owner switched to `phase-0/task-0029-openai-leadership-briefing`, fast-forwarded to implementation/evidence head `f603222ecaf592ab87ecdca588cae3c50a00b15b`, and ran the following from a clean checkout:
+
+| Check | Observed result |
+|---|---|
+| Optional SDK dependency | `openai>=2.0,<3.0` present in the optional `llm` extra |
+| `uv sync --dev --extra llm` | Resolved 53 packages; checked 51 |
+| Focused briefing tests | **20 passed in 0.13s** |
+| Full project test suite | **454 passed in 13.52s** |
+| Ruff | All checks passed |
+| `uv lock --check` | Passed |
+| `git show --check --oneline HEAD` | No whitespace errors reported |
+| `git diff --check` | No errors reported |
+| `git status --short --branch` | Clean; branch tracks origin |
+
+The earlier transient Streamlit dashboard AppTest timeout did not reproduce. The 454-test result includes the rootless-limitations and untrusted-source-text regression tests added after the original 452-test CI run. The CI result remains evidence for the earlier implementation commit; this Codespaces run is the fresh verification for the renderer follow-up.
+
+The configured model remains `gpt-6.2-sol`. OpenAI's current model catalog lists it as a Responses API model with Structured Outputs support. The live provider request has **not** yet been run. The next owner action is the one-time smoke test against the exact accepted TASK-0014 database SHA-256 above. Review the full generated Markdown; all source values and citations remain locally rendered, and the document remains a non-approved draft. Representative DON/QAPI comprehension and TASK-0031 durable generation/approval audit remain separate work.

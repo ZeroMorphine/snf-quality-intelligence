@@ -230,7 +230,7 @@
 
   Record branch/base/head, exact changed files, test counts, Ruff, `uv lock --check`, `git diff --check`, CI run, and the fact that CI/focused tests use fake clients only. Do not claim a live API call occurred unless separately performed by the owner.
 
-- [ ] **Step 3: Run final verification**
+- [x] **Step 3: Run final verification**
 
   Run:
   ```bash
@@ -242,7 +242,7 @@
   git status --short --branch
   ```
 
-  CI has verified the full test suite and Ruff. The lockfile update, `uv lock --check`, local `git diff --check`, and Codespaces clean-state check are not yet observed in this session; leave this step open until the owner runs those commands in Codespaces.
+  Owner-run Codespaces verification on 2026-12-15 at branch head `f603222ecaf592ab87ecdca588cae3c50a00b15b`: `uv sync --dev --extra llm` resolved 53 packages and checked 51; focused briefing tests **20 passed**; full suite **454 passed in 13.52s**; Ruff passed; `uv lock --check` passed; `git show --check --oneline HEAD` produced no whitespace errors; `git diff --check` produced no errors; `git status --short --branch` showed a clean branch tracking origin. The previous dashboard AppTest timeout did not recur. This verifies the local implementation and hygiene only; the live OpenAI request and manual draft review remain pending.
 
 - [x] **Step 4: Review the complete branch**
 
