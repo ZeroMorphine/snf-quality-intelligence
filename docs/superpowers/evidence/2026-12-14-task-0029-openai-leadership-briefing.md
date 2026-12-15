@@ -60,3 +60,13 @@ PYTHONPATH=src uv run --extra llm python scripts/draft_leadership_briefing.py --
 ```
 
 To save instead of printing, add `--output PATH` where the destination is outside the repository and does not already exist. Optionally select a model with `--model MODEL`; otherwise `SNF_SYNTHESIS_MODEL` or the configured default is used.
+
+
+## Post-CI renderer review follow-up
+
+A read-only review after implementation CI found that TASK-0028 does not guarantee a root-level `limitations` field: limitations are carried on each included measure. The provider projection already handled that shape, but the local Markdown renderer still indexed `payload["limitations"]` directly. That would have failed after a successful provider response.
+
+- Test-first regression commit: `4fe0745cc44c8d81efeb78cf9b8d148e03991b84` adds tests for rendering payloads without root-level limitations and for neutralizing markup/links in source footnote and limitation text.
+- Renderer fix commit: `bc8a09b83f3591027e235a1fae4c6271e9d3db88` introduces a shared, stable limitation collector used by provider projection and rendering; the renderer escapes source footnotes and measure-level limitations before Markdown insertion.
+- This review fix is not part of CI run `49359764844`. The regression tests and full suite, Ruff, and diff checks must be rerun in Codespaces before the live API smoke test. The red/green execution of these new tests has not been independently observed in this session.
+- No API request was made while applying this fix. No database was read or modified by the provider integration in this session, and the accepted TASK-0014 database remains an owner-side read-only input.
