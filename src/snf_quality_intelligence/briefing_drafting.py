@@ -431,20 +431,21 @@ def _safe_prose(value: str) -> str:
     text = " ".join(value.split())
     text = re.sub(r"(?i)\b(?:https?://|www\.)\S+", "[external link omitted]", text)
     text = html.escape(text, quote=False)
-    for character, entity in (
-        ("\\", "&#92;"),
-        ("\x60", "&#96;"),
-        ("*", "&#42;"),
-        ("_", "&#95;"),
-        ("[", "&#91;"),
-        ("]", "&#93;"),
-        ("!", "&#33;"),
-        ("|", "&#124;"),
-        ("#", "&#35;"),
-        ("~", "&#126;"),
-    ):
-        text = text.replace(character, entity)
-    return text
+    markdown_escapes = str.maketrans(
+        {
+            "\\\\": "&#92;",
+            "\x60": "&#96;",
+            "*": "&#42;",
+            "_": "&#95;",
+            "[": "&#91;",
+            "]": "&#93;",
+            "!": "&#33;",
+            "|": "&#124;",
+            "#": "&#35;",
+            "~": "&#126;",
+        }
+    )
+    return text.translate(markdown_escapes)
 
 def _format_distribution(counts: Mapping[str, int]) -> str:
     return ", ".join(f"{key}: {counts[key]}" for key in sorted(counts))
@@ -520,7 +521,6 @@ def _render_comparison(comparison: Mapping[str, Any]) -> list[str]:
         if comparison["direction_basis"]:
             lines.append(f"- Direction basis: {comparison['direction_basis']}")
     else:
-        lines.append(f"- Status: {comparison['status']}.")
         lines.append(f"- Context: {comparison['message']}")
     if comparison["limitation"]:
         lines.append(f"- Limitation: {comparison['limitation']}")
