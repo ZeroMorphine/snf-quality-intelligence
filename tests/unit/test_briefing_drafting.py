@@ -681,3 +681,8 @@ def test_context_only_comparison_renders_status_once() -> None:
 
     assert lines.count("- Status: context_only.") == 1
     assert "- Context: Overlapping claims periods are context only." in lines
+
+def test_safe_prose_escapes_a_single_backslash_once() -> None:
+    value = "a" + chr(92) + "b"
+
+    assert briefing_drafting._safe_prose(value) == "a&#92;b"
