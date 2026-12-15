@@ -105,9 +105,9 @@
 
   Expected: FAIL because the provider function/client do not exist.
 
-- [ ] **Step 3: Add the optional SDK dependency and update the lockfile**
+- [x] **Step 3: Add the optional SDK dependency and update the lockfile**
 
-  Add `openai>=2.0,<3.0` under `[project.optional-dependencies]` as extra `llm`; do not add it to base `dependencies`. The dependency is added, but `uv.lock` is not yet updated. Run `uv lock` in Codespaces and commit the resulting lockfile.
+  Add `openai>=2.0,<3.0` under `[project.optional-dependencies]` as extra `llm`; do not add it to base `dependencies`. The optional extra is present in `pyproject.toml`, and `uv.lock` records OpenAI SDK 2.54.0 only under the `llm` extra. Lockfile commit: `e554854a18111d25d2f5c28e721d023e974585b2`. The owner-run Codespaces `uv lock --check` passed. Final local verification after the later renderer review fix remains part of Task 5, Step 3.
 
 - [x] **Step 4: Implement the provider call**
 
