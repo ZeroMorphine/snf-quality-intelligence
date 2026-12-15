@@ -624,3 +624,33 @@ def test_renderer_rejects_ranking_or_prioritization_language() -> None:
         draft["executive_summary"] = summary
         with pytest.raises(briefing_drafting.BriefingDraftError, match="ranking"):
             briefing_drafting.render_briefing_markdown(payload, draft)
+
+
+def test_renderer_collects_measure_limitations_without_root_limitations() -> None:
+    payload = _payload()
+    payload.pop("limitations")
+    draft = _valid_draft(payload)
+
+    markdown = briefing_drafting.render_briefing_markdown(payload, draft)
+
+    assert "Synthetic test limitation." in markdown
+    assert "## Overall limitations" in markdown
+
+
+def test_renderer_neutralizes_untrusted_source_text() -> None:
+    payload = _payload()
+    payload.pop("limitations")
+    payload["measures"][0]["observations"][0]["quality"]["source_footnote"] = (
+        "<script>alert(1)</script> **untrusted** [external](https://example.test)"
+    )
+    payload["measures"][0]["limitations"] = [
+        "**untrusted limitation** [external](https://example.test)"
+    ]
+    draft = _valid_draft(payload)
+
+    markdown = briefing_drafting.render_briefing_markdown(payload, draft)
+
+    assert "<script>" not in markdown
+    assert "**untrusted**" not in markdown
+    assert "**untrusted limitation**" not in markdown
+    assert "[external](" not in markdown
