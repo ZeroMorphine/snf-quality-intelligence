@@ -4,6 +4,7 @@ import html
 import json
 import os
 import re
+from collections import Counter
 from collections.abc import Mapping
 from typing import Any
 
@@ -11,6 +12,7 @@ from .briefing_publication import (
     compute_payload_sha256,
     validate_briefing_draft,
 )
+from .measure_eligibility import load_measure_deterioration_policy
 
 DEFAULT_MODEL = "gpt-6.2-sol"
 REQUEST_TIMEOUT_SECONDS = 30.0
@@ -126,6 +128,8 @@ def _collect_limitations(payload: Mapping[str, Any]) -> list[str]:
 
 def _provider_projection(payload: Mapping[str, Any]) -> dict[str, Any]:
     """Build an allowlisted, facility-level view for wording-only drafting."""
+    # Validate every citation and numeric value before a provider can see it.
+    _validate_inputs(payload, local_draft(payload))
     limitations = _collect_limitations(payload)
     measures = []
     for measure in payload["measures"]:
@@ -339,6 +343,55 @@ def _require_nonranking_prose(draft: Mapping[str, Any]) -> None:
             )
 
 
+def local_draft(payload: Mapping[str, Any]) -> dict[str, Any]:
+    """Reference each observation and only comparisons cleared by the payload."""
+    sections = []
+    for measure in payload["measures"]:
+        sections.append({
+            "measure_key": {
+                key: measure["identity"][key]
+                for key in ("source_family", "measure_code", "resident_type")
+            },
+            "observation_refs": [
+                {"grain": item["grain"], "period_label": item["period"]["label"]}
+                for item in measure["observations"]
+            ],
+            "comparison_refs": [
+                {"grain": item["grain"]}
+                for item in measure["comparisons"]
+                if item["status"] == "comparison_available"
+            ],
+            "wording": "Which reporting periods and source notes apply to this measure?",
+        })
+    return {
+        "schema_version": "1.0",
+        "payload_sha256": compute_payload_sha256(payload),
+        "title": "Nursing leadership and QAPI review",
+        "executive_summary": "This briefing supports review of public facility data.",
+        "measure_sections": sections,
+        "closing_note": "What questions remain for the quality team after reviewing the sources?",
+    }
+
+
+# Free-form prose can introduce unsupported facts even without numbers.
+_WORDING = {
+    "title": ["QAPI quality measure briefing", "Nursing leadership and QAPI review"],
+    "executive_summary": [
+        "This briefing provides context for reviewing facility-level measures.",
+        "This briefing supports review of public facility data.",
+    ],
+    "wording": [
+        "The observations are presented with source-definition context.",
+        "Which reporting periods and source notes apply to this measure?",
+        "How does the measure definition affect interpretation?",
+    ],
+    "closing_note": [
+        "This descriptive material is intended to support human review.",
+        "What questions remain for the quality team after reviewing the sources?",
+    ],
+}
+
+
 def draft_briefing(
     payload: Mapping[str, Any],
     *,
@@ -372,7 +425,9 @@ def draft_briefing(
                     "assertions. Do not suppress or prioritize measures. Return one section "
                     "for every included measure, with the exact measure identity and all "
                     "observation and available-comparison references. Put no numeric claims "
-                    "in title, summary, closing note, or section wording."
+                    "in title, summary, closing note, or section wording. "
+                    "Choose exactly one listed phrase per field, including each section's "
+                    "wording, from these choices: " + json.dumps(_WORDING)
                 ),
             },
             {
@@ -421,9 +476,17 @@ def draft_briefing(
         ) from exc
 
     _require_complete_draft_coverage(payload, draft)
-    _require_nonranking_prose(draft)
+    _require_safe_wording(draft)
     return draft
 
+
+def _require_safe_wording(draft):
+    _require_nonranking_prose(draft)
+    for field in ("title", "executive_summary", "closing_note"):
+        if draft[field] not in _WORDING[field]:
+            raise BriefingDraftError(f"Provider returned unsupported {field}")
+    if any(s["wording"] not in _WORDING["wording"] for s in draft["measure_sections"]):
+        raise BriefingDraftError("Provider returned unsupported measure wording")
 
 
 def _safe_prose(value: str) -> str:
@@ -447,8 +510,94 @@ def _safe_prose(value: str) -> str:
     )
     return text.translate(markdown_escapes)
 
+_LABELS = {
+    "mds_quarter": "MDS quarterly observation",
+    "mds_four_quarter_window": "MDS rolling four-quarter window",
+    "mds_annual_period": "Annual MDS observation",
+    "claims_reporting_period": "Medicare claims reporting period",
+    "higher_is_worse": "Higher values are adverse for this measure",
+    "lower_is_worse": "Lower values are adverse for this measure",
+    "comparison_available": "Available for descriptive comparison",
+    "context_only": "Context only, not independent trend evidence",
+    "comparison_withheld": "No valid like-for-like comparison is available",
+}
+
+
+def _validate_inputs(payload, draft):
+    try:
+        validate_briefing_draft(payload, draft)
+        _require_complete_draft_coverage(payload, draft)
+        _require_safe_wording(draft)
+    except (TypeError, ValueError, KeyError) as exc:
+        raise BriefingDraftError(
+            f"Briefing draft failed publication validation: {exc}"
+        ) from exc
+
+    allowed = {
+        (row["source_family"], row["measure_code"], row["resident_type"]): row["measure_label"]
+        for row in load_measure_deterioration_policy()["measures"]
+        if row["forecast_disposition"] == "descriptive_only"
+    }
+    for measure in payload["measures"]:
+        identity = measure["identity"]
+        key = (identity["source_family"], identity["measure_code"], identity["resident_type"])
+        # Accept only the canonical name or the neutral code label used by fixtures.
+        if key not in allowed or identity.get("label") not in (allowed[key], f"Measure {key[1]}"):
+            raise BriefingDraftError("Measure identity or label is not allowed by policy")
+        direction = measure["source_score_direction"]
+        for item in measure["comparisons"]:
+            if set(item) - {
+                "grain", "status", "message", "previous_period", "current_period",
+                "previous_score", "current_score", "source_change", "change_unit",
+                "direction_basis", "limitation",
+            }:
+                raise BriefingDraftError("Unexpected comparison fields")
+            status = item["status"]
+            if status in {"context_only", "comparison_withheld"}:
+                if any(item.get(k) is not None for k in (
+                    "previous_score", "current_score", "source_change"
+                )):
+                    raise BriefingDraftError("Non-comparable record contains scores or a delta")
+                continue
+            if status != "comparison_available":
+                raise BriefingDraftError("Unknown comparison status")
+            if direction["status"] != "approved" or direction["value"] not in {
+                "higher_is_worse", "lower_is_worse"
+            }:
+                raise BriefingDraftError("Comparison requires an approved direction")
+
+
+def _summary(payload):
+    measures = payload["measures"]
+    counts = Counter(item["status"] for m in measures for item in m["comparisons"])
+    observations = sum(len(m["observations"]) for m in measures)
+    return [
+        "## Executive summary",
+        "",
+        f"Measures: {len(measures)} · Observations: {observations}",
+        "",
+        f"- Available comparisons: {counts['comparison_available']}",
+        f"- Context only: {counts['context_only']} · Withheld: {counts['comparison_withheld']}",
+        "",
+        "Review changes within each measure. Counts do not establish clinically or "
+        "statistically meaningful change.",
+        "",
+        "## How to read this briefing",
+        "",
+        "Check the dates and units before comparing values. Direction tells you which way "
+        "a score moves against the quality goal. Context-only records are not independent "
+        "trend evidence. Periods can overlap. A withheld comparison has no valid "
+        "like-for-like change.",
+        "",
+        "Use the CMS publication vintage, file and row to find the source. "
+        "The archive SHA-256 identifies the exact file collection.",
+        "",
+        "## Detailed measure evidence",
+    ]
+
+
 def _format_distribution(counts: Mapping[str, int]) -> str:
-    return ", ".join(f"{key}: {counts[key]}" for key in sorted(counts))
+    return ", ".join(f"{_LABELS.get(key, key)}: {counts[key]}" for key in sorted(counts))
 
 
 def _render_source_lineage(observation: Mapping[str, Any]) -> str:
@@ -470,20 +619,23 @@ def _render_observation(observation: Mapping[str, Any]) -> list[str]:
     quality = observation["quality"]
     value = observation["value"]
     lines = [
-        f"### {period['label']} — {observation['grain']}",
+        f"##### {period['label']} — {_LABELS[observation['grain']]}",
         f"- Reporting period: {period['start_date']} through {period['end_date']}.",
         (
             f"- Specification: {specification['reference']} "
             f"({specification['version']}; {specification['boundary_status']})."
         ),
-        (
-            f"- Data quality: resolution {quality['resolution_status']}; "
-            f"value {quality['value_state']}; quarter value {quality['quarter_value_state']}; "
-            f"occurrences {quality['occurrence_count']}; "
-            f"within-publication duplicate {quality['within_publication_duplicate']}; "
-            f"cross-publication conflict {quality['has_cross_publication_conflict']}."
-        ),
+        f"- Resolution: {quality['resolution_status']}. Value: {quality['value_state']}.",
     ]
+    quarter = quality["quarter_value_state"]
+    if quarter and quarter != "annual-quarter-unavailable":
+        lines.append(f"- Quarterly value: {quarter}.")
+    if quality["occurrence_count"] not in (None, 1):
+        lines.append(f"- Source occurrences: {quality['occurrence_count']}.")
+    if quality["within_publication_duplicate"]:
+        lines.append("- Duplicate within this publication.")
+    if quality["has_cross_publication_conflict"]:
+        lines.append("- Conflicting records across publications.")
     if value["display_status"] == "displayable" and value["decimal"] is not None:
         lines.append(
             f"- Source-reported value: {value['decimal']} {value['unit']} "
@@ -503,8 +655,8 @@ def _render_observation(observation: Mapping[str, Any]) -> list[str]:
 
 
 def _render_comparison(comparison: Mapping[str, Any]) -> list[str]:
-    lines = [f"### Comparison — {comparison['grain']}"]
-    lines.append(f"- Status: {comparison['status']}.")
+    lines = [f"##### Comparison — {_LABELS[comparison['grain']]}"]
+    lines.append(f"- {_LABELS[comparison['status']]}.")
     if comparison["status"] == "comparison_available":
         lines.append(
             f"- Periods: {comparison['previous_period']} to "
@@ -521,9 +673,9 @@ def _render_comparison(comparison: Mapping[str, Any]) -> list[str]:
         if comparison["direction_basis"]:
             lines.append(f"- Direction basis: {comparison['direction_basis']}")
     else:
-        lines.append(f"- Context: {comparison['message']}")
+        lines.append(f"- Context: {_safe_prose(comparison['message'])}")
     if comparison["limitation"]:
-        lines.append(f"- Limitation: {comparison['limitation']}")
+        lines.append(f"- Limitation: {_safe_prose(comparison['limitation'])}")
     return lines
 
 
@@ -532,14 +684,7 @@ def render_briefing_markdown(
     draft: Mapping[str, Any],
 ) -> str:
     """Render a local briefing using payload facts and lineage, never model-authored facts."""
-    try:
-        validate_briefing_draft(payload, draft)
-        _require_complete_draft_coverage(payload, draft)
-        _require_nonranking_prose(draft)
-    except (TypeError, ValueError, KeyError) as exc:
-        raise BriefingDraftError(
-            f"Briefing draft failed publication validation: {exc}"
-        ) from exc
+    _validate_inputs(payload, draft)
 
     sections = {
         (
@@ -554,10 +699,10 @@ def render_briefing_markdown(
         "",
         "> **DRAFT — NOT APPROVED FOR DISTRIBUTION**",
         "",
-        f"**Facility:** {payload['facility']['name']} "
+        f"**Facility:** {_safe_prose(payload['facility']['name'])} "
         f"(CCN {payload['facility']['ccn']})",
         "",
-        _safe_prose(draft["executive_summary"]),
+        *_summary(payload),
         "",
     ]
 
@@ -571,37 +716,38 @@ def render_briefing_markdown(
         section = sections[key]
         lines.extend(
             [
-                f"## {identity['label']} "
+                f"### {_safe_prose(identity['label'])} "
                 f"({identity['source_family']} / {identity['measure_code']} — "
                 f"{identity['resident_type']})",
                 "",
                 _safe_prose(section["wording"]),
                 "",
                 (
-                    f"**Source-score direction:** "
-                    f"{measure['source_score_direction']['value']} "
+                    "**Source-score direction:** "
+                    f"{_LABELS[measure['source_score_direction']['value']]} "
                     f"({measure['source_score_direction']['status']})."
                 ),
                 f"**Direction basis:** {measure['source_score_direction']['basis']}",
                 "",
                 (
-                    f"**Coverage:** {measure['coverage']['state']}; "
-                    f"{measure['coverage']['observation_count']} observations."
+                    f"**Coverage:** {measure['coverage']['state'].replace('_', ' ')}. "
+                    "Observation count: "
+                    f"{measure['coverage']['observation_count']}."
                 ),
                 (
-                    f"- By grain: "
+                    "- By grain: "
                     f"{_format_distribution(measure['coverage']['by_grain'])}"
                 ),
                 (
-                    f"- By resolution: "
+                    "- By resolution: "
                     f"{_format_distribution(measure['coverage']['by_resolution_status'])}"
                 ),
                 (
-                    f"- By value state: "
+                    "- By value state: "
                     f"{_format_distribution(measure['coverage']['by_value_state'])}"
                 ),
                 "",
-                "### Observations",
+                "#### Observations",
                 "",
             ]
         )
@@ -610,19 +756,22 @@ def render_briefing_markdown(
             lines.append("")
 
         if measure["comparisons"]:
-            lines.extend(["### Comparisons", ""])
+            lines.extend(["#### Comparisons", ""])
             for comparison in measure["comparisons"]:
                 lines.extend(_render_comparison(comparison))
                 lines.append("")
         else:
             lines.extend(["No comparison records are available.", ""])
 
-        if measure["limitations"]:
-            lines.extend(["**Measure limitations:**", ""])
-            lines.extend(f"- {_safe_prose(item)}" for item in measure["limitations"])
-            lines.append("")
-
     lines.extend(["## Overall limitations", ""])
-    lines.extend(f"- {_safe_prose(item)}" for item in _collect_limitations(payload))
+    for item in _collect_limitations(payload):
+        scope = "All measures"
+        if item not in payload.get("limitations", []):
+            scope = ", ".join(
+                f"{m['identity']['source_family']} {m['identity']['measure_code']} "
+                f"({m['identity']['resident_type']})"
+                for m in payload["measures"] if item in m["limitations"]
+            )
+        lines.append(f"- {scope}: {_safe_prose(item)}")
     lines.extend(["", _safe_prose(draft["closing_note"]), ""])
     return "\n".join(lines)

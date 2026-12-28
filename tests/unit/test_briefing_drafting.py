@@ -24,6 +24,9 @@ def _payload() -> dict[str, object]:
         "facility": {"ccn": "525554", "name": "Bethel Home — Miravida Living"},
         "source_snapshot": {
             "task_0014_run_id": "private-run-id",
+            "validation_status": "passed",
+            "read_only": True,
+            "source_tables_unchanged": True,
             "processed_at_utc": "2026-12-12T18:46:52+00:00",
             "accepted_derivative_sha256": "b" * 64,
             "upstream_source_sha256": "a" * 64,
@@ -449,24 +452,24 @@ def test_renderer_uses_payload_values_and_lineage_not_model_authored_facts() -> 
 def test_renderer_preserves_payload_measure_order_and_renders_each_once() -> None:
     payload = _payload()
     second_measure = copy.deepcopy(payload["measures"][0])
-    second_measure["identity"]["measure_code"] = "402"
-    second_measure["identity"]["label"] = "Measure 402"
-    second_measure["identity"]["specification_reference"] = "N402.01"
+    second_measure["identity"]["measure_code"] = "404"
+    second_measure["identity"]["label"] = "Measure 404"
+    second_measure["identity"]["specification_reference"] = "N404.01"
     payload["measures"].append(second_measure)
     payload["included_measure_count"] = 2
     payload["included_observation_count"] = 4
 
     draft = _valid_draft(payload)
     second_section = copy.deepcopy(draft["measure_sections"][0])
-    second_section["measure_key"]["measure_code"] = "402"
+    second_section["measure_key"]["measure_code"] = "404"
     draft["measure_sections"].append(second_section)
     draft["payload_sha256"] = compute_payload_sha256(payload)
 
     markdown = briefing_drafting.render_briefing_markdown(payload, draft)
 
-    assert markdown.index("Measure 401") < markdown.index("Measure 402")
+    assert markdown.index("Measure 401") < markdown.index("Measure 404")
     assert markdown.count("## Measure 401") == 1
-    assert markdown.count("## Measure 402") == 1
+    assert markdown.count("## Measure 404") == 1
 
 
 def test_renderer_revalidates_digest_wording_and_complete_references() -> None:
@@ -507,6 +510,9 @@ def test_cli_orchestrates_existing_read_only_loaders_in_order(monkeypatch, tmp_p
     database = tmp_path / "accepted.duckdb"
     database.touch()
     payload = _payload()
+    monkeypatch.setattr(cli, "verify_database", lambda *args: "b" * 64)
+    monkeypatch.setattr(cli, "RUN_ID", "private-run-id")
+    monkeypatch.setattr(cli, "DATABASE_SHA256", "b" * 64)
     draft = _valid_draft(payload)
     calls: list[str] = []
 
@@ -541,7 +547,7 @@ def test_cli_orchestrates_existing_read_only_loaders_in_order(monkeypatch, tmp_p
         lambda value, result: calls.append("render") or "DRAFT MARKDOWN",
     )
 
-    result = cli.generate_briefing(database)
+    result = cli.generate_briefing(database, provider="openai")
 
     assert result == "DRAFT MARKDOWN"
     assert calls == ["audit", "explorer", "policy", "payload", "draft", "render"]
@@ -576,6 +582,9 @@ def test_cli_writes_rendered_markdown_without_overwriting(monkeypatch, tmp_path)
     database.touch()
     output = tmp_path / "briefing.md"
     payload = _payload()
+    monkeypatch.setattr(cli, "verify_database", lambda *args: "b" * 64)
+    monkeypatch.setattr(cli, "RUN_ID", "private-run-id")
+    monkeypatch.setattr(cli, "DATABASE_SHA256", "b" * 64)
     draft = _valid_draft(payload)
     monkeypatch.setattr(cli, "audit_measure_coverage", lambda path: {})
     monkeypatch.setattr(cli, "load_measure_explorer", lambda path, *, ccn: {})
@@ -584,7 +593,7 @@ def test_cli_writes_rendered_markdown_without_overwriting(monkeypatch, tmp_path)
     monkeypatch.setattr(cli, "draft_briefing", lambda value, *, model: draft)
     monkeypatch.setattr(cli, "render_briefing_markdown", lambda value, result: "DRAFT")
 
-    result = cli.generate_briefing(database, output_path=output)
+    result = cli.generate_briefing(database, output_path=output, provider="openai")
 
     assert result == "DRAFT"
     assert output.read_text(encoding="utf-8") == "DRAFT"
@@ -602,7 +611,11 @@ def test_renderer_neutralizes_markdown_and_html_in_model_prose() -> None:
     )
     draft["measure_sections"][0]["wording"] = "**bold text**\n# injected heading"
 
-    markdown = briefing_drafting.render_briefing_markdown(payload, draft)
+    with pytest.raises(briefing_drafting.BriefingDraftError):
+        briefing_drafting.render_briefing_markdown(payload, draft)
+    markdown = briefing_drafting._safe_prose(
+        draft["title"] + draft["executive_summary"] + draft["measure_sections"][0]["wording"]
+    )
 
     assert "<script>" not in markdown
     assert "https://example.invalid" not in markdown
@@ -679,10 +692,416 @@ def test_context_only_comparison_renders_status_once() -> None:
 
     lines = briefing_drafting._render_comparison(comparison)
 
-    assert lines.count("- Status: context_only.") == 1
+    assert "context_only" not in " ".join(lines)
+    assert "Context only" in " ".join(lines)
     assert "- Context: Overlapping claims periods are context only." in lines
 
 def test_safe_prose_escapes_a_single_backslash_once() -> None:
     value = "a" + chr(92) + "b"
 
     assert briefing_drafting._safe_prose(value) == "a&#92;b"
+
+
+def test_local_entry_point_and_audit(tmp_path):
+    from hashlib import sha256
+    from io import BytesIO
+    from unittest.mock import patch
+
+    cli = _load_cli()
+    database = tmp_path / "synthetic.duckdb"
+    database.write_bytes(b"synthetic fixture only")
+    digest = sha256(database.read_bytes()).hexdigest()
+    payload = _payload()
+    payload["facility"] = {"name": "SYNTHETIC TEST ONLY", "ccn": "000000"}
+    payload["source_snapshot"]["task_0014_run_id"] = "synthetic-fixture"
+    payload["source_snapshot"]["accepted_derivative_sha256"] = digest
+    output = tmp_path / "synthetic.md"
+    args = ["--database", str(database)]
+    stdout = BytesIO()
+    with (
+        patch.object(cli, "DATABASE_SHA256", digest),
+        patch.object(cli, "TARGET_CCN", "000000"),
+        patch.object(cli, "RUN_ID", "synthetic-fixture"),
+        patch.object(cli, "audit_measure_coverage"),
+        patch.object(cli, "load_measure_explorer"),
+        patch.object(cli, "load_measure_deterioration_policy"),
+        patch.object(cli, "build_synthesis_payload", return_value=payload),
+        patch.object(cli, "draft_briefing", side_effect=AssertionError),
+        patch.object(sys, "stdout", SimpleNamespace(buffer=stdout)),
+    ):
+        assert cli.main(args) == 0
+        plain = stdout.getvalue()
+        stdout.seek(0)
+        stdout.truncate()
+        custom = tmp_path / "stdout.json"
+        assert cli.main([*args, "--audit-output", str(custom)]) == 0
+        assert cli.main([*args, "--output", str(output)]) == 0
+        other = tmp_path / "other.md"
+        record = tmp_path / "separate.json"
+        assert cli.main([*args, "--output", str(other), "--audit-output", str(record)]) == 0
+    data = output.read_bytes()
+    assert data == plain == stdout.getvalue() == other.read_bytes()
+    assert record.read_bytes() == custom.read_bytes()
+    assert not other.with_suffix(".audit.json").exists()
+    assert "DRAFT — NOT APPROVED FOR DISTRIBUTION" in data.decode()
+    audit = json.loads(output.with_suffix(".audit.json").read_bytes())
+    assert audit == json.loads(custom.read_bytes())
+    assert audit["facility"] == payload["facility"]
+    assert audit["database"] == {"sha256_before": digest, "sha256_after": digest}
+    assert audit["payload_schema_version"] == payload["schema_version"]
+    assert audit["draft_schema_version"] == "1.0"
+    assert audit["draft_sha256"] == compute_payload_sha256(briefing_drafting.local_draft(payload))
+    assert audit["distribution_approved"] is False
+    assert audit["artifact"] == {"sha256": sha256(data).hexdigest(), "bytes": len(data)}
+    assert audit["payload_sha256"] == compute_payload_sha256(payload)
+    assert audit["source_snapshot"] == payload["source_snapshot"]
+    assert audit["provider"] == "local"
+    assert audit["model"] is None
+    assert audit["prompt_version"] == "local-template-v2"
+    assert audit["schema_sha256"] == compute_payload_sha256(BRIEFING_DRAFT_SCHEMA)
+    assert audit["human_review"] == "pending"
+    assert audit["evaluation"] == "passed"
+
+
+def test_local_excludes_context_delta():
+    payload = _payload()
+    comparison = payload["measures"][0]["comparisons"][0]
+    comparison.update(status="context_only", message="Different periods.")
+    comparison.update(previous_score=None, current_score=None, source_change=None)
+    draft = briefing_drafting.local_draft(payload)
+    assert draft["measure_sections"][0]["comparison_refs"] == []
+    markdown = briefing_drafting.render_briefing_markdown(payload, draft)
+    assert "Different periods." in markdown
+    assert "2.3 percentage_points" not in markdown
+
+
+def test_summary_and_evidence_are_separate():
+    payload = _payload()
+    draft = _valid_draft(payload)
+    markdown = briefing_drafting.render_briefing_markdown(payload, draft)
+    summary, evidence = markdown.split("## Detailed measure evidence")
+    assert "## Executive summary" in summary
+    assert "Available comparisons: 1" in summary
+    assert "comparison_available" not in markdown
+    assert "## How to read this briefing" in summary
+    assert draft["executive_summary"] not in markdown
+    assert "MDS quarterly observation" in evidence
+    assert "False" not in evidence
+    assert markdown.count("Synthetic test limitation.") == 1
+
+
+def test_pair_rollback(tmp_path):
+    from unittest.mock import patch
+
+    from snf_quality_intelligence.briefing_provenance import write_pair
+
+    output = tmp_path / "draft.md"
+    audit = tmp_path / "draft.audit.json"
+    payload = _payload()
+
+    def save():
+        write_pair(
+            output, audit, b"draft", payload=payload, draft=_valid_draft(payload), model=None,
+            before="b" * 64, after="b" * 64,
+        )
+
+    output.write_bytes(b"existing")
+    with pytest.raises(FileExistsError):
+        save()
+    assert not audit.exists()
+    assert output.read_bytes() == b"existing"
+    output.unlink()
+    original = Path.open
+
+    def interrupt(path, mode):
+        handle = original(path, mode)
+        if path == output:
+            handle.write(b"partial")
+            handle.write = lambda data: 0
+        return handle
+
+    with patch.object(Path, "open", interrupt), pytest.raises(OSError, match="Incomplete"):
+        save()
+    assert not output.exists() and not audit.exists()
+
+
+def test_provider_rejects_unsupported_plain_language(monkeypatch):
+    payload = _payload()
+    for wording in ("Care improved.", "Falls are increasing.", "Staffing explains the change."):
+        draft = _valid_draft(payload)
+        draft["measure_sections"][0]["wording"] = wording
+        response = SimpleNamespace(status="completed", output_text=json.dumps(draft), output=[])
+        _install_fake_client(monkeypatch, response)
+        with pytest.raises(briefing_drafting.BriefingDraftError, match="unsupported"):
+            briefing_drafting.draft_briefing(payload)
+
+
+def test_malformed_draft_and_context_delta_fail_closed():
+    payload = _payload()
+    for draft in (None, [], {}, {"measure_sections": [None]}):
+        with pytest.raises(briefing_drafting.BriefingDraftError):
+            briefing_drafting.render_briefing_markdown(payload, draft)
+    payload["measures"][0]["comparisons"][0]["status"] = "context_only"
+    with pytest.raises(briefing_drafting.BriefingDraftError):
+        briefing_drafting.render_briefing_markdown(payload, briefing_drafting.local_draft(payload))
+
+
+def test_inventory_never_aggregates_movement():
+    payload = _payload()
+    expected = briefing_drafting._summary(payload)
+    measure = payload["measures"][0]
+    for change in ("-0.1", "0.0", "0.1"):
+        measure["comparisons"][0]["source_change"] = change
+        assert briefing_drafting._summary(payload) == expected
+    for phrase in ("Adverse direction", "Opposite direction", "Unchanged"):
+        assert phrase not in " ".join(expected)
+
+
+def test_unapproved_direction_fails_closed():
+    payload = _payload()
+    payload["measures"][0]["source_score_direction"]["status"] = "pending"
+    with pytest.raises(briefing_drafting.BriefingDraftError, match="approved direction"):
+        briefing_drafting.render_briefing_markdown(payload, briefing_drafting.local_draft(payload))
+
+
+def test_cli_preflight_protects_existing_audit_and_database(tmp_path):
+    cli = _load_cli()
+    database = tmp_path / "synthetic.duckdb"
+    database.touch()
+    output = tmp_path / "draft.md"
+    audit = tmp_path / "draft.audit.json"
+    audit.write_bytes(b"original")
+    with pytest.raises(FileExistsError):
+        cli.generate_briefing(database, output_path=output)
+    assert audit.read_bytes() == b"original"
+    assert not output.exists()
+    with pytest.raises(ValueError, match="SHA-256"):
+        cli.generate_briefing(database)
+    with pytest.raises(ValueError, match="requires --provider"):
+        cli.generate_briefing(database, model="model")
+
+
+def test_cli_rechecks_database_after_render(monkeypatch, tmp_path):
+    from hashlib import sha256
+
+    cli = _load_cli()
+    database = tmp_path / "synthetic.duckdb"
+    database.touch()
+    output = tmp_path / "draft.md"
+    payload = _payload()
+    digest = sha256(b"").hexdigest()
+    payload["source_snapshot"]["accepted_derivative_sha256"] = digest
+    monkeypatch.setattr(cli, "DATABASE_SHA256", digest)
+    monkeypatch.setattr(cli, "RUN_ID", "private-run-id")
+    monkeypatch.setattr(cli, "audit_measure_coverage", lambda path: {})
+    monkeypatch.setattr(cli, "load_measure_explorer", lambda path, *, ccn: {})
+    monkeypatch.setattr(cli, "load_measure_deterioration_policy", lambda: {})
+    monkeypatch.setattr(cli, "build_synthesis_payload", lambda *args: payload)
+
+    def mutate(*args):
+        database.write_bytes(b"changed")
+        return "draft"
+
+    monkeypatch.setattr(cli, "render_briefing_markdown", mutate)
+    with pytest.raises(ValueError, match="SHA-256"):
+        cli.generate_briefing(database, output_path=output)
+    assert list(tmp_path.iterdir()) == [database]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Percentage of long stay residents who were physically restrained",
+        "Falls with major injury",
+        "Short-stay flu shots",
+        "Antipsychotic use",
+        "The facility exceeds the state benchmark.",
+        "Staffing explains the change.",
+        "The facility meets all requirements.",
+    ],
+)
+def test_renderer_rejects_unsupported_wording(text):
+    payload = _payload()
+    draft = _valid_draft(payload)
+    for field in ("title", "closing_note", "executive_summary"):
+        with pytest.raises(briefing_drafting.BriefingDraftError):
+            briefing_drafting.render_briefing_markdown(payload, {**draft, field: text})
+    draft["measure_sections"][0]["wording"] = text
+    with pytest.raises(briefing_drafting.BriefingDraftError):
+        briefing_drafting.render_briefing_markdown(payload, draft)
+
+
+def test_explicit_audit_path_preflight(tmp_path):
+    cli = _load_cli()
+    db = tmp_path / "db"
+    db.touch()
+    output = tmp_path / "draft.md"
+    link = tmp_path / "link"
+    link.symlink_to(tmp_path / "missing")
+    for bad in (output, db, link, tmp_path / "missing" / "audit", cli.REPOSITORY_ROOT / "audit"):
+        with pytest.raises((ValueError, OSError)) as error:
+            cli.generate_briefing(db, output_path=output, audit_output=bad)
+        assert "SHA-256" not in str(error)
+    assert not output.exists() and link.is_symlink()
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("processed_at_utc", "yesterday"),
+        ("processed_at_utc", "2026-12-12"),
+        ("upstream_source_sha256", "bad"),
+        ("accepted_derivative_sha256", None),
+        ("task_0014_run_id", ""),
+    ],
+)
+def test_source_validation(field, value):
+    cli = _load_cli()
+    payload = _payload()
+    payload["source_snapshot"][field] = value
+    with pytest.raises(ValueError):
+        cli.validate_source(payload, "525554", "private-run-id", "b" * 64)
+
+
+def test_cli_rejects_unsafe_drafts_before_writing(monkeypatch, tmp_path):
+    cli = _load_cli()
+    database = tmp_path / "synthetic.duckdb"
+    database.touch()
+    payload = _payload()
+    monkeypatch.setattr(cli, "verify_database", lambda *args: "b" * 64)
+    monkeypatch.setattr(cli, "RUN_ID", "private-run-id")
+    monkeypatch.setattr(cli, "audit_measure_coverage", lambda path: {})
+    monkeypatch.setattr(cli, "load_measure_explorer", lambda path, *, ccn: {})
+    monkeypatch.setattr(cli, "load_measure_deterioration_policy", lambda: {})
+    monkeypatch.setattr(cli, "build_synthesis_payload", lambda *args: payload)
+    draft = _valid_draft(payload)
+    monkeypatch.setattr(cli, "local_draft", lambda value: draft)
+    for phrase in ("Physical restraints", "Above the national average", "Caused by staffing"):
+        draft["closing_note"] = phrase
+        with pytest.raises(briefing_drafting.BriefingDraftError):
+            cli.generate_briefing(database, output_path=tmp_path / "draft.md")
+        assert list(tmp_path.iterdir()) == [database]
+
+
+def test_stdout_failure_removes_audit(tmp_path):
+    from unittest.mock import Mock
+
+    from snf_quality_intelligence.briefing_provenance import write_pair
+
+    audit = tmp_path / "stdout.json"
+    payload = _payload()
+    stream = Mock()
+    stream.write.return_value = 1
+    with pytest.raises(OSError, match="stdout"):
+        write_pair(
+            None, audit, b"draft", payload=payload, draft=_valid_draft(payload),
+            model=None, before="b" * 64, after="b" * 64, stdout=stream,
+        )
+    assert not audit.exists()
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [("read_only", False), ("validation_status", "failed"), ("source_tables_unchanged", 1)],
+)
+def test_invalid_source_checks(field, value):
+    cli = _load_cli()
+    payload = _payload()
+    payload["source_snapshot"][field] = value
+    with pytest.raises(ValueError):
+        cli.validate_source(payload, "525554", "private-run-id", "b" * 64)
+
+
+def test_noncomparable_benchmark_delta_rejected():
+    payload = _payload()
+    comparison = payload["measures"][0]["comparisons"][0]
+    comparison.update(
+        status="comparison_withheld", previous_score=None, current_score=None,
+        source_change=None, benchmark_delta="2.3",
+    )
+    with pytest.raises(briefing_drafting.BriefingDraftError):
+        briefing_drafting.render_briefing_markdown(payload, briefing_drafting.local_draft(payload))
+
+
+def test_suppressed_identities_blocked_before_projection_render_and_client(monkeypatch):
+    from unittest.mock import Mock
+
+    from snf_quality_intelligence.measure_eligibility import load_measure_deterioration_policy
+
+    client = Mock()
+    monkeypatch.setattr(briefing_drafting, "_create_openai_client", client)
+    monkeypatch.setenv("OPENAI_API_KEY", "test-only")
+    blocked = [
+        row for row in load_measure_deterioration_policy()["measures"]
+        if row["forecast_disposition"] == "suppressed"
+    ]
+    assert len(blocked) == 4
+    for row in blocked:
+        payload = _payload()
+        identity = payload["measures"][0]["identity"]
+        identity.update(
+            source_family=row["source_family"],
+            measure_code=row["measure_code"],
+            resident_type=row["resident_type"],
+            label=row["measure_label"],
+        )
+        draft = briefing_drafting.local_draft(payload)
+        assert draft["payload_sha256"] == compute_payload_sha256(payload)
+        with pytest.raises(briefing_drafting.BriefingDraftError, match="policy"):
+            briefing_drafting.render_briefing_markdown(payload, draft)
+        with pytest.raises(briefing_drafting.BriefingDraftError, match="policy"):
+            _provider_projection(payload)
+        with pytest.raises(briefing_drafting.BriefingDraftError, match="policy"):
+            briefing_drafting.draft_briefing(payload)
+    client.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"measure_code": "999", "label": "Measure 999"},
+        {"source_family": "claims"},
+        {"resident_type": "Short Stay"},
+        {"label": "Percentage of long stay residents who were physically restrained"},
+        {"label": "Falls with major injury"},
+        {"label": "Measure 409"},
+    ],
+)
+def test_unknown_or_conflicting_identity_rejected(change):
+    payload = _payload()
+    payload["measures"][0]["identity"].update(change)
+    draft = briefing_drafting.local_draft(payload)
+    with pytest.raises(briefing_drafting.BriefingDraftError, match="policy"):
+        briefing_drafting.render_briefing_markdown(payload, draft)
+    with pytest.raises(briefing_drafting.BriefingDraftError, match="policy"):
+        _provider_projection(payload)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [("previous_score", "NaN"), ("current_score", "Infinity"), ("source_change", "about two")],
+)
+def test_digest_bound_invalid_comparison_never_projected_or_rendered(field, value):
+    payload = _payload()
+    payload["measures"][0]["comparisons"][0][field] = value
+    draft = briefing_drafting.local_draft(payload)
+    with pytest.raises(briefing_drafting.BriefingDraftError, match="finite"):
+        briefing_drafting.render_briefing_markdown(payload, draft)
+    with pytest.raises(briefing_drafting.BriefingDraftError, match="finite"):
+        _provider_projection(payload)
+
+
+def test_policy_label_accepted_by_projection_and_renderer():
+    from snf_quality_intelligence.measure_eligibility import load_measure_deterioration_policy
+
+    payload = _payload()
+    identity = payload["measures"][0]["identity"]
+    row = next(
+        row for row in load_measure_deterioration_policy()["measures"]
+        if row["measure_code"] == identity["measure_code"]
+    )
+    identity["label"] = row["measure_label"]
+    assert _provider_projection(payload)["measures"][0]["identity"] == identity
+    assert row["measure_label"] in briefing_drafting.render_briefing_markdown(
+        payload, briefing_drafting.local_draft(payload)
+    )
