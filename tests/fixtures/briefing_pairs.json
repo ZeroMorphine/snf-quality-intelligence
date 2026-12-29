@@ -1,0 +1,348 @@
+{
+  "audit": {
+    "schema_version": "1.0",
+    "audit_status": "passed",
+    "audit_mode": "read_only",
+    "target_ccn": "525554",
+    "facility_name": "SYNTHETIC TEST ONLY",
+    "created_at_utc": "2099-01-01T00:00:00+00:00",
+    "database": {
+      "path": "synthetic-only",
+      "read_only": true,
+      "sha256_before": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "sha256_after": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "unchanged": true
+    },
+    "source_run": {
+      "run_id": "synthetic",
+      "created_at_utc": "2026-12-12T18:46:52.440074+00:00",
+      "validation_status": "passed",
+      "source_tables_unchanged": true,
+      "source_database_sha256_before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "source_database_sha256_after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "version_count": 5,
+      "observation_count": 5
+    },
+    "summary": {
+      "unmapped_observation_keys": [],
+      "observation_count": 5
+    },
+    "measures": [
+      {
+        "source_family": "mds",
+        "measure_code": "434",
+        "resident_type": "Short Stay",
+        "measure_label": "Percentage of short stay residents who newly received an antipsychotic medication",
+        "value_unit": "percentage",
+        "specification_reference": "N011.03",
+        "specification_version": "V16/V18",
+        "direction_status": "approved",
+        "forecast_disposition": "descriptive_only",
+        "observation_summary": {
+          "total": 2,
+          "coverage_state": "observations_present",
+          "by_grain": {
+            "mds_quarter": 2
+          },
+          "by_resolution_status": {
+            "resolved": 2
+          },
+          "by_value_state": {
+            "present": 2
+          }
+        }
+      },
+      {
+        "source_family": "mds",
+        "measure_code": "452",
+        "resident_type": "Long Stay",
+        "measure_label": "Percentage of long stay residents who received an antianxiety or hypnotic medication",
+        "value_unit": "percentage",
+        "specification_reference": "N036.03",
+        "specification_version": "V16/V18",
+        "direction_status": "approved",
+        "forecast_disposition": "descriptive_only",
+        "observation_summary": {
+          "total": 2,
+          "coverage_state": "observations_present",
+          "by_grain": {
+            "mds_quarter": 2
+          },
+          "by_resolution_status": {
+            "resolved": 2
+          },
+          "by_value_state": {
+            "present": 2
+          }
+        }
+      },
+      {
+        "source_family": "mds",
+        "measure_code": "410",
+        "resident_type": "Long Stay",
+        "measure_label": "Percentage of long stay residents experiencing one or more falls with major injury",
+        "value_unit": "percentage",
+        "specification_reference": "N013.02 legacy assessment-only; hybrid N048.01 effective 2027-01-01",
+        "specification_version": "V18 legacy",
+        "direction_status": "approved",
+        "forecast_disposition": "suppressed",
+        "observation_summary": {
+          "total": 1,
+          "coverage_state": "observations_present",
+          "by_grain": {
+            "mds_quarter": 1
+          },
+          "by_resolution_status": {
+            "resolved": 1
+          },
+          "by_value_state": {
+            "present": 1
+          }
+        }
+      }
+    ]
+  },
+  "explorer": {
+    "run_metadata": {
+      "run_id": "synthetic",
+      "created_at_utc": "2026-12-12T18:46:52.440074+00:00",
+      "validation_status": "passed",
+      "target_ccn": "525554",
+      "source_database_sha256_before": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "source_database_sha256_after": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "source_tables_unchanged": true
+    },
+    "observations": [
+      {
+        "source_family": "mds",
+        "ccn": "525554",
+        "measure_code": "434",
+        "measure_description": "Percentage of short stay residents who newly received an antipsychotic medication",
+        "resident_type": "Short Stay",
+        "observation_grain": "mds_quarter",
+        "observation_period_label": "2025Q4",
+        "period_start": "2025-10-01",
+        "period_end": "2025-12-31",
+        "specification_reference": "N011.03",
+        "specification_version": "V16/V18",
+        "specification_segment": "N011.03|V16/V18",
+        "specification_boundary_status": "after",
+        "resolution_status": "resolved",
+        "value_state": "present",
+        "occurrence_count": 1,
+        "version_ids": [
+          "synthetic-434-0"
+        ],
+        "source_vintages": [
+          "2026-08-26"
+        ],
+        "archive_hashes": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ],
+        "source_files": [
+          "synthetic-434.csv"
+        ],
+        "source_row_numbers": [
+          {
+            "filename": "synthetic-434.csv",
+            "vintage": "2026-08-26",
+            "row_number": 2
+          }
+        ],
+        "within_publication_duplicate": false,
+        "has_cross_publication_conflict": false,
+        "quarter_value_state": "present",
+        "canonical_score": "4.5",
+        "canonical_footnote": null,
+        "canonical_adjusted_score": null,
+        "canonical_observed_score": null,
+        "canonical_expected_score": null,
+        "overlapping_period_labels": []
+      },
+      {
+        "source_family": "mds",
+        "ccn": "525554",
+        "measure_code": "434",
+        "measure_description": "Percentage of short stay residents who newly received an antipsychotic medication",
+        "resident_type": "Short Stay",
+        "observation_grain": "mds_quarter",
+        "observation_period_label": "2026Q1",
+        "period_start": "2026-01-01",
+        "period_end": "2026-03-31",
+        "specification_reference": "N011.03",
+        "specification_version": "V16/V18",
+        "specification_segment": "N011.03|V16/V18",
+        "specification_boundary_status": "after",
+        "resolution_status": "resolved",
+        "value_state": "present",
+        "occurrence_count": 1,
+        "version_ids": [
+          "synthetic-434-1"
+        ],
+        "source_vintages": [
+          "2026-08-26"
+        ],
+        "archive_hashes": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ],
+        "source_files": [
+          "synthetic-434.csv"
+        ],
+        "source_row_numbers": [
+          {
+            "filename": "synthetic-434.csv",
+            "vintage": "2026-08-26",
+            "row_number": 3
+          }
+        ],
+        "within_publication_duplicate": false,
+        "has_cross_publication_conflict": false,
+        "quarter_value_state": "present",
+        "canonical_score": "6.0",
+        "canonical_footnote": null,
+        "canonical_adjusted_score": null,
+        "canonical_observed_score": null,
+        "canonical_expected_score": null,
+        "overlapping_period_labels": []
+      },
+      {
+        "source_family": "mds",
+        "ccn": "525554",
+        "measure_code": "452",
+        "measure_description": "Percentage of long stay residents who received an antianxiety or hypnotic medication",
+        "resident_type": "Long Stay",
+        "observation_grain": "mds_quarter",
+        "observation_period_label": "2025Q4",
+        "period_start": "2025-10-01",
+        "period_end": "2025-12-31",
+        "specification_reference": "N036.03",
+        "specification_version": "V16/V18",
+        "specification_segment": "N036.03|V16/V18",
+        "specification_boundary_status": "after",
+        "resolution_status": "resolved",
+        "value_state": "present",
+        "occurrence_count": 1,
+        "version_ids": [
+          "synthetic-452-0"
+        ],
+        "source_vintages": [
+          "2026-08-26"
+        ],
+        "archive_hashes": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ],
+        "source_files": [
+          "synthetic-452.csv"
+        ],
+        "source_row_numbers": [
+          {
+            "filename": "synthetic-452.csv",
+            "vintage": "2026-08-26",
+            "row_number": 2
+          }
+        ],
+        "within_publication_duplicate": false,
+        "has_cross_publication_conflict": false,
+        "quarter_value_state": "present",
+        "canonical_score": "13.0",
+        "canonical_footnote": null,
+        "canonical_adjusted_score": null,
+        "canonical_observed_score": null,
+        "canonical_expected_score": null,
+        "overlapping_period_labels": []
+      },
+      {
+        "source_family": "mds",
+        "ccn": "525554",
+        "measure_code": "452",
+        "measure_description": "Percentage of long stay residents who received an antianxiety or hypnotic medication",
+        "resident_type": "Long Stay",
+        "observation_grain": "mds_quarter",
+        "observation_period_label": "2026Q1",
+        "period_start": "2026-01-01",
+        "period_end": "2026-03-31",
+        "specification_reference": "N036.03",
+        "specification_version": "V16/V18",
+        "specification_segment": "N036.03|V16/V18",
+        "specification_boundary_status": "after",
+        "resolution_status": "resolved",
+        "value_state": "present",
+        "occurrence_count": 1,
+        "version_ids": [
+          "synthetic-452-1"
+        ],
+        "source_vintages": [
+          "2026-08-26"
+        ],
+        "archive_hashes": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ],
+        "source_files": [
+          "synthetic-452.csv"
+        ],
+        "source_row_numbers": [
+          {
+            "filename": "synthetic-452.csv",
+            "vintage": "2026-08-26",
+            "row_number": 3
+          }
+        ],
+        "within_publication_duplicate": false,
+        "has_cross_publication_conflict": false,
+        "quarter_value_state": "present",
+        "canonical_score": "11.0",
+        "canonical_footnote": null,
+        "canonical_adjusted_score": null,
+        "canonical_observed_score": null,
+        "canonical_expected_score": null,
+        "overlapping_period_labels": []
+      },
+      {
+        "source_family": "mds",
+        "ccn": "525554",
+        "measure_code": "410",
+        "measure_description": "Percentage of long stay residents experiencing one or more falls with major injury",
+        "resident_type": "Long Stay",
+        "observation_grain": "mds_quarter",
+        "observation_period_label": "2025Q4",
+        "period_start": "2025-10-01",
+        "period_end": "2025-12-31",
+        "specification_reference": "N013.02 legacy assessment-only; hybrid N048.01 effective 2027-01-01",
+        "specification_version": "V18 legacy",
+        "specification_segment": "N013.02 legacy assessment-only; hybrid N048.01 effective 2027-01-01|V18 legacy",
+        "specification_boundary_status": "after",
+        "resolution_status": "resolved",
+        "value_state": "present",
+        "occurrence_count": 1,
+        "version_ids": [
+          "synthetic-410-0"
+        ],
+        "source_vintages": [
+          "2026-08-26"
+        ],
+        "archive_hashes": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ],
+        "source_files": [
+          "synthetic-410.csv"
+        ],
+        "source_row_numbers": [
+          {
+            "filename": "synthetic-410.csv",
+            "vintage": "2026-08-26",
+            "row_number": 2
+          }
+        ],
+        "within_publication_duplicate": false,
+        "has_cross_publication_conflict": false,
+        "quarter_value_state": "present",
+        "canonical_score": "9.9",
+        "canonical_footnote": null,
+        "canonical_adjusted_score": null,
+        "canonical_observed_score": null,
+        "canonical_expected_score": null,
+        "overlapping_period_labels": []
+      }
+    ]
+  }
+}

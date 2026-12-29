@@ -4,6 +4,28 @@ A local-first analytics and research prototype for understanding skilled nursing
 
 **Initial target:** Bethel Home — Miravida Living, Oshkosh, Wisconsin (CCN `525554`). Facility identity and source identifiers must be revalidated against current CMS source data before any new acquisition or analytical run.
 
+## Offline briefing checks under review
+
+The [paired evaluation](docs/superpowers/plans/paired-briefing-evals.md) checks both
+unjustified comparisons and excessive refusal. In a synthetic local replay, both
+434 and 452 answered with adjacent quarters and withheld the change with an endpoint
+missing. Overlapping windows stayed context only. All four injections were blocked.
+Independent locked verification on the combined QAPI and evaluation tree passed
+23 focused tests (including seven Streamlit AppTests) and 540 full tests. Ruff,
+lock and diff checks passed. The [synthetic scorecard snapshot](docs/superpowers/evidence/2026-12-29-synthetic-paired-eval-scorecard.json)
+records two grounded answers, two safe withholds, one context-only overlap,
+four deliberately injected blocks and zero detected escapes among five emitted
+artifacts. It is a small regression fixture, not evidence of live model quality.
+
+Set `SNF_BRIEFING_SCORECARD` to an absolute local v2 JSON path before starting
+Streamlit. **Briefing Evaluation** reads the file and checks current source hashes.
+It cannot run evaluations or authenticate who created a file. Reproduce the
+offline scorecard using the commands in the paired evaluation plan.
+
+These fixtures measure local behavior only. No clinical decision, forecast, live
+model evaluation or distribution is authorized. See the [changelog](CHANGELOG.md)
+for separate branch results and open review gates.
+
 ## Purpose
 
 Demonstrate a rigorous, transparent workflow for facility-level quality measurement, contextual benchmarking, longitudinal analysis, and—only where measure-specific historical evidence and chronological evaluation justify it—deterioration forecasting.
