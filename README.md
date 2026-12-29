@@ -4,6 +4,13 @@ A local-first analytics and research prototype for understanding skilled nursing
 
 **Initial target:** Bethel Home — Miravida Living, Oshkosh, Wisconsin (CCN `525554`). Facility identity and source identifiers must be revalidated against current CMS source data before any new acquisition or analytical run.
 
+## Reproduce the offline demo
+
+The [offline system card and demo](docs/superpowers/evidence/offline-system-card.md) covers the 542-test dashboard baseline,
+nine synthetic cases, source lineage and historical acceptance records.
+Dashboard CI passed. Final integration, real-data validation, representative
+review and release decisions remain open.
+
 ## Dashboard presentation under review
 
 Seven Streamlit views share a navy navigation panel, teal accents and a consistent
@@ -152,7 +159,8 @@ The [TASK-0007 owner acceptance evidence](docs/superpowers/evidence/2026-12-13-t
 
 ### Prior accepted milestones
 
-- **TASK-0012:** Facility-profile verification owner-accepted 2026-12-12.
+- **TASK-0011:** [DuckDB analytical store](docs/superpowers/plans/2026-12-11-task-0011-duckdb-analytical-store.md) accepted on its dedicated branch on 2026-12-12 with documented evidence limits. PR #15 remains unmerged.
+- **TASK-0012:** [Facility profile](docs/superpowers/evidence/2026-12-12-task-0012-facility-profile-verification.md) accepted on 2026-12-12. All 12 mapped fields matched. Public evidence restored from `61f8aa3` as documentation only.
 - **TASK-0013:** State/U.S. benchmark enrichment owner-accepted 2026-12-12; 21-field crosswalk, with contextual/suppressed handling rather than unsupported deltas.
 - **TASK-0014:** Measure Trends owner-accepted 2026-12-12. The corrected three-vintage history derivative contains 243 source-occurrence versions and 151 resolved canonical observations while preserving all eight original tables. These counts span different measures and periods; they are not a per-measure independent sample size.
 - **TASK-0015:** Executive Overview owner-accepted 2026-12-12.
@@ -194,21 +202,19 @@ TASK-0014B remains presentation-only. Its code implementation and CI review are 
 
 ### TASK-0032 — Deterministic Descriptive Interpretation
 
-**Status:** Product-code implementation and CI technical verification and owner visual review are accepted; local hygiene checks, representative DON/QAPI comprehension, and integration remain open.
+**Status:** Product-code implementation and CI technical verification and owner visual review are accepted; original Codespaces checks, representative DON/QAPI comprehension, and integration remain open.
 
 TASK-0032 adds a deterministic, measure-specific interpretation panel to the existing Quality Measures page. It compares only adjacent, comparable MDS quarterly observations or consecutive, non-overlapping MDS annual periods, uses the owner-approved source-score direction and configured difference unit, and withholds interpretation for invalid or non-comparable observations. Claims periods and four-quarter rolling windows remain context-only. The page now displays the latest source-observation state when a comparison is withheld and explicitly states that meaningful-change thresholds remain unresolved and all displayed differences are descriptive only. It reuses canonical TASK-0014 observations and TASK-0020 policy; it adds no threshold, severity label, forecast, LLM, dependency, database write, or new data acquisition.
 
-GitHub Actions [branch-head run 49204670794](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49204670794) passed **367 tests** and Ruff on commit `e58a08186b1e24ea5fc6fc2a99f3a48f3ab27c00` (Python 3.12.16). The owner subsequently launched the Codespaces application against the accepted TASK-0014 database, visually reviewed the dashboard, and accepted the visual result. The post-review SHA-256 matched the established accepted baseline (`903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`). `uv lock --check` and `git diff --check` have not yet been evidenced; no representative DON/QAPI comprehension exercise has been recorded. See [owner review evidence](docs/superpowers/evidence/2026-12-14-owner-codespaces-visual-review.md).
+GitHub Actions [historical run 49204670794](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49204670794) passed **367 tests** and Ruff on commit `e58a08186b1e24ea5fc6fc2a99f3a48f3ab27c00` (Python 3.12.16). The owner subsequently launched the Codespaces application against the accepted TASK-0014 database, visually reviewed the dashboard, and accepted the visual result. The post-review SHA-256 matched the established accepted baseline (`903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`). The detached clone passed lock and working-tree diff checks. Original Codespaces checks remain open and no representative DON/QAPI comprehension exercise has been recorded. See [owner review evidence](docs/superpowers/evidence/2026-12-14-owner-codespaces-visual-review.md).
 
 The dedicated implementation branch is based on TASK-0014B head `c2b1a95e66c8532b544b885d1553253948aff13d`. Draft [PR #23](https://github.com/ZeroMorphine/snf-quality-intelligence/pull/23) targets that same TASK-0014B branch; resolve the PR #22 integration and usability dependency before merging TASK-0032. [Approved design](docs/superpowers/specs/2026-12-13-task-0032-descriptive-interpretation-design.md) · [Implementation plan](docs/superpowers/plans/2026-12-13-task-0032-descriptive-interpretation.md) · [Technical evidence](docs/superpowers/evidence/2026-12-13-task-0032-descriptive-interpretation.md) · [Branch](https://github.com/ZeroMorphine/snf-quality-intelligence/tree/phase-0/task-0032-descriptive-interpretation).
-
-TASK-0011's remote feature-branch/evidence integration and owner-acceptance status remains separately recorded as unresolved in the task checklist. Do not silently close it.
 
 ## Forward roadmap
 
 ### Descriptive interpretation follow-up (pre-forecast)
 
-- **TASK-0032:** Deterministic Descriptive Interpretation — implementation and CI technical verification are complete (367 tests and Ruff; latest branch-head run 49204670794); draft PR #23 targets the TASK-0014B branch. Owner Codespaces visual review and the accepted-database post-review hash check are recorded as accepted; `uv lock --check`, `git diff --check`, and representative DON/QAPI comprehension remain open. This extends the existing Quality Measures page and does not open the forecasting gate.
+- **TASK-0032:** Deterministic Descriptive Interpretation — implementation and CI technical verification are complete (367 tests and Ruff; historical CI run 49204670794); draft PR #23 targets the TASK-0014B branch. Owner Codespaces visual review and the accepted-database post-review hash check are recorded as accepted; Detached `fb7b5b4` passed 367 tests, Ruff, lock and working-tree diff with clean status. Historical documentation whitespace was flagged. Original Codespaces checks and representative DON/QAPI comprehension remain open. This extends the existing Quality Measures page and does not open the forecasting gate.
 
 ### Phase 6 — Predictive decision support
 
@@ -220,9 +226,9 @@ TASK-0011's remote feature-branch/evidence integration and owner-acceptance stat
 
 ### Phase 7 — Portfolio reproducibility and release
 
-- **TASK-0025:** Reproducibility and regression tests.
-- **TASK-0026:** Methodology, model cards, evaluation, and limitations documentation.
-- **TASK-0027:** Portfolio presentation and tagged release after owner approval.
+- **TASK-0025:** Offline reproducibility verified on `dc85b7f` (542 tests). Final integration and accepted-data replay pending. See the [offline system card and demo](docs/superpowers/evidence/offline-system-card.md).
+- **TASK-0026:** Methodology, evaluation and limits documented. Representative validation and final review pending.
+- **TASK-0027:** Internal demo procedure ready. Presentation review, tagged release and distribution require separate approval.
 
 ### Phase 8 — Grounded Intelligence and Leadership Synthesis
 
@@ -230,7 +236,7 @@ This is a separate optional path, not part of the predictive model. It may use d
 
 - **TASK-0028:** Validated synthesis payload from verified, non-suppressed DuckDB summaries, source lineage, processing dates, comparability status, missingness, and limitations. Codespaces verification on 2026-12-14: **368 tests passed**, `uv lock --check` passed, project Ruff passed, and `git diff --check` completed without a reported error; the accepted DuckDB SHA-256 matched `903dc0697ae9f6cce1ec52312beb9e6b2e8b1f9ede0828b234079b86ed856ead`. The earlier unrelated dashboard Streamlit AppTest timeout did not reproduce in this later full-suite run. Representative DON/QAPI comprehension remains explicitly deferred. See [TASK-0028 evidence](docs/superpowers/evidence/2026-12-14-task-0028-validated-synthesis-payload.md).
 - **TASK-0029:** Local drafting is the CLI default. Review the deterministic summary, source evidence and limitations together. Independent locked verification of revision two passed 119 focused and 486 full pytest cases and Ruff. Revision three adds policy checks before rendering and provider projection. Independent locked verification of revision three on Python 3.12.16 passed 130 focused tests in 0.44s and 497 full-suite tests in 13.42s. Ruff, lock, diff and protected-file checks passed. Accepted-data, print and DON/QAPI reviews remain open. See [continuation evidence](docs/superpowers/evidence/2026-12-28-briefing-continuation.md).
-- **TASK-0030:** Deterministic publication gate implemented on `phase-0/task-0030-briefing-publication-gate`; final branch CI passed 432 tests and Ruff (run [49336139860](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49336139860)). The gate validates payload-bound references, lineage, values, aggregate/coverage counts, comparability, prohibited claims, and missingness. Local Codespaces lock/diff/clean-state checks remain open; automated wording checks do not replace human review. See [TASK-0030 evidence](docs/superpowers/evidence/2026-12-14-task-0030-briefing-publication-gate.md).
+- **TASK-0030:** Deterministic publication gate implemented on `phase-0/task-0030-briefing-publication-gate`; final branch CI passed 432 tests and Ruff (run [49336139860](https://github.com/ZeroMorphine/snf-quality-intelligence/actions/runs/49336139860)). The gate validates payload-bound references, lineage, values, aggregate/coverage counts, comparability, prohibited claims, and missingness. Local Codespaces lock/diff/clean-state checks remain open; automated wording checks do not replace human review. See [TASK-0030 evidence](docs/superpowers/evidence/2026-12-14-task-0030-briefing-publication-gate.md). Detached `9527d32` passed 432 tests, Ruff, lock and working-tree diff with clean status.
 - **TASK-0031:** Saved drafts include a generation audit with human review pending. Owner approval and distribution remain separate.
 
 Use a new path outside the repository. The command checks the accepted database SHA-256 before and after generation. Omit `--output` for exact UTF-8 Markdown on stdout. Add `--audit-output PATH` with either mode to save the audit at a new explicit path. Without either option no files are created.

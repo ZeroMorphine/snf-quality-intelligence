@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased — dashboard presentation
+## Unreleased — evidence and portfolio handoff
+
+Restored the public TASK-0011 and TASK-0012 acceptance records and separated
+detached branch checks from original Codespaces review. The
+[system card](docs/superpowers/evidence/offline-system-card.md) connects the
+offline replay, limitations and internal demo to the published dashboard.
+Independent replay verified seven Markdown-only files, exact public acceptance records, 133 relative links, the locked environment and all nine synthetic outcomes. The 542-test result below is the unchanged code parent. No fresh facility verification, policy change, branch integration or release.
+
+## Published dashboard branch — dc85b7f
 
 Unified seven native Streamlit views and separated official ratings, coverage,
 matched results and safety diagnostics. Added a palette contrast test and a
