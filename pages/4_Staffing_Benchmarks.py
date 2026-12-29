@@ -8,6 +8,7 @@ from typing import Any
 import duckdb
 import streamlit as st
 
+from snf_quality_intelligence.presentation import page_header
 from snf_quality_intelligence.staffing_benchmark_data import (
     load_staffing_benchmark_context,
 )
@@ -82,6 +83,7 @@ def _facility_rows(entries: list[dict[str, Any]]) -> list[dict[str, str]]:
 
 
 def main() -> None:
+    page_header("Workforce")
     st.title("Staffing & Benchmark Context")
     st.caption(
         "Public CMS staffing, turnover, and case-mix fields for "

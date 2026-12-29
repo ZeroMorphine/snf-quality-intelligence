@@ -9,6 +9,7 @@ import duckdb
 import streamlit as st
 
 from snf_quality_intelligence.dashboard_data import load_executive_overview
+from snf_quality_intelligence.presentation import page_header
 
 
 def _display(value: Any) -> str:
@@ -23,14 +24,18 @@ def _rating(value: Any) -> str:
 
 
 def main() -> None:
-    st.set_page_config(page_title="SNF Quality Intelligence", layout="wide")
+    page_header("Executive overview")
 
     database_path = os.environ.get("SNF_QUALITY_DATABASE", "").strip()
     if not database_path:
-        st.title("SNF Quality Intelligence")
+        st.title("Executive overview")
         st.error(
             "Set SNF_QUALITY_DATABASE to the path of the accepted "
             "TASK-0014 snf_quality_trends.duckdb file."
+        )
+        st.info(
+            "Facility results are unavailable. For a separate synthetic demonstration, "
+            "open Briefing Evaluation in the sidebar with a local scorecard configured."
         )
         st.code(
             "export PYTHONPATH=\"$PWD/src\"\n"
@@ -44,7 +49,7 @@ def main() -> None:
     try:
         data = load_executive_overview(database_path)
     except (OSError, ValueError, duckdb.Error) as exc:
-        st.title("SNF Quality Intelligence")
+        st.title("Executive overview")
         st.error(f"Dashboard data unavailable: {exc}")
         return
 
@@ -56,17 +61,15 @@ def main() -> None:
     limitations = data["limitations"]
     run = data["run_metadata"]
 
-    with st.container(border=True):
-        st.title(_display(provider["name"]))
-        st.caption(
-            f"{_display(provider['city'])}, {_display(provider['state'])} "
-            f"{_display(provider['postal_code'])} · CCN {provider['ccn']}"
-        )
-        st.caption(
-            f"{_display(provider['address'])} · "
-            f"{_display(provider['certified_bed_count'])} certified beds"
-        )
+    st.title(_display(provider["name"]))
+    st.caption(
+        f"{_display(provider['address'])} · {_display(provider['city'])}, "
+        f"{_display(provider['state'])} {_display(provider['postal_code'])} · "
+        f"CCN {provider['ccn']} · {_display(provider['certified_bed_count'])} certified beds"
+    )
 
+    st.subheader("CMS star ratings")
+    st.caption("Read each rating separately. No combined facility risk score is calculated.")
     rating_columns = st.columns(4)
     for column, label, key in zip(
         rating_columns,
@@ -79,7 +82,7 @@ def main() -> None:
         ("overall", "health_inspection", "quality_measures", "staffing"),
         strict=True,
     ):
-        column.metric(label, _rating(ratings[key]))
+        column.metric(label, _rating(ratings[key]), border=True)
 
     st.divider()
     st.subheader("Source and history coverage")
@@ -115,13 +118,15 @@ def main() -> None:
         }
         for key in grain_labels
     ]
-    grain_chart = {
-        "Canonical observations": {
-            row["Observation grain"]: row["Canonical observations"] for row in grain_rows
-        }
-    }
-    st.bar_chart(grain_chart)
-    st.dataframe(grain_rows, hide_index=True, width="stretch")
+    st.bar_chart(
+        grain_rows,
+        x="Observation grain",
+        y="Canonical observations",
+        horizontal=True,
+        height=230,
+    )
+    with st.expander("Exact observation counts by reporting period type"):
+        st.dataframe(grain_rows, hide_index=True, width="stretch")
     st.caption(
         "Publication versions preserve source lineage; they are not counted as "
         "independent reporting observations."

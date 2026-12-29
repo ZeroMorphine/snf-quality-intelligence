@@ -9,6 +9,7 @@ import duckdb
 import streamlit as st
 
 from snf_quality_intelligence.dashboard_data import load_executive_overview
+from snf_quality_intelligence.presentation import page_header
 
 
 def _display(value: Any) -> str:
@@ -23,7 +24,7 @@ def _rating(value: Any) -> str:
 
 
 def main() -> None:
-    st.set_page_config(page_title="Facility Profile", layout="wide")
+    page_header("Facility information")
 
     database_path = os.environ.get("SNF_QUALITY_DATABASE", "").strip()
     if not database_path:
@@ -79,7 +80,7 @@ def main() -> None:
         ("overall", "health_inspection", "quality_measures", "staffing"),
         strict=True,
     ):
-        column.metric(label, _rating(ratings[key]))
+        column.metric(label, _rating(ratings[key]), border=True)
 
     st.subheader("Public data coverage")
     coverage_columns = st.columns(2)

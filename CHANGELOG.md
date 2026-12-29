@@ -1,6 +1,17 @@
 # Changelog
 
-## Unreleased — offline evaluation
+## Unreleased — dashboard presentation
+
+Unified seven native Streamlit views and separated official ratings, coverage,
+matched results and safety diagnostics. Added a palette contrast test and a
+published synthetic scorecard AppTest. Independent locked verification passed
+40 focused UI/presentation tests and 542 full tests on unchanged rerun, Ruff,
+lock and diff. Local health and all seven routes returned HTTP 200 with no
+accepted database. The original forwarded URL returned 404. Desktop/mobile
+browser visual review and accepted-data verification remain open.
+The 540-test result below predates these presentation edits.
+
+## Published evaluator branch — e32b6f6
 
 Added matched synthetic controls, deliberate faulty outputs and a validated local
 scorecard to catch unsafe claims and missed answers. Two pairs passed and four

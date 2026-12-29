@@ -9,6 +9,7 @@ import duckdb
 import streamlit as st
 
 from snf_quality_intelligence.measure_coverage_audit import audit_measure_coverage
+from snf_quality_intelligence.presentation import page_header
 
 
 def _policy_label(value: str | None, labels: dict[str, str]) -> str:
@@ -209,7 +210,7 @@ def _timeline_rows(report: dict[str, Any]) -> list[dict[str, str]]:
 
 
 def main() -> None:
-    st.set_page_config(page_title="Measure Readiness", layout="wide")
+    page_header("Data coverage")
     st.title("Measure Readiness")
     st.caption(
         "Bethel Home — Miravida Living · Oshkosh, Wisconsin · CCN 525554"

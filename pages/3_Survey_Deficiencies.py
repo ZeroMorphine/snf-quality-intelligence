@@ -7,6 +7,7 @@ import os
 import duckdb
 import streamlit as st
 
+from snf_quality_intelligence.presentation import page_header
 from snf_quality_intelligence.survey_deficiency_data import (
     CYCLE_1_FIELDS,
     CYCLE_2_3_FIELDS,
@@ -43,6 +44,7 @@ def _table_rows(fields: dict, keys: tuple[str, ...]) -> list[dict[str, str]]:
 
 
 def main() -> None:
+    page_header("Inspection cycles")
     st.title("Survey & Deficiency Summary")
     st.caption(
         "CMS Provider Information inspection-cycle fields for "

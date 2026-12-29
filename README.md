@@ -4,6 +4,33 @@ A local-first analytics and research prototype for understanding skilled nursing
 
 **Initial target:** Bethel Home — Miravida Living, Oshkosh, Wisconsin (CCN `525554`). Facility identity and source identifiers must be revalidated against current CMS source data before any new acquisition or analytical run.
 
+## Dashboard presentation under review
+
+Seven Streamlit views share a navy navigation panel, teal accents and a consistent
+section header. Executive Overview separates CMS ratings from coverage and shows
+exact counts beneath the chart. Briefing Evaluation leads with matched controls,
+then separates safety checks from case-level attempts and outcomes.
+
+For a local synthetic review without a facility database, use a provisioned
+environment from the repository root and select **Briefing Evaluation**.
+
+```sh
+unset SNF_QUALITY_DATABASE
+export PYTHONPATH="$PWD/src"
+export SNF_BRIEFING_SCORECARD="$PWD/docs/superpowers/evidence/2026-12-29-synthetic-paired-eval-scorecard.json"
+uv run --locked streamlit run app.py --server.address 127.0.0.1
+```
+
+The overview explains the missing database. The scorecard shows synthetic test
+cases only. Independent locked verification passed **40 focused UI/presentation
+tests** and **542 full tests** on unchanged rerun, plus Ruff, lock and diff. One
+valid-card AppTest hit its existing three-second timeout on the first attempt;
+the unchanged target, focused and full-suite reruns passed. Local Streamlit
+health and all seven route HTTP requests returned 200 with the accepted database
+unset. The original Codespaces link returned HTTP 404 while its workspace was
+stopped. Full browser visual review at desktop/phone sizes and real-data
+acceptance remain open; local HTTP responses are not a published live site.
+
 ## Offline briefing checks under review
 
 The [paired evaluation](docs/superpowers/plans/paired-briefing-evals.md) checks both

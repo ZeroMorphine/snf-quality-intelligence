@@ -19,6 +19,7 @@ from snf_quality_intelligence.measure_explorer_data import (
 from snf_quality_intelligence.measure_interpretation import (
     build_descriptive_interpretation,
 )
+from snf_quality_intelligence.presentation import page_header
 
 FAMILY_LABELS = {"mds": "MDS Quality Measures", "claims": "Medicare Claims"}
 GRAIN_LABELS = {
@@ -88,7 +89,7 @@ def _table_rows(observations: list[dict[str, Any]], family: str) -> list[dict[st
 
 
 def main() -> None:
-    st.set_page_config(page_title="Quality Measures", layout="wide")
+    page_header("Measure history")
     st.title("Quality Measures")
     st.caption("Explore source-reported history for Bethel Home — Miravida Living · CCN 525554")
 

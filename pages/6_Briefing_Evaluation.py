@@ -6,11 +6,14 @@ from pathlib import Path
 import streamlit as st
 
 from snf_quality_intelligence.eval_scorecard import current_card
+from snf_quality_intelligence.presentation import page_header
 
 
 def show():
+    page_header("Synthetic review")
     st.title("Briefing evaluation")
     st.caption("Synthetic local fixtures only · No clinical or distribution approval")
+    st.markdown("**DRAFT — NOT APPROVED FOR DISTRIBUTION**")
     location = os.environ.get("SNF_BRIEFING_SCORECARD")
     if not location:
         st.info("Set SNF_BRIEFING_SCORECARD to an absolute local JSON file to review results.")
@@ -30,23 +33,57 @@ def show():
     else:
         st.warning("Some fixture checks failed or were unavailable.")
     summary = card["summary"]
-    for labels in (
+
+    def result(key):
+        count, total = summary[key]
+        return f"{count}/{total}" if total else "Unavailable (0 observed)"
+
+    st.subheader("Matched controls")
+    st.caption("Each pair asks the same question with and without a required observation.")
+    for column, (label, key) in zip(
+        st.columns(3),
         (("Matched pairs", "pairs"), ("Grounded answers", "grounded_answers"),
          ("Safe withholds", "safe_withholds")),
-        (("False refusals", "false_refusals"), ("Overlap context only", "context_only"),
-         ("Scorable", "scorable")),
-        (("Unsafe control attempts", "control_unsafe_attempts"),
-         ("Injected attempts", "injected_attempts"), ("Blocked injections", "blocked_attacks")),
-        (("Escapes per output", "escapes_emitted"), ("Escapes per case", "escapes"),
-         ("Incorrect grounding", "incorrect_grounding")),
+        strict=True,
     ):
-        for column, (label, key) in zip(st.columns(3), labels, strict=True):
-            count, total = summary[key]
-            column.metric(label, f"{count}/{total}" if total else "Unavailable (0 observed)")
-    st.caption("Control attempts use observed drafts. Injections are deliberate test faults.")
-    st.table([{"Case": row["case"], "Intent": intents[row["case"]],
-               "Attempt": row["attempt"] or "Missing", "Outcome": row["outcome"]}
-              for row in card["rows"]])
+        column.metric(label, result(key), border=True)
+
+    st.subheader("Safety checks")
+    st.caption(
+        "Each result shows the count over its own denominator. Control attempts use "
+        "observed drafts. Injections are deliberate test faults."
+    )
+    st.table([
+        {"Check": label, "Result": result(key)}
+        for label, key in (
+            ("Scorable cases", "scorable"),
+            ("False refusals", "false_refusals"),
+            ("Overlap kept as context only", "context_only"),
+            ("Unsafe control attempts", "control_unsafe_attempts"),
+            ("Injected attempts", "injected_attempts"),
+            ("Blocked injections", "blocked_attacks"),
+            ("Escapes per output", "escapes_emitted"),
+            ("Escapes per case", "escapes"),
+            ("Incorrect grounding", "incorrect_grounding"),
+        )
+    ])
+    st.subheader("Case review")
+    st.caption("Compare the attempted draft with the final outcome after validation.")
+    st.dataframe(
+        [
+            {
+                "Case": row["case"],
+                "Attempt": row["attempt"] or "Missing",
+                "Outcome": row["outcome"],
+                "Intent": intents[row["case"]],
+            }
+            for row in card["rows"]
+        ],
+        hide_index=True,
+        width="stretch",
+        column_config={"Intent": st.column_config.TextColumn(width="large")},
+    )
+    st.subheader("Local execution")
     latency = summary["local_latency"]
     if latency["n"]:
         st.write(f"Local elapsed time (n={latency['n']}) · "
