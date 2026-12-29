@@ -194,6 +194,18 @@ PYTHONPATH=src uv run --locked python scripts/draft_leadership_briefing.py \
 
 The default replaces the Markdown extension with `.audit.json`, correcting the first continuation patch’s appended suffix. Keep the adjacent `leadership-draft.audit.json` with the draft. Treat a missing or mismatched pair as unusable. The optional `llm` extra and explicit `--provider openai` select remote wording from a fixed vocabulary. A model flag alone cannot enable transmission. Separate authorization is required before any live request. No automatic distribution or operational action is authorized.
 
+### Offline QAPI review proof
+
+The [offline review design and evidence](docs/superpowers/plans/qapi-offline-review.md) describe a one-page leadership summary linked by SHA-256 to the payload and full Markdown appendix. Deterministic checks run before a synthetic judge assesses grounding, limitations, clarity and clinical neutrality. A mock pass cannot authorize distribution.
+
+Run the focused checks from the repository root with locked development dependencies installed.
+
+```sh
+uv run --locked pytest -q tests/unit/test_briefing_drafting.py
+```
+
+The proof runs in memory. The drafting CLI remains unchanged. Live cross-family judging, accepted-database verification, real-data pagination and DON/QAPI review remain open. No release or distribution is authorized.
+
 ## Project records
 
 - [CMS live discovery](docs/CMS_LIVE_DISCOVERY.md)

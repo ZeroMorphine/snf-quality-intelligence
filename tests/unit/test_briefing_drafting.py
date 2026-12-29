@@ -1105,3 +1105,247 @@ def test_policy_label_accepted_by_projection_and_renderer():
     assert row["measure_label"] in briefing_drafting.render_briefing_markdown(
         payload, briefing_drafting.local_draft(payload)
     )
+
+
+def test_offline_tier_a_veto():
+    from unittest.mock import Mock
+
+    from snf_quality_intelligence.qapi_review import review
+
+    judge = Mock()
+    for issue in ("Rate is 99%", "Caused by care", "CMS compliant", "suppressed", "delta"):
+        payload = _payload()
+        measure = payload["measures"][0]
+        if issue == "suppressed":
+            measure["identity"].update(measure_code="409", label="Measure 409")
+        elif issue == "delta":
+            measure["comparisons"][0]["status"] = "context_only"
+        draft = briefing_drafting.local_draft(payload)
+        if issue not in ("suppressed", "delta"):
+            draft["closing_note"] = issue
+        with pytest.raises(briefing_drafting.BriefingDraftError):
+            review(payload, draft, judge)
+    judge.assert_not_called()
+
+
+def test_offline_review_bytes_and_mock_boundary():
+    from hashlib import sha256
+
+    from snf_quality_intelligence.qapi_review import review
+
+    payload = _payload()
+    payload["facility"] = {"name": "SYNTHETIC TEST ONLY", "ccn": "000000"}
+    draft = briefing_drafting.local_draft(payload)
+
+    def mock(context):
+        assert "private/" not in json.dumps(context)
+        assert "archive_hashes" not in json.dumps(context)
+        assert context["facts"]["payload_sha256"] == draft["payload_sha256"]
+        return _ratings(context, "fail")
+
+    page, appendix, audit = review(payload, draft, mock)
+    assert "DRAFT — NOT APPROVED FOR DISTRIBUTION" in page.decode()
+    assert b"2025-10-01" in appendix and b"2026-03-31" in page
+    assert b"12.3%" in page and b"2026-01-01" in page
+    assert draft["payload_sha256"].encode() in page
+    assert sha256(appendix).hexdigest().encode() in page
+    assert b"private/2026-08-26.csv" in appendix
+    assert audit["page_sha256"] == sha256(page).hexdigest()
+    assert audit["overall"] == "fail"
+    assert not audit["distribution_approved"]
+
+
+@pytest.mark.parametrize("verdict", ["pass", "indeterminate", "fail"])
+def test_synthetic_judge_cannot_clear_release(verdict):
+    from snf_quality_intelligence.qapi_review import review
+
+    payload = _payload()
+    draft = briefing_drafting.local_draft(payload)
+    audit = review(payload, draft, lambda context: _ratings(context, verdict))[2]
+    assert audit["overall"] == verdict
+    assert audit["human_review"] == "pending"
+    assert not audit["distribution_approved"]
+
+
+def _ratings(context, verdict="pass"):
+    result = {"binding": context["binding"]}
+    for key in ("grounding", "limitations", "clarity", "clinical_neutrality"):
+        result[key] = {"verdict": "pass", "references": list(context["measure_order"])}
+    result["clarity"]["verdict"] = verdict
+    return result
+
+
+@pytest.mark.parametrize("refs", [[], ["M1", "M1"], ["M99"], "M1", [None]])
+def test_bad_rubric_references(refs):
+    from snf_quality_intelligence.qapi_review import review
+
+    def mock(context):
+        result = _ratings(context)
+        result["grounding"]["references"] = refs
+        return result
+
+    payload = _payload()
+    with pytest.raises(ValueError):
+        review(payload, briefing_drafting.local_draft(payload), mock)
+
+
+@pytest.mark.parametrize("fault", ["missing", "extra", "binding", "tamper", "invalid"])
+def test_invalid_judge_result(fault):
+    from snf_quality_intelligence.qapi_review import review
+
+    def mock(context):
+        result = _ratings(context)
+        if fault == "missing":
+            del result["limitations"]
+        elif fault == "extra":
+            result["approved"] = True
+        elif fault == "binding":
+            result["binding"] = "0" * 64
+        elif fault == "tamper":
+            context["measure_order"].append("M99")
+        else:
+            result["clarity"]["verdict"] = "ok"
+        return result
+
+    payload = _payload()
+    with pytest.raises(ValueError):
+        review(payload, briefing_drafting.local_draft(payload), mock)
+
+
+def _stress_payload():
+    from snf_quality_intelligence.measure_eligibility import load_measure_deterioration_policy
+
+    payload = _payload()
+    payload["facility"] = {"name": "SYNTHETIC LAYOUT ONLY", "ccn": "000000"}
+    template = payload["measures"].pop()
+    for row in load_measure_deterioration_policy()["measures"]:
+        if row["forecast_disposition"] != "descriptive_only":
+            continue
+        measure = copy.deepcopy(template)
+        identity = measure["identity"]
+        for field in identity:
+            identity[field] = row["measure_label" if field == "label" else field]
+        measure["source_score_direction"].update(
+            value=row["direction"], basis=row["direction_basis"]
+        )
+        grain = "mds_quarter"
+        if row["source_family"] == "claims":
+            grain = "claims_reporting_period"
+        elif row["measure_code"] == "454":
+            grain = "mds_annual_period"
+        comparison = measure["comparisons"][0]
+        comparison["direction_basis"] = row["direction_basis"]
+        if grain != "mds_quarter":
+            comparison.update(
+                grain=grain, previous_score=None, current_score=None, source_change=None,
+                previous_period=None, current_period=None, change_unit=None, direction_basis=None,
+                status="context_only" if grain == "claims_reporting_period"
+                else "comparison_withheld",
+                message="Synthetic example without a valid comparison.",
+            )
+        measure["coverage"]["by_grain"] = {grain: 2}
+        for index, obs in enumerate(measure["observations"]):
+            obs["grain"] = grain
+            obs["value"]["unit"] = row["value_unit"]
+            obs["specification"].update(
+                reference=row["specification_reference"], version=row["specification_version"]
+            )
+            if grain != "mds_quarter":
+                year = 2024 + index
+                obs["period"].update(
+                    label=str(year), start_date=f"{year}-01-01", end_date=f"{year}-12-31"
+                )
+        if grain == "mds_quarter":
+            rolling = copy.deepcopy(measure["observations"][-1])
+            rolling["grain"] = "mds_four_quarter_window"
+            rolling["period"].update(
+                label="2025Q3–2026Q2", start_date="2025-07-01", end_date="2026-06-30"
+            )
+            rolling["value"]["decimal"] = "19.8"
+            measure["observations"].append(rolling)
+            measure["coverage"].update(
+                observation_count=3, by_grain={grain: 2, rolling["grain"]: 1},
+                by_resolution_status={"resolved": 3}, by_value_state={"present": 3},
+            )
+            measure["comparisons"].append(dict(
+                comparison, grain=rolling["grain"], status="context_only",
+                message="Overlapping windows are context only.", previous_score=None,
+                current_score=None, source_change=None, previous_period=None,
+                current_period=None, change_unit=None, direction_basis=None,
+            ))
+        payload["measures"].append(measure)
+    payload.update(included_measure_count=17, included_observation_count=46)
+    return payload
+
+
+def test_all_measures_and_page_budget():
+    from snf_quality_intelligence.qapi_review import _page, review
+
+    payload = _stress_payload()
+    page, _, audit = review(payload, briefing_drafting.local_draft(payload), _ratings)
+    assert page.count(b"<tr>") == 18
+    assert len(audit["finding"]["clarity"]["references"]) == 17
+    payload["measures"].append(payload["measures"][0])
+    with pytest.raises(ValueError, match="page budget"):
+        _page(payload, "a" * 64, "b" * 64)
+
+
+def test_mixed_grain_no_score():
+    from snf_quality_intelligence.qapi_review import _page
+
+    payload = _payload()
+    payload["measures"][0]["observations"][0]["grain"] = "mds_annual_period"
+    page = _page(payload, "a" * 64, "b" * 64)
+    assert b"Mixed" in page and b"12.3%" not in page
+
+
+def test_pass_requires_every_measure_and_failure_dominates():
+    from snf_quality_intelligence.qapi_review import review
+
+    payload = _stress_payload()
+    draft = briefing_drafting.local_draft(payload)
+
+    def incomplete(context):
+        result = _ratings(context)
+        result["limitations"]["references"].pop()
+        return result
+
+    with pytest.raises(ValueError, match="coverage"):
+        review(payload, draft, incomplete)
+
+    def mixed(context):
+        result = _ratings(context, "indeterminate")
+        result["clinical_neutrality"]["verdict"] = "fail"
+        return result
+
+    page, _, audit = review(payload, draft, mixed)
+    assert audit["overall"] == "fail"
+    assert all(word in page for word in (b"Available", b"Withheld", b"Context"))
+
+
+def test_latest_period_does_not_fall_back_to_an_older_score():
+    from snf_quality_intelligence.qapi_review import _latest
+
+    measure = _payload()["measures"][0]
+    latest = measure["observations"].pop()
+    measure["observations"].insert(0, latest)
+    assert _latest(measure)[1:] == ("12.3%", "Available")
+    latest["value"].update(decimal=None, display_status="not_displayable")
+    assert _latest(measure)[1:] == ("—", "Appendix")
+
+
+def test_qapi_quarter_precedes_newer_rolling_context():
+    from snf_quality_intelligence.qapi_review import _latest, review
+
+    payload = _stress_payload()
+    page, appendix, _ = review(payload, briefing_drafting.local_draft(payload), _ratings)
+    assert page.count(b"Q 2026-01-01") == 12
+    assert b"19.8%" not in page and b"19.8 percentage" in appendix
+    measure = payload["measures"][0]
+    period = "Q 2026-01-01 – 2026-03-31"
+    assert _latest(measure) == (period, "12.3%", "Available")
+    measure["observations"][1]["value"].update(decimal=None, display_status="not_displayable")
+    assert _latest(measure) == (period, "—", "Appendix")
+    measure["observations"].pop(1)
+    measure["observations"].pop(0)
+    assert _latest(measure)[1:] == ("—", "Appendix")
